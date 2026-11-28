@@ -1,0 +1,382 @@
+% Compile this file directly, or input it after \appendix in an AMS manuscript.
+\expandafter\ifx\csname @classoptionslist\endcsname\relax
+  \documentclass[11pt]{article}
+  \usepackage[margin=0.95in]{geometry}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern,amsmath,amssymb,amsthm}
+  \usepackage[colorlinks=true,urlcolor=blue]{hyperref}
+  \newtheorem{theorem}{Theorem}[section]
+  \newtheorem{lemma}[theorem]{Lemma}
+  \newtheorem{corollary}[theorem]{Corollary}
+  \theoremstyle{definition}
+  \newtheorem{example}[theorem]{Example}
+  \newcommand{\PoleAppendixStart}{\begin{document}\appendix}
+  \newcommand{\PoleAppendixEnd}{\end{document}}
+\else
+  \let\PoleAppendixStart\relax
+  \let\PoleAppendixEnd\relax
+\fi
+\PoleAppendixStart
+% Begin appendix text.
+\section{Pole reduction for smooth projective hypersurfaces}
+\label{appendix:distinct-pole-denominators}
+
+Let $R=W(\mathbf F_q)$, where $q$ is a power of the prime $p$, and let
+$K=R[1/p]$. Let $D=(f=0)$ be a smooth relative hypersurface of degree
+$d\ge2$ in $X=\mathbf P^n_R$, $n\ge1$, and put $U=X\setminus D$.
+All differentials are relative to the base. An integral top form of pole
+order at most $m$ means a section of $\Omega^n_X(mD)$ over $R$.
+
+\begin{theorem}\label{thm:distinct-pole-denominators}
+Let $\omega$ be an integral top form of pole order at most $m$, with
+$m\ge1$. Put
+\[
+ e_n(m)=\sum_{j\ge1}\min\left\{n-1,
+                 \left\lfloor\frac{m-1}{p^j}\right\rfloor\right\}.
+\]
+There exist an integral top form $\eta$ of pole order at most $n$ and
+a regular $(n-1)$-form $\xi$ on $U_K$ such that on $U_K$
+\[
+                 p^{e_n(m)}\omega=\eta+\mathrm d\xi.
+\]
+\end{theorem}
+
+\paragraph{Formal verification.}
+The formal proof constructs the bounded integral representative and one
+global primitive on the generic complement, for every pole order.
+The file \texttt{WittAllPolePrecision.lean} contains the representative
+theorem. The proof map in the repository README identifies the Lean
+declarations for each of the five steps below.
+
+Each local integration divides by an integer smaller than the preceding
+pole order. The residue has degree $n-1$ on $D$, so at most $n-1$ such
+divisions contribute to it. To obtain one global form $\eta$, we must
+account for the differences between local primitives on overlaps.
+
+Where $D$ has equation $t$, a logarithmic form is a sum
+$\gamma+(dt/t)\wedge\beta$ with $\gamma,\beta$ regular.
+Its residue $\beta|_D$ is independent of the choice of $t$ and has
+kernel the regular forms.
+
+\begin{lemma}[Local pole reduction]\label{lem:local-pole-reduction}
+On a standard affine chart or intersection, let $\alpha$ be a rational
+differential form with poles only along $D$ and with logarithmic differential.
+Write it as a sum of terms $\eta/c$ with $\eta$ integral of pole order
+at most $s$ and $c\in R\setminus\{0\}$, where $c$ and $s$ may vary.
+There is a form $\beta$ such that $\alpha-d\beta$ is logarithmic.
+Each input term contributes to $\beta$ a sum of terms of pole order at
+most $k$ and denominator $ck$, with $1\le k<s$. Its contribution to the
+residue of $\alpha-d\beta$ has denominator dividing $c$.
+\end{lemma}
+\begin{proof}
+Work on a standard affine chart of $X$ or an intersection of charts. Where
+the chart misses $D$, all forms in question are already regular. Otherwise
+let $A$ be its ring, choose an equation $t$ of $D$ and put $B=A/(t)$.
+Smoothness over $R$ gives compatible lifts of $B$ to $A/(t^j)$: at
+each step the kernel of $A/(t^{j+1})\to A/(t^j)$ is square-zero.
+Since $t$ is a nonzerodivisor, expansion in powers of $t$ gives an
+isomorphism $\widehat A\simeq B[[t]]$ for the $t$-adic completion.
+Use this same splitting for all forms on this intersection. Continuous
+differentials expand into tangential forms over $B$ and forms containing $dt$.
+
+Suppose $\alpha$ is a form over $K$ with a finite pole and $d\alpha$
+is logarithmic. Modulo logarithmic forms its expansion is the finite sum
+\[
+  \sum_{k>0}t^{-k}(a_k+(dt/t)\wedge b_k).
+\]
+The coefficient of $t^{-k}dt/t$ in $d\alpha$ is $-k a_k-d_B b_k$,
+so it vanishes. The entire term of index $k$ is consequently
+$d(-t^{-k}b_k/k)$. If an integral numerator has ordinary pole order
+at most $s$, its normal coefficient $b_k$ can occur only for $k<s$:
+$dt/t$ already uses one pole.
+
+The primitives can be taken on the algebraic chart. For an integral
+numerator lift the principal part $-t^{-k}b_k$ to an algebraic form of
+pole at most $k$, then divide by $k$. Such a lift exists because
+$t^{-k}\Omega^i_{A/R}/\Omega^i_{A/R}$ is killed by $t^k$ and completion
+leaves this finite module unchanged. Changing a lift changes its
+derivative by a regular form over $K$. If $\alpha$ is a sum of integral
+numerators with different denominators, perform the lifts on each
+numerator, then restore its denominator and add. Only the sum needs
+to have logarithmic differential.
+
+Subtracting the derivative of this primitive leaves a logarithmic form.
+Write $b_0$ for the weight-zero normal coefficient in the full expansion.
+Its residue is $b_0$: differentiation preserves the weight of every term integrated above.
+This proves the assertion about the residue.
+\end{proof}
+
+\begin{proof}[Proof of Theorem A.1]
+\par\medskip\noindent\textbf{Step 1. A logarithmic cocycle.}\label{step-cocycle}
+On the $n+1$ standard affine charts, a cochain of bidegree $(a,b)$
+is a collection of $b$-forms on intersections of $a+1$ charts.
+Write $\delta$ for alternating restriction. The total differential
+$T=\delta+(-1)^a d$ satisfies $T^2=0$. A cocycle of total degree $n$
+has components $\rho_a$ of bidegree $(a,n-a)$ with
+$\delta\rho_{a-1}+(-1)^a d\rho_a=0$. For example, on a double intersection this says
+$d\rho_{ij}=\rho_j-\rho_i$. We use these equations first for rational
+forms and then for integral logarithmic forms. A change by $T$ of a
+cochain preserves the represented class.
+Start with $\omega$ on the single charts. There it is closed for degree
+reasons. Subtract $T$ of its chartwise primitives. The components on
+single charts become logarithmic; on double intersections the new
+component is the signed difference of those primitives. Its differential
+is logarithmic by the cocycle identity. Repeat in degree $a$, subtracting
+$T$ of $(-1)^a$ times the local primitive. This changes only degrees
+$a$ and $a+1$.
+
+By induction, each term arriving in degree $a>0$ has denominator
+$k_1\cdots k_a$ and pole at most $k_a$, with
+$m>k_1>\cdots>k_a\ge1$. Indeed, on restriction the pole bound survives
+a change of equation, and one integration appends a strictly smaller
+index. At $a=n$ the incoming form is a function. If its derivative is
+logarithmic, the normal coefficient of its derivative at weight $-k$ is
+$-k$ times its Laurent coefficient there. All negative coefficients
+therefore vanish and the function is regular.
+
+Thus there is a logarithmic total cocycle $\rho$ and a total cochain
+$\tau$ of degree $n-1$ with
+\[
+   T\rho=0,\qquad \rho=\operatorname{aug}(\omega)-T\tau .
+\]
+Here $\operatorname{aug}(\omega)$ places the restrictions of $\omega$
+in intersection degree zero.
+
+\par\medskip\noindent\textbf{Step 2. Integral residue on each intersection.}\label{step-residue}
+We claim that every component of $p^{e_n(m)}\operatorname{Res}\rho$
+comes from an integral form on the corresponding intersection of $D$.
+A function has no residue. In each of the other degrees $a\le n-1$,
+the residue uses only the incoming denominators, products of at most
+$n-1$ distinct integers below $m$. The maximum valuation is attained by choosing the $n-1$ largest valuations, or
+all of them if fewer are available. For each $j\ge1$, exactly
+$\min\{n-1,\lfloor(m-1)/p^j\rfloor\}$ of the chosen valuations
+are at least $j$. Summing over $j$ gives the stated formula.
+
+Writing $e=e_n(m)$, we conclude that $p^e\operatorname{Res}\rho$ is integral on every intersection.
+
+\par\medskip\noindent\textbf{Step 3. Lift the residue and locate the obstruction.}\label{step-lift}
+On each intersection choose an integral preimage $z$ of the corresponding
+residue of $p^e\rho$. For its local equation $t$ for $D$, lift $z$ to an
+integral ambient form $w$: the quotient $A\to A/(t)$ induces a surjection
+on forms. Then $(dt/t)\wedge w$ has residue $z$, also after extension to $K$.
+Use these lifts for the positive form degrees of a cochain $\lambda_0$.
+Choose zero in the terminal function degree; the corresponding component
+of $\rho$ is already regular. Thus $\lambda_{0,K}-p^e\rho$ is regular
+in every degree. The lifts on different intersections may be chosen independently.
+
+The obstruction is the regular cochain $T\lambda_0$. Indeed it is integral
+logarithmic, and after extension to $K$ it equals
+$T(\lambda_{0,K}-p^e\rho)$, a boundary of ambient regular forms.
+Its integral residue vanishes: divisor forms inject into their generic
+fibers because $D/R$ is smooth (and hence flat with locally free relative
+differentials). The kernel of the residue is the regular forms. This
+places the obstruction in the integral ambient complex.
+
+\par\medskip\noindent\textbf{Step 4. Kill the ambient obstruction.}\label{step-ambient}
+We first record that
+$H^{n+1}_{\mathrm{dR}}(X/R)$ is torsion-free and that the restriction
+$H^n_{\mathrm{dR}}(X_K)\to H^n_{\mathrm{dR}}(U_K)$ is zero.
+For the first assertion, consider the Euler sequence
+$0\to\Omega^1_X\to\mathcal O(-1)^{n+1}\xrightarrow{(x_i)}\mathcal O\to0$.
+Its exterior sequences have middle terms that are sums of
+$\mathcal O(-j)$, $1\le j\le n$. These line bundles have zero
+cohomology in every degree, and $\mathcal O$ has just $R$ in degree
+zero. One sees these vanishings on the affine cover by sorting Laurent
+monomials in the \v Cech complex: a monomial with a nonempty proper
+set of negative exponents gives a contractible subcomplex (use an index
+outside that set); all exponents negative would require degree at most
+$-n-1$. The connecting maps now give $H^a(X,\Omega^b_X)=R$ for $a=b$
+and zero otherwise. In total degree $2b$ the only possibly
+nonzero group on this diagonal is $H^b(X,\Omega^b_X)$.
+
+A generator of this group is represented,
+up to sign, by the $b$-fold cup product of $h_{ij}=d\log(x_j/x_i)$.
+Indeed the local splittings $s_i$ of the Euler sequence have
+$s_i=e_i/x_i$ on chart $i$, with $e_i$ the $i$th coordinate vector.
+Their differences give $h_{ij}$ under the Euler inclusion.
+Successive connecting maps wedge these differences: on an intersection
+$i_0,\ldots,i_b$ the resulting form is
+$h_{i_0 i_1}\wedge\cdots\wedge h_{i_{b-1}i_b}$, up to sign.
+This representative is closed under both $d$ and $\delta$.
+To compute the cohomology of $T$, take the component of a cocycle of
+largest intersection degree $a$. It is $\delta$-closed. Off the diagonal
+it is a $\delta$-boundary and can be removed by subtracting a
+$T$-boundary. On the diagonal first subtract a multiple of the closed
+generator just exhibited, then continue. This kills every odd-degree
+class and leaves one generator in degree $2b$. No nonzero multiple of
+the generator is a $T$-boundary: in a proposed primitive of total
+degree $2b-1$, the same elimination removes all components with
+$a\ge b$. Its boundary in bidegree $(b,b)$ is then a $\delta$-boundary,
+whereas the generator freely spans $H^b(X,\Omega^b_X)$.
+In particular $H^{n+1}_{\mathrm{dR}}(X/R)$ is torsion-free.
+On $U_K$ the units $f/x_i^d$ give closed local forms
+$-d^{-1}d\log(f/x_i^d)$ whose differences are $h_{ij}$.
+Thus $h$ restricts to a coboundary. If $n$ is even and positive its
+generator is a positive power of $h$; if $n$ is odd the group is zero.
+
+Localization commutes with cohomology of the ambient cochain complex:
+it is exact, and the differential forms on these affine intersections
+commute with this base change. The torsion-freeness just proved therefore
+makes the map to the generic fiber injective in degree $n+1$.
+The generically exact cocycle $T\lambda_0$ is an integral regular
+boundary. Subtract an integral regular primitive from $\lambda_0$.
+The resulting integral logarithmic cocycle differs from $p^e\rho$ by
+a generic ambient regular cocycle. The class of this difference restricts to zero
+on $U_K$ by the hyperplane calculation above.
+
+\par\medskip\noindent\textbf{Step 5. One global bounded representative.}\label{step-global}
+To pass to a single global form, include the logarithmic complex in
+$C^i=\Omega_X^i(iD)$.
+Differentiation increases ordinary pole order by at most one. Each
+$C^i$ has zero higher cohomology. For $i>0$, twist the exterior Euler
+resolution of $\Omega^i_X$ by $id$. Its line bundles have nonnegative
+twists and hence no higher cohomology by the monomial calculation above.
+Their global sections form the corresponding segment of the degree-$id$
+Koszul complex on the variables $x_0,\ldots,x_n$, exact after its
+leftmost term since the variables are a regular sequence and $id>0$.
+For $i=0$, the same vanishing holds for $\mathcal O$.
+
+If the largest positive intersection degree in our cocycle is $a$,
+its component there is $\delta$-closed in $C^{n-a}$. By the vanishing
+just proved it is $\delta\mu$ for an integral cochain $\mu$.
+Subtract $T\mu$ and repeat. Only chartwise top forms remain, and they
+agree on overlaps. They give a global integral section $\eta$ of
+$C^n=\Omega_X^n(nD)$. On $U_K$ the cover and its intersections are affine and $U_K$ itself
+is affine. Thus for each degree of forms the augmented complex of
+alternating restrictions is exact. Eliminating components on the
+largest intersections first identifies the cohomology of $T$ there
+with the cohomology of the global de Rham complex on $U_K$.
+Thus on $U_K$ it represents the same
+class as $p^{e_n(m)}\omega$. Their difference is therefore the
+differential of a global regular $(n-1)$-form $\xi$ on $U_K$.
+\end{proof}
+
+Write $V=dx_0\wedge\cdots\wedge dx_n$, let
+$E=\sum_i x_i\partial/\partial x_i$, and put $\Omega=\iota_E V$,
+where $\iota$ is contraction. A global top form of pole at most $k$
+has the shape $g\Omega/f^k$ with $g$ homogeneous of degree $kd-n-1$.
+This follows on the charts $x_i=1$, where $\Omega$ is the coordinate
+volume form up to sign. Write $f_i=\partial f/\partial x_i$ and
+$J=(f_0,\ldots,f_n)$. For $1\le k\le n$, let $B_k$ be a set of
+monomials giving a basis of the degree $kd-n-1$ part of
+$\mathbf F_q[x_0,\ldots,x_n]/(\bar f_0,\ldots,\bar f_n)$.
+
+\begin{corollary}\label{cor:distinct-griffiths}
+Suppose $p>n$ and $p\nmid d$. The classes of $g\Omega/f^k$ for
+$1\le k\le n$ and $g\in B_k$ form a $K$-basis of
+$H^n_{\mathrm{dR}}(U_K)$. For $\omega\in\Gamma(X,\Omega^n_X(mD))$,
+the coordinates of $p^{e_n(m)}[\omega]$ in this basis lie in $R$.
+\end{corollary}
+
+\noindent\emph{Formal verification.}
+Under the hypotheses of this corollary, Lean identifies the pole-$n$
+stage with the integral Griffiths lattice and proves the coordinate
+bound for every $m\ge1$. For $m\le np$ the bound agrees with
+$v_p((m-1)!)$. Example A.4 explains the first improvement.
+
+
+\begin{proof}
+Over both $\mathbf F_q$ and $K$ the $f_i$ have no common projective
+zero over the algebraic closure: Euler's identity gives
+$\sum x_i f_i=d\,f$, and $D$ is smooth. They are therefore a homogeneous
+system of parameters in a polynomial ring, hence a regular sequence.
+The Hilbert series of the quotient over either field is
+$(1+z+\cdots+z^{d-2})^{n+1}$, by successively multiplying by each
+nonzerodivisor $f_i$. Nakayama's lemma gives spanning by the
+chosen monomials in each degree over $R$. The Hilbert series then
+gives their independence over $K$.
+
+For a polynomial vector field
+$G=\sum_i G_i\partial/\partial x_i$ with homogeneous coefficients
+of degree $\ell d-n$, set $G(f)=\sum_i G_i f_i$ and
+$\operatorname{div}G=\sum_i\partial G_i/\partial x_i$. Then
+\[
+ d\left(\frac{\iota_E\iota_G V}{f^\ell}\right)
+ =\left(\frac{\ell G(f)}{f^{\ell+1}}
+              -\frac{\operatorname{div}G}{f^\ell}\right)\Omega .
+\]
+Indeed $\iota_G V/f^\ell$ has weight zero under scaling, so
+$d\iota_E=-\iota_E d$ on this form. At pole $k\ge2$, write a numerator
+integrally as a combination of the chosen monomials plus $G(f)$.
+The identity replaces the latter by $\operatorname{div}G$ at pole
+$k-1$, divided by $k-1$. At pole one the numerator degree $d-n-1$
+is below the generator degree $d-1$, so there is no Jacobian term.
+Since $k\le n<p$, every division is by a unit. Apply these steps to the integral top form $\eta$ of pole at most $n$
+given by the theorem. Since $[\eta]=p^{e_n(m)}[\omega]$ on $U_K$, this gives
+the asserted integral coefficients.
+
+It remains to prove independence. Work over $K$.
+The complement $U_K$ is affine, so an exact global top form has a
+global primitive $\eta$. On the cone $f\ne0$ its pullback has weight
+zero and $\iota_E\eta=0$. The one-form $\nu=\mathrm{d}f/(d\,f)$ has $\iota_E\nu=1$.
+Thus $\eta=\iota_E(\nu\wedge\eta)$ has the displayed primitive's shape
+$\iota_E\iota_G V/f^\ell$ after clearing denominators.
+Weight-zero horizontal forms descend by restricting to the slices $x_i=1$.
+
+Suppose $d\eta$ has pole order at most $k$ and $\ell\ge k\ge1$.
+The identity forces $f\mid G(f)$. Subtract $G(f)E/(d\,f)$ from $G$.
+This keeps $\eta$ fixed and makes $G(f)=0$. Hence
+$df\wedge\iota_G V=0$. Exactness of the Koszul complex on the regular
+sequence $f_i$ in this degree gives $\iota_G V=df\wedge\theta$, with
+$\theta$ a polynomial $(n-1)$-form. For $\ell>1$ use
+\[
+ \frac{df\wedge\theta}{f^\ell}
+ =\frac{1}{\ell-1}\left(\frac{d\theta}{f^{\ell-1}}
+                 -d\left(\frac{\theta}{f^{\ell-1}}\right)\right).
+\]
+After contraction with $E$ the second term is exact, since
+$\theta/f^{\ell-1}$ has weight zero. The first yields a primitive
+of pole at most $\ell-1$ for the same top form. At $\ell=1$ the
+coefficients of $\theta$ have degree $1-n$, so it is zero for $n>1$
+and constant for $n=1$; in the latter case $\eta$ is constant.
+We may therefore choose a primitive with $\ell<k$.
+After putting $d\eta$ over $f^k$, its numerator belongs to $J$:
+every term either contains $f\in J$ or contains $G(f)$.
+In any relation among the selected classes, the combination at its
+largest pole would therefore vanish modulo $J$. Independence of the
+selected monomials rules this out. The same reduction spans all of
+$H^n_{\mathrm{dR}}(U_K)$ since the Hilbert series vanishes in degrees
+$kd-n-1$ for $k>n$.
+\end{proof}
+
+\begin{example}[The first factorial cancellation in every dimension]\label{ex:factorial-cancellation}
+Fix $n\ge1$ and a prime $p>n$. The first pole order at which the
+theorem improves the elementary bound $v_p((m-1)!)$ is $m=np+1$:
+for $m\le np$ at most $n-1$ integers below $m$ are multiples of $p$,
+whereas $1,\ldots,np$ contain $n$ such multiples and none of $p^2$.
+We exhibit a smooth hypersurface and a form at this pole order for
+which exactly one factor of $p$ cancels.
+
+Set $d=p+1$ and $f=\sum_{i=0}^n x_i^d$. Its partial derivatives
+$d x_i^{d-1}$ have no common projective zero on either fiber.
+At pole $np+1$ take the numerator
+\[
+ g=x_0^{(n+1)p}(x_1\cdots x_n)^{p^2-1}.
+\]
+For this $f$, lowering an exponent $u\ge d$ by $d$ at pole $k$
+multiplies the coefficient by $(u-d+1)/(d(k-1))$, by the reduction
+identity above. Lower the exponent of $x_0$ exactly $n$ times and
+those of $x_1,\ldots,x_n$ exactly $p-1$ times each. The result is
+a scalar times the pole-one basis form $x_0^{p-n}\Omega/f$.
+
+The denominator before cancellation is $d^{np}(np)!$, of valuation
+$n$. For each $i>0$ the numerator factors, in reverse order, are
+$1+jd$ for $0\le j\le p-2$. All are units modulo $p$.
+For $i=0$ the factors are $p+1-n+jd$ for $0\le j<n$.
+Only the last is divisible by $p$, and it is $np$. Thus the reduced
+coefficient has valuation $1-n$ and attains $e_n(np+1)=n-1$.
+\end{example}
+
+\paragraph{Comparison.}
+For $p>n$ and $m>p$, write $m-1=b p^h+r$ with $1\le b<p$ and
+$0\le r<p^h$. The sum in the theorem is $(h-1)(n-1)+\min(n-1,b)$.
+This is the exponent in Theorem 6.3 of Costa and Harvey's unpublished
+rewrite of \emph{Computing zeta functions of projective hypersurfaces over finite fields}.
+Abbott, Kedlaya and Roe give a logarithmic estimate and a Frobenius
+recurrence in
+\href{https://arxiv.org/abs/math/0601508}{\emph{Bounding Picard numbers
+of surfaces using $p$-adic cohomology}}, Propositions 3.4.6 and 3.4.9.
+The proof here derives the denominator estimate from local integration
+and explicit gluing on the standard projective charts.
+% End appendix text.
+\PoleAppendixEnd

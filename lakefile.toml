@@ -1,0 +1,22 @@
+name = "projectivePrecision"
+version = "0.1.0"
+defaultTargets = ["Projective"]
+
+[leanOptions]
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.34.1"
+
+[[lean_lib]]
+name = "Projective"
+
+[[lean_lib]]
+name = "CHK"
+
+[[lean_lib]]
+name = "CHKToricRow"
