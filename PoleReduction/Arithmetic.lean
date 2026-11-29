@@ -2,6 +2,7 @@ import PoleReduction.Arithmetic.PoleDenominators
 import PoleReduction.Arithmetic.PoleExponentDigits
 import PoleReduction.Arithmetic.PoleExponentFactorial
 import PoleReduction.Arithmetic.PoleExponentFrobenius
+import PoleReduction.Arithmetic.FrobeniusProductPrecision
 
 /-!
 # The pole exponent
@@ -21,6 +22,10 @@ For a prime `p`, an ambient dimension `N` and a pole order `m`, the exponent is
 * `Projective.frobeniusGap_ge_of_pow_le`: `t ≥ p ^ r` guarantees at least `r` remaining digits.
 * `Projective.frobeniusGap_tendsto`: the guaranteed remaining precision tends to infinity.
 * `Projective.frobenius_precision_tail`: one sufficient check controls the entire discarded tail.
+* `Projective.FrobeniusPrecision.frobeniusProduct_column_precision`: propagate column precisions.
+* `Projective.FrobeniusPrecision.charpolyRev_coeff_congr_weighted`: refine coefficient precisions.
+* `Projective.FrobeniusPrecision.polynomial_eq_of_common_residue`: recover integral coefficients.
+* `Projective.FrobeniusPrecision.frobeniusProduct_recovers_integer_polynomial`: combine the steps.
 
 This module imports only Mathlib.
 -/
