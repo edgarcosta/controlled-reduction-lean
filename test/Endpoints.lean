@@ -29,7 +29,8 @@ run_cmd do
     ``Projective.Toric.smallPole_poleExponent_boundedRepresentative,
     ``Projective.DifferentialForms.toricLine_allPole_identity,
     ``Projective.poleExponent_eq_factorial_iff,
-    ``Projective.poleExponent_first_improvement]
+    ``Projective.poleExponent_first_improvement,
+    ``Projective.padicValNat_prod_le_poleExponent]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   for name in endpoints do
     let axioms ← collectAxioms name
