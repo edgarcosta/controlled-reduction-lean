@@ -16,7 +16,20 @@ run_cmd do
     ``Projective.DifferentialForms.complementGeometric_leastClearingExponent_le_all_poleExponent,
     ``Projective.DifferentialForms.complementNumerator_leastClearingExponent_le_all_poleExponent,
     ``Projective.DifferentialForms.wittGriffithsCohomologyBasis,
-    ``Projective.DifferentialForms.mem_wittGriffithsNumeratorLattice_iff_coordinates]
+    ``Projective.DifferentialForms.mem_wittGriffithsNumeratorLattice_iff_coordinates,
+    ``Projective.ActualMixedDenominatorResidue.exists_mixedForm_reduction_with_residue,
+    ``Projective.DifferentialForms.exteriorDerivative_sum_logarithmicSlotPrimitive,
+    ``Projective.ToricFixedPoint.atOrigin_eq_of_logarithmic_boundary,
+    ``Projective.ToricFixedPoint.ambientCoefficient_integral_of_logarithmic_boundary,
+    ``Projective.ToricFixedPoint.atOrigin_chartBaseChange,
+    ``Projective.Toric.supportedIn_raisePole,
+    ``Projective.Toric.laurentComplementPresentationEquiv,
+    ``Projective.Toric.smallPole_boundedRepresentative,
+    ``Projective.Toric.smallPole_scaledBoundedRepresentative,
+    ``Projective.Toric.smallPole_poleExponent_boundedRepresentative,
+    ``Projective.DifferentialForms.toricLine_allPole_identity,
+    ``Projective.poleExponent_eq_factorial_iff,
+    ``Projective.poleExponent_first_improvement]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   for name in endpoints do
     let axioms ← collectAxioms name
