@@ -1,6 +1,6 @@
 name = "projectivePrecision"
 version = "0.1.0"
-defaultTargets = ["Projective"]
+defaultTargets = ["PoleReduction"]
 
 [leanOptions]
 relaxedAutoImplicit = false
@@ -13,10 +13,5 @@ scope = "leanprover-community"
 rev = "v4.34.1"
 
 [[lean_lib]]
-name = "Projective"
-
-[[lean_lib]]
-name = "CHK"
-
-[[lean_lib]]
-name = "CHKToricRow"
+name = "PoleReduction"
+globs = ["PoleReduction.*", "Projective.*", "CHK.+", "CHKToricRow"]

@@ -1,10 +1,18 @@
-# Pole denominators for smooth projective hypersurfaces
+# Pole denominators on projective and toric complements
 
-How many powers of $p$ clear the denominators when we reduce a differential form of high pole order? This Lean library proves a uniform upper bound for smooth projective hypersurfaces, for every pole order. [Read the paper proof](paper/appendix.tex) or [open the main Lean theorem](Projective/WittAllPolePrecision.lean).
+How many powers of $p$ clear the denominators when we reduce a differential form of high pole order? For smooth projective hypersurfaces, this repository proves in Lean a uniform bound $p^{e_N(m)}$ for every pole order $m$. The paper proves the same bound on the torus complement of a nondegenerate Laurent polynomial; that part is only partly formalized.
 
-This is the starting library for the unified proof. The projective statement below is proved. The [toric paper draft](paper/toric-pole-denominators.md) states the general toric target in Theorem 1.1; its Lean formalization remains open. The two toric checks currently cover one CHK reduction step and evaluation on a principal neighborhood.
+- Paper: [`text/main.tex`](text/main.tex). The PDF is built by CI and published at <https://edgarcosta.org/controlled-reduction-lean/>.
+- Lean: the library `PoleReduction`, pinned to Lean and mathlib 4.34.1.
 
-## The theorem
+## Status
+
+- **Smooth projective hypersurfaces** (Theorem 4.3): proved in Lean for every $m\ge1$, with no restriction on $p$.
+- **Toric, pole order $m\le N$**: proved in Lean. The cutoff $m\le N$ is a hypothesis of the theorem, and the primitive is zero.
+- **Toric example $f=1-x$, $g=1$** (Example 8.2): proved in Lean for every $m\ge1$ over a field of characteristic zero, with primitive $\sum_{1\le j<m} 1/(j(1-x)^j)$.
+- **Toric, all pole orders** (Theorem 6.3): proved on paper, not formalized. Section 9 of the paper lists the missing formal statements.
+
+## The projective theorem
 
 Let $W=W(k)$ for a perfect field $k$ of characteristic $p$, and let $F$ be its fraction field. Let $D$ be a smooth hypersurface in $\mathbf P^N_W$, with $N\ge1$, defined by a nonzero homogeneous polynomial of positive degree $d$. Put $U=\mathbf P^N_W\setminus D$. For $m\ge1$, set
 
@@ -24,7 +32,31 @@ If $d\ge2$, $p\nmid d$ and $p>N$, multiplying by this same power clears all coor
 
 For a quartic surface with $N=3$, $p=5$ and $m=16$, the bound gives $e_3(16)=2$ while $v_5(15!)=3$. The coordinate theorem gives two powers of 5 as a sufficient denominator allowance for that pole order. It does not assert that every quartic requires both.
 
-## How the proof fits together
+## Theorem map
+
+Numbers refer to [`text/main.tex`](text/main.tex). Each Lean declaration below is checked by `test/Endpoints.lean`.
+
+| Statement | Paper | Lean declaration | Status |
+|---|---|---|---|
+| Valuation of at most $N-1$ distinct pole indices | proof of Theorem 2.3 | `Projective.padicValNat_prod_le_poleExponent` | Proved |
+| Common local reduction | Lemma 2.1 | `Projective.ActualMixedDenominatorResidue.exists_mixedForm_reduction_with_residue` | Proved for ordinary forms along one divisor; the logarithmic boundary case is open |
+| Common residue theorem | Theorem 2.3 | none | Paper only |
+| Projective all-pole representative | Theorem 4.3 | `Projective.Hypersurface.wittAllPoleBoundedRepresentative` | Proved |
+| Projective inclusions and least clearing exponent | Theorem 4.3 | `Projective.DifferentialForms.wittAllPoleGeometricClearing`, `complementGeometricPoleSubmodule_all_poleExponent_clears`, `complementNumeratorPoleSubmodule_all_poleExponent_clears`, `complementGeometric_leastClearingExponent_le_all_poleExponent`, `complementNumerator_leastClearingExponent_le_all_poleExponent` | Proved |
+| Projective Griffiths coordinates | Corollary 7.1 | `Projective.DifferentialForms.wittGriffithsCohomologyBasis`, `mem_wittGriffithsNumeratorLattice_iff_coordinates` | Proved, assuming $p>N$ and $p\nmid d$ |
+| Local logarithmic differential and fixed-point evaluation | Lemma 6.1 | `Projective.DifferentialForms.exteriorDerivative_sum_logarithmicSlotPrimitive`, `Projective.ToricFixedPoint.atOrigin_eq_of_logarithmic_boundary` | Proved |
+| Integral ambient coefficient, local step | Proposition 6.2 | `Projective.ToricFixedPoint.ambientCoefficient_integral_of_logarithmic_boundary` | Local step proved; the global ambient correction is open |
+| Newton support | Section 8 | `Projective.Toric.supportedIn_raisePole` | Proved |
+| Toric theorem for $m\le N$ | Section 8 | `Projective.Toric.smallPole_poleExponent_boundedRepresentative` | Proved |
+| General toric all-pole theorem | Theorem 6.3 | none | Paper only |
+| Toric coordinates | Corollary 7.2 | none | Paper only |
+| Factorial comparison | Proposition 8.1 | `Projective.poleExponent_eq_factorial_iff`, `Projective.poleExponent_first_improvement` | Proved |
+| Example $f=1-x$, $g=1$ | Example 8.2 | `Projective.DifferentialForms.toricLine_allPole_identity` | Proved |
+| One controlled reduction step of [CHK] | Section 9 | `Projective.DifferentialForms.torus_dividedNumerator_reduction` | Proved |
+
+[CHK] E. Costa, D. Harvey, and K. S. Kedlaya, *Zeta functions of nondegenerate hypersurfaces in toric varieties via controlled reduction in p-adic cohomology*, The Open Book Series 2 (2019), 221-238, <https://doi.org/10.2140/obs.2019.2.221>. The modules under `CHK/` formalize parts of its controlled reduction.
+
+## How the projective proof fits together
 
 | Step in the paper | What Lean constructs or proves |
 |---|---|
@@ -49,22 +81,30 @@ flowchart TD
 
 ## Scope
 
-This is an upper bound. Optimality for each hypersurface and pole order is a different assertion. Example A.4 of the paper gives an explicit sharp family at $m=Np+1$ for $p>N$; the general family is presented as a paper calculation. The formal precision theorem concerns pole reduction. The end-to-end Frobenius algorithm, its AKR complexity comparison, the precision of characteristic-polynomial recovery, and extensions to general toric hypersurfaces and cyclic covers are outside this library's stated result.
+This is an upper bound. Optimality for each hypersurface and pole order is a different assertion. Proposition 8.1 compares $e_N(m)$ with $v_p((m-1)!)$: they agree exactly when $m\le Np$, and if $p>N$ they differ first at $m=Np+1$. The end-to-end Frobenius algorithm, its complexity, the precision of characteristic-polynomial recovery, and cyclic covers are outside this library.
 
 ## Build and check
 
-With [elan](https://github.com/leanprover/elan) installed, run these commands from the repository root. The toolchain and manifest pin Lean and mathlib 4.34.1.
+With [elan](https://github.com/leanprover/elan) installed, run from the repository root:
 
 ```sh
 lake exe cache get
 lake build
 lake env lean test/Endpoints.lean
+lake env lean test/BoundaryCases.lean
 ```
 
-The last command checks the transitive axioms of ten named results, including the representative, the two inclusions and their least-exponent corollaries. It fails on any axiom outside `propext`, `Classical.choice` and `Quot.sound`. To compile the paper, run `latexmk -pdf appendix.tex` in `paper/`.
+`lake exe cache get` downloads mathlib's compiled files. The first `lake build` then compiles this library's 400 or so modules; on GitHub's standard runners that takes about 1 h 40 min. `test/Endpoints.lean` fails if any declaration in the theorem map depends on an axiom other than `propext`, `Classical.choice`, and `Quot.sound`. `test/BoundaryCases.lean` checks the cases $N=1$ and $m=1$ and the quartic example above.
 
-## Source and conventions
+To compile the paper, run `latexmk -pdf main.tex` in `text/`.
 
-The 385 modules of the standalone projective baseline come from release `23565ce6e4216787810b0ef89d753a5cb1691d3d` (frozen proof revision `95e8b41d1cb95b7c79340c4ffb82f28294ba66dd`). This handoff adds the ten modules required for Projective.TorusCHKPrecision and one new fixed-section lemma. This includes a small group of Laurent-polynomial modules shared with the toric calculations. Historical bundles, build products and audit transcripts are omitted.
+## Library layout
 
-The Lake configuration enables mathlib's standard linters. The imported sources retain their original declaration names and predate the current module-header convention. This is a downstream library. Use the [mathlib style guide](https://mathlib.org/contribute/style.html) and [naming conventions](https://mathlib.org/contribute/naming.html) for future changes.
+`import PoleReduction` imports everything. Each part can also be imported on its own:
+
+- `PoleReduction.Arithmetic`: the exponent $e_N(m)$ and the factorial comparison. It imports only mathlib.
+- `PoleReduction.Projective`: the projective theorem and its inclusions.
+- `PoleReduction.Griffiths`: the Griffiths coordinate corollary.
+- `PoleReduction.Toric`: the toric results proved so far.
+
+The proofs live in `Projective/` and `CHK/`. The Lean files write `n + 1` for $N$. The Lake configuration enables mathlib's standard linters; for new code, follow the [mathlib style guide](https://mathlib.org/contribute/style.html) and [naming conventions](https://mathlib.org/contribute/naming.html).
