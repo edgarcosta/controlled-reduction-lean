@@ -2,7 +2,7 @@
 
 How many powers of $p$ clear the denominators when we reduce a differential form of high pole order? For smooth projective hypersurfaces, this repository proves in Lean a uniform bound $p^{e_N(m)}$ for every pole order $m$. The paper proves the same bound on the torus complement of a nondegenerate Laurent polynomial; that part is only partly formalized.
 
-- Paper: [`text/main.tex`](text/main.tex). The PDF is built by CI and published at <https://edgarcosta.github.io/controlled-reduction-lean/>.
+- Paper: [`text/main.tex`](text/main.tex). The PDF is built by CI and published at <https://edgarcosta.org/controlled-reduction-lean/>.
 - Lean: the library `PoleReduction`, pinned to Lean and mathlib 4.34.1.
 
 ## Status
