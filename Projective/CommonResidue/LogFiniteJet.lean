@@ -160,6 +160,30 @@ def equiv : QuotSMulTop (t ^ r) (LogCotangent R A y) ≃ₗ[A]
     equiv R A y t r (Submodule.Quotient.mk w) = Submodule.Quotient.mk
       (LogCotangent.restrictionLinear R A y (Thickening A t r) w) := rfl
 
+/-- The comparison recovers the ordinary finite-jet equivalence for an empty boundary. -/
+theorem equiv_empty [IsEmpty I] (z : QuotSMulTop (t ^ r) (LogCotangent R A y)) :
+    QuotSMulTop.congr (t ^ r)
+        ((LogCotangent.emptyEquiv R (Thickening A t r)
+          (fun i => algebraMap A (Thickening A t r) (y i))).restrictScalars A)
+        (equiv R A y t r z) =
+      FiniteJetCotangent.equiv R A t r
+        (QuotSMulTop.congr (t ^ r) (LogCotangent.emptyEquiv R A y) z) := by
+  obtain ⟨w, rfl⟩ := Submodule.Quotient.mk_surjective _ z
+  have he :
+      ((LogCotangent.emptyEquiv R (Thickening A t r)
+        (fun i => algebraMap A (Thickening A t r) (y i))).toLinearMap.restrictScalars A).comp
+          (LogCotangent.restrictionLinear R A y (Thickening A t r)) =
+      (KaehlerDifferential.map R R A (Thickening A t r)).comp
+        (LogCotangent.emptyEquiv R A y).toLinearMap := by
+    apply LogCotangent.linearMap_ext_d
+    · intro a
+      simp only [LinearMap.comp_apply, LinearMap.restrictScalars_apply,
+        LinearEquiv.coe_coe, LogCotangent.restrictionLinear_d, LogCotangent.emptyEquiv_d,
+        KaehlerDifferential.map_D]
+    · intro i
+      exact isEmptyElim i
+  exact congrArg Submodule.Quotient.mk (LinearMap.congr_fun he w)
+
 section Naturality
 
 variable {M N : Type*} [AddCommGroup M] [Module A M]

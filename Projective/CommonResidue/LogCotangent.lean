@@ -174,7 +174,8 @@ variable (C : Type*) [CommRing C] [Algebra R C] [Algebra A C] [Algebra B C]
 
 theorem restrictionLinear_comp :
     ((boundaryEquiv R C (fun i => algebraMap B C (algebraMap A B (y i)))
-      (funext fun i => (IsScalarTower.algebraMap_apply A B C (y i)).symm)).toLinearMap.restrictScalars A).comp
+      (funext fun i =>
+        (IsScalarTower.algebraMap_apply A B C (y i)).symm)).toLinearMap.restrictScalars A).comp
       (((restrictionLinear R B (fun i => algebraMap A B (y i)) C).restrictScalars A).comp
         (restrictionLinear R A y B)) = restrictionLinear R A y C := by
   apply linearMap_ext_d
@@ -250,6 +251,15 @@ def unitChangeEquiv : LogCotangent R A y' ≃ₗ[A] LogCotangent R A y := by
         congrArg (fun z => dlog R A y i + z) h
   exact LinearEquiv.ofLinearMap f g hfg hgf
 
+@[simp] theorem unitChangeEquiv_d (a : A) :
+    unitChangeEquiv R A y u hy (d R A y' a) = d R A y a :=
+  unitChangeMap_d R A y u hy a
+
+@[simp] theorem unitChangeEquiv_dlog (i : I) :
+    unitChangeEquiv R A y u hy (dlog R A y' i) =
+      dlog R A y i + (↑(u i)⁻¹ : A) • d R A y (u i) :=
+  unitChangeMap_dlog R A y u hy i
+
 end UnitChange
 
 /-- With no boundary equations the presentation is the ordinary cotangent module. -/
@@ -265,6 +275,14 @@ def emptyEquiv [IsEmpty I] : LogCotangent R A y ≃ₗ[A] Ω[A⁄R] := by
     · intro i
       exact isEmptyElim i
 
+@[simp] theorem emptyEquiv_ofKaehler [IsEmpty I] (w : Ω[A⁄R]) :
+    emptyEquiv R A y (ofKaehler R A y w) = w := by
+  simp [emptyEquiv]
+
+@[simp] theorem emptyEquiv_d [IsEmpty I] (a : A) :
+    emptyEquiv R A y (d R A y a) = D R A a := by
+  simp
+
 end LogCotangent
 
 /-- Logarithmic forms are exterior powers of the intrinsic cotangent module. -/
@@ -276,8 +294,16 @@ def exteriorEquiv {M N : Type*} [AddCommGroup M] [Module A M]
     (⋀[A]^q M) ≃ₗ[A] (⋀[A]^q N) :=
   LinearEquiv.ofLinearMap (exteriorPower.map q e.toLinearMap)
     (exteriorPower.map q e.symm.toLinearMap)
-    (by rw [← exteriorPower.map_comp]; convert exteriorPower.map_id (R := A) (M := N) (n := q) using 1; ext w; simp)
-    (by rw [← exteriorPower.map_comp]; convert exteriorPower.map_id (R := A) (M := M) (n := q) using 1; ext w; simp)
+    (by
+      rw [← exteriorPower.map_comp]
+      convert exteriorPower.map_id (R := A) (M := N) (n := q) using 1
+      ext w
+      simp)
+    (by
+      rw [← exteriorPower.map_comp]
+      convert exteriorPower.map_id (R := A) (M := M) (n := q) using 1
+      ext w
+      simp)
 
 /-- Exterior powers recover ordinary forms when the boundary is empty. -/
 def logFormsEmptyEquiv [IsEmpty I] (q : ℕ) :

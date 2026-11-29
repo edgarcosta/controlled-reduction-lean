@@ -81,10 +81,7 @@ def residue : LogCotangent R A (boundary A y t) →ₗ[A] A ⧸ Ideal.span {t} :
       rintro _ ⟨i, rfl⟩
       cases i with
       | none =>
-          have h : (Ideal.span {t}).mkQ (-t) = 0 :=
-            (Submodule.Quotient.mk_eq_zero _).mpr
-              ((Ideal.span {t}).neg_mem (Ideal.subset_span (Set.mem_singleton t)))
-          simpa [LinearMap.mem_ker, boundary] using h
+          simp [LinearMap.mem_ker, boundary]
       | some i => simp [LinearMap.mem_ker])
 
 @[simp] theorem residue_mk (w : Ω[A⁄R]) (a : Option I →₀ A) :
