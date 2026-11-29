@@ -66,7 +66,7 @@ Numbers refer to [`text/main.tex`](text/main.tex). Each Lean declaration below i
 | Step in the paper | What Lean constructs or proves |
 |---|---|
 | 1. Reduce locally | A logarithmic cocycle representing the input form, with a record of the strictly decreasing pole indices introduced during integration. [Čech descent](Projective/WittStandardCechGlobalDescent.lean) |
-| 2. Clear residues | At most $N-1$ distinct indices contribute to each residue, so $p^{e_N(m)}$ clears it. [Valuation bound](Projective/PoleDenominators.lean) and [integral residues](Projective/WittStandardCechGlobalDescent.lean) |
+| 2. Clear residues | At most $N-1$ distinct indices contribute to each residue, so $p^{e_N(m)}$ clears it. [Valuation bound](PoleReduction/Arithmetic/PoleDenominators.lean) and [integral residues](Projective/WittStandardCechGlobalDescent.lean) |
 | 3. Lift each residue | Integral logarithmic forms lift the scaled residues on the actual chart intersections. [Local lifts](Projective/WittStandardIntersectionIntegralLift.lean) |
 | 4. Correct the lifts | The ambient obstruction has an integral primitive. The remaining generic ambient class restricts to a boundary on the complement. [Integral exactness](Projective/AmbientStandardCechIntegralExactness.lean), [closed lift](Projective/WittStandardCechClosedIntegralLift.lean), [restriction](Projective/AmbientStandardCechGenericRestrictionBoundary.lean) |
 | 5. Recover global forms | Bounded descent produces $\eta$; the affine comparison gives one global $\xi$. [Bounded representative](Projective/StandardCechBoundedRepresentative.lean), [primitive](Projective/ComplementGenericActualPrimitive.lean), [theorem](Projective/WittAllPolePrecision.lean) |

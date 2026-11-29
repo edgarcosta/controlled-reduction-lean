@@ -1,4 +1,4 @@
-import Projective.PoleDenominators
+import PoleReduction.Arithmetic.PoleDenominators
 import Mathlib.Data.Nat.Log
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Ring

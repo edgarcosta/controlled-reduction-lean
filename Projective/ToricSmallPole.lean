@@ -1,5 +1,5 @@
 import Projective.ToricSupport
-import Projective.PoleDenominators
+import PoleReduction.Arithmetic.PoleDenominators
 import Projective.KaehlerFormMaps
 import Projective.LogarithmicPoleReduction
 import CHK.LaurentDenominatorClearing

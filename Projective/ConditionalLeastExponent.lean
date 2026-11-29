@@ -1,4 +1,4 @@
-import Projective.PoleExponentDigits
+import PoleReduction.Arithmetic.PoleExponentDigits
 import Mathlib.Algebra.Algebra.Basic
 import Mathlib.Algebra.Module.Submodule.Basic
 

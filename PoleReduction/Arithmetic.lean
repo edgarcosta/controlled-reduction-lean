@@ -1,6 +1,6 @@
-import Projective.PoleDenominators
-import Projective.PoleExponentDigits
-import Projective.PoleExponentFactorial
+import PoleReduction.Arithmetic.PoleDenominators
+import PoleReduction.Arithmetic.PoleExponentDigits
+import PoleReduction.Arithmetic.PoleExponentFactorial
 
 /-!
 # The pole exponent

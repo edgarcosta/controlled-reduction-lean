@@ -1,4 +1,4 @@
-import Projective.PoleExponentDigits
+import PoleReduction.Arithmetic.PoleExponentDigits
 import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 /-!

@@ -1,5 +1,5 @@
 import Projective.DecreasingDenominatorRecords
-import Projective.PoleDenominators
+import PoleReduction.Arithmetic.PoleDenominators
 
 /-!
 # The valuation bound for retained denominator histories

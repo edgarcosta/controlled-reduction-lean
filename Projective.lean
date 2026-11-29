@@ -2,7 +2,7 @@ import Projective.GeometricPoleBounds
 import Projective.GriffithsCohomologyBasis
 import Projective.ToricFixedPointEvaluation
 import Projective.TorusCHKPrecision
-import Projective.PoleExponentFactorial
+import PoleReduction.Arithmetic.PoleExponentFactorial
 import Projective.ToricLogarithmicDifferential
 import Projective.ToricAmbientCoefficient
 import Projective.ToricSupport

@@ -1,4 +1,4 @@
-import Projective.PoleExponentFactorial
+import PoleReduction.Arithmetic.PoleExponentFactorial
 
 /-! # Boundary cases `n = 1` and `m = 1`, and the quartic example from the README -/
 
