@@ -1,5 +1,5 @@
 import PoleReduction.DifferentialForms.CommonResidue.LogStageInclusions
-import Projective.FinitePolarMixedDenominators
+import PoleReduction.DifferentialForms.FinitePolarMixedDenominators
 
 /-! # Integral lifts of the mixed logarithmic primitive
 

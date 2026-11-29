@@ -1,5 +1,5 @@
 import Projective.JacobianSyzygyDivergence
-import Projective.ComplementNumeratorReduction
+import PoleReduction.DifferentialForms.ComplementNumeratorReduction
 
 /-! # Lowering the actual global primitive of a homogeneous Jacobian syzygy
 

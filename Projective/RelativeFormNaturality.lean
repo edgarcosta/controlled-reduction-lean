@@ -1,4 +1,4 @@
-import Projective.RelativeDerivativeBaseChange
+import PoleReduction.DifferentialForms.RelativeDerivativeBaseChange
 
 /-! # Naturality of coefficient extension on relative differential forms -/
 

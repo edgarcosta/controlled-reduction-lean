@@ -1,5 +1,5 @@
 import Projective.KoszulSyzygyCoefficients
-import Projective.PolynomialPoleReduction
+import PoleReduction.DifferentialForms.PolynomialPoleReduction
 
 /-! # Divergence of actual homogeneous Jacobian syzygies
 

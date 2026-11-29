@@ -1,5 +1,5 @@
 import Projective.ScalarExtendedPolarPrimitive
-import Projective.FinitePolarMixedDenominators
+import PoleReduction.DifferentialForms.FinitePolarMixedDenominators
 
 /-!
 # Actual mixed-denominator primitives from the original integral corrections

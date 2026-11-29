@@ -1,6 +1,6 @@
 import PoleReduction.DifferentialForms.CommonResidue.LogCotangent
-import Projective.PolynomialCotangentSplitting
-import Projective.ExteriorRankOneSplitting
+import PoleReduction.DifferentialForms.PolynomialCotangentSplitting
+import PoleReduction.DifferentialForms.ExteriorRankOneSplitting
 
 /-! # Polynomial splitting of logarithmic forms
 

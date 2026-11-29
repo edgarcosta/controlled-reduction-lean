@@ -1,5 +1,5 @@
 import Projective.ComplementGeometricPoleComparison
-import Projective.ConditionalLeastExponent
+import PoleReduction.DifferentialForms.ConditionalLeastExponent
 
 /-!
 # Transport of an actual bounded representative equation to the geometric lattice

@@ -1,6 +1,6 @@
-import Projective.ChartCoordinates
+import PoleReduction.DifferentialForms.ChartCoordinates
 import Projective.ChartCompletedNormalExterior
-import Projective.CompletedNormalDeRham
+import PoleReduction.DifferentialForms.CompletedNormalDeRham
 
 /-!
 # The actual chart completed de Rham complex in normal coordinates

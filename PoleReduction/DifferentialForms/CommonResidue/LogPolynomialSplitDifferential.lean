@@ -1,5 +1,5 @@
 import PoleReduction.DifferentialForms.CommonResidue.LogPolynomialRepresentatives
-import Projective.PolynomialModuleJetDifferential
+import PoleReduction.DifferentialForms.PolynomialModuleJetDifferential
 
 /-! # The differential in split polynomial logarithmic forms
 

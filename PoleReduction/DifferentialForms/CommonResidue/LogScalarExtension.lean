@@ -1,6 +1,6 @@
 import PoleReduction.DifferentialForms.CommonResidue.LogarithmicResidue
-import Projective.FinitePolarScalarExtension
-import Projective.TensorImageBaseChange
+import PoleReduction.DifferentialForms.FinitePolarScalarExtension
+import PoleReduction.DifferentialForms.TensorImageBaseChange
 
 /-! # Scalar extension of logarithmic principal parts
 

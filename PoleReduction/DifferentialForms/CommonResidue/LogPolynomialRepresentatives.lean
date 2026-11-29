@@ -1,6 +1,6 @@
 import PoleReduction.DifferentialForms.CommonResidue.LogPolynomialCoordinates
 import PoleReduction.DifferentialForms.CommonResidue.LogDifferentialIdentities
-import Projective.PolynomialSplitRepresentatives
+import PoleReduction.DifferentialForms.PolynomialSplitRepresentatives
 
 /-! # Polynomial representatives of logarithmic coefficient forms
 

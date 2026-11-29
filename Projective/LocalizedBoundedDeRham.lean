@@ -1,4 +1,4 @@
-import Projective.LogarithmicLocalizedForms
+import PoleReduction.DifferentialForms.LogarithmicLocalizedForms
 
 /-!
 # The actual de Rham differential preserves the degree pole bound

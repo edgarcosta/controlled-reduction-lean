@@ -1,5 +1,5 @@
 import PoleReduction.DifferentialForms.CommonResidue.LogCotangent
-import Projective.ExteriorBaseChange
+import PoleReduction.DifferentialForms.ExteriorBaseChange
 
 /-! # Restriction of logarithmic forms
 

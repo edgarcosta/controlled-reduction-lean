@@ -1,5 +1,5 @@
 import Projective.ChartNormalExterior
-import Projective.CompletedNormalExterior
+import PoleReduction.DifferentialForms.CompletedNormalExterior
 
 /-!
 # Completed exterior normal coordinates on the actual projective charts

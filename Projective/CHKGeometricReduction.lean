@@ -3,11 +3,12 @@ import CHK.LaurentDifferentiation
 
 /-! # The stored CHK numerator represents an actual de Rham pole step
 
-The coefficient arrays and linear maps are exactly those of CHK.ControlledRow.
-The required splitting equation is an equality in the actual Laurent group
-algebra. After evaluation it gives an explicit primitive in the localization's
-Kaehler de Rham complex. The coefficient ring may differ from the de Rham base,
-so an integral stored matrix can act on forms over its fraction field.
+The coefficient arrays and linear maps are exactly those of
+`PoleReduction.DifferentialForms.ControlledRow`. The required splitting equation
+is an equality in the actual Laurent group algebra. After evaluation it gives an
+explicit primitive in the localization's Kaehler de Rham complex. The coefficient
+ring may differ from the de Rham base, so an integral stored matrix can act on forms
+over its fraction field.
 -/
 
 noncomputable section

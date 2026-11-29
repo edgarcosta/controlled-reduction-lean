@@ -1,5 +1,5 @@
 import Projective.ComplementChartBaseChange
-import Projective.ComplementNumeratorBaseChange
+import PoleReduction.DifferentialForms.ComplementNumeratorBaseChange
 import Projective.RelativeFormNaturality
 
 /-! # Naturality of actual global numerator forms under coefficient extension

@@ -1,4 +1,4 @@
-import Projective.FiniteOrderedCech
+import PoleReduction.DifferentialForms.FiniteOrderedCech
 
 /-!
 # Total cochains on an ordered cover

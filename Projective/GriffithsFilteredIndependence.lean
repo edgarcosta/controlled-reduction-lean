@@ -2,7 +2,7 @@ import Projective.FilteredIndependence
 import Projective.PrimitiveExactNumerator
 import Projective.WittJacobianQuotient
 import Projective.ComplementNumeratorNaturality
-import Projective.GriffithsNumeratorLattice
+import PoleReduction.DifferentialForms.GriffithsNumeratorLattice
 
 /-! # The filtered step in Griffiths independence
 

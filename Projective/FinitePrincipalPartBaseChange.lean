@@ -1,5 +1,5 @@
 import Projective.PrincipalPartBaseChange
-import Projective.LogarithmicPrincipalParts
+import PoleReduction.DifferentialForms.LogarithmicPrincipalParts
 
 /-!
 # Scalar extension of the original bounded principal-part stages

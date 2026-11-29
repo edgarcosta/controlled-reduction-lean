@@ -1,5 +1,5 @@
 import Projective.StandardIntersectionGlobalRestriction
-import Projective.FiniteOrderedCech
+import PoleReduction.DifferentialForms.FiniteOrderedCech
 
 /-!
 # Single charts and their uniform intersections are the same actual open

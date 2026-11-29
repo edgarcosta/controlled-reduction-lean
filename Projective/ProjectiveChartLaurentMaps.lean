@@ -1,5 +1,5 @@
 import Projective.HomogeneousChartTransport
-import Projective.ComplementOverlapAlgebra
+import PoleReduction.DifferentialForms.ComplementOverlapAlgebra
 
 /-! # Actual projective chart and overlap maps to the homogeneous Laurent ring
 

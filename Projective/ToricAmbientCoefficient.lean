@@ -1,5 +1,5 @@
 import Projective.ToricLogarithmicDifferential
-import CHK.TorusLocalization
+import PoleReduction.DifferentialForms.TorusLocalization
 
 /-!
 # Integral ambient coefficients detected at a toric fixed section

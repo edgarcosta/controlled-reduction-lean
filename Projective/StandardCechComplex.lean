@@ -1,6 +1,6 @@
-import Projective.FiniteOrderedCech
+import PoleReduction.DifferentialForms.FiniteOrderedCech
 import Projective.TensorStandardIntersectionRestriction
-import Projective.ComplexDescent
+import PoleReduction.DifferentialForms.ComplexDescent
 
 /-!
 # The actual alternating Cech and exterior differentials

@@ -1,4 +1,4 @@
-import Projective.GradedMonomialBasis
+import PoleReduction.DifferentialForms.GradedMonomialBasis
 import Mathlib.LinearAlgebra.Dimension.OrzechProperty
 import Mathlib.LinearAlgebra.TensorProduct.Basis
 

@@ -1,4 +1,4 @@
-import Projective.NormalJetCoordinates
+import PoleReduction.DifferentialForms.NormalJetCoordinates
 
 /-! # Normal coordinates that fix the boundary equations
 

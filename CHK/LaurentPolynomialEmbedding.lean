@@ -1,4 +1,4 @@
-import CHK.LaurentDenominatorClearing
+import PoleReduction.DifferentialForms.LaurentDenominatorClearing
 
 /-! # Faithfulness of the polynomial-to-Laurent embedding
 

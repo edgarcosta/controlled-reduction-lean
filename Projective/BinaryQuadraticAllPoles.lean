@@ -1,4 +1,4 @@
-import Projective.CoarseNumeratorClearing
+import PoleReduction.DifferentialForms.CoarseNumeratorClearing
 import Mathlib.RingTheory.Localization.FractionRing
 
 /-! # All pole orders for the split binary quadratic

@@ -1,6 +1,6 @@
-import Projective.LocalizedFormRestriction
+import PoleReduction.DifferentialForms.LocalizedFormRestriction
 import Projective.UnitEquationChange
-import Projective.ComplementOverlapAlgebra
+import PoleReduction.DifferentialForms.ComplementOverlapAlgebra
 import Projective.ChartPrincipalPartDeRham
 import Projective.OverlapLocalGeometry
 

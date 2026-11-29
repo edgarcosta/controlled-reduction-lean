@@ -1,7 +1,7 @@
 import PoleReduction.DifferentialForms.CommonResidue.LogarithmicStage
 import PoleReduction.DifferentialForms.CommonResidue.LogResidueOne
-import Projective.ExteriorRankOneSplitting
-import Projective.LocalizedExteriorPower
+import PoleReduction.DifferentialForms.ExteriorRankOneSplitting
+import PoleReduction.DifferentialForms.LocalizedExteriorPower
 
 /-! # The logarithmic stage is the image of the enlarged boundary
 

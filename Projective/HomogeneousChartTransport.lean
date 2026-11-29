@@ -1,6 +1,6 @@
 import Projective.HomogeneousCoordinateSections
-import Projective.DehomogenizedPoleReduction
-import Projective.ChartCoordinates
+import PoleReduction.DifferentialForms.DehomogenizedPoleReduction
+import PoleReduction.DifferentialForms.ChartCoordinates
 
 /-! # Homogeneous Laurent transport of actual affine chart polynomials
 

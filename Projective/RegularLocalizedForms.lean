@@ -1,4 +1,4 @@
-import Projective.LocalizedPrincipalParts
+import PoleReduction.DifferentialForms.LocalizedPrincipalParts
 
 /-!
 # Injective regular-form restriction from a localized polynomial ambient ring

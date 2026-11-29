@@ -1,5 +1,5 @@
 import Projective.ChartPrincipalPartDeRham
-import Projective.PrincipalPartPolarCalculus
+import PoleReduction.DifferentialForms.PrincipalPartPolarCalculus
 
 /-!
 # Finite polar calculus on the original projective charts

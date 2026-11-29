@@ -1,8 +1,8 @@
-import Projective.TensorImageBaseChange
-import Projective.PrincipalPartPoleMaps
+import PoleReduction.DifferentialForms.TensorImageBaseChange
+import PoleReduction.DifferentialForms.PrincipalPartPoleMaps
 import Projective.RelativeFormNaturality
 import Projective.FormsScalarExtensionDifferential
-import Projective.PrincipalPartDifferential
+import PoleReduction.DifferentialForms.PrincipalPartDifferential
 
 /-!
 # Actual principal parts under extension of the coefficient ring

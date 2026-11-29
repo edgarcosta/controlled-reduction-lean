@@ -1,5 +1,5 @@
 import CHK.LaurentPolynomialEmbedding
-import Projective.KoszulGrading
+import PoleReduction.DifferentialForms.KoszulGrading
 
 /-! # Reconstructing homogeneous polynomials from projective Laurent regularity
 

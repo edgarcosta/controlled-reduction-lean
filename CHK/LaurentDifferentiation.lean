@@ -1,4 +1,4 @@
-import CHK.LaurentEvaluation
+import PoleReduction.DifferentialForms.LaurentEvaluation
 import Mathlib.RingTheory.Derivation.Basic
 import Mathlib.Tactic.Ring
 

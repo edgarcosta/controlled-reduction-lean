@@ -1,4 +1,4 @@
-import Projective.FiniteOrderedCech
+import PoleReduction.DifferentialForms.FiniteOrderedCech
 
 /-!
 # Adapted covers for the common residue theorem

@@ -1,6 +1,6 @@
 import Projective.FormsScalarExtension
 import Projective.CoefficientDeRham
-import Projective.PoleNumeratorDifferential
+import PoleReduction.DifferentialForms.PoleNumeratorDifferential
 
 /-!
 # Actual differentials and parameter wedges under scalar extension

@@ -1,5 +1,5 @@
 import PoleReduction.DifferentialForms.CommonResidue.LogCotangent
-import Projective.FiniteJetCotangent
+import PoleReduction.DifferentialForms.FiniteJetCotangent
 
 /-! # Finite jets of logarithmic cotangent modules
 

@@ -1,6 +1,6 @@
 import Projective.ConeHomogeneousForms
 import Projective.ComplementConeRestriction
-import Projective.ComplementNumeratorReduction
+import PoleReduction.DifferentialForms.ComplementNumeratorReduction
 
 /-! # Homogeneous representations of arbitrary global primitives
 

@@ -1,5 +1,5 @@
 import Projective.StandardIntersectionGeometry
-import Projective.GeneralFormMaps
+import PoleReduction.DifferentialForms.GeneralFormMaps
 
 /-!
 # Actual algebra restriction on all nonempty standard intersections

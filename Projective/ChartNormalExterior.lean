@@ -1,5 +1,5 @@
 import Projective.ChartNormalCoordinates
-import Projective.NormalJetExterior
+import PoleReduction.DifferentialForms.NormalJetExterior
 
 /-!
 # Compatible exterior normal coordinates on the actual projective charts

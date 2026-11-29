@@ -1,6 +1,6 @@
 import Projective.StandardCechComplex
 import Projective.TensorStandardIntersectionRestriction
-import Projective.ComplexDescent
+import PoleReduction.DifferentialForms.ComplexDescent
 
 /-!
 # The coefficient-extended ambient Cech differentials

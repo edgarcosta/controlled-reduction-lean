@@ -1,5 +1,5 @@
-import Projective.KoszulGrading
-import Projective.KoszulAugmentation
+import PoleReduction.DifferentialForms.KoszulGrading
+import PoleReduction.DifferentialForms.KoszulAugmentation
 
 /-! # Explicit coefficients of degree-one Koszul syzygies
 

@@ -1,5 +1,5 @@
 import Projective.IntegralMonomialBasis
-import Projective.GriffithsMonomialLifts
+import PoleReduction.DifferentialForms.GriffithsMonomialLifts
 import Mathlib.RingTheory.Localization.FractionRing
 
 /-! # Integral Jacobian bases over the Witt vectors

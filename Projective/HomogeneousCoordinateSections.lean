@@ -1,5 +1,5 @@
 import Projective.LaurentCoordinateRegularity
-import Projective.KoszulGradedPieces
+import PoleReduction.DifferentialForms.KoszulGradedPieces
 
 /-! # Compatible homogeneous sections on the coordinate cover
 

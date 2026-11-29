@@ -1,5 +1,5 @@
 import Projective.ChartPolarPrincipalParts
-import Projective.GeometricLogarithmicReduction
+import PoleReduction.DifferentialForms.GeometricLogarithmicReduction
 
 /-!
 # Geometric logarithmic reduction on the original projective charts

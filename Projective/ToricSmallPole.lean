@@ -1,8 +1,8 @@
 import Projective.ToricSupport
 import PoleReduction.Arithmetic.PoleDenominators
-import Projective.KaehlerFormMaps
+import PoleReduction.DifferentialForms.KaehlerFormMaps
 import Projective.LogarithmicPoleReduction
-import CHK.LaurentDenominatorClearing
+import PoleReduction.DifferentialForms.LaurentDenominatorClearing
 
 /-!
 # Actual Laurent representatives when the pole is already bounded

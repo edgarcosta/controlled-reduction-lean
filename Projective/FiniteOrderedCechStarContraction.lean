@@ -1,4 +1,4 @@
-import Projective.FiniteOrderedCech
+import PoleReduction.DifferentialForms.FiniteOrderedCech
 
 /-!
 # Signed chart insertion in an ordered Cech complex

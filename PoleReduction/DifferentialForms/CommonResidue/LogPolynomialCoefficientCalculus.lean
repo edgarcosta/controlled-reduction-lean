@@ -1,6 +1,6 @@
 import PoleReduction.DifferentialForms.CommonResidue.LogPolynomialZeroCoordinates
-import Projective.PolynomialModuleDifferential
-import Projective.PolarCoefficientComplex
+import PoleReduction.DifferentialForms.PolynomialModuleDifferential
+import PoleReduction.DifferentialForms.PolarCoefficientComplex
 
 /-! # Finite coefficients of logarithmic polynomial differential operators
 

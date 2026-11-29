@@ -1,6 +1,6 @@
-import Projective.CoarseNumeratorClearing
+import PoleReduction.DifferentialForms.CoarseNumeratorClearing
 import Projective.WittCharacteristicZero
-import Projective.DenominatorRecordValuation
+import PoleReduction.DifferentialForms.DenominatorRecordValuation
 
 /-!
 # Integral clearing of retained strict denominator histories

@@ -1,5 +1,5 @@
 import Projective.FinitePrincipalPartBaseChange
-import Projective.FinitePolarScalarExtension
+import PoleReduction.DifferentialForms.FinitePolarScalarExtension
 
 /-!
 # The selected integral normal coordinates after finite scalar extension

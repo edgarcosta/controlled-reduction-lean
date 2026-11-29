@@ -1,7 +1,7 @@
 import PoleReduction.DifferentialForms.CommonResidue.LogPolynomialSplitting
 import PoleReduction.DifferentialForms.CommonResidue.LogFiniteExterior
-import Projective.ExteriorBaseChange
-import Projective.PolynomialModuleJets
+import PoleReduction.DifferentialForms.ExteriorBaseChange
+import PoleReduction.DifferentialForms.PolynomialModuleJets
 
 /-! # Finite coefficients of polynomial logarithmic forms
 

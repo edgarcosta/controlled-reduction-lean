@@ -1,5 +1,5 @@
 import PoleReduction.DifferentialForms.CommonResidue.LogJetDifferential
-import Projective.CoefficientExteriorDerivative
+import PoleReduction.DifferentialForms.CoefficientExteriorDerivative
 
 /-! # The logarithmic coefficient differential
 

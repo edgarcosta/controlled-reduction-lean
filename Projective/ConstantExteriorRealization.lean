@@ -1,4 +1,4 @@
-import Projective.ExteriorBaseChange
+import PoleReduction.DifferentialForms.ExteriorBaseChange
 import Mathlib.LinearAlgebra.ExteriorPower.Basis
 
 /-!

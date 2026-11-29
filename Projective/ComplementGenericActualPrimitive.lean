@@ -1,5 +1,5 @@
 import Projective.ComplementGenericGlobalPrimitive
-import Projective.RelativeDerivativeBaseChange
+import PoleReduction.DifferentialForms.RelativeDerivativeBaseChange
 
 /-!
 # One actual generic global primitive from the proved Cech descent

@@ -1,6 +1,6 @@
 import PoleReduction.DifferentialForms.CommonResidue.LogFiniteJet
-import Projective.QuotientExterior
-import Projective.LocalizedExteriorPower
+import PoleReduction.DifferentialForms.QuotientExterior
+import PoleReduction.DifferentialForms.LocalizedExteriorPower
 
 /-! # Finite exterior comparison for logarithmic forms
 

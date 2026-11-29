@@ -1,4 +1,4 @@
-import CHK.LaurentEvaluation
+import PoleReduction.DifferentialForms.LaurentEvaluation
 import CHK.WittPrecision
 
 /-! # The divided Laurent numerator and its exact coefficient errors

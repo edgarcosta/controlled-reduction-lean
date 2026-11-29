@@ -1,4 +1,4 @@
-import Projective.TopVolumeCoefficient
+import PoleReduction.DifferentialForms.TopVolumeCoefficient
 import Projective.ComplementGeometricPoleFiltration
 
 /-! # Actual polynomial coefficients of geometrically bounded top forms

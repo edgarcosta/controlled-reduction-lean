@@ -1,5 +1,5 @@
-import Projective.NormalJets
-import Projective.ChartGeometry
+import PoleReduction.DifferentialForms.NormalJets
+import PoleReduction.DifferentialForms.ChartGeometry
 
 /-!
 # Compatible normal jets on the actual projective charts

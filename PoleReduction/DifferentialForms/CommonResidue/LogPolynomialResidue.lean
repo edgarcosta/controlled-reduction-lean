@@ -1,5 +1,5 @@
 import PoleReduction.DifferentialForms.CommonResidue.LogPrincipalPartCoordinates
-import Projective.NormalJetDivisorEvaluation
+import PoleReduction.DifferentialForms.NormalJetDivisorEvaluation
 
 /-! # Evaluation and normal multiplication for polynomial logarithmic forms
 

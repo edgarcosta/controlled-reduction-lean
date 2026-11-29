@@ -1,6 +1,6 @@
 import Projective.WittAllPolePrecision
 import Projective.GeometricPoleNumeratorEquality
-import Projective.CoarseNumeratorClearing
+import PoleReduction.DifferentialForms.CoarseNumeratorClearing
 import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 /-! # The specified numerator pole bound in the initial range

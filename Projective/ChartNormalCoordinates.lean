@@ -1,6 +1,6 @@
 import Projective.ChartNormalJets
-import Projective.NormalJetCoordinates
-import Projective.ProjectiveJacobian
+import PoleReduction.DifferentialForms.NormalJetCoordinates
+import PoleReduction.DifferentialForms.ProjectiveJacobian
 
 /-!
 # Finite normal coordinates on the actual ambient projective charts

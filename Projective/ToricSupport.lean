@@ -1,4 +1,4 @@
-import CHK.LaurentCoordinates
+import PoleReduction.DifferentialForms.LaurentCoordinates
 import Mathlib.Algebra.MonoidAlgebra.Support
 import Mathlib.Analysis.Convex.Hull
 import Mathlib.Basic.Real.Basic

@@ -1,6 +1,6 @@
 import PoleReduction.DifferentialForms.CommonResidue.LogarithmicNormalResidue
 import PoleReduction.DifferentialForms.CommonResidue.LogarithmicBoundary
-import Projective.FinitePolarLogReduction
+import PoleReduction.DifferentialForms.FinitePolarLogReduction
 
 /-! # Geometric logarithmic membership and residue in every degree
 

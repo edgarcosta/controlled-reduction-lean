@@ -1,5 +1,5 @@
 import Projective.StandardIntersectionLogarithmicRatioWedge
-import Projective.RelativeFormBaseChange
+import PoleReduction.DifferentialForms.RelativeFormBaseChange
 
 /-!
 # Normalized actual unit-logarithmic wedges

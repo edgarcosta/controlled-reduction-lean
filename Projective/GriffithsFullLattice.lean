@@ -1,5 +1,5 @@
 import Projective.GeometricPoleNumeratorEquality
-import Projective.CoarseNumeratorClearing
+import PoleReduction.DifferentialForms.CoarseNumeratorClearing
 import Projective.ComplementNumeratorNaturality
 import Mathlib.RingTheory.Localization.Integer
 import Mathlib.LinearAlgebra.FreeModule.PID

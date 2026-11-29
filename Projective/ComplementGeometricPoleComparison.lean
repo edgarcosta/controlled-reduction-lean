@@ -1,5 +1,5 @@
 import Projective.ComplementGeometricPoleFiltration
-import Projective.ComplementNumeratorBaseChange
+import PoleReduction.DifferentialForms.ComplementNumeratorBaseChange
 
 /-! # Numerator classes and the independent geometric pole filtration
 

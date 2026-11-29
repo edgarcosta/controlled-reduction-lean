@@ -1,6 +1,6 @@
 import PoleReduction.DifferentialForms.CommonResidue.LogForms
 import PoleReduction.DifferentialForms.CommonResidue.LogBasis
-import Projective.ClosedExactForms
+import PoleReduction.DifferentialForms.ClosedExactForms
 
 /-! # Exterior differentiation in logarithmic coordinates
 

@@ -1,5 +1,5 @@
 import Projective.CHKGeometricReduction
-import CHK.TorusLaurentComparison
+import PoleReduction.DifferentialForms.TorusLaurentComparison
 
 /-! # The stored CHK operator on the actual affine torus complement
 

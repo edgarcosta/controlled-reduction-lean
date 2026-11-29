@@ -1,4 +1,4 @@
-import Projective.ComplementBaseChangeCohomology
+import PoleReduction.DifferentialForms.ComplementBaseChangeCohomology
 
 /-! # Coefficient extension on the original projective complement charts
 

@@ -1,5 +1,5 @@
 import PoleReduction.DifferentialForms.CommonResidue.AdaptedCover
-import Projective.DecreasingDenominatorRecords
+import PoleReduction.DifferentialForms.DecreasingDenominatorRecords
 import PoleReduction.DifferentialForms.CommonResidue.CechTotal
 
 /-!

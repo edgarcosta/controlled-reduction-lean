@@ -1,4 +1,4 @@
-import Projective.FiniteOrderedCech
+import PoleReduction.DifferentialForms.FiniteOrderedCech
 
 /-! # Additive coefficient changes on the actual finite Cech construction -/
 

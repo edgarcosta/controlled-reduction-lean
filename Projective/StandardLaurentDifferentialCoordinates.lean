@@ -1,5 +1,5 @@
 import Projective.StandardIntersectionLaurentRegularity
-import Projective.LocalizedDifferentialBasis
+import PoleReduction.DifferentialForms.LocalizedDifferentialBasis
 import Mathlib.LinearAlgebra.Basis.SMul
 
 /-!

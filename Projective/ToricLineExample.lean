@@ -1,6 +1,6 @@
 import Projective.LogarithmicPoleReduction
-import Projective.KaehlerFormMaps
-import CHK.TorusLocalization
+import PoleReduction.DifferentialForms.KaehlerFormMaps
+import PoleReduction.DifferentialForms.TorusLocalization
 
 /-!
 # One all-pole toric-line example with an actual global primitive

@@ -1,6 +1,6 @@
-import Projective.LocalizedDeRhamComplex
-import Projective.ExteriorContraction
-import Projective.PolynomialPoleReduction
+import PoleReduction.DifferentialForms.LocalizedDeRhamComplex
+import PoleReduction.DifferentialForms.ExteriorContraction
+import PoleReduction.DifferentialForms.PolynomialPoleReduction
 
 /-! # Logarithmic pole reduction in an actual localized de Rham complex
 

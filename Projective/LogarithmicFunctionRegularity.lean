@@ -1,5 +1,5 @@
-import Projective.LogarithmicLocalizedForms
-import Projective.PrincipalPartPolarCalculus
+import PoleReduction.DifferentialForms.LogarithmicLocalizedForms
+import PoleReduction.DifferentialForms.PrincipalPartPolarCalculus
 
 /-!
 # Functions whose differential is logarithmic

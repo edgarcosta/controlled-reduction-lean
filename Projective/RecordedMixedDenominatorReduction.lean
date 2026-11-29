@@ -1,5 +1,5 @@
 import Projective.ActualMixedDenominatorResidue
-import Projective.DecreasingDenominatorRecords
+import PoleReduction.DifferentialForms.DecreasingDenominatorRecords
 
 /-!
 # An actual local reduction appends one strict denominator weight

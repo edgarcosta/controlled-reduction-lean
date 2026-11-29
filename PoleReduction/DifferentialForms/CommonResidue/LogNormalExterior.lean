@@ -2,7 +2,7 @@ import PoleReduction.DifferentialForms.CommonResidue.LogFormMaps
 import PoleReduction.DifferentialForms.CommonResidue.LogFiniteExterior
 import PoleReduction.DifferentialForms.CommonResidue.LogNormalCoordinates
 import PoleReduction.DifferentialForms.CommonResidue.LogPolynomialSplitting
-import Projective.NormalJetCompatibility
+import PoleReduction.DifferentialForms.NormalJetCompatibility
 
 /-! # Finite normal coordinates for logarithmic forms
 

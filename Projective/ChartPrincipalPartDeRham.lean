@@ -1,7 +1,7 @@
 import Projective.ChartCoefficientDeRham
-import Projective.ComplementChartAlgebra
-import Projective.PrincipalPartDifferential
-import Projective.NormalPrincipalPartCoordinates
+import PoleReduction.DifferentialForms.ComplementChartAlgebra
+import PoleReduction.DifferentialForms.PrincipalPartDifferential
+import PoleReduction.DifferentialForms.NormalPrincipalPartCoordinates
 
 /-!
 # Actual principal-part de Rham calculus on the original projective charts

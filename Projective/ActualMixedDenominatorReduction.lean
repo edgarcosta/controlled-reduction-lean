@@ -1,6 +1,6 @@
 import Projective.ActualMixedDenominatorPrimitive
 import Projective.ScalarExtendedGeometricReduction
-import Projective.LogarithmicLocalizedForms
+import PoleReduction.DifferentialForms.LogarithmicLocalizedForms
 
 /-!
 # Actual local logarithmic reduction with the original mixed denominators

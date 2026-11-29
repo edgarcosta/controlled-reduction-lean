@@ -1,7 +1,7 @@
-import Projective.ComplementGlobalAlgebra
-import Projective.EulerReductionPrimitive
-import Projective.GeneralFormMaps
-import Projective.ExteriorWedge
+import PoleReduction.DifferentialForms.ComplementGlobalAlgebra
+import PoleReduction.DifferentialForms.EulerReductionPrimitive
+import PoleReduction.DifferentialForms.GeneralFormMaps
+import PoleReduction.DifferentialForms.ExteriorWedge
 
 /-! # Pullback of global complement forms to the affine cone
 

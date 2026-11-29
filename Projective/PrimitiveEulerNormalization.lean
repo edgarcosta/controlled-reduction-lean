@@ -1,5 +1,5 @@
 import Projective.JacobianSyzygyDivergence
-import Projective.EulerWeights
+import PoleReduction.DifferentialForms.EulerWeights
 
 /-! # Euler normalization after the highest primitive pole cancels
 

@@ -1,6 +1,6 @@
 import PoleReduction.DifferentialForms.CommonResidue.ResidueComplex
-import Projective.DenominatorRecordValuation
-import Projective.CoarseNumeratorClearing
+import PoleReduction.DifferentialForms.DenominatorRecordValuation
+import PoleReduction.DifferentialForms.CoarseNumeratorClearing
 
 /-!
 # Integral clearing of residue denominators

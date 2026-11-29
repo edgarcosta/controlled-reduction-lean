@@ -1,5 +1,5 @@
-import Projective.ExteriorBaseChange
-import Projective.ExteriorRankOneSplitting
+import PoleReduction.DifferentialForms.ExteriorBaseChange
+import PoleReduction.DifferentialForms.ExteriorRankOneSplitting
 import Projective.RelativeFormNaturality
 import Mathlib.RingTheory.Kaehler.TensorProduct
 

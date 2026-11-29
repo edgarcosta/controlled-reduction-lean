@@ -1,4 +1,4 @@
-import Projective.KaehlerFormMaps
+import PoleReduction.DifferentialForms.KaehlerFormMaps
 
 /-!
 # Restriction of coefficient scalars on actual relative form modules

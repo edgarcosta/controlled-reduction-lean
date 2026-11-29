@@ -1,6 +1,6 @@
 import Projective.IntrinsicLogarithmicResidue
-import Projective.LogarithmicLocalizedForms
-import Projective.PrincipalPartPolarCalculus
+import PoleReduction.DifferentialForms.LogarithmicLocalizedForms
+import PoleReduction.DifferentialForms.PrincipalPartPolarCalculus
 
 /-!
 # The normal-first sign for intrinsic logarithmic residue

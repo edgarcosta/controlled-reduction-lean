@@ -1,7 +1,7 @@
 import PoleReduction.DifferentialForms.CommonResidue.LogNormalExteriorCompatibility
 import PoleReduction.DifferentialForms.CommonResidue.LogPrincipalParts
 import PoleReduction.DifferentialForms.CommonResidue.LogPolynomialCoordinates
-import Projective.NormalPolarPrincipalPartCoordinates
+import PoleReduction.DifferentialForms.NormalPolarPrincipalPartCoordinates
 
 /-! # Laurent coordinates on actual logarithmic principal parts
 

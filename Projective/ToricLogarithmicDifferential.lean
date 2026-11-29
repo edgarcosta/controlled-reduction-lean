@@ -1,6 +1,6 @@
 import Projective.ToricFixedPointEvaluation
 import Projective.LogarithmicPoleReduction
-import Projective.TopVolumeCoefficient
+import PoleReduction.DifferentialForms.TopVolumeCoefficient
 
 /-!
 # The logarithmic differential at a toric fixed section

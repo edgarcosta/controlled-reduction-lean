@@ -1,4 +1,4 @@
-import Projective.KaehlerPoleReduction
+import PoleReduction.DifferentialForms.KaehlerPoleReduction
 import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 import Mathlib.LinearAlgebra.Quotient.Basic
 

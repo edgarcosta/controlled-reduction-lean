@@ -1,4 +1,4 @@
-import Projective.CoefficientExteriorDerivative
+import PoleReduction.DifferentialForms.CoefficientExteriorDerivative
 
 /-!
 # The de Rham cochain complex of the divisor coefficient algebra

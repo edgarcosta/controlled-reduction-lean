@@ -1,4 +1,4 @@
-import Projective.LogarithmicLocalizedForms
+import PoleReduction.DifferentialForms.LogarithmicLocalizedForms
 
 /-!
 # Unit changes of the local divisor equation

@@ -1,4 +1,4 @@
-import CHK.ControlledRow
+import PoleReduction.DifferentialForms.ControlledRow
 import Mathlib.RingTheory.DiscreteValuationRing.Basic
 
 /-! # The guaranteed precision of a stored controlled row

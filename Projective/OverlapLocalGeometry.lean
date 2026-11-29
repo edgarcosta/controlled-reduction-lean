@@ -1,5 +1,5 @@
 import Projective.ChartPrincipalPartDeRham
-import Projective.ComplementOverlapAlgebra
+import PoleReduction.DifferentialForms.ComplementOverlapAlgebra
 import Projective.LocalParameterLocalization
 import Projective.RegularLocalizedForms
 

@@ -1,4 +1,4 @@
-import Projective.NormalJetDivisorEvaluation
+import PoleReduction.DifferentialForms.NormalJetDivisorEvaluation
 
 /-!
 # Intrinsic residue of actual geometric logarithmic principal parts

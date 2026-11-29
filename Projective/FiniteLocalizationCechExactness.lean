@@ -1,5 +1,5 @@
 import Projective.FiniteOrderedCechStarContraction
-import Projective.FiniteLocalizationDescent
+import PoleReduction.DifferentialForms.FiniteLocalizationDescent
 
 /-!
 # Positive Cech exactness from actual finite-cover denominator clearing

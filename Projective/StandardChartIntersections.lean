@@ -1,4 +1,4 @@
-import Projective.ComplementOverlapAlgebra
+import PoleReduction.DifferentialForms.ComplementOverlapAlgebra
 
 /-!
 # Actual finite intersections of standard projective charts
