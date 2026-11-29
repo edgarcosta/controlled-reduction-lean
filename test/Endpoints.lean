@@ -7,6 +7,8 @@ open Lean Elab Command
 
 run_cmd do
   let endpoints := #[
+    ``Projective.ToricFixedPoint.atOrigin_sum_coordinate_mul,
+    ``Projective.DifferentialForms.torus_dividedNumerator_reduction,
     ``Projective.Hypersurface.wittAllPoleBoundedRepresentative,
     ``Projective.DifferentialForms.wittAllPoleGeometricClearing,
     ``Projective.DifferentialForms.complementGeometricPoleSubmodule_all_poleExponent_clears,
@@ -21,4 +23,4 @@ run_cmd do
     for ax in axioms do
       unless allowed.contains ax do
         throwError "{name} depends on unexpected axiom {ax}"
-    logInfo "{name}: {axioms}"
+    logInfo m!"{name}: {axioms}"

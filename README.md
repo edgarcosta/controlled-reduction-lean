@@ -2,6 +2,8 @@
 
 How many powers of $p$ clear the denominators when we reduce a differential form of high pole order? This Lean library proves a uniform upper bound for smooth projective hypersurfaces, for every pole order. [Read the paper proof](paper/appendix.tex) or [open the main Lean theorem](Projective/WittAllPolePrecision.lean).
 
+This is the starting library for the unified proof. The projective statement below is proved. The [toric paper draft](paper/toric-pole-denominators.md) states the general toric target in Theorem 1.1; its Lean formalization remains open. The two toric checks currently cover one CHK reduction step and evaluation on a principal neighborhood.
+
 ## The theorem
 
 Let $W=W(k)$ for a perfect field $k$ of characteristic $p$, and let $F$ be its fraction field. Let $D$ be a smooth hypersurface in $\mathbf P^N_W$, with $N\ge1$, defined by a nonzero homogeneous polynomial of positive degree $d$. Put $U=\mathbf P^N_W\setminus D$. For $m\ge1$, set
@@ -59,10 +61,10 @@ lake build
 lake env lean test/Endpoints.lean
 ```
 
-The last command checks the transitive axioms of eight named results, including the representative, the two inclusions and their least-exponent corollaries. It fails on any axiom outside `propext`, `Classical.choice` and `Quot.sound`. To compile the paper, run `latexmk -pdf appendix.tex` in `paper/`.
+The last command checks the transitive axioms of ten named results, including the representative, the two inclusions and their least-exponent corollaries. It fails on any axiom outside `propext`, `Classical.choice` and `Quot.sound`. To compile the paper, run `latexmk -pdf appendix.tex` in `paper/`.
 
 ## Source and conventions
 
-The 385 imported proof modules come from release `23565ce6e4216787810b0ef89d753a5cb1691d3d` (frozen proof revision `95e8b41d1cb95b7c79340c4ffb82f28294ba66dd`). The package contains just the local imports of the precision endpoints and the Griffiths basis. This includes a small group of Laurent-polynomial modules shared with the toric calculations. Historical bundles, build products and audit transcripts are omitted.
+The 385 modules of the standalone projective baseline come from release `23565ce6e4216787810b0ef89d753a5cb1691d3d` (frozen proof revision `95e8b41d1cb95b7c79340c4ffb82f28294ba66dd`). This handoff adds the ten modules required for Projective.TorusCHKPrecision and one new fixed-section lemma. This includes a small group of Laurent-polynomial modules shared with the toric calculations. Historical bundles, build products and audit transcripts are omitted.
 
 The Lake configuration enables mathlib's standard linters. The imported sources retain their original declaration names and predate the current module-header convention. This is a downstream library. Use the [mathlib style guide](https://mathlib.org/contribute/style.html) and [naming conventions](https://mathlib.org/contribute/naming.html) for future changes.

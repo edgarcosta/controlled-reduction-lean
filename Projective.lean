@@ -1,5 +1,7 @@
 import Projective.GeometricPoleBounds
 import Projective.GriffithsCohomologyBasis
+import Projective.ToricFixedPointEvaluation
+import Projective.TorusCHKPrecision
 
 /-!
 # Pole denominators for smooth projective hypersurfaces
