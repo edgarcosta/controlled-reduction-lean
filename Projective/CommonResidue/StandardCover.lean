@@ -137,4 +137,40 @@ theorem standardAdaptedCover_terminalRegularity [CharZero K] :
   exact standardIntersectionTensorFunction_logarithmic_of_logarithmic_differential
     R K n f hf I hf0 x hx
 
+/-- Mixed local reduction retains integral residues with the incoming denominators. -/
+theorem standardAdaptedCover_mixedDenominatorReduction [CharZero K] :
+    (standardAdaptedCover R K n f hf hf0).MixedDenominatorReduction := by
+  classical
+  intro I q J _ c hc s eta heta hd
+  let P := StandardIntersectionRing R n I.val
+  let A := StandardComplementIntersectionRing R n f hf I
+  let PK := TensorStandardIntersectionRing R K n I
+  let AK := TensorStandardComplementIntersectionRing R K n f hf I
+  let t := standardIntersectionEquation R n f hf I
+  have := standardDivisorIntersection_formallySmooth R n f hf I
+  have := standardIntersectionTensorDivisor_formallySmooth R K n f hf I
+  have heta' : ∀ j, eta j ∈ localizedPoleForms R P A t (q + 1) (s j - 1 + 1) := by
+    intro j
+    exact localizedPoleForms_mono R P A t (q + 1) (by omega) (heta j)
+  obtain ⟨beta, w, hp, _, hlog, hres⟩ :=
+    ActualMixedDenominatorResidue.exists_mixedForm_reduction_with_residue
+      R K P A PK AK (LocalParameterBaseChange.complement_commutes R K P A) t
+      (standardIntersectionEquation_mul_injective R n f hf hf0 I)
+      (standardIntersectionRegularFormMap_injective R n f hf hf0 I)
+      (standardIntersectionPolynomial R n I) (standardComplementIntersectionPolynomial R n f hf I)
+      (MvPolynomial.map (algebraMap R K) (standardIntersectionPolynomial R n I))
+      (MvPolynomial.map (algebraMap R K) (standardComplementIntersectionPolynomial R n f hf I))
+      (standardIntersectionTensorEquation_mul_injective R K n f hf I hf0)
+      (standardIntersectionTensorRegularFormMap_injective R K n f hf I hf0)
+      q (fun j => s j - 1) (Finset.univ.sup (fun j => s j - 1))
+      (fun j => Finset.le_sup (f := fun j => s j - 1) (Finset.mem_univ j)) c hc eta heta' hd
+  refine ⟨beta, fun j => formMap R P (StandardDivisorIntersectionRing R n f hf I) q (w j),
+    hp, hlog, ?_⟩
+  change standardIntersectionTensorIntrinsicResidue R K n f hf I hf0 q _ = _
+  unfold standardIntersectionTensorIntrinsicResidue
+  rw [IntrinsicLogarithmicResidue.residueEquiv_apply]
+  exact hres.trans (Finset.sum_congr rfl (fun j _ => congrArg
+    (fun z => (algebraMap R K (c j))⁻¹ • z)
+    (standardIntersection_residueNumerator_integral R K n f hf I q (w j))))
+
 end Projective.CommonResidue
