@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pole denominators on projective and toric complements</title>
+<style>
+  :root { --bg: #fbfbf8; --fg: #1d2327; --muted: #586069; --accent: #1f5f8b; --line: #d8dcd6; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #15191c; --fg: #e3e7e9; --muted: #a2adb4; --accent: #8cc4e8; --line: #34404a; }
+  }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.6 Georgia, "Times New Roman", serif; }
+  main { max-width: 40rem; margin: 0 auto; padding: 3rem max(1rem, env(safe-area-inset-left)) 4rem; }
+  h1 { font-size: 1.9rem; line-height: 1.25; margin: 0 0 1rem; text-wrap: balance; }
+  p { margin: 0 0 1rem; }
+  .muted { color: var(--muted); }
+  ul { list-style: none; padding: 0; margin: 2rem 0; border-top: 1px solid var(--line); }
+  li { padding: 0.9rem 0; border-bottom: 1px solid var(--line); }
+  a { color: var(--accent); }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .label { font-weight: bold; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pole denominators on projective and toric complements</h1>
+  <p>How many powers of <i>p</i> clear the denominators when we reduce a differential form of high pole order?
+  For smooth projective hypersurfaces, a Lean proof gives the uniform bound <i>p</i><sup><i>e<sub>N</sub></i>(<i>m</i>)</sup> for every pole order <i>m</i>.
+  The paper proves the same bound on the torus complement of a nondegenerate Laurent polynomial; that part is only partly formalized.</p>
+  <ul>
+    <li><a class="label" href="main.pdf">Paper (PDF)</a><br><span class="muted">Built from <code>text/main.tex</code> on the default branch.</span></li>
+    <li><a class="label" href="https://github.com/edgarcosta/controlled-reduction-lean#theorem-map">Theorem map</a><br><span class="muted">Each statement of the paper, its Lean declaration, or its open status.</span></li>
+    <li><a class="label" href="https://github.com/edgarcosta/controlled-reduction-lean">Source on GitHub</a><br><span class="muted">The Lean library, build instructions, and CI.</span></li>
+  </ul>
+</main>
+</body>
+</html>

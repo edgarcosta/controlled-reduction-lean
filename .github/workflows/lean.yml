@@ -8,10 +8,74 @@ jobs:
   precision:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1
         with:
           auto-config: false
           use-mathlib-cache: true
           build: true
       - run: lake env lean test/Endpoints.lean
+      - run: lake env lean test/BoundaryCases.lean
+
+  manuscript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install TeX
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends latexmk lmodern \
+            texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended
+      - name: Compile text/main.tex
+        working-directory: text
+        run: latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=../_build main.tex
+      - name: Fail on unresolved references
+        run: |
+          if grep -E "LaTeX Warning: .*undefined|Label\(s\) may have changed" _build/main.log; then
+            exit 1
+          fi
+      - name: Assemble the Pages site
+        run: |
+          mkdir _site
+          cp site/index.html _build/main.pdf _site/
+          python3 - <<'PY'
+          import html.parser, pathlib, sys
+          class Links(html.parser.HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.hrefs = []
+              def handle_starttag(self, tag, attrs):
+                  self.hrefs += [v for k, v in attrs if k in ("href", "src")]
+          site = pathlib.Path("_site")
+          parser = Links()
+          parser.feed((site / "index.html").read_text())
+          broken = [h for h in parser.hrefs
+                    if "://" not in h and not h.startswith("#") and not (site / h).is_file()]
+          if broken:
+              sys.exit(f"broken relative links in index.html: {broken}")
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: manuscript
+          path: _build/main.pdf
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site/
+          retention-days: 7
+
+  pages:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [precision, manuscript]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
