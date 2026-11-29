@@ -50,10 +50,28 @@ def logFormMap (q : ℕ) : LogForms R U u q →ₗ[U]
   exteriorPower.alternatingMapLinearEquiv
     ((logTargetWedge R U u V q).compLinearMap (LogCotangent.restrictionLinear R U u V))
 
+/-- Change the scalar ring of the target exterior power from `U` to `V`. -/
+def logExteriorScalarMap (q : ℕ) :
+    (⋀[U]^q (LogCotangent R V (fun i => algebraMap U V (u i)))) →ₗ[U]
+      LogForms R V (fun i => algebraMap U V (u i)) q :=
+  exteriorPower.alternatingMapLinearEquiv (logTargetWedge R U u V q)
+
 @[simp] theorem logFormMap_ιMulti (q : ℕ) (v : Fin q → LogCotangent R U u) :
     logFormMap R U u V q (exteriorPower.ιMulti U q v) =
       exteriorPower.ιMulti V q (fun i => LogCotangent.restrictionLinear R U u V (v i)) := by
   rw [logFormMap, exteriorPower.alternatingMapLinearEquiv_apply_ιMulti]
+  rfl
+
+/-- Restriction is the ordinary exterior map followed by the change of scalar ring. -/
+theorem logFormMap_eq_scalarMap_comp (q : ℕ) :
+    logFormMap R U u V q = (logExteriorScalarMap R U u V q).comp
+      (exteriorPower.map q (LogCotangent.restrictionLinear R U u V)) := by
+  apply exteriorPower.linearMap_ext
+  apply AlternatingMap.ext
+  intro v
+  simp only [LinearMap.compAlternatingMap_apply, LinearMap.comp_apply,
+    exteriorPower.map_apply_ιMulti, logFormMap_ιMulti, logExteriorScalarMap,
+    exteriorPower.alternatingMapLinearEquiv_apply_ιMulti]
   rfl
 
 @[simp] theorem restrictionLinear_logDifferentialGenerator (v : Sum U I) :
