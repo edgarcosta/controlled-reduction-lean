@@ -3,6 +3,7 @@ import Projective.StandardCechRecordedDescent
 import Projective.TensorStandardIntersectionResidue
 import Projective.SmoothDivisorFormScalarExtension
 import Projective.FormsScalarExtensionDifferential
+import Mathlib.RingTheory.Flat.TorsionFree
 
 /-!
 # The standard projective cover with empty boundary
@@ -172,5 +173,98 @@ theorem standardAdaptedCover_mixedDenominatorReduction [CharZero K] :
   exact hres.trans (Finset.sum_congr rfl (fun j _ => congrArg
     (fun z => (algebraMap R K (c j))⁻¹ • z)
     (standardIntersection_residueNumerator_integral R K n f hf I q (w j))))
+
+
+set_option maxHeartbeats 2000000 in
+-- Each field unfolds the same tensor and quotient modules in the cover structure.
+/-- Standard restrictions, differentials, and residues satisfy the adapted-cover identities. -/
+theorem standardAdaptedCover_isAdapted :
+    (standardAdaptedCover R K n f hf hf0).IsAdapted where
+  restrictGen_comp h h' q := tensorStandardComplementIntersectionForm_comp R K n f hf h h' q
+  restrictDiv_comp h h' q := by
+    change (formMapOfHom R _ _ _ q).comp (formMapOfHom R _ _ _ q) = _
+    rw [formMapOfHom_comp_general, standardDivisorIntersectionMap_comp]
+    rfl
+  restrictDivK_comp h h' q := by
+    change (formMapOfHom K _ _ _ q).comp (formMapOfHom K _ _ _ q) = _
+    rw [formMapOfHom_comp_general, tensorStandardDivisorIntersectionMap_comp]
+    rfl
+  toGen_restrict h q x := (tensorStandardComplementIntersectionMap_relativeFormMap
+    R K n f hf h q x).symm
+  restrict_pole h q s x hx := standardComplementIntersectionMap_mem_pole R n f hf h q s x hx
+  d_restrict h q x := (tensorStandardComplementIntersectionMap_exteriorDerivative
+    R K n f hf h q x).symm
+  d_d I q x := exteriorDerivative_sq K _
+    (MvPolynomial.map (algebraMap R K) (standardComplementIntersectionPolynomial R n f hf I)) q x
+  restrict_log h q x hx := tensorStandardComplementIntersectionMap_mem_logarithmic
+    R K n f hf h q x hx
+  d_log I q x hx := exteriorDerivative_mem_logarithmicForms K
+    (TensorStandardIntersectionRing R K n I)
+    (TensorStandardComplementIntersectionRing R K n f hf I)
+    (algebraMap _ _ (standardIntersectionEquation R n f hf I))
+    (MvPolynomial.map (algebraMap R K) (standardIntersectionPolynomial R n I))
+    (MvPolynomial.map (algebraMap R K) (standardComplementIntersectionPolynomial R n f hf I)) q x hx
+  res_restrict h q x := by
+    exact standardIntersectionTensorIntrinsicResidue_restriction R K n f hf hf0 h q
+      ⟨_, x.property⟩
+  res_d I q x := by
+    exact standardIntersectionTensorIntrinsicResidue_differential R K n f hf hf0 I q
+      ⟨_, x.property⟩
+  res_d_zero I x := by
+    have hx : x.val ∈ regularLocalizedForms K (TensorStandardIntersectionRing R K n I)
+        (TensorStandardComplementIntersectionRing R K n f hf I) 0 := by
+      have := x.property
+      change x.val ∈ logarithmicForms K (TensorStandardIntersectionRing R K n I)
+        (TensorStandardComplementIntersectionRing R K n f hf I)
+        (algebraMap (StandardIntersectionRing R n I.val) (TensorStandardIntersectionRing R K n I)
+          (standardIntersectionEquation R n f hf I)) 0 at this
+      rwa [logarithmicForms_zero] at this
+    have hd := exteriorDerivative_mem_regularLocalizedForms K
+      (TensorStandardIntersectionRing R K n I)
+      (TensorStandardComplementIntersectionRing R K n f hf I)
+      (MvPolynomial.map (algebraMap R K) (standardIntersectionPolynomial R n I))
+      (MvPolynomial.map (algebraMap R K) (standardComplementIntersectionPolynomial R n f hf I))
+      0 x.val hx
+    change standardIntersectionTensorIntrinsicResidue R K n f hf I hf0 0 _ = 0
+    apply (standardIntersectionTensorIntrinsicResidue R K n f hf I hf0 0).map_eq_zero_iff.mpr
+    apply Subtype.ext
+    exact (Submodule.Quotient.mk_eq_zero _).mpr hd
+  divToK_injective I q := by
+    have : Algebra.IsPushout R K (StandardDivisorIntersectionRing R n f hf I)
+        (TensorStandardDivisorIntersectionRing R K n f hf I) :=
+      LocalParameterBaseChange.divisor_isPushout R K (StandardIntersectionRing R n I.val)
+        (standardIntersectionEquation R n f hf I)
+    have : Module.Flat R (Forms R (StandardDivisorIntersectionRing R n f hf I) q) :=
+      standardDivisorIntersection_forms_flat R n f hf I q
+    exact relativeFormMap_injective_of_flat R K _ _ q
+  divToK_restrict {I J} h q x := by
+    symm
+    apply relativeFormMap_naturality R K
+      (StandardDivisorIntersectionRing R n f hf I)
+      (TensorStandardDivisorIntersectionRing R K n f hf I)
+      (StandardDivisorIntersectionRing R n f hf J)
+      (TensorStandardDivisorIntersectionRing R K n f hf J)
+      (standardDivisorIntersectionMap R n f hf h)
+      (tensorStandardDivisorIntersectionMap R K n f hf h) _ q x
+    intro a
+    obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective a
+    change Ideal.Quotient.mk _
+      (tensorStandardIntersectionMap R K n h (algebraMap _ _ a)) =
+      Ideal.Quotient.mk _ (algebraMap _ _ (standardIntersectionMap R n h a))
+    exact congrArg (Ideal.Quotient.mk _) (tensorStandardIntersectionMap_includeRight R K n h a)
+  divToK_d I q x := by
+    have := standardDivisorIntersection_formallySmooth R n f hf I
+    exact relativeFormMap_coefficientDifferential R K
+      (StandardIntersectionRing R n I.val) (TensorStandardIntersectionRing R K n I)
+      (standardIntersectionPolynomial R n I)
+      (MvPolynomial.map (algebraMap R K) (standardIntersectionPolynomial R n I))
+      (standardIntersectionEquation R n f hf I)
+      (algebraMap _ _ (standardIntersectionEquation R n f hf I))
+      (standardIntersectionEquation_mul_injective R n f hf hf0 I)
+      (standardIntersectionTensorEquation_mul_injective R K n f hf I hf0) q x
+  dDivK_restrict h q x := (tensorStandardDivisorIntersectionMap_differential
+    R K n f hf hf0 h q x).symm
+  log_of_missesDivisor _ h := h.elim
+  res_of_missesDivisor _ h := h.elim
 
 end Projective.CommonResidue
