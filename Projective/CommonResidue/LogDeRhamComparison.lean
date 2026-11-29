@@ -105,7 +105,7 @@ variable [Algebra (MvPolynomial σ R) A] [IsScalarTower R (MvPolynomial σ R) A]
   (e : I ↪ σ)
   (hy : ∀ i, y i = algebraMap (MvPolynomial σ R) A (MvPolynomial.X (e i)))
 
-omit [Fintype I] [Fintype σ] in
+omit [Fintype I] [Fintype σ] [LinearOrder σ] in
 /-- Each logarithmic coordinate is an ordinary or logarithmic generator. -/
 theorem logCoordinateBasis_is_generator (j : σ) :
     ∃ v : Sum A I, logCoordinateBasis R A y f e hy j = logDifferentialGenerator R A y v := by
