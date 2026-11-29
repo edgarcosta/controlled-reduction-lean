@@ -40,7 +40,13 @@ run_cmd do
     ``Projective.CommonResidue.LogFiniteJet.comparison_bijective,
     ``Projective.CommonResidue.LogFiniteJet.equiv_naturality,
     ``Projective.CommonResidue.LogResidueOne.ker_residue,
-    ``Projective.CommonResidue.LogResidueOne.inclusion_injective]
+    ``Projective.CommonResidue.LogResidueOne.inclusion_injective,
+    ``Projective.CommonResidue.log_mixed_reduction,
+    ``Projective.CommonResidue.log_terminal_regularity,
+    ``Projective.CommonResidue.AdaptedCover.mixedDenominatorReduction_of_missesDivisor,
+    ``Projective.CommonResidue.AdaptedCover.mixedDenominatorReduction_of_logChartModels,
+    ``Projective.CommonResidue.AdaptedCover.terminalRegularity_of_logChartModels,
+    ``Projective.CommonResidue.AdaptedCover.commonResidue_of_logChartModels]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   for name in endpoints do
     let axioms ← collectAxioms name
