@@ -1,4 +1,5 @@
 import PoleReduction.Projective.GriffithsPrecision
+import PoleReduction.DifferentialForms.FrobeniusColumnPrecision
 
 /-!
 # Coordinates in a Griffiths basis
@@ -14,4 +15,6 @@ integral numerator class of pole order at most `m` in the selected Griffiths bas
 * `Projective.DifferentialForms.griffithsPhi_le_poleExponent`: the all-pole precision bound.
 * `Projective.DifferentialForms.griffithsPhi_le_log`: its explicit leading-digit form.
 * `Projective.DifferentialForms.griffithsPhi_le_log_sum`: comparison with Costa's Proposition 1.8.
+* `Projective.FrobeniusColumn.column_precision`: normalized Frobenius column precision,
+  conditional on the cited expansion and integral scaled reduction maps.
 -/
