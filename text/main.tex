@@ -56,8 +56,12 @@ logarithmic top-form coefficients at a fixed section.
 The Lean library at
 \url{https://github.com/edgarcosta/controlled-reduction-lean}
 contains the complete projective endpoint.
-The common theorem is formalized assuming its two local lemmas, and
-these lemmas are formalized when the boundary is empty.
+The common theorem is formalized assuming its two local lemmas.
+These lemmas are formalized when the boundary is empty, and for
+logarithmic forms on charts that are principal opens of affine space
+with the boundary equations among the coordinates.
+No adapted cover with such charts is constructed in Lean for a pair
+with nonempty boundary.
 The general toric theorem is a paper proof.
 Full Lean formalizations of both theorems remain open.
 The other formal results concern local differential evaluation,
@@ -975,11 +979,19 @@ the primitive is zero and the top component is the original form.
 both lemmas for ordinary forms on the standard cover of the complement
 of a smooth hypersurface in $\PP^n_R$, so the theorem holds there with
 empty boundary.
-For forms logarithmic along a boundary, \code{Projective/CommonResidue}
-contains the presentation of logarithmic differentials from Kahler
-differentials, their injection into forms with poles along the
-boundary in every degree, and the finite-jet comparison along $D$,
-compatible with restriction.
+For forms logarithmic along a boundary,
+\code{Projective.CommonResidue.log_mixed_reduction} and
+\code{Projective.CommonResidue.log_terminal_regularity} prove
+Lemmas~\ref{lem:common-local-reduction}
+and~\ref{lem:common-terminal-function} on a suitable chart.
+Such a chart is a principal open of affine space over $R$, with the
+boundary equations among the coordinates and $D$ smooth over the
+polynomial ring in those equations.
+\code{Projective.CommonResidue.AdaptedCover.commonResidue_of_logChartModels}
+proves Theorem~\ref{thm:common-residue} for any adapted cover whose
+forms, pole filtration, logarithmic forms, and residue are identified
+with those of such a chart on every intersection meeting $D$.
+These identifications, \code{LogChartModel}, are hypotheses.
 
 \item[Local and support results.]
 The files
@@ -1007,15 +1019,19 @@ is an actual one-step cohomological reduction under a specified
 integral splitting. It is not the general all-pole toric theorem.
 \end{description}
 
-For the common theorem with a nonempty boundary, two statements are
-missing. The first is Lemma~\ref{lem:common-local-reduction} for
-logarithmic forms on adapted charts. It needs the identification of
-actual logarithmic principal parts with the generic normal-coefficient
-model, compatible with the differential, restriction maps, and changes
-of equation. The second is the construction of an adapted finite affine
-cover, with its restriction maps, from an actual smooth proper relative
-$n$-fold $X$, a relative SNC boundary $B$, and a smooth transverse
-divisor $D$.
+For the common theorem with a nonempty boundary, one statement is
+missing. From an actual smooth proper relative $n$-fold $X$, a relative
+SNC boundary $B$, and a smooth transverse divisor $D$, one must
+construct an adapted finite affine cover. It must come with its
+restriction maps and a \code{LogChartModel} on every intersection
+meeting $D$.
+Such charts do not exist for every pair: a chart that is a principal
+open of affine space has a purely transcendental function field, so a
+smooth proper curve of positive genus has none.
+For the toric theorem they exist on a principal-open refinement of the
+toric charts. The maximal toric charts with their full boundary do not
+qualify: on the line of Example~\ref{ex:line}, the divisor $x=1$ is not
+smooth over $R[x]$.
 
 For the general toric theorem, the remaining formal chain must start
 with the finite Laurent equation, its full-dimensional Newton
