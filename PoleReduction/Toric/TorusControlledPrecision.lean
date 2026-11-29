@@ -1,5 +1,5 @@
-import Projective.TorusCHKReduction
-import CHK.DividedNumerator
+import PoleReduction.Toric.TorusControlledReduction
+import PoleReduction.Toric.DividedNumerator
 
 /-! # Geometric pole reduction with the exact stored coefficient precision
 

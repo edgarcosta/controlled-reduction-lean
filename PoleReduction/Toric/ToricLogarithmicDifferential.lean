@@ -1,5 +1,5 @@
-import Projective.ToricFixedPointEvaluation
-import Projective.LogarithmicPoleReduction
+import PoleReduction.Toric.ToricFixedPointEvaluation
+import PoleReduction.Toric.LogarithmicPoleReduction
 import PoleReduction.DifferentialForms.TopVolumeCoefficient
 
 /-!

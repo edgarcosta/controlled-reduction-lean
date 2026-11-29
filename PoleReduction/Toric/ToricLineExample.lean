@@ -1,4 +1,4 @@
-import Projective.LogarithmicPoleReduction
+import PoleReduction.Toric.LogarithmicPoleReduction
 import PoleReduction.DifferentialForms.KaehlerFormMaps
 import PoleReduction.DifferentialForms.TorusLocalization
 

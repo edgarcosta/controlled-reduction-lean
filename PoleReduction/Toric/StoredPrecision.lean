@@ -1,5 +1,5 @@
-import CHK.MultiplierBound
-import CHK.RowIdeal
+import PoleReduction.Toric.MultiplierBound
+import PoleReduction.Toric.RowIdeal
 
 /-! # Precision of a stored numerator
 

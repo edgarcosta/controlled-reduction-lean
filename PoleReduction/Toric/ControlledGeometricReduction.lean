@@ -1,5 +1,5 @@
-import Projective.LogarithmicPoleReduction
-import CHK.LaurentDifferentiation
+import PoleReduction.Toric.LogarithmicPoleReduction
+import PoleReduction.Toric.LaurentDifferentiation
 
 /-! # The stored CHK numerator represents an actual de Rham pole step
 

@@ -1,5 +1,5 @@
 import PoleReduction.DifferentialForms.LaurentEvaluation
-import CHK.WittPrecision
+import PoleReduction.Toric.WittPrecision
 
 /-! # The divided Laurent numerator and its exact coefficient errors
 

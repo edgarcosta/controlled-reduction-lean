@@ -1,13 +1,13 @@
 import PoleReduction.Projective.GeometricPoleBounds
 import PoleReduction.Projective.GriffithsCohomologyBasis
-import Projective.ToricFixedPointEvaluation
-import Projective.TorusCHKPrecision
+import PoleReduction.Toric.ToricFixedPointEvaluation
+import PoleReduction.Toric.TorusControlledPrecision
 import PoleReduction.Arithmetic.PoleExponentFactorial
-import Projective.ToricLogarithmicDifferential
-import Projective.ToricAmbientCoefficient
-import Projective.ToricSupport
-import Projective.ToricSmallPole
-import Projective.ToricLineExample
+import PoleReduction.Toric.ToricLogarithmicDifferential
+import PoleReduction.Toric.ToricAmbientCoefficient
+import PoleReduction.Toric.ToricSupport
+import PoleReduction.Toric.ToricSmallPole
+import PoleReduction.Toric.ToricLineExample
 
 /-!
 # Projective pole denominators and toric progress

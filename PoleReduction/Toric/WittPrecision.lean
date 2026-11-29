@@ -2,7 +2,7 @@ import Mathlib.FieldTheory.Finite.GaloisField
 import Mathlib.RingTheory.WittVector.DiscreteValuationRing
 import Mathlib.RingTheory.Localization.FractionRing
 import Mathlib.Data.Nat.PadicValNat
-import CHK.StoredPrecision
+import PoleReduction.Toric.StoredPrecision
 
 /-! The actual unramified coefficient ring for the CHK row precision theorem. -/
 

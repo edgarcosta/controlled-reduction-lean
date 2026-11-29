@@ -1,10 +1,10 @@
-import Projective.ToricFixedPointEvaluation
-import Projective.TorusCHKPrecision
-import Projective.ToricLogarithmicDifferential
-import Projective.ToricAmbientCoefficient
-import Projective.ToricSupport
-import Projective.ToricSmallPole
-import Projective.ToricLineExample
+import PoleReduction.Toric.ToricFixedPointEvaluation
+import PoleReduction.Toric.TorusControlledPrecision
+import PoleReduction.Toric.ToricLogarithmicDifferential
+import PoleReduction.Toric.ToricAmbientCoefficient
+import PoleReduction.Toric.ToricSupport
+import PoleReduction.Toric.ToricSmallPole
+import PoleReduction.Toric.ToricLineExample
 
 /-!
 # Toric pole reduction: results proved so far

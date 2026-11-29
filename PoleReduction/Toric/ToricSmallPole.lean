@@ -1,7 +1,7 @@
-import Projective.ToricSupport
+import PoleReduction.Toric.ToricSupport
 import PoleReduction.Arithmetic.PoleDenominators
 import PoleReduction.DifferentialForms.KaehlerFormMaps
-import Projective.LogarithmicPoleReduction
+import PoleReduction.Toric.LogarithmicPoleReduction
 import PoleReduction.DifferentialForms.LaurentDenominatorClearing
 
 /-!

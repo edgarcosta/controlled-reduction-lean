@@ -1,4 +1,4 @@
-import Projective.ToricLogarithmicDifferential
+import PoleReduction.Toric.ToricLogarithmicDifferential
 import PoleReduction.DifferentialForms.TorusLocalization
 
 /-!
