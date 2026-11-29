@@ -56,8 +56,10 @@ logarithmic top-form coefficients at a fixed section.
 The Lean library at
 \url{https://github.com/edgarcosta/controlled-reduction-lean}
 contains the complete projective endpoint.
-This manuscript's common theorem and general toric theorem are paper
-proofs; their full Lean formalizations remain open.
+The common theorem is formalized assuming its two local lemmas, and
+these lemmas are formalized when the boundary is empty.
+The general toric theorem is a paper proof.
+Full Lean formalizations of both theorems remain open.
 The other formal results concern local differential evaluation,
 Newton support, the range $m\leq n$, the all-pole example $f=1-x$,
 and the arithmetic comparison with the factorial bound.
@@ -961,6 +963,24 @@ graded tangential coefficient module.
 It does not by itself instantiate
 Theorem~\ref{thm:common-residue} for arbitrary log pairs $(X,B)$.
 
+\item[Common residue theorem.]
+\code{Projective.CommonResidue.AdaptedCover.commonResidue} proves
+Theorem~\ref{thm:common-residue} for an abstract adapted cover.
+Lemmas~\ref{lem:common-local-reduction}
+and~\ref{lem:common-terminal-function} on that cover are hypotheses.
+The descent keeps the strictly decreasing denominators of the
+representative whose residues it clears. On a chart marked as missing $D$,
+the primitive is zero and the top component is the original form.
+\code{Projective.CommonResidue.standardCover_commonResidue} supplies
+both lemmas for ordinary forms on the standard cover of the complement
+of a smooth hypersurface in $\PP^n_R$, so the theorem holds there with
+empty boundary.
+For forms logarithmic along a boundary, \code{Projective/CommonResidue}
+contains the presentation of logarithmic differentials from Kahler
+differentials, their injection into forms with poles along the
+boundary in every degree, and the finite-jet comparison along $D$,
+compatible with restriction.
+
 \item[Local and support results.]
 The files
 \code{Projective/ToricLogarithmicDifferential.lean} and
@@ -987,17 +1007,15 @@ is an actual one-step cohomological reduction under a specified
 integral splitting. It is not the general all-pole toric theorem.
 \end{description}
 
-For the common theorem, the missing formal statement must construct,
-from an actual smooth proper relative $n$-fold, a relative SNC boundary
-$B$, a smooth transverse divisor $D$, and an integral
-$\omega\in\Gamma(X,\Omega_X^n(\log B)(mD))$, an adapted finite affine
-cover, its actual restriction maps and total differential, the
-cocycle $\rho$, its total comparison cochain, and the integral
-preimages of every scaled residue stated in
-Theorem~\ref{thm:common-residue}.
-The identification of actual logarithmic principal parts with the
-generic normal-coefficient model, including changes of equation and
-restriction maps, remains to be implemented.
+For the common theorem with a nonempty boundary, two statements are
+missing. The first is Lemma~\ref{lem:common-local-reduction} for
+logarithmic forms on adapted charts. It needs the identification of
+actual logarithmic principal parts with the generic normal-coefficient
+model, compatible with the differential, restriction maps, and changes
+of equation. The second is the construction of an adapted finite affine
+cover, with its restriction maps, from an actual smooth proper relative
+$n$-fold $X$, a relative SNC boundary $B$, and a smooth transverse
+divisor $D$.
 
 For the general toric theorem, the remaining formal chain must start
 with the finite Laurent equation, its full-dimensional Newton

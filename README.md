@@ -11,6 +11,7 @@ How many powers of $p$ clear the denominators when we reduce a differential form
 - **Toric, pole order $m\le N$**: proved in Lean. The cutoff $m\le N$ is a hypothesis of the theorem, and the primitive is zero.
 - **Toric example $f=1-x$, $g=1$** (Example 8.2): proved in Lean for every $m\ge1$ over a field of characteristic zero, with primitive $\sum_{1\le j<m} 1/(j(1-x)^j)$.
 - **Toric, all pole orders** (Theorem 6.3): proved on paper, not formalized. Section 9 of the paper lists the missing formal statements.
+- **Common residue theorem** (Theorem 2.3): proved in Lean for any adapted cover on which its two local lemmas hold. The lemmas are proved for ordinary forms on the standard cover of projective space, so the theorem holds there with empty boundary. For forms logarithmic along a boundary, Lemma 2.1 is not formalized yet.
 
 ## The projective theorem
 
@@ -40,7 +41,9 @@ Numbers refer to [`text/main.tex`](text/main.tex). Each Lean declaration below i
 |---|---|---|---|
 | Valuation of at most $N-1$ distinct pole indices | proof of Theorem 2.3 | `Projective.padicValNat_prod_le_poleExponent` | Proved |
 | Common local reduction | Lemma 2.1 | `Projective.ActualMixedDenominatorResidue.exists_mixedForm_reduction_with_residue` | Proved for ordinary forms along one divisor; the logarithmic boundary case is open |
-| Common residue theorem | Theorem 2.3 | none | Paper only |
+| Common residue theorem, from its local lemmas | Theorem 2.3 | `Projective.CommonResidue.AdaptedCover.commonResidue` | Proved for an adapted cover, assuming Lemmas 2.1 and 2.2 on it |
+| Common residue theorem with empty boundary | Theorem 2.3 | `Projective.CommonResidue.standardCover_commonResidue` | Proved on the standard cover of projective space |
+| Logarithmic forms: injection into forms with poles along the boundary, and finite jets along $D$ | proof of Lemma 2.1 | `Projective.CommonResidue.logFormsEmbedding_injective`, `Projective.CommonResidue.LogFiniteJet.equiv_naturality` | Proved; Lemma 2.1 for logarithmic forms is open |
 | Projective all-pole representative | Theorem 4.3 | `Projective.Hypersurface.wittAllPoleBoundedRepresentative` | Proved |
 | Projective inclusions and least clearing exponent | Theorem 4.3 | `Projective.DifferentialForms.wittAllPoleGeometricClearing`, `complementGeometricPoleSubmodule_all_poleExponent_clears`, `complementNumeratorPoleSubmodule_all_poleExponent_clears`, `complementGeometric_leastClearingExponent_le_all_poleExponent`, `complementNumerator_leastClearingExponent_le_all_poleExponent` | Proved |
 | Projective Griffiths coordinates | Corollary 7.1 | `Projective.DifferentialForms.wittGriffithsCohomologyBasis`, `mem_wittGriffithsNumeratorLattice_iff_coordinates` | Proved, assuming $p>N$ and $p\nmid d$ |
@@ -106,5 +109,6 @@ To compile the paper, run `latexmk -pdf main.tex` in `text/`.
 - `PoleReduction.Projective`: the projective theorem and its inclusions.
 - `PoleReduction.Griffiths`: the Griffiths coordinate corollary.
 - `PoleReduction.Toric`: the toric results proved so far.
+- `PoleReduction.CommonResidue`: the common residue theorem from its local lemmas, its empty-boundary case, and the local algebra of logarithmic forms.
 
 The proofs live in `Projective/` and `CHK/`. The Lean files write `n + 1` for $N$. The Lake configuration enables mathlib's standard linters; for new code, follow the [mathlib style guide](https://mathlib.org/contribute/style.html) and [naming conventions](https://mathlib.org/contribute/naming.html).
