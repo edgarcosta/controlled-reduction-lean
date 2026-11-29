@@ -16,5 +16,6 @@ Public import root of this library. Each import below can also be used on its ow
 * `PoleReduction.CommonResidue`: the common residue theorem from its local lemmas, and the
   local algebra of logarithmic forms proved so far.
 
-The modules under `Projective` and `CHK` keep their names, so existing imports still work.
+The modules live under `PoleReduction/Arithmetic`, `PoleReduction/DifferentialForms`,
+`PoleReduction/Projective`, and `PoleReduction/Toric`.
 -/
