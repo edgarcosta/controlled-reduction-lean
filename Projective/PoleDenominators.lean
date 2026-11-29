@@ -7,7 +7,7 @@ import Lean.Elab.Tactic.Omega
 
 For each positive power of a prime, count the selected pole indices divisible by it.
 There are at most `n - 1` selected indices and at most `(m - 1) / p ^ j` available.
-This is the arithmetic bound in Appendix A.1 of `appendix-pole-denominators.tex`.
+This is the count in the proof of Theorem 2.3 of `text/main.tex`.
 -/
 
 namespace Projective

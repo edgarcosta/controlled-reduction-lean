@@ -5,11 +5,12 @@ import Mathlib.Algebra.Module.Submodule.Basic
 /-!
 # Intermediate conditional result: the least clearing exponent
 
-**This is not the geometric theorem.** The two geometric inclusions of the blueprint
-`docs/blueprints/varphi/plan.md` appear here as explicit hypotheses:
+**This is not the geometric theorem.** The two geometric inclusions appear here as
+explicit hypotheses:
 
-* `hA1` (the lattice form of Theorem A.1): `p ^ e_n(m) • P m ⊆ P n` for every `m ≥ 1`;
-* `hA3` (the inclusion of Corollary A.3): `P n ⊆ L`.
+* `hA1` (the lattice form of Theorem 4.3 of `text/main.tex`): `p ^ e_n(m) • P m ⊆ P n`
+  for every `m ≥ 1`;
+* `hA3` (the inclusion behind Corollary 7.1): `P n ⊆ L`.
 
 Here `V` is a vector space over a field `K`, `R` maps to `K`, `P m` and `L` are
 `R`-submodules of `V`, and `p` acts through its image in `R`. In the application
@@ -76,7 +77,7 @@ theorem clears_poleExponent {P : ℕ → Submodule R V} {L : Submodule R V} {p n
   fun x hx => hA3 (hA1 m hm x hx)
 
 /-- **Intermediate conditional result.** For `R`-submodules `P m` and `L` of a
-`K`-vector space, the inclusions `hA1` (Theorem A.1) and `hA3` (Corollary A.3),
+`K`-vector space, the inclusions `hA1` (Theorem 4.3) and `hA3` (Corollary 7.1),
 assumed here and not proved, give a clearing exponent for every `m ≥ 1`, and the
 least one, `φ(m)`, is at most `e_n(m)`. -/
 theorem leastClearingExponent_le_poleExponent (K : Type*) [Field K] [Algebra R K]

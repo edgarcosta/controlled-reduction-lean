@@ -10,8 +10,7 @@ import Mathlib.Algebra.BigOperators.Intervals
 The exponent `poleExponent p n m` vanishes exactly when `m ≤ p` or `n ≤ 1`.
 For `m > p` write `m - 1 = b * p ^ h + r` with `1 ≤ b < p` and `r < p ^ h`.
 When `n - 1 ≤ p`, in particular when `p > n`, the exponent equals
-`(h - 1) * (n - 1) + min (n - 1) b`. This is the comparison paragraph after
-Example A.4 in `appendix-pole-denominators.tex`.
+`(h - 1) * (n - 1) + min (n - 1) b`. Compare Proposition 8.1 of `text/main.tex`.
 -/
 
 namespace Projective

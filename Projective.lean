@@ -19,5 +19,5 @@ The coordinate bound is
 The added toric endpoints cover the actual local ambient-coefficient calculation,
 Newton support, the bounded input range, and the explicit all-pole line example.
 The common SNC theorem and the general toric all-pole theorem remain open;
-their exact missing statements are recorded in `OPEN-GAPS.txt`.
+Section 9 of `text/main.tex` lists the missing formal statements.
 -/
