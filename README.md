@@ -29,7 +29,7 @@ $$
 
 The equality is between actual forms over $F$. The representative $\eta$ is integral. The theorem imposes no restriction on $p$ relative to $N$ or $d$. The Lean files write `n + 1` for $N$.
 
-If $d\ge2$, $p\nmid d$ and $p>N$, multiplying by this same power clears all coordinates in the selected Griffiths basis, for every $m$. Thus the least clearing exponent $\varphi(m)$ is at most $e_N(m)$. The geometric and homogeneous-numerator versions appear in [GeometricPoleBounds](Projective/GeometricPoleBounds.lean) and [InitialNumeratorPoleBound](Projective/InitialNumeratorPoleBound.lean). The identification with coordinates is in [GriffithsCohomologyBasis](Projective/GriffithsCohomologyBasis.lean).
+If $d\ge2$, $p\nmid d$ and $p>N$, multiplying by this same power clears all coordinates in the selected Griffiths basis, for every $m$. Thus the least clearing exponent $\varphi(m)$ is at most $e_N(m)$. The geometric and homogeneous-numerator versions appear in [GeometricPoleBounds](PoleReduction/Projective/GeometricPoleBounds.lean) and [InitialNumeratorPoleBound](PoleReduction/Projective/InitialNumeratorPoleBound.lean). The identification with coordinates is in [GriffithsCohomologyBasis](PoleReduction/Projective/GriffithsCohomologyBasis.lean).
 
 For a quartic surface with $N=3$, $p=5$ and $m=16$, the bound gives $e_3(16)=2$ while $v_5(15!)=3$. The coordinate theorem gives two powers of 5 as a sufficient denominator allowance for that pole order. It does not assert that every quartic requires both.
 
@@ -65,11 +65,11 @@ Numbers refer to [`text/main.tex`](text/main.tex). Each Lean declaration below i
 
 | Step in the paper | What Lean constructs or proves |
 |---|---|
-| 1. Reduce locally | A logarithmic cocycle representing the input form, with a record of the strictly decreasing pole indices introduced during integration. [Čech descent](Projective/WittStandardCechGlobalDescent.lean) |
-| 2. Clear residues | At most $N-1$ distinct indices contribute to each residue, so $p^{e_N(m)}$ clears it. [Valuation bound](PoleReduction/Arithmetic/PoleDenominators.lean) and [integral residues](Projective/WittStandardCechGlobalDescent.lean) |
-| 3. Lift each residue | Integral logarithmic forms lift the scaled residues on the actual chart intersections. [Local lifts](Projective/WittStandardIntersectionIntegralLift.lean) |
-| 4. Correct the lifts | The ambient obstruction has an integral primitive. The remaining generic ambient class restricts to a boundary on the complement. [Integral exactness](Projective/AmbientStandardCechIntegralExactness.lean), [closed lift](Projective/WittStandardCechClosedIntegralLift.lean), [restriction](Projective/AmbientStandardCechGenericRestrictionBoundary.lean) |
-| 5. Recover global forms | Bounded descent produces $\eta$; the affine comparison gives one global $\xi$. [Bounded representative](Projective/StandardCechBoundedRepresentative.lean), [primitive](Projective/ComplementGenericActualPrimitive.lean), [theorem](Projective/WittAllPolePrecision.lean) |
+| 1. Reduce locally | A logarithmic cocycle representing the input form, with a record of the strictly decreasing pole indices introduced during integration. [Čech descent](PoleReduction/Projective/WittStandardCechGlobalDescent.lean) |
+| 2. Clear residues | At most $N-1$ distinct indices contribute to each residue, so $p^{e_N(m)}$ clears it. [Valuation bound](PoleReduction/Arithmetic/PoleDenominators.lean) and [integral residues](PoleReduction/Projective/WittStandardCechGlobalDescent.lean) |
+| 3. Lift each residue | Integral logarithmic forms lift the scaled residues on the actual chart intersections. [Local lifts](PoleReduction/Projective/WittStandardIntersectionIntegralLift.lean) |
+| 4. Correct the lifts | The ambient obstruction has an integral primitive. The remaining generic ambient class restricts to a boundary on the complement. [Integral exactness](PoleReduction/Projective/AmbientStandardCechIntegralExactness.lean), [closed lift](PoleReduction/Projective/WittStandardCechClosedIntegralLift.lean), [restriction](PoleReduction/Projective/AmbientStandardCechGenericRestrictionBoundary.lean) |
+| 5. Recover global forms | Bounded descent produces $\eta$; the affine comparison gives one global $\xi$. [Bounded representative](PoleReduction/Projective/StandardCechBoundedRepresentative.lean), [primitive](PoleReduction/Projective/ComplementGenericActualPrimitive.lean), [theorem](PoleReduction/Projective/WittAllPolePrecision.lean) |
 
 ```mermaid
 flowchart TD

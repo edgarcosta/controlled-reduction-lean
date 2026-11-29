@@ -1,6 +1,6 @@
-import Projective.WittAllPolePrecision
-import Projective.GeometricPoleBounds
-import Projective.InitialNumeratorPoleBound
+import PoleReduction.Projective.WittAllPolePrecision
+import PoleReduction.Projective.GeometricPoleBounds
+import PoleReduction.Projective.InitialNumeratorPoleBound
 
 /-!
 # Pole reduction on smooth projective hypersurfaces

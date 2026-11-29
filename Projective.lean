@@ -1,5 +1,5 @@
-import Projective.GeometricPoleBounds
-import Projective.GriffithsCohomologyBasis
+import PoleReduction.Projective.GeometricPoleBounds
+import PoleReduction.Projective.GriffithsCohomologyBasis
 import Projective.ToricFixedPointEvaluation
 import Projective.TorusCHKPrecision
 import PoleReduction.Arithmetic.PoleExponentFactorial
