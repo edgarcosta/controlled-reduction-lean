@@ -102,25 +102,6 @@ theorem powerLattice_transfer {P : ℕ → Submodule R H} {L : Submodule R H}
   rw [← mul_smul, ← pow_add, Nat.add_comm r e]
   exact hyx
 
-/-- The arithmetic exponent is monotone in the pole order, for every base and
-projective dimension `n + 1`. -/
-theorem poleExponent_monotone (p n : ℕ) : Monotone (poleExponent p (n + 1)) := by
-  intro a b hab
-  unfold poleExponent
-  calc
-    (∑ j ∈ Finset.Ico 1 a, min ((n + 1) - 1) ((a - 1) / p ^ j)) ≤
-        ∑ j ∈ Finset.Ico 1 a, min ((n + 1) - 1) ((b - 1) / p ^ j) := by
-      apply Finset.sum_le_sum
-      intro j _
-      exact min_le_min le_rfl (Nat.div_le_div_right (by omega : a - 1 ≤ b - 1))
-    _ ≤ ∑ j ∈ Finset.Ico 1 b, min ((n + 1) - 1) ((b - 1) / p ^ j) := by
-      apply Finset.sum_le_sum_of_subset_of_nonneg
-      · intro j hj
-        obtain ⟨hj1, hja⟩ := Finset.mem_Ico.mp hj
-        exact Finset.mem_Ico.mpr ⟨hj1, hja.trans_le hab⟩
-      · intro j _ _
-        exact Nat.zero_le _
-
 /-- The two inputs from Costa, equation (1.7), and Abbott--Kedlaya--Roe.
 This is a hypothesis about a class and its terms, not a definition of Frobenius. -/
 structure Expansion (P : ℕ → Submodule R H) (L : Submodule R H) (p m : ℕ)
@@ -211,7 +192,7 @@ theorem coefficient_bound (hp : p.Prime) (hnp : n + 1 < p) (hm : 1 ≤ m)
     {k r i : ℕ} (hgap : r ≤ frobeniusGap p (n + 1) (m + k)) (hi : i < k) :
     r + poleExponent p (n + 1) (p * (m + i)) ≤ k + m - 1 := by
   have he := poleExponent_prime_mul_le hp hnp (show 1 ≤ m + k by omega)
-  have hmono := poleExponent_monotone p n
+  have hmono := poleExponent_monotone p (n + 1)
     (Nat.mul_le_mul_left p (show m + i ≤ m + k by omega))
   unfold frobeniusGap at hgap
   omega

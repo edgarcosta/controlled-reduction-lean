@@ -36,6 +36,24 @@ private theorem poleExponent_eq_sum_of_le {p n m M : ℕ} (hp : 1 < p)
     have hdiv : (m - 1) / p ^ j = 0 := Nat.div_eq_of_lt (by omega)
     simp [hdiv]
 
+/-- The exponent is monotone in the pole order, for every base and dimension. -/
+theorem poleExponent_monotone (p N : ℕ) : Monotone (poleExponent p N) := by
+  intro a b hab
+  unfold poleExponent
+  calc
+    (∑ j ∈ Finset.Ico 1 a, min (N - 1) ((a - 1) / p ^ j)) ≤
+        ∑ j ∈ Finset.Ico 1 a, min (N - 1) ((b - 1) / p ^ j) := by
+      apply Finset.sum_le_sum
+      intro j _
+      exact min_le_min le_rfl (Nat.div_le_div_right (by omega : a - 1 ≤ b - 1))
+    _ ≤ ∑ j ∈ Finset.Ico 1 b, min (N - 1) ((b - 1) / p ^ j) := by
+      apply Finset.sum_le_sum_of_subset_of_nonneg
+      · intro j hj
+        obtain ⟨hj1, hja⟩ := Finset.mem_Ico.mp hj
+        exact Finset.mem_Ico.mpr ⟨hj1, hja.trans_le hab⟩
+      · intro j _ _
+        exact Nat.zero_le _
+
 /-- Multiplication of a positive pole index by the base shifts the exponent sum.
 Primality is not needed: the identity holds for every base greater than one. -/
 theorem poleExponent_prime_mul {p n t : ℕ} (hp : 1 < p) (ht : 1 ≤ t) :
