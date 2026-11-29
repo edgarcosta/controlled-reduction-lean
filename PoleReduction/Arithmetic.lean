@@ -3,6 +3,8 @@ import PoleReduction.Arithmetic.PoleExponentDigits
 import PoleReduction.Arithmetic.PoleExponentFactorial
 import PoleReduction.Arithmetic.PoleExponentFrobenius
 import PoleReduction.Arithmetic.FrobeniusProductPrecision
+import PoleReduction.Arithmetic.FrobeniusWorkingPrecision
+import PoleReduction.Arithmetic.ThesisPrecisionTables
 
 /-!
 # The pole exponent
@@ -26,6 +28,8 @@ For a prime `p`, an ambient dimension `N` and a pole order `m`, the exponent is
 * `Projective.FrobeniusPrecision.charpolyRev_coeff_congr_weighted`: refine coefficient precisions.
 * `Projective.FrobeniusPrecision.polynomial_eq_of_common_residue`: recover integral coefficients.
 * `Projective.FrobeniusPrecision.frobeniusProduct_recovers_integer_polynomial`: combine the steps.
+* `Projective.FrobeniusColumn.workingPrecision`: the common modulus for the column computation.
+* `Projective.ThesisPrecisionTables`: arithmetic certificates for Costa's Tables 1.1-1.3.
 
 This module imports only Mathlib.
 -/
