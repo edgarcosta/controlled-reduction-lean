@@ -129,4 +129,12 @@ def standardAdaptedCover : AdaptedCover R K (Fin (n + 1)) where
   restrictDivK h q := formMapOfHom K _ _ (tensorStandardDivisorIntersectionMap R K n f hf h) q
   missesDivisor _ := False
 
+
+/-- A generic function with logarithmic differential is regular along the divisor. -/
+theorem standardAdaptedCover_terminalRegularity [CharZero K] :
+    (standardAdaptedCover R K n f hf hf0).TerminalRegularity := by
+  intro I x hx
+  exact standardIntersectionTensorFunction_logarithmic_of_logarithmic_differential
+    R K n f hf I hf0 x hx
+
 end Projective.CommonResidue
