@@ -1,4 +1,4 @@
-import Projective.CommonResidue.LogDeRhamNaturality
+import PoleReduction.DifferentialForms.CommonResidue.LogDeRhamNaturality
 
 /-! # The tensor module and actual generic-fiber logarithmic forms
 

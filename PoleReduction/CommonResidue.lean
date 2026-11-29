@@ -1,9 +1,9 @@
-import Projective.CommonResidue.Theorem
-import Projective.CommonResidue.StandardTheorem
-import Projective.CommonResidue.TheoremLogCharts
-import Projective.CommonResidue.LogEmbedding
-import Projective.CommonResidue.LogFiniteJet
-import Projective.CommonResidue.LogResidueOne
+import PoleReduction.DifferentialForms.CommonResidue.Theorem
+import PoleReduction.Projective.StandardCommonResidue
+import PoleReduction.DifferentialForms.CommonResidue.TheoremLogCharts
+import PoleReduction.DifferentialForms.CommonResidue.LogEmbedding
+import PoleReduction.DifferentialForms.CommonResidue.LogFiniteJet
+import PoleReduction.DifferentialForms.CommonResidue.LogResidueOne
 
 /-!
 # The common residue theorem: what is proved so far

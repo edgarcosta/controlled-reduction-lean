@@ -1,4 +1,4 @@
-import Projective.CommonResidue.LogarithmicResidue
+import PoleReduction.DifferentialForms.CommonResidue.LogarithmicResidue
 
 /-! # Comparison with the degree-one logarithmic residue
 
