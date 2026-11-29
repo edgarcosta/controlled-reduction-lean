@@ -10,7 +10,6 @@ The final function is logarithmic by terminal regularity.
 
 noncomputable section
 set_option maxRecDepth 2048
-set_option maxHeartbeats 1000000
 set_option backward.isDefEq.respectTransparency false
 open scoped BigOperators
 namespace Projective.CommonResidue
@@ -20,7 +19,7 @@ variable {R K : Type u} [CommRing R] [Field K] [Algebra R K]
   {ι : Type v} [LinearOrder ι]
 
 namespace RecordedForm
-variable (C : AdaptedCover.{u,v,w} R K ι) (hC : C.IsAdapted)
+variable (C : AdaptedCover.{u, v, w} R K ι) (hC : C.IsAdapted)
   [CharZero K] (hred : C.MixedDenominatorReduction)
 
 include hC hred in
@@ -61,7 +60,7 @@ theorem exists_reduction {σ : NonemptySet ι} {c : R} {m depth q : ℕ}
 end RecordedForm
 
 namespace AdaptedCover
-variable (C : AdaptedCover.{u,v,w} R K ι) (hC : C.IsAdapted)
+variable (C : AdaptedCover.{u, v, w} R K ι) (hC : C.IsAdapted)
 
 /-- Integral residue numerators and their incoming records at one bidegree. -/
 structure ResidueWitness (c : R) (m a q : ℕ) (rho : C.GenCochain a (q + 1)) where
@@ -152,6 +151,7 @@ theorem nextDefect_derivative_logarithmic (a q : Nat)
 
 variable [CharZero K] (hred : C.MixedDenominatorReduction) (hterm : C.TerminalRegularity)
 
+omit [CharZero K] in
 private theorem sign_mul_self (a : Nat) : (-1 : K) ^ a * (-1 : K) ^ a = 1 := by
   rw [← pow_add, (Even.add_self a).neg_one_pow]
 
@@ -161,7 +161,7 @@ include hC hred hterm
 an explicit total primitive. Every residue uses incoming histories whose
 length equals the actual Cech degree, and the terminal function is regular. -/
 theorem recordedDescent_exists (c : R) (m : Nat)
-    (hc : algebraMap R K c ≠ 0) (hm : 1 ≤ m) (a q : Nat)
+    (hc : algebraMap R K c ≠ 0) (_hm : 1 ≤ m) (a q : Nat)
     (x : RecordedCochain C c m a a q)
     (hdelta : C.genDelta a q (x.value) = 0)
     (hd : C.genDerivative a q (x.value) ∈

@@ -38,7 +38,7 @@ attribute [instance] RecordedForm.finiteIndex
 namespace RecordedForm
 
 variable {R K : Type u} [CommRing R] [Field K] [Algebra R K]
-  {ι : Type v} [LinearOrder ι] {C : AdaptedCover.{u,v,w} R K ι}
+  {ι : Type v} [LinearOrder ι] {C : AdaptedCover.{u, v, w} R K ι}
   {σ τ : NonemptySet ι} {c : R} {m depth q : ℕ}
 
 /-- The form represented by the actual integral numerator witnesses. -/
@@ -66,7 +66,7 @@ theorem value_initial (c : R) (m : Nat)
     (heta : eta ∈ C.pole σ q m) :
     (initial c m eta heta).value =
       (algebraMap R K c)⁻¹ • C.toGen σ q eta := by
-  simp [value, initial, value]
+  simp [value, initial]
 
 /-- Negation is placed in the integral numerator, leaving every denominator unchanged. -/
 def neg (x : RecordedForm C σ c m depth q) :
@@ -83,7 +83,7 @@ def neg (x : RecordedForm C σ c m depth q) :
 @[simp]
 theorem value_neg (x : RecordedForm C σ c m depth q) :
     x.neg.value = -x.value := by
-  simp [value, neg, value,
+  simp [value, neg,
     smul_neg, Finset.sum_neg_distrib]
 
 /-- An alternating face sign acts only on the actual integral numerators. -/
@@ -105,9 +105,9 @@ def sign (x : RecordedForm C σ c m depth q) (a : Nat) :
 theorem value_sign (x : RecordedForm C σ c m depth q) (a : Nat) :
     (x.sign a).value = (-1 : K) ^ a • x.value := by
   by_cases h : Even a
-  · simp [value, sign, value, h, h.neg_one_pow]
+  · simp [value, sign, h, h.neg_one_pow]
   · have ho : Odd a := (Nat.not_even_iff_odd).mp h
-    simp [value, sign, value, h, ho.neg_one_pow,
+    simp [value, sign, h, ho.neg_one_pow,
       smul_neg, Finset.sum_neg_distrib]
 
 /-- A face sign retains the same denominator record, literally. -/
@@ -213,7 +213,7 @@ theorem value_correction
 end RecordedForm
 
 namespace AdaptedCover
-variable (C : AdaptedCover.{u,v,w} R K ι)
+variable (C : AdaptedCover.{u, v, w} R K ι)
 
 abbrev GenCochain (a q : ℕ) := CechTotal.Cochain (fun q σ => C.Gen σ q) a q
 abbrev GenTotal (a q : ℕ) := CechTotal.Total (fun q σ => C.Gen σ q) a q
@@ -253,11 +253,11 @@ theorem genDerivative_delta (hC : C.IsAdapted) (a q : ℕ) (x : C.GenCochain a q
 end AdaptedCover
 
 /-- Recorded integral summands on every intersection of one Cech degree. -/
-abbrev RecordedCochain (C : AdaptedCover.{u,v,w} R K ι) (c : R) (m depth a q : ℕ) :=
+abbrev RecordedCochain (C : AdaptedCover.{u, v, w} R K ι) (c : R) (m depth a q : ℕ) :=
   (I : Index ι a) → RecordedForm C I.val c m depth q
 
 namespace RecordedCochain
-variable {C : AdaptedCover.{u,v,w} R K ι} {c : R} {m depth a q : ℕ}
+variable {C : AdaptedCover.{u, v, w} R K ι} {c : R} {m depth a q : ℕ}
 
 def value (x : RecordedCochain C c m depth a q) : C.GenCochain a q :=
   fun I => (x I).value

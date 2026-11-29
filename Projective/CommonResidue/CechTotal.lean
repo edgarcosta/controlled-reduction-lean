@@ -50,6 +50,7 @@ theorem derivative_delta
     (fun h => res h q) (F (q + 1)) (fun h => res h (q + 1))
     (fun σ => d σ q) (fun h x => (hcomm h q x).symm) a)).symm
 
+omit [LinearOrder ι] in
 theorem derivative_sq_apply
     (hdd : ∀ σ q (x : F q σ), d σ (q + 1) (d σ q x) = 0)
     (a q : ℕ) (x : Cochain F a q) :
@@ -98,10 +99,12 @@ def head (a q : Nat) :
   | 0 => LinearMap.id
   | _ + 1 => LinearMap.prod LinearMap.id 0
 
+omit [LinearOrder ι] in
 @[simp]
 theorem head_zero (a : Nat) (x : Cochain F a 0) :
     head S F a 0 x = x := rfl
 
+omit [LinearOrder ι] in
 @[simp]
 theorem head_succ (a q : Nat)
     (x : Cochain F a (q + 1)) :
@@ -155,7 +158,7 @@ variable (hcomp : ∀ {σ τ υ : NonemptySet ι} (h : σ.val ⊆ τ.val)
     d τ q (res h q x) = res h (q + 1) (d σ q x))
   (hdd : ∀ σ q (x : F q σ), d σ (q + 1) (d σ q x) = 0)
 
-include hcomp hcomm hdd in
+include hcomp hcomm in
 private theorem total_mixed_cancel (a q : Nat)
     (x : Cochain F a q) :
     head S F (a + 1) (q + 1)
@@ -189,13 +192,13 @@ theorem differential_sq_apply (a q : Nat)
               ((-1 : S) ^ a • derivative S F d a 0 x)) +
           differential S F res d (a + 1) 0
             (delta S F res a 0 x) = 0
-        simpa only [head_zero] using total_mixed_cancel S F res d hcomp hcomm hdd a 0 x
+        simpa only [head_zero] using total_mixed_cancel S F res d hcomp hcomm a 0 x
   | succ q ih =>
       rw [differential_succ, differential_succ]
       apply Prod.ext
       · simp [derivative_sq_apply S F d hdd]
       · rw [map_add, ih (a + 1) x.2, add_zero]
-        exact total_mixed_cancel S F res d hcomp hcomm hdd a (q + 1) x.1
+        exact total_mixed_cancel S F res d hcomp hcomm a (q + 1) x.1
 
 include hcomp hcomm hdd in
 /-- Square-zero as an equality of the actual total linear maps. -/

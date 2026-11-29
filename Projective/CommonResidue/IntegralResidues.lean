@@ -1,12 +1,12 @@
 import Projective.CommonResidue.ResidueComplex
 import Projective.DenominatorRecordValuation
-import Mathlib.RingTheory.WittVector.DiscreteValuationRing
+import Projective.CoarseNumeratorClearing
 
 /-!
 # Integral clearing of residue denominators
 
 A ring in which integers prime to `p` are units contains `p^e/r` whenever
-`v_p(r) ≤ e`. Decreasing denominator records supply this valuation bound.
+`v_p(r) <= e`. Decreasing denominator records supply this valuation bound.
 -/
 
 noncomputable section
@@ -16,13 +16,13 @@ open scoped BigOperators
 namespace Projective.CommonResidue
 open DecreasingDenominatorRecords FiniteOrderedCech
 universe u v w
-variable {R K : Type u} [CommRing R] [Field K] [Algebra R K] [CharZero K]
+variable {R K : Type u} [CommRing R] [Field K] [Algebra R K]
   (p : ℕ) [Fact p.Prime]
   (hunit : ∀ k : ℕ, ¬ p ∣ k → IsUnit (k : R))
 
 include hunit in
 /-- Removing the prime-to-`p` unit gives an integral clearing scalar. -/
-theorem scaled_inverse_natCast_integral (r e : ℕ) (hr : r ≠ 0)
+theorem scaled_inverse_natCast_integral [CharZero K] (r e : ℕ) (hr : r ≠ 0)
     (he : padicValNat p r ≤ e) :
     ∃ a : R, algebraMap R K a = (p : K)^e * (r : K)⁻¹ := by
   obtain ⟨u, hu⟩ := hunit (r.divMaxPow p)
@@ -47,8 +47,8 @@ theorem scaled_inverse_natCast_integral (r e : ℕ) (hr : r ≠ 0)
   exact haK
 
 include hunit in
-/-- Records of residue-bearing length admit the common clearing exponent. -/
-theorem scaled_inverse_record_integral {m current : ℕ} (r : Record R m current)
+/-- The common exponent clears records of residue-bearing length. -/
+theorem scaled_inverse_record_integral [CharZero K] {m current : ℕ} (r : Record R m current)
     (hc : r.originalScalar = 1) (N : ℕ) (hlen : r.path.weights.length ≤ N - 1) :
     ∃ a : R, algebraMap R K a =
       (p : K)^poleExponent p N m * (algebraMap R K r.denominator)⁻¹ := by
@@ -60,11 +60,7 @@ theorem scaled_inverse_record_integral {m current : ℕ} (r : Record R m current
 /-- The unit hypothesis holds for Witt vectors over a field of characteristic `p`. -/
 theorem witt_natCast_isUnit {k : Type u} [Field k] [CharP k p]
     (r : ℕ) (hr : ¬ p ∣ r) : IsUnit (r : WittVector p k) := by
-  apply WittVector.isUnit_of_coeff_zero_ne_zero
-  have he : (r : WittVector p k).coeff 0 = (r : k) :=
-    map_natCast (WittVector.constantCoeff : WittVector p k →+* k) r
-  rw [he, ne_eq, CharP.cast_eq_zero_iff k p]
-  exact hr
+  exact DifferentialForms.witt_natCast_isUnit_of_not_dvd (K := k) (p := p) r hr
 
 namespace AdaptedCover
 variable {ι : Type v} [LinearOrder ι] (C : AdaptedCover.{u, v, w} R K ι)
@@ -86,8 +82,8 @@ def divTotalToK (a q : ℕ) : C.DivTotal a q →ₛₗ[algebraMap R K] C.DivKTot
   | 0 => C.divCochainToK a 0
   | q + 1 =>
       { toFun := fun x => (C.divCochainToK a (q + 1) x.1, divTotalToK (a + 1) q x.2)
-        map_add' := fun x y => Prod.ext (map_add _ _ _) (map_add _ _ _)
-        map_smul' := fun c x => Prod.ext (map_smulₛₗ _ _ _) (map_smulₛₗ _ _ _) }
+        map_add' := fun _ _ => Prod.ext (map_add _ _ _) (map_add _ _ _)
+        map_smul' := fun _ _ => Prod.ext (map_smulₛₗ _ _ _) (map_smulₛₗ _ _ _) }
 
 @[simp]
 theorem divTotalToK_zero (a : ℕ) (x : C.DivTotal a 0) :
@@ -161,6 +157,8 @@ theorem divTotalToK_differential (a q : ℕ) (x : C.DivTotal a q) :
     simp only [map_smulₛₗ, map_pow, map_neg, map_one, hd, map_add, hhead,
       hdelta, ih]
     rfl
+
+variable [CharZero K]
 
 include hunit in
 /-- Incoming records clear a signed residue in one bidegree. -/
