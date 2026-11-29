@@ -1,4 +1,4 @@
-import Projective
+import PoleReduction
 import Lean.Util.CollectAxioms
 
 /-! # Trust check for the public precision theorems -/

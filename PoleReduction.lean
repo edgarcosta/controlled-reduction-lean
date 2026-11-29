@@ -1,0 +1,17 @@
+import PoleReduction.Arithmetic
+import PoleReduction.Projective
+import PoleReduction.Griffiths
+import PoleReduction.Toric
+
+/-!
+# Pole reduction
+
+Public import root of this library. Each import below can also be used on its own.
+
+* `PoleReduction.Arithmetic`: the exponent `e_N(m)` and its comparison with `v_p((m - 1)!)`.
+* `PoleReduction.Projective`: the all-pole bound for smooth projective hypersurfaces.
+* `PoleReduction.Griffiths`: the corollary for coordinates in a Griffiths basis.
+* `PoleReduction.Toric`: the toric results proved so far.
+
+The modules under `Projective` and `CHK` keep their names, so existing imports still work.
+-/
