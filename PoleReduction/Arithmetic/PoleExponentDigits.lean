@@ -11,6 +11,10 @@ The exponent `poleExponent p n m` vanishes exactly when `m ≤ p` or `n ≤ 1`.
 For `m > p` write `m - 1 = b * p ^ h + r` with `1 ≤ b < p` and `r < p ^ h`.
 When `n - 1 ≤ p`, in particular when `p > n`, the exponent equals
 `(h - 1) * (n - 1) + min (n - 1) b`. Compare Proposition 8.1 of `text/main.tex`.
+
+A level-counting argument also bounds the exponent by the logarithmic sum in
+Proposition 1.8 of Costa's thesis, and even by its first `n - 1` terms. This
+arithmetic comparison needs only `1 < p`, without a dimension restriction.
 -/
 
 namespace Projective
@@ -127,5 +131,69 @@ theorem poleExponent_eq_log {p n m : ℕ} (hp : 1 < p) (hnp : n - 1 ≤ p) (hm :
       (Nat.log p (m - 1) - 1) * (n - 1) + min (n - 1) ((m - 1) / p ^ Nat.log p (m - 1)) := by
   obtain ⟨hh, hb, hbp, hr, hdec⟩ := exists_digit_decomposition hp hm
   exact poleExponent_eq_digit hp hnp hh hb hbp hr hdec
+
+/-- The pole exponent is bounded by the sum of the largest `N - 1` logarithms
+of positive indices below `m`. -/
+theorem poleExponent_le_log_sum_pred {p N m : ℕ} (hp : 1 < p) :
+    poleExponent p N m ≤
+      ∑ i ∈ Finset.Icc 1 (N - 1), Nat.log p (max 1 (m - i)) := by
+  -- At each level, every counted index also lies below the corresponding logarithm.
+  have hlevel (j : ℕ) :
+      min (N - 1) ((m - 1) / p ^ j) ≤
+        ∑ i ∈ Finset.Icc 1 (N - 1),
+          if j ≤ Nat.log p (max 1 (m - i)) then 1 else 0 := by
+    rw [Finset.sum_boole]
+    calc
+      min (N - 1) ((m - 1) / p ^ j) =
+          (Finset.Icc 1 (min (N - 1) ((m - 1) / p ^ j))).card := by simp
+      _ ≤ ((Finset.Icc 1 (N - 1)).filter
+          fun i => j ≤ Nat.log p (max 1 (m - i))).card := by
+        apply Finset.card_le_card
+        intro i hi
+        obtain ⟨hi1, hitop⟩ := Finset.mem_Icc.mp hi
+        refine Finset.mem_filter.mpr
+          ⟨Finset.mem_Icc.mpr ⟨hi1, hitop.trans (min_le_left _ _)⟩, ?_⟩
+        have hq : 0 < p ^ j := pow_pos (by omega) j
+        have hiq : i * p ^ j ≤ m - 1 :=
+          (Nat.le_div_iff_mul_le hq).mp (hitop.trans (min_le_right _ _))
+        have hmul : i - 1 ≤ (i - 1) * p ^ j := Nat.le_mul_of_pos_right _ hq
+        have hprod : (i - 1) * p ^ j + p ^ j = i * p ^ j := by
+          calc
+            _ = (i - 1 + 1) * p ^ j := by rw [add_mul, one_mul]
+            _ = _ := by rw [Nat.sub_add_cancel hi1]
+        have hpow : p ^ j ≤ m - i := by omega
+        exact Nat.le_log_of_pow_le hp (hpow.trans (le_max_right _ _))
+  calc
+    poleExponent p N m ≤
+        ∑ j ∈ Finset.Ico 1 m, ∑ i ∈ Finset.Icc 1 (N - 1),
+          if j ≤ Nat.log p (max 1 (m - i)) then 1 else 0 :=
+      Finset.sum_le_sum fun j _ => hlevel j
+    _ = ∑ i ∈ Finset.Icc 1 (N - 1), ∑ j ∈ Finset.Ico 1 m,
+        if j ≤ Nat.log p (max 1 (m - i)) then 1 else 0 := Finset.sum_comm
+    _ ≤ ∑ i ∈ Finset.Icc 1 (N - 1), Nat.log p (max 1 (m - i)) := by
+      apply Finset.sum_le_sum
+      intro i _
+      rw [Finset.sum_boole]
+      calc
+        _ ≤ (Finset.Icc 1 (Nat.log p (max 1 (m - i)))).card := by
+          apply Finset.card_le_card
+          intro j hj
+          obtain ⟨hj, hlog⟩ := Finset.mem_filter.mp hj
+          exact Finset.mem_Icc.mpr ⟨(Finset.mem_Ico.mp hj).1, hlog⟩
+        _ = _ := by simp
+
+/-- The arithmetic pole exponent is no larger than the logarithmic sum in
+Costa's Proposition 1.8, attributed there to Abbott--Kedlaya--Roe. -/
+theorem poleExponent_le_log_sum {p N m : ℕ} (hp : 1 < p) :
+    poleExponent p N m ≤
+      ∑ i ∈ Finset.Icc 1 N, Nat.log p (max 1 (m - i)) := by
+  refine (poleExponent_le_log_sum_pred hp).trans ?_
+  apply Finset.sum_le_sum_of_subset_of_nonneg
+  · intro i hi
+    obtain ⟨hi1, hiN⟩ := Finset.mem_Icc.mp hi
+    exact Finset.mem_Icc.mpr ⟨hi1, hiN.trans (Nat.sub_le _ _)⟩
+  · intro i _ _
+    exact Nat.zero_le _
+
 
 end Projective
