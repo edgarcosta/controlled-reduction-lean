@@ -1,0 +1,1049 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage{array,longtable,booktabs}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{microtype}
+\emergencystretch=1em
+\makeatletter
+\g@addto@macro\UrlBreaks{\do\a\do\b\do\c\do\d\do\e\do\f\do\g\do\h\do\i\do\j\do\k\do\l\do\m\do\n\do\o\do\p\do\q\do\r\do\s\do\t\do\u\do\v\do\w\do\x\do\y\do\z\do\A\do\B\do\C\do\D\do\E\do\F\do\G\do\H\do\I\do\J\do\K\do\L\do\M\do\N\do\O\do\P\do\Q\do\R\do\S\do\T\do\U\do\V\do\W\do\X\do\Y\do\Z}
+\makeatother
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\dR}{\mathrm{dR}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\Tot}{\operatorname{Tot}}
+\newcommand{\Supp}{\operatorname{Supp}}
+\newcommand{\Spec}{\operatorname{Spec}}
+\newcommand{\ZZ}{\mathbf Z}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\FF}{\mathbf F}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\HH}{\mathbb H}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\code}[1]{{\small\urlstyle{tt}\expandafter\nolinkurl\expandafter{\detokenize{#1}}}}
+\title{Pole denominators on projective and toric complements\\
+  \large A common residue calculation and the remaining formalization tasks}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For an integral top form of pole order at most $m$ on a smooth relative
+$n$-fold, local integration and Cech descent introduce strictly decreasing
+positive pole indices. Only $n-1$ of these indices can contribute to a
+residue. We give the calculation once, with an additional normal crossings
+boundary, and obtain the exponent
+\[
+ e_n(m)=\sum_{j\geq1}\min\left\{n-1,
+                  \left\lfloor\frac{m-1}{p^j}\right\rfloor\right\}.
+\]
+For smooth projective hypersurfaces this gives an integral pole-$n$
+representative and one global primitive over the fraction field.
+For nondegenerate Laurent equations the same conclusion holds with
+numerator support in $n\Delta$ on the torus complement. The toric argument
+requires an integral ambient-class correction, obtained by evaluating
+logarithmic top-form coefficients at a fixed section.
+
+\smallskip
+\noindent\textbf{Formal status.}
+The Lean library at
+\url{https://github.com/edgarcosta/controlled-reduction-lean}
+contains the complete projective endpoint.
+This manuscript's common theorem and general toric theorem are paper
+proofs; their full Lean formalizations remain open.
+The other formal results concern local differential evaluation,
+Newton support, the range $m\leq n$, the all-pole example $f=1-x$,
+and the arithmetic comparison with the factorial bound.
+Section~\ref{sec:formal-status} separates these
+claims and identifies the missing statements. The repository's
+continuous integration builds the library and checks the axioms of
+every declaration named there.
+\end{abstract}
+
+\section{Conventions and the two conclusions}
+Throughout, $R=W(\FF_q)$, $K=R[1/p]$, and $n,m\geq1$.
+All forms and derivatives are relative to the indicated base.
+An integral form is a section over $R$; the primitive in a pole-reduction
+identity is allowed to be defined only over $K$.
+The integer $e_n(m)$ is an upper bound for denominator clearing.
+It does not by itself identify an optimal exponent or a lattice in
+compact primitive cohomology.
+
+The projective conclusion, for a smooth degree-$d$ divisor
+$D\subseteq\PP^n_R$, $d\geq2$, is
+\[
+ p^{e_n(m)}\omega_K=\eta_K+\dd\xi,\qquad
+ \eta\in\Gamma(\PP^n_R,\Omega^n(nD)),\quad
+ \xi\in\Gamma((\PP^n\setminus D)_K,\Omega^{n-1}).
+\]
+The toric conclusion, for a Laurent polynomial with Newton polytope
+$\Delta$ satisfying the hypotheses of Theorem~\ref{thm:toric}, is
+\[
+ p^{e_n(m)}\frac{g}{f^m}\tau
+       =\frac{h}{f^n}\tau+\dd\xi,\qquad
+ \Supp(h)\subseteq n\Delta,\qquad
+ \tau=\dd\log x_1\wedge\cdots\wedge\dd\log x_n.
+\]
+The first conclusion uses no coordinate hyperplane boundary.
+In particular it imposes no transversality to coordinate hyperplanes.
+The second conclusion uses the full boundary of a smooth toric
+compactification.
+
+% A self-contained section for inclusion in the unified manuscript.
+% Status: paper proof, not a newly compiled Lean theorem.
+\section{The common residue calculation}
+\label{sec:common-residue}
+
+Let $R=W(\mathbf F_q)$, let $p$ be its residue characteristic, and put
+$K=R[1/p]$. Let $X/R$ be smooth, proper, and of pure relative dimension
+$n\geq 1$. Let $B$ be a relative simple normal crossings divisor, and let
+$D$ be a smooth relative effective Cartier divisor transverse to every
+stratum of $B$. Write $B_D=B|_D$ and
+$U=X_K\setminus(B_K\cup D_K)$. Set
+\[
+ M^b=\Omega^b_{X/R}(\log B),\qquad
+ E^b=M^b(*D)=\underset{s\geq 0}{\mathop{\rm colim}}M^b(sD),\qquad
+ L^b=\Omega^b_{X/R}(\log(B+D)).
+\]
+The differential preserves $E^\bullet$ and $L^\bullet$. The residue
+sequence is exact:
+\begin{equation}\label{eq:common-residue-sequence}
+ 0\longrightarrow M^\bullet\longrightarrow L^\bullet
+ \xrightarrow{\operatorname{Res}_D}
+ i_*\Omega^{\bullet-1}_{D/R}(\log B_D)\longrightarrow 0.
+\end{equation}
+The differential in the quotient is $-d$, so that
+$\operatorname{Res}_D(d\alpha)=-d\operatorname{Res}_D(\alpha)$.
+
+Choose a finite ordered affine cover $\mathfrak U=(U_i)$ as follows.
+On each member meeting $D$, choose equations $t$ for $D$ and
+$y_1,\ldots,y_s$ for the boundary components present there, such that
+$C=\mathcal O(U_i)/(t)$ is smooth over $R[y_1,\ldots,y_s]$.
+Such neighborhoods exist by transversality: the boundary equations
+restrict to part of a smooth relative coordinate system on $D$.
+Add affine members disjoint from $D$ and adapted to $B$ to cover the
+remaining points.
+All finite intersections are affine because $X$ is separated.
+On an intersection, use the equations from any containing member.
+The resulting quotient remains smooth over the same polynomial ring,
+since it is an affine open of the original divisor chart.
+No compatibility between choices of formal coordinates on different
+intersections is required.
+
+For a complex $F^\bullet$ above, write
+\[
+ C^{a,b}(F)=\prod_{i_0<\cdots<i_a}
+    \Gamma(U_{i_0}\cap\cdots\cap U_{i_a},F^b),\qquad
+ T=\delta+(-1)^a d.
+\]
+Here $\delta$ is alternating restriction, and $T^2=0$.
+For $F_K$, use the generic fibers of these intersections.
+Restriction from $E_K$ to ordinary forms on $U$ maps the total complex
+to the Cech--de Rham complex of $U$.
+The members of the restricted cover and their intersections are affine:
+locally they are obtained by inverting $t\prod_i y_i$.
+Thus this last total complex computes algebraic de Rham hypercohomology
+on $U$. No assertion that $U$ itself is affine is needed here.
+
+\begin{lemma}[Mixed denominators in one normal coordinate]
+\label{lem:common-local-reduction}
+Let $V$ be an intersection of members of $\mathfrak U$, and let
+$1\leq b\leq n$. Suppose
+\[
+ \alpha=\sum_{j\in J}\frac{\eta_j}{c_j},\qquad
+ 0\ne c_j\in R,\qquad
+ \eta_j\in\Gamma(V,M^b(s_jD)),\quad s_j\geq 1,
+\]
+where $J$ is finite. Assume only that the differential of the sum
+$\alpha$ lies in $\Gamma(V_K,L_K^{b+1})$.
+There are integral forms
+\[
+ \beta_{j,k}\in\Gamma(V,M^{b-1}(kD))
+ \quad(1\leq k<s_j),\qquad
+ z_j\in\Gamma(D\cap V,\Omega^{b-1}_{D/R}(\log B_D))
+\]
+such that, with $\beta=\sum_{j,k}\beta_{j,k}/(c_jk)$,
+\[
+ \alpha-d\beta\in\Gamma(V_K,L_K^b),\qquad
+ \operatorname{Res}_D(\alpha-d\beta)=\sum_j\frac{z_j}{c_j}.
+\]
+If $V$ misses $D$, take $\beta=0$ and all residues zero.
+\end{lemma}
+
+\begin{proof}
+Suppose $V$ meets $D$, and write $A=\mathcal O(V)$ and $C=A/(t)$.
+Formal smoothness of $C$ over $S=R[Y_1,\ldots,Y_s]$, with $Y_i\mapsto y_i$,
+lifts the identity
+of $C$ compatibly through the surjections
+$A/(t^{h+1})\to A/(t^h)$. Their kernels are square-zero.
+As $t$ is a nonzerodivisor, the resulting section identifies
+$\widehat A$ with $C[[t]]$ as an $S$-algebra.
+Indeed, subtracting the lifted constant coefficient and dividing by $t$
+constructs the expansion successively; regularity of $t$ makes it unique.
+In particular all $y_i$ remain fixed.
+
+The corresponding completed module of logarithmic one-forms splits as
+\[
+ \widehat{M^1}\simeq
+   \Omega^1_{C/R}(\log B_D)[[t]]\oplus C[[t]]\,dt.
+\]
+One can check this directly from the presentation adjoining symbols
+$d\log y_i$ and imposing $dy_i=y_i\,d\log y_i$.
+Exterior powers give the analogous splitting in every degree.
+Modulo $L_K^b$, write the finite polar part of $\alpha$ as
+\[
+ \sum_{k>0}t^{-k}\left(a_k+\frac{dt}{t}\wedge b_k\right).
+\]
+The normal coefficient of weight $-k$ in $d\alpha$ is
+$-k a_k-d_Cb_k$. Thus $d_Cb_k=-k a_k$, and over $K$
+\begin{equation}\label{eq:common-weight-primitive}
+ t^{-k}\left(a_k+\frac{dt}{t}\wedge b_k\right)
+   =d\left(-\frac{t^{-k}b_k}{k}\right).
+\end{equation}
+An integral input of ordinary $D$-pole at most $s_j$ contributes to
+$b_k$ only for $k<s_j$: the displayed $dt/t$ already uses one pole.
+Write its integral normal coefficients as $b_{j,k}$, so that
+$b_k=\sum_j b_{j,k}/c_j$, with absent coefficients interpreted as zero.
+This extraction is linear and uses a single splitting on $V$.
+No condition on $d\eta_j$ separately was used.
+
+The primitives in \eqref{eq:common-weight-primitive} are algebraic
+modulo forms regular along $D$. For any $k\geq 1$,
+\[
+ t^{-k}M^{b-1}(V)/M^{b-1}(V)
+   \simeq M^{b-1}(V)/t^kM^{b-1}(V).
+\]
+This is a finite module killed by $t^k$, unchanged by $t$-adic
+completion. Hence the formal principal part $-t^{-k}b_{j,k}$ has an
+integral algebraic lift $\beta_{j,k}$ with pole at most $k$.
+Different lifts differ by a form in $M^{b-1}(V)$.
+Its differential belongs to $M^b(V)$ and has zero $D$-residue.
+Consequently the sum of these lifted primitives removes every negative
+weight, with exactly the displayed denominators $c_jk$.
+
+The formal primitive chosen in each weight has negative weight only.
+Its differential has no weight-zero normal coefficient.
+The residue of the logarithmic remainder is therefore the original
+weight-zero normal coefficient, namely $\sum_j b_{j,0}/c_j$.
+Taking $z_j=b_{j,0}$ proves the assertion.
+The conclusion from completed to actual principal parts is valid because
+these principal-part modules are themselves killed by a power of $t$.
+\end{proof}
+
+\begin{lemma}[The terminal function]
+\label{lem:common-terminal-function}
+If $a\in\Gamma(V_K,\mathcal O(*D))$ has logarithmic differential
+along $B+D$, then $a$ is regular along $D$.
+\end{lemma}
+
+\begin{proof}
+In its finite polar expansion, the term $a_k t^{-k}$ contributes
+$-k a_k t^{-k}dt/t$ to the normal part of $da$.
+For $k>0$ this coefficient must vanish. Since $K$ has characteristic
+zero, $a_k=0$. Algebraic regularity follows from the same finite
+principal-part comparison used above.
+Degree-zero logarithmic forms are ordinary regular functions, so
+this terminal component has no residue.
+\end{proof}
+
+\begin{samepage}
+\begin{theorem}[Common integral residue bound]
+\label{thm:common-residue}
+For $m\geq 1$, put
+\[
+ e_n(m)=\sum_{r\geq1}\min\left(n-1,
+                \left\lfloor\frac{m-1}{p^r}\right\rfloor\right).
+\]
+For every $\omega\in\Gamma(X,M^n(mD))$ there are
+\[
+ \rho\in\operatorname{Tot}^n C^{\bullet,\bullet}(L_K),\qquad
+ \tau\in\operatorname{Tot}^{n-1}C^{\bullet,\bullet}(E_K)
+\]
+such that
+\[
+ T\rho=0,\qquad
+ \rho=\operatorname{aug}(\omega_K)-T\tau.
+\]
+For every component of $\rho$ of bidegree $(a,n-a)$ with $a<n$, its
+$D$-residue after multiplication by $p^{e_n(m)}$ is the base change
+of an integral section of
+$\Omega^{n-a-1}_{D/R}(\log B_D)$ on the corresponding intersection.
+The component with $a=n$ is regular along $D$ and contributes no residue.
+With the usual signs, these integral residue sections form a total
+cocycle on $D$ of degree $n-1$.
+\end{theorem}
+\end{samepage}
+
+\begin{proof}
+Place the restrictions of $\omega_K$ in bidegree $(0,n)$.
+This is a total cocycle: its restrictions agree and its differential
+vanishes for degree reasons. Apply
+Lemma~\ref{lem:common-local-reduction} on the single charts, and
+subtract $T$ of the resulting primitives. The chart components become
+logarithmic. Signed differences of primitives form the component in
+bidegree $(1,n-1)$.
+
+Inductively, suppose the components below Cech degree $a$ have become
+logarithmic. The cocycle equation forces the differential of the entire
+incoming component in degree $a$ to be logarithmic. Apply the local
+lemma to that sum, and subtract $T$ of $(-1)^a$ times its primitive.
+This changes only Cech degrees $a$ and $a+1$.
+Restrictions preserve integral numerators and their ordinary pole
+bounds, even when the chosen equation of $D$ changes by a unit.
+Every incoming term at degree $a$ therefore has a denominator
+\[
+ k_1\cdots k_a,\qquad
+       m>k_1>\cdots>k_a\geq1,
+\]
+and pole at most $k_a$ when $a>0$.
+For $a=0$ the denominator is $1$.
+At $a=n$ apply Lemma~\ref{lem:common-terminal-function} instead of
+integrating. This gives $\rho$ and records all changes in the total
+cochain $\tau$.
+
+The residue in degree $a<n$ uses only its incoming denominators,
+with $a\leq n-1$ distinct indices below $m$.
+For a set $S\subseteq\{1,\ldots,m-1\}$ with $|S|\leq n-1$,
+\[
+ v_p\left(\prod_{k\in S}k\right)
+  =\sum_{r\geq1}\#\{k\in S:p^r\mid k\}
+  \leq\sum_{r\geq1}\min\left(n-1,
+                \left\lfloor\frac{m-1}{p^r}\right\rfloor\right).
+\]
+Thus $p^{e_n(m)}/\prod_{k\in S}k$ belongs to $R$.
+Multiplying each integral incoming residue numerator by this integral
+scalar and summing constructs the required integral preimage.
+The bound is the maximum over such products: choose the $n-1$ largest
+valuations, or all available valuations if there are fewer.
+
+The components $(-1)^a\operatorname{Res}_D\rho_a$ obey the total
+cocycle equations on $D$, by
+$\operatorname{Res}_Dd=-d\operatorname{Res}_D$.
+Their scaled integral preimages obey the same equations because
+$\Omega^b_{D/R}(\log B_D)$ is locally free and $R$-flat, and hence
+injects into its generic fiber on every affine intersection.
+\end{proof}
+
+The theorem supplies a logarithmic cocycle and integral residues.
+It does not assert that the entire logarithmic cocycle is integral.
+The ambient obstruction and the remaining ambient class must be treated
+in each global application. Also, $\tau$ is a total Cech cochain;
+a single global regular primitive requires the separate affine
+comparison on the open complement.
+
+
+\section{Two descent facts used by both applications}
+\label{sec:descent}
+Use the cover and complexes $M^\bullet,E^\bullet,L^\bullet$ from
+Section~\ref{sec:common-residue}. Write
+$H^r(M)=H^r(\Tot C^{\bullet,\bullet}(M))$.
+These are the hypercohomology groups of the indicated complexes,
+because the intersections are affine and the terms are quasi-coherent.
+
+\begin{lemma}[Closed integral lift of the residues]
+\label{lem:closed-lift}
+Suppose $H^{n+1}(M)\longrightarrow H^{n+1}(M_K)$ is injective.
+Let $\rho$ be the cocycle from Theorem~\ref{thm:common-residue}, and set
+$e=e_n(m)$. There is an integral logarithmic cocycle $\lambda$ such that
+$\gamma=\lambda_K-p^e\rho$ is an ambient $M_K$-cocycle.
+\end{lemma}
+\begin{proof}
+On each affine intersection, lift the integral residue of $p^e\rho$
+to an integral logarithmic form using the exact residue sequence.
+Take zero in form degree zero. This gives a total $n$-cochain
+$\lambda_0$ with $\lambda_{0,K}-p^e\rho$ ambient.
+The residue of $T\lambda_0$ vanishes after base change to $K$.
+Divisor logarithmic forms are $R$-flat, so their sections inject into
+their generic fibers; its integral residue therefore vanishes as well.
+Thus $T\lambda_0$ is an integral ambient $(n+1)$-cocycle, generically
+the boundary of $\lambda_{0,K}-p^e\rho$.
+The assumed injection makes it an integral ambient boundary:
+$T\lambda_0=T\mu$ for an integral ambient $n$-cochain $\mu$.
+Take $\lambda=\lambda_0-\mu$.
+\end{proof}
+
+\begin{lemma}[Bounded gluing and a global generic primitive]
+\label{lem:bounded-gluing}
+Set $C^i=M^i(iD)$ for $0\leq i\leq n$. Suppose
+$H^{a>0}(X,C^i)=0$ for every $i$, and suppose
+$U=X_K\setminus(B_K\cup D_K)$ is affine.
+If an integral $L$-cocycle $\lambda$ represents $p^e[\omega_K]$ on $U$,
+there are
+\[
+ \eta\in\Gamma(X,M^n(nD)),\qquad
+ \xi\in\Gamma(U,\Omega^{n-1}_{U/K})
+\]
+with $p^e\omega_K=\eta_K+\dd\xi$ on $U$.
+\end{lemma}
+\begin{proof}
+Differentiation takes $C^i$ into $C^{i+1}$: it preserves logarithmic
+poles on $B$ and raises the ordinary $D$-pole by at most one.
+There is an inclusion of complexes $L^\bullet\subseteq C^\bullet$,
+since a positive-degree logarithmic form has at most a simple $D$-pole,
+and $L^0=C^0=\OO_X$.
+
+In the largest positive Cech degree $a$ of $\lambda$, the component is
+$\delta$-closed with values in $C^{n-a}$. By the stated vanishing it is
+$\delta\mu$ for an integral cochain of degree $a-1$.
+Subtract $T\mu$. This removes that component without creating any
+larger Cech degree. Repetition leaves agreeing integral chartwise top
+forms, hence a global $\eta\in\Gamma(X,C^n)$.
+
+The restricted cover of $U$ has affine intersections. For every degree
+of differential forms its augmented Cech row is exact, since $U$ is
+affine. The same elimination identifies total de Rham cohomology with
+the cohomology of $\Gamma(U,\Omega^\bullet_{U/K})$.
+Equality of the two top classes consequently gives a single global
+regular $\xi$ with the displayed equality of actual forms.
+\end{proof}
+
+\section{The projective application}
+\label{sec:projective}
+Here $X=\PP^n_R$, $B$ is empty, and $D=(f=0)$ is smooth of degree
+$d\geq2$. Put $U=X_K\setminus D_K$.
+
+\begin{lemma}[Projective ambient cohomology and restriction]
+\label{lem:projective-ambient}
+The integral de Rham cohomology of $\PP^n_R$ is free of rank one in
+each degree $2j$, $0\leq j\leq n$, and zero in odd degrees.
+Its degree-$2j$ generator is the $j$th power of the hyperplane class.
+The restriction $H^n_{\dR}(X_K/K)\longrightarrow H^n_{\dR}(U/K)$
+vanishes.
+\end{lemma}
+\begin{proof}
+On the standard affine cover, sort the Cech complex of $\OO(t)$ by
+Laurent monomials. A monomial whose set of negative exponents is
+nonempty and proper gives a contractible row, contracted by an index
+outside that set. All exponents negative requires $t\leq-n-1$.
+Thus $\OO(-j)$ is acyclic for $1\leq j\leq n$, while $\OO$ has only
+$R$ in degree zero.
+
+The exterior Euler sequences now give
+$H^a(X,\Omega^b_X)=R$ if $a=b$ and zero otherwise.
+The local Euler splittings $s_i=e_i/x_i$ have differences corresponding
+to $h_{ij}=\dd\log(x_j/x_i)$. Successive connecting maps wedge these
+differences, so a generator in bidegree $(b,b)$ is represented, up to
+sign, by
+$h_{i_0i_1}\wedge\cdots\wedge h_{i_{b-1}i_b}$.
+It is closed under both differentials.
+
+Eliminate components in decreasing Cech degree. Off the diagonal each
+closed component is a Cech boundary; on the diagonal subtract its
+multiple of this closed generator first. This proves that these
+generators span the total cohomology. The same elimination in a
+putative total primitive shows that a nonzero multiple of a generator
+cannot be a total boundary. This proves the integral assertion,
+including torsion-freeness in degree $n+1$.
+
+On $U_K$, each $f/x_i^d$ is a unit, and the local forms
+$-d^{-1}\dd\log(f/x_i^d)$ have differences $h_{ij}$.
+The hyperplane class therefore restricts to zero.
+If $n$ is odd the source in degree $n$ is already zero;
+if $n$ is positive and even it is generated by a positive power of that
+class.
+\end{proof}
+
+\begin{lemma}[Projective bounded-row vanishing]
+\label{lem:projective-vanishing}
+For $0\leq i\leq n$, $H^{a>0}(X,\Omega_X^i(iD))=0$.
+\end{lemma}
+\begin{proof}
+For $i=0$ this was just proved.
+For $i>0$, twist the exterior Euler resolution by $id$.
+Its line bundles have twists $id-i,\ldots,id$, all nonnegative,
+and have no higher cohomology by the same monomial calculation.
+The resulting sequence of global sections is the corresponding segment
+of the degree-$id$ Koszul complex on $x_0,\ldots,x_n$.
+The variables form a regular sequence; the positive-degree Koszul
+complex is exact. It follows successively through the resolution that
+the leftmost term $\Omega_X^i(id)$ has no higher cohomology.
+\end{proof}
+
+\begin{theorem}[Projective pole bound]
+\label{thm:projective}
+For every $\omega\in\Gamma(X,\Omega_X^n(mD))$ there are an integral
+$\eta\in\Gamma(X,\Omega_X^n(nD))$ and one
+$\xi\in\Gamma(U,\Omega^{n-1}_{U/K})$ such that
+$p^{e_n(m)}\omega_K=\eta_K+\dd\xi$.
+This holds at every prime.
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{thm:common-residue} with empty boundary.
+Lemma~\ref{lem:projective-ambient}, and exactness of localization,
+give the injection needed in Lemma~\ref{lem:closed-lift}.
+The resulting ambient difference restricts to zero on $U$ by the
+same ambient lemma. Thus its integral logarithmic cocycle represents
+$p^{e_n(m)}[\omega_K]$ on $U$.
+The open $U=D_+(f)$ is affine.
+Lemma~\ref{lem:projective-vanishing} verifies all hypotheses of
+Lemma~\ref{lem:bounded-gluing}, which gives the conclusion.
+\end{proof}
+
+\noindent
+The Lean declaration for this conclusion is
+\code{Projective.Hypersurface.wittAllPoleBoundedRepresentative}.
+It uses ambient dimension \code{n + 1}, allows any perfect residue
+field, and in fact permits every positive $d$.
+Smoothness of $D$ is the only geometric hypothesis on the hypersurface;
+tangency to a coordinate hyperplane does not alter the proof.
+
+\section{Toric charts and integral vanishing}
+\label{sec:toric-geometry}
+Let $M=\ZZ^n$, $N=\operatorname{Hom}(M,\ZZ)$, and
+$T=\Spec R[M]$.
+Let $f=\sum a_u\chi^u$ have full-dimensional lattice Newton polytope
+$\Delta$, with unit coefficient at every vertex.
+For every face $F$, including $\Delta$, assume that
+$f_F$ and all its logarithmic derivatives have no common zero on
+the torus over either geometric fiber of $R$.
+These are the nondegeneracy conditions used in \cite[\S2]{CHK}.
+
+Choose a smooth complete rational fan refining the normal fan of
+$\Delta$, with normal cones defined by minimizing linear functionals.
+Such a fan is obtained by unimodular subdivision \cite[Chapter 11]{CLS}.
+Let $X$ be its split toric scheme and $B=X\setminus T$ its full
+boundary. Normality of $\Delta$ is not needed for this geometric
+construction.
+
+\begin{lemma}[The closure and a fixed section]
+\label{lem:toric-model}
+The closure $D$ of $V(f)$ in $X$ is smooth over $R$ and transverse to
+every boundary stratum. There is a torus-fixed section disjoint from $D$.
+\end{lemma}
+\begin{proof}
+A smooth maximal cone has a lattice basis of primitive ray generators.
+Its dual coordinates $y_1,\ldots,y_n$ identify the chart with
+$\Spec R[y_1,\ldots,y_n]$.
+If $v$ is the vertex minimized on the cone, then
+$s=\chi^{-v}f$ has nonnegative exponents in these coordinates.
+Its constant term is exactly the unit $a_v$.
+The origin is consequently a section avoiding $D$, and
+$W=D(s)=\Spec R[y_1,\ldots,y_n,1/s]$ is a principal neighborhood of
+that section disjoint from $D$.
+
+The normalized equations $s$ differ on overlaps by unit characters.
+On the orbit of a cone their restrictions are unit characters times the
+corresponding face polynomial. After dividing by a face monomial, they
+depend only on orbit coordinates. At a zero, differentiating the unit
+factor contributes only a multiple of the equation.
+Nondegeneracy thus gives a nonzero tangent derivative on the orbit,
+on both geometric fibers. The relative Jacobian criterion gives a
+smooth divisor transverse to the orbit strata.
+Equivalently, after shrinking, its equation and the boundary equations
+are part of a relative smooth coordinate system.
+The unit constant term gives no coordinate factor and no factor of $p$.
+Thus these equations define the closure of the torus intersection,
+without boundary or vertical components, and their quotients are $R$-flat.
+\end{proof}
+
+\begin{lemma}[Integral toric nef vanishing]
+\label{lem:toric-vanishing}
+Let $Q$ be a lattice polytope, possibly $\{0\}$, whose support function
+$\psi_Q(w)=\min_{v\in Q}\langle v,w\rangle$ is linear on each cone
+of the fan. Let $\mathcal L_Q$ have local character generator
+$\chi^{v_\sigma}$ for a minimizer on each maximal cone.
+Then
+\[
+ H^0(X,\mathcal L_Q)=
+       \bigoplus_{u\in Q\cap M}R\chi^u,\qquad
+ H^{a>0}(X,\mathcal L_Q)=0.
+\]
+The assertion is integral over $R$.
+\end{lemma}
+\begin{proof}
+Use the finite cover by maximal-cone charts.
+Their intersections are affine charts for the intersections of cones.
+In character weight $u$, a section exists on a cone $\sigma$ exactly
+when $\langle u,w\rangle\geq\psi_Q(w)$ on $\sigma$.
+Completeness of the fan gives the asserted global-section module.
+Every nonzero restriction in that weight is the identity on $R$.
+
+Let $S$ be the full simplex on the maximal cones. Let $F_u$ consist of
+the faces on whose cone intersection the weight is absent.
+Absence persists on passing to a larger cone, so $F_u$ is a
+subcomplex, and the weight row is $C^\bullet(S,F_u;R)$.
+If $u\in Q$, $F_u$ is empty and the simplex calculation suffices.
+Otherwise strict separation gives the nonempty convex polyhedron
+\[
+ P_u=\{w:\langle v-u,w\rangle\geq1
+                    \text{ for every vertex }v\text{ of }Q\}.
+\]
+A cone intersection misses weight $u$ exactly when it meets $P_u$:
+a strict failure of the weight inequality can be rescaled.
+Thus $F_u$ is the nerve of the cover of $P_u$ by its intersections
+with the maximal cones.
+
+This nerve is acyclic over every coefficient ring.
+To see the integral assertion, cut $P_u$ by a sufficiently large box
+retaining a witness for each nonempty intersection of cover members.
+The nerve is unchanged. Triangulate the resulting convex polytope
+compatibly with its intersections with the cones.
+The augmented double complex of chains on these intersections
+contracts in the cover direction, simplex by simplex.
+In the other direction every nonempty intersection is convex and has
+an acyclic augmented chain complex of free abelian groups.
+The union is convex as well. This proves that the nerve has trivial
+reduced integral homology; the free chain complexes are split exact,
+so the same conclusion holds for reduced cohomology over $R$.
+The relative cohomology of $(S,F_u)$ consequently vanishes.
+Taking the character direct sums gives the result.
+\end{proof}
+
+This is the nef toric vanishing phenomenon; compare \cite{Mustata}.
+The coefficient-ring calculation above is retained because a
+field-valued vanishing statement alone would not establish the
+integral Cech exactness used below.
+
+\begin{corollary}[Sections and bounded-row vanishing]
+\label{cor:toric-sections}
+For $i\geq0$, multiplication by $f^i$ identifies
+$\OO_X(iD)$ with $\mathcal L_{i\Delta}$, and
+\[
+ \Gamma(X,\OO_X(iD))
+    =\{h/f^i:h\in R[M],\ \Supp(h)\subseteq i\Delta\}.
+\]
+Moreover, $\Omega_X^j(\log B)=
+\OO_X\otimes_{\ZZ}\bigwedge^j M$, and each
+$C^j=\Omega_X^j(\log B)(jD)$ has zero higher cohomology.
+\end{corollary}
+\begin{proof}
+On the chart above, a section of $\OO_X(iD)$ is $b/s^i$.
+Multiplying by $f^i$ gives $b\chi^{iv}$, exactly the local description
+of $\mathcal L_{i\Delta}$.
+The section and vanishing assertions follow from
+Lemma~\ref{lem:toric-vanishing}.
+The characters' logarithmic differentials form the stated free
+logarithmic sheaf on each smooth cone chart, with lattice transition
+matrices on overlaps. Its exterior powers give the formula in degree
+$j$, and $C^j$ is a finite direct sum of copies of $\OO_X(jD)$.
+\end{proof}
+
+\section{The toric ambient coefficient and the global theorem}
+\label{sec:toric}
+\begin{lemma}[Evaluation of an actual logarithmic boundary]
+\label{lem:fixed-evaluation}
+On $W=\Spec R[y_1,\ldots,y_n,1/s]$ with $s(0)\in R^\times$,
+let $\tau_y=\bigwedge_i\dd\log y_i$ and let $\tau_{y,i}$ be its
+signed cofactor, with sign $(-1)^{i-1}$.
+For $h_i\in K[y_1,\ldots,y_n,1/s]$,
+\[
+ \dd\left(\sum_i h_i\tau_{y,i}\right)
+      =\left(\sum_i y_i\frac{\partial h_i}{\partial y_i}\right)\tau_y.
+\]
+Evaluation of the displayed coefficient at $y=0$ is zero.
+\end{lemma}
+\begin{proof}
+The cofactor forms are closed. The product rule and exterior signs
+leave precisely the $i$th logarithmic derivative of $h_i$.
+Ordinary coordinate derivations extend to the principal localization
+by the quotient rule. Each coefficient is therefore a coordinate
+multiple of a function regular at the origin, and evaluates to zero.
+\end{proof}
+
+Evaluation here acts on the regular \emph{coefficients} of logarithmic
+forms on $W$. It is not evaluation on the torus coordinate ring,
+where the $y_i$ have been inverted. There is no evaluation-at-origin
+ring homomorphism on that latter ring.
+
+\begin{proposition}[Integral toric logarithmic representative]
+\label{prop:toric-log-representative}
+For every integral section
+\[
+ \omega\in\Gamma(X,\Omega_X^n(\log B)(mD)),
+\]
+the class $p^{e_n(m)}[\omega_K]$
+on $U=T_K\setminus V(f)$ has an integral logarithmic Cech--de Rham
+representative on $(X,B+D)$.
+\end{proposition}
+\begin{proof}
+Apply the common residue theorem on an adapted affine cover containing
+the fixed neighborhood $W$ from Lemma~\ref{lem:toric-model}.
+Choose the local primitive on $W$ to be zero.
+Later corrections in positive Cech degree do not change that component,
+so $\rho_W=\omega_W$.
+
+By Lemma~\ref{lem:toric-vanishing} with $Q=\{0\}$, the ambient
+complex $\Omega_X^\bullet(\log B)$ has cohomology equal to its global
+invariant forms, with zero differential.
+This follows directly by eliminating positive Cech degrees using
+the exact rows; the same elimination applied to a primitive identifies
+boundaries. Consequently its groups in degrees $n+1$ and $n$ are
+respectively zero and $R\tau$.
+
+Lemma~\ref{lem:closed-lift} gives an integral logarithmic cocycle
+$\lambda$ and an ambient generic cocycle
+$\gamma=\lambda_K-p^e\rho$, where $e=e_n(m)$.
+There are $c\in K$ and an ambient generic total $(n-1)$-cochain $\beta$
+with
+\[
+ \gamma-c\,\operatorname{aug}(\tau)=T\beta .
+\]
+Project this actual cochain equation to the singleton $W$.
+It gives
+\[
+ \lambda_W-p^e\omega_W-c\tau=\dd\beta_W.
+\]
+The first two terms are integral logarithmic top forms on $W$.
+The volume $\tau_y$ equals $\tau$ up to a unit sign, since the cone
+basis is unimodular. Expand $\beta_W$ in the signed cofactor basis
+and apply Lemma~\ref{lem:fixed-evaluation}. Evaluation of the integral
+coefficient on the left shows $c\in R$.
+Hence $\lambda-c\,\operatorname{aug}(\tau)$ is an integral
+logarithmic cocycle representing $p^e[\omega_K]$.
+\end{proof}
+
+\begin{theorem}[Toric pole bound]
+\label{thm:toric}
+Let $f\in R[x_1^{\pm1},\ldots,x_n^{\pm1}]$ have full-dimensional
+Newton polytope $\Delta$, unit vertex coefficients, and face
+nondegeneracy over both geometric fibers, as in
+Section~\ref{sec:toric-geometry}. For every integral Laurent polynomial
+$g$ supported on $m\Delta$, there are an integral Laurent polynomial
+$h$ supported on $n\Delta$ and one
+$\xi\in\Gamma(U,\Omega^{n-1}_{U/K})$, where
+\[
+ U=\Spec K[x_1^{\pm1},\ldots,x_n^{\pm1},1/f],
+\]
+such that the following is an equality of actual forms on $U$:
+\[
+ p^{e_n(m)}(g/f^m)\tau=(h/f^n)\tau+\dd\xi .
+\]
+The statement concerns $H^n_{\dR}(U/K)$ and holds at every prime.
+\end{theorem}
+\begin{proof}
+Corollary~\ref{cor:toric-sections} makes $(g/f^m)\tau$ an integral
+section of $\Omega_X^n(\log B)(mD)$.
+Proposition~\ref{prop:toric-log-representative} supplies the integral
+logarithmic representative of its scaled class.
+The same corollary verifies all bounded-row vanishings, and $U$ is
+affine by its displayed coordinate ring.
+Apply Lemma~\ref{lem:bounded-gluing}.
+Finally the section description in
+Corollary~\ref{cor:toric-sections} writes its integral top form
+uniquely as $(h/f^n)\tau$ with the required support.
+\end{proof}
+
+\begin{center}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.26\textwidth}>{\raggedright\arraybackslash}p{0.32\textwidth}>{\raggedright\arraybackslash}p{0.32\textwidth}@{}}
+\toprule
+Input & Projective case & Toric case\\
+\midrule
+Common local calculation &
+\multicolumn{2}{p{0.66\textwidth}}{Theorem~\ref{thm:common-residue}:
+decreasing indices, algebraic primitives, integral scaled residues}\\
+Ambient obstruction &
+$H^{n+1}_{\dR}(\PP^n/R)$ is torsion-free &
+$H^{n+1}(X,\Omega^\bullet(\log B))=0$\\
+Remaining ambient class &
+Hyperplane class restricts to zero &
+Fixed-section evaluation makes its coefficient integral\\
+Integral bounded gluing &
+Exterior Euler resolution and Koszul exactness &
+Characterwise toric nef vanishing\\
+One generic primitive &
+\multicolumn{2}{p{0.66\textwidth}}{Exact augmented Cech rows on the affine open complement}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Coordinate corollaries and the lattice being bounded}
+\label{sec:coordinates}
+\subsection{Projective Griffiths coordinates}
+Put $\Omega=\iota_E(dx_0\wedge\cdots\wedge dx_n)$, where
+$E=\sum x_i\partial/\partial x_i$.
+A pole-$k$ top form has the shape $g\Omega/f^k$, with
+$g$ homogeneous of degree $kd-n-1$.
+Let $J=(f_0,\ldots,f_n)$, $f_i=\partial f/\partial x_i$.
+For $1\leq k\leq n$, choose monomials $B_k$ lifting a basis of the
+corresponding graded quotient modulo the special-fiber Jacobian ideal.
+
+\begin{corollary}[Projective coordinates]
+\label{cor:projective-coordinates}
+Assume $p>n$ and $p\nmid d$.
+The classes $g\Omega/f^k$, $g\in B_k$, $1\leq k\leq n$, are a
+$K$-basis of $H^n_{\dR}(U/K)$.
+The coordinates of $p^{e_n(m)}[\omega_K]$ in this basis lie in $R$.
+\end{corollary}
+\begin{proof}
+Euler's identity $\sum x_if_i=df$ and smoothness show that the
+partials have no common projective zero over either geometric fiber.
+They form a homogeneous regular sequence over each field, giving
+Hilbert series $(1+z+\cdots+z^{d-2})^{n+1}$.
+In each relevant degree Nakayama gives spanning of the integral
+quotient by the chosen monomials. The matching generic dimension
+gives independence and therefore an integral splitting.
+
+For a homogeneous vector field $G=\sum G_i\partial/\partial x_i$
+with $\deg G_i=\ell d-n$,
+\[
+ \dd\left(\frac{\iota_E\iota_G(dx_0\wedge\cdots\wedge dx_n)}
+                      {f^\ell}\right)
+  =\left(\frac{\ell G(f)}{f^{\ell+1}}
+                -\frac{\operatorname{div}G}{f^\ell}\right)\Omega .
+\]
+Indeed $\iota_G(dx_0\wedge\cdots\wedge dx_n)/f^\ell$ has Euler
+weight zero, so Cartan's formula gives
+$\dd\iota_E=-\iota_E\dd$ on it.
+At pole $k\geq2$ this identity lowers a Jacobian numerator, dividing
+only by $k-1$. Through pole $n$ these divisions are units.
+At pole one the numerator degree is below $d-1$, so no Jacobian term
+occurs. Theorem~\ref{thm:projective} therefore gives the integral
+coordinate assertion once the basis claim is established.
+
+For completeness, the same identity gives that claim over $K$.
+The Hilbert series vanishes in degrees $kd-n-1$ for $k>n$, so
+reduction spans all top cohomology. To check independence, pull a
+global primitive to the cone $f\ne0$. It is horizontal and weight
+zero. With $\nu=\dd f/(d\,f)$, $\iota_E\nu=1$, so after clearing
+denominators it has the displayed form $\iota_E\iota_G V/f^\ell$.
+If its derivative has pole at most $k$ and $\ell\geq k$, the identity
+forces $f\mid G(f)$. Replacing $G$ by $G-G(f)E/(d\,f)$ leaves the
+primitive fixed and makes $G(f)=0$.
+Koszul exactness then writes $\iota_GV=\dd f\wedge\theta$.
+For $\ell>1$, use
+\[
+ \frac{\dd f\wedge\theta}{f^\ell}
+   =\frac1{\ell-1}\left(\frac{\dd\theta}{f^{\ell-1}}
+                         -\dd\frac{\theta}{f^{\ell-1}}\right).
+\]
+Contraction with $E$ lowers the primitive's pole without changing its
+derivative. At $\ell=1$, the coefficients of $\theta$ have degree
+$1-n$; they vanish if $n>1$, and are constant if $n=1$, when the
+primitive has zero derivative. Thus a primitive for a pole-$k$ form
+may be taken with $\ell<k$. Its pole-$k$ numerator belongs to $J$.
+Taking the largest pole in a relation contradicts independence of
+the chosen monomials modulo $J$. Descending on that pole finishes.
+\end{proof}
+
+\subsection{Toric coordinates on the open complement}
+Let $P_k=\{g\in R[M]:\Supp(g)\subseteq k\Delta\}$ and
+$\partial_i=x_i\partial/\partial x_i$.
+Suppose integral complements are chosen in $P_1$ to $Rf$, and in
+$P_k$, $2\leq k\leq n$, to
+$fP_{k-1}+\sum_i(\partial_i f)P_{k-1}$.
+Assume explicitly that these complements, together with $\tau$ in
+degree zero, give the rational graded bases of
+$H^n_{\dR}(U/K)$ described in \cite[\S3]{CHK}.
+
+\begin{corollary}[Toric coordinates]
+\label{cor:toric-coordinates}
+If $p\geq n$, the coordinates of
+$p^{e_n(m)}[(g/f^m)\tau]$ in this specified basis lie in $R$.
+\end{corollary}
+\begin{proof}
+Reduce to an integral numerator at pole $n$ by
+Theorem~\ref{thm:toric}.
+At pole $k\geq2$, the integral splitting writes it as
+$r+fg_0+\sum_i g_i\partial_i f$.
+Differentiating $(g_i/f^{k-1})\tau_i$ shows that the non-basis part
+reduces to
+$g_0+\sum_i\partial_i g_i/(k-1)$ at pole $k-1$.
+Because $1\leq k-1\leq n-1<p$, this remains integral.
+At pole one split off $Rf$, leaving the ambient class $\tau$.
+\end{proof}
+
+These splitting hypotheses are genuine additional integral input.
+For the controlled matrices one further assumes the indicated
+integral splitting in degree $n+1$; the standard CHK algorithm also
+assumes normality of $\Delta$ \cite[\S\S2--3]{CHK}.
+The geometric theorem itself does not need that normality.
+
+Let
+$L=\{[(h/f^n)\tau]:h\in P_n\}$ inside $H^n_{\dR}(U/K)$.
+Theorem~\ref{thm:toric} asserts membership in $p^{-e_n(m)}L$.
+For a compact primitive rational subspace $V$ identified inside this
+open cohomology and a prescribed integral basis lattice $L_V$,
+one still needs an integral comparison. If
+$p^b(L\cap V)\subseteq L_V$, a class in $V\cap p^{-e}L$
+has coordinates in $p^{-e-b}R$ in that basis.
+The bound transfers unchanged when $b=0$.
+An identification of rational spaces by interior monomials alone
+does not supply this lattice inclusion.
+
+\section{Boundary cases and the first factorial improvement}
+\label{sec:checks}
+\begin{proposition}[Exact factorial comparison]
+\label{prop:factorial}
+For every prime $p$ and $n,m\geq1$,
+\[
+ e_n(m)=v_p((m-1)!)\quad\Longleftrightarrow\quad m\leq np.
+\]
+For $m>np$ the inequality is strict.
+If $p>n$, then
+$e_n(np+1)=n-1$ and $v_p((np)!)=n$.
+\end{proposition}
+\begin{proof}
+Legendre's formula is the same sum as $e_n(m)$ with no cap $n-1$.
+The cap is inactive at every level exactly when it is inactive at
+the first level, namely when
+$\lfloor(m-1)/p\rfloor\leq n-1$, equivalently $m\leq np$.
+Otherwise the first summand is strictly decreased.
+When $p>n$, $np<p^2$, so at $m=np+1$ there is just one nonzero
+level, with values $n-1$ and $n$ respectively.
+\end{proof}
+
+For $n=1$, $e_1(m)=0$ for every $m$.
+For $m=1$, $e_n(1)=0$ for every $n$.
+When $m\leq n$ in the toric statement, one can simply take
+$h=f^{n-m}g$ and $\xi=0$; multiplying by $p^{e_n(m)}$ if retaining
+the displayed scaled equality keeps this numerator integral.
+Convexity gives
+$\Supp(f^{n-m}g)\subseteq(n-m)\Delta+m\Delta=n\Delta$.
+In particular at $m=1$ the unscaled choice suffices.
+
+\begin{example}[An integral representative with a nonintegral primitive]
+\label{ex:line}
+On the toric line let $f=1-x$, $\Delta=[0,1]$, and $g=1$.
+For every $m\geq1$,
+\[
+ \frac{\dd x}{x(1-x)^m}
+ =\frac{\dd x}{x(1-x)}
+   +\dd\left(\sum_{j=1}^{m-1}\frac{1}{j(1-x)^j}\right).
+\]
+Differentiate the finite sum and use the finite geometric series.
+At $m=p+1$ the primitive has a term $1/(p(1-x)^p)$,
+although the reduced numerator is integral and the exponent is zero.
+At the fixed point $x=0$, the original logarithmic top coefficient
+is $1$. The ambient coefficient cannot simply be discarded.
+\end{example}
+
+This actual-form identity, for every $m\geq1$ over a characteristic-zero
+field, is now formalized as
+\code{Projective.DifferentialForms.toricLine_allPole_identity}.
+Its primitive is the displayed finite sum.
+It is an all-pole example for this equation and numerator, without
+asserting the general one-dimensional toric theorem.
+
+For example $n=3$, $p=5$, $m=16$ gives $e_3(16)=2$, while
+$v_5(15!)=3$. This is a comparison of sufficient bounds.
+Sharpness for a particular hypersurface, form, or chosen lattice
+requires a separate argument. The earlier logarithmic precision
+estimates of \cite[\S3.4]{AKR} provide context; they are not used
+as an unproved integral-gluing step here.
+
+\section{Formal theorem map and precise remaining gaps}
+\label{sec:formal-status}
+The Lean files use \code{Forms R A i} for actual exterior powers
+of relative Kahler differentials, with a separately constructed and
+proved exterior derivative. The existing polynomial torus
+presentation inverts a polynomial equation and all coordinate
+variables. Arbitrary finite Laurent equations have an explicit
+monomial-clearing equivalence to this presentation.
+
+\begin{description}\raggedright
+\item[Projective conclusion.]
+Theorem~\ref{thm:projective} is formalized as
+\code{Projective.Hypersurface.wittAllPoleBoundedRepresentative}.
+Its type requires a positive degree, a nonzero homogeneous equation,
+and the actual smooth divisor morphism. It assumes no residue,
+ambient-correction, or gluing conclusion.
+The all-pole inclusions and least-exponent corollaries are in
+\code{Projective/GeometricPoleBounds.lean} and
+\code{Projective/InitialNumeratorPoleBound.lean}.
+
+\item[Local calculation.]
+\code{Projective.ActualMixedDenominatorResidue.exists_mixedForm_reduction_with_residue}
+in \code{Projective/ActualMixedDenominatorResidue.lean}
+handles actual ordinary forms along one divisor and mixed incoming
+denominators. The coefficient-level machinery is generic in a
+graded tangential coefficient module.
+It does not by itself instantiate
+Theorem~\ref{thm:common-residue} for arbitrary log pairs $(X,B)$.
+
+\item[Local and support results.]
+The files
+\code{Projective/ToricLogarithmicDifferential.lean} and
+\code{Projective/ToricAmbientCoefficient.lean}
+connect actual logarithmic cofactor derivatives with evaluation of
+regular coefficients on a principal fixed neighborhood.
+Their local restriction and coefficient hypotheses are explicit.
+\code{Projective/ToricSupport.lean} and
+\code{Projective/ToricSmallPole.lean} treat real convex-hull Newton
+support and the range $m\leq n$.
+The latter's public endpoint
+\code{Projective.Toric.smallPole_poleExponent_boundedRepresentative}
+contains the literal fraction-field scalar $p^{e_n(m)}$.
+\code{Projective/ToricLineExample.lean} proves
+Example~\ref{ex:line} for all positive pole orders.
+\code{Projective/PoleExponentFactorial.lean} proves
+Proposition~\ref{prop:factorial}.
+The README of the repository maps each statement of this manuscript
+to its Lean declaration.
+
+\item[Existing CHK step.]
+\code{Projective.DifferentialForms.torus_dividedNumerator_reduction}
+is an actual one-step cohomological reduction under a specified
+integral splitting. It is not the general all-pole toric theorem.
+\end{description}
+
+For the common theorem, the missing formal statement must construct,
+from an actual smooth proper relative $n$-fold, a relative SNC boundary
+$B$, a smooth transverse divisor $D$, and an integral
+$\omega\in\Gamma(X,\Omega_X^n(\log B)(mD))$, an adapted finite affine
+cover, its actual restriction maps and total differential, the
+cocycle $\rho$, its total comparison cochain, and the integral
+preimages of every scaled residue stated in
+Theorem~\ref{thm:common-residue}.
+The identification of actual logarithmic principal parts with the
+generic normal-coefficient model, including changes of equation and
+restriction maps, remains to be implemented.
+
+For the general toric theorem, the remaining formal chain must start
+with the finite Laurent equation, its full-dimensional Newton
+polytope, unit vertex coefficients and face nondegeneracy on both
+geometric fibers. It must construct the smooth refinement, actual
+charts and transverse closure; prove the integral cohomology
+calculation of Lemma~\ref{lem:toric-vanishing}; perform the global
+ambient Cech correction using the local evaluation result; and
+carry bounded descent and affine comparison through to the supported
+integral $h$ and a single actual generic primitive.
+The arbitrary-$m$ conclusion of Theorem~\ref{thm:toric} and its
+coordinate corollary remain dependent on these formal statements.
+
+No new common declaration is used by two completed Lean global
+applications in this project. Supplying hypotheses asserting residue
+integrality, ambient correction, bounded gluing, or the existence of
+$h,\xi$ would only restate these missing obligations.
+The paper proofs above and the compiled partial results are
+therefore recorded separately.
+
+\begin{thebibliography}{9}
+\small
+\setlength{\itemsep}{2pt}
+\bibitem{AKR}
+T. G. Abbott, K. S. Kedlaya, and D. Roe,
+\emph{Bounding Picard numbers of surfaces using $p$-adic cohomology},
+Arithmetic, Geometry and Coding Theory (AGCT 2005),
+Seminaires et Congres \textbf{21}, Societe Mathematique de France,
+2009, 125--159.
+\url{https://arxiv.org/abs/math/0601508}.
+
+\bibitem{CHK}
+E. Costa, D. Harvey, and K. S. Kedlaya,
+\emph{Zeta functions of nondegenerate hypersurfaces in toric varieties
+via controlled reduction in $p$-adic cohomology},
+The Open Book Series \textbf{2} (2019), no. 1, 221--238.
+\url{https://doi.org/10.2140/obs.2019.2.221}.
+
+\bibitem{CLS}
+D. A. Cox, J. B. Little, and H. K. Schenck,
+\emph{Toric Varieties},
+Graduate Studies in Mathematics \textbf{124},
+American Mathematical Society, 2011.
+\url{https://doi.org/10.1090/gsm/124}.
+
+\bibitem{Mustata}
+M. Musta\c{t}\u{a},
+\emph{Vanishing theorems on toric varieties},
+Tohoku Mathematical Journal \textbf{54} (2002), no. 3, 451--470.
+\url{https://arxiv.org/abs/math/0001142}.
+\end{thebibliography}
+\end{document}
