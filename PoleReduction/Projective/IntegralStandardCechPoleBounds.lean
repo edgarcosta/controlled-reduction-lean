@@ -26,7 +26,7 @@ variable (R : Type u) [CommRing R] (n : Nat)
 attribute [local instance] MvPolynomial.gradedAlgebra
 attribute [local instance 100] formsScalarModule formsScalarTower formsTower
 attribute [local instance 2100] deRhamStandardIntersectionCoefficientSMul
-  standardAnchorChartCoefficientSMul numeratorCoefficientTower principalPartsIntermediateTower
+  standardAnchorChartCoefficientSMul jetFormsScalarTower principalPartsIntermediateTower
 variable {d : Nat} (f : Coordinates R n) (hf : f.IsHomogeneous d)
 
 /-- Actual integral logarithmic forms in one Cech bidegree. -/

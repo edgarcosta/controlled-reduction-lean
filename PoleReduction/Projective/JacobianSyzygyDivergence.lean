@@ -31,26 +31,6 @@ theorem pderiv_pderiv_commute {σ : Type*} (i j : σ) (f : MvPolynomial σ R) :
       m + Finsupp.single j 1 + Finsupp.single i 1 by abel]
   ring
 
-/-- An alternating double sum vanishes without any invertibility of two. -/
-theorem alternating_double_sum_eq_zero {ι A : Type*} [Fintype ι] [AddCommGroup A]
-    (B : ι → ι → A) (hdiag : ∀ i, B i i = 0)
-    (hskew : ∀ i j, B i j = -B j i) : ∑ i, ∑ j, B i j = 0 := by
-  classical
-  have hsum : ∑ ij : ι × ι, B ij.1 ij.2 = 0 := by
-    apply Finset.sum_ninvolution Prod.swap
-    · intro ij
-      rw [hskew ij.1 ij.2]
-      exact neg_add_cancel _
-    · intro ij hne heq
-      have h : ij.1 = ij.2 := congrArg Prod.snd heq
-      exact hne (h ▸ hdiag ij.2)
-    · intro ij
-      exact Finset.mem_univ _
-    · intro ij
-      rfl
-  simpa only [Fintype.sum_prod_type] using hsum
-
-
 /-- Column divergence of the explicit skew matrix. -/
 def skewDivergence {n : ℕ} (B : Fin n → Fin n → MvPolynomial (Fin n) R)
     (j : Fin n) : MvPolynomial (Fin n) R := ∑ i, pderiv i (B i j)
@@ -61,7 +41,7 @@ theorem skewDivergence_divergence {n : ℕ}
     (hdiag : ∀ i, B i i = 0) (hskew : ∀ i j, B i j = -B j i) :
     ∑ j, pderiv j (skewDivergence B j) = 0 := by
   simp only [skewDivergence, map_sum]
-  apply alternating_double_sum_eq_zero
+  apply DifferentialForms.sum_sum_eq_zero_of_skew
   · intro i
     rw [hdiag, map_zero, map_zero]
   · intro i j
@@ -75,7 +55,7 @@ theorem divergence_skew_gradient {n : ℕ} (f : MvPolynomial (Fin n) R)
       ∑ j, skewDivergence B j * pderiv j f := by
   simp only [map_sum, pderiv_mul, Finset.sum_add_distrib]
   have hH : ∑ i, ∑ j, B i j * pderiv i (pderiv j f) = 0 := by
-    apply alternating_double_sum_eq_zero
+    apply DifferentialForms.sum_sum_eq_zero_of_skew
     · intro i
       rw [hdiag, zero_mul]
     · intro i j

@@ -57,11 +57,6 @@ theorem scaled_inverse_record_integral [CharZero K] {m current : ℕ} (r : Recor
     (Nat.ne_of_gt r.path.product_pos)
     (r.path.padicValNat_product_le_poleExponent p N Fact.out hlen)
 
-/-- The unit hypothesis holds for Witt vectors over a field of characteristic `p`. -/
-theorem witt_natCast_isUnit {k : Type u} [Field k] [CharP k p]
-    (r : ℕ) (hr : ¬ p ∣ r) : IsUnit (r : WittVector p k) := by
-  exact DifferentialForms.witt_natCast_isUnit_of_not_dvd (K := k) (p := p) r hr
-
 namespace AdaptedCover
 variable {ι : Type v} [LinearOrder ι] (C : AdaptedCover.{u, v, w} R K ι)
 

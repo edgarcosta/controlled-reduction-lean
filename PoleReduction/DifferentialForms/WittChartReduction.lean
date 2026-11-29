@@ -43,8 +43,6 @@ theorem witt_dehomogenized_reduction
 
 namespace Examples
 
-local instance : Fact (Nat.Prime 3) := ⟨by decide⟩
-
 theorem quarticCoefficients_homogeneous (c : W3) (i : Fin 3) :
     (quarticCoefficients c i).IsWeightedHomogeneous (1 : Fin 3 → ℤ) 10 := by
   apply Koszul.homogeneous_int_of_nat

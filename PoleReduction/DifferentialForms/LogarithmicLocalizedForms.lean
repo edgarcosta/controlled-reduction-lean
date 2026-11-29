@@ -19,7 +19,7 @@ namespace Projective.LogarithmicLocalizedForms
 open DifferentialForms LogarithmicPrincipalParts
 
 attribute [local instance 100] formsScalarModule formsScalarTower formsTower
-attribute [local instance 2100] numeratorCoefficientTower principalPartsIntermediateTower
+attribute [local instance 2100] jetFormsScalarTower principalPartsIntermediateTower
 
 universe u v
 variable (R : Type u) (P A : Type v) [CommRing R] [CommRing P] [CommRing A]

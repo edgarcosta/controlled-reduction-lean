@@ -80,7 +80,7 @@ attribute [local instance 2000] Submodule.module
 attribute [local instance 2100] principalPartBaseChangeFormTower
   principalPartBaseChangeCoefficientTower principalPartBaseChangeIntermediateTower
   principalPartBaseChangeRelativeTower
-attribute [local instance 2100] numeratorCoefficientTower principalPartsIntermediateTower
+attribute [local instance 2100] jetFormsScalarTower principalPartsIntermediateTower
   deRhamStandardIntersectionCoefficientSMul standardAnchorChartCoefficientSMul
 attribute [local instance 2100] NormalJetExterior.formCoefficientTower
   NormalJetExterior.formIntermediateTower

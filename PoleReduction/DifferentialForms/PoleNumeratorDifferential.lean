@@ -25,12 +25,7 @@ variable (R P : Type*) [CommRing R] [CommRing P] [Algebra R P]
 attribute [local instance 100] formsScalarModule formsScalarTower formsTower
 
 -- Quotient restriction uses the module projection defining the exterior differential.
-local instance (priority := 2100) numeratorCoefficientTower (q : Nat) :
-    @IsScalarTower R P (Forms R P q) _
-      (inferInstance :
-        Module P (Forms R P q)).toDistribMulAction.toDistribSMul.toSMulZeroClass.toSMul
-      (coefficientModule R P q).toDistribMulAction.toDistribSMul.toSMulZeroClass.toSMul :=
-  coefficientScalarTower R P q
+attribute [local instance 2100] jetFormsScalarTower
 
 /-- The regular numerator of a differentiated pole form. -/
 def poleNumeratorDifferential (t : P) (q m : ℕ) :

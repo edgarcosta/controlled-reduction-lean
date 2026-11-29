@@ -94,4 +94,22 @@ theorem pole_reduction_class {n : ℕ}
   exact (Submodule.Quotient.eq (exactDifferentialSpan R A n)).mpr
     (pole_reduction_difference_mem R A t i f s a hs k)
 
+/-- Pairwise antisymmetric off-diagonal terms cancel over any additive group.
+The separate diagonal hypothesis avoids any assumption that 2 is invertible. -/
+theorem sum_sum_eq_zero_of_skew {ι M : Type*} [Fintype ι] [AddCommGroup M]
+    (F : ι → ι → M) (hdiag : ∀ i, F i i = 0)
+    (hskew : ∀ i j, F i j = -F j i) : ∑ i, ∑ j, F i j = 0 := by
+  classical
+  rw [← Fintype.sum_prod_type (fun x : ι × ι => F x.1 x.2)]
+  apply Finset.sum_ninvolution Prod.swap
+  · intro x
+    exact add_eq_zero_iff_eq_neg.mpr (hskew x.1 x.2)
+  · rintro ⟨i, j⟩ hne he
+    have hij : j = i := congrArg Prod.fst he
+    subst j
+    exact hne (hdiag i)
+  · intro x
+    exact Finset.mem_univ _
+  · exact Prod.swap_swap
+
 end Projective.DifferentialForms

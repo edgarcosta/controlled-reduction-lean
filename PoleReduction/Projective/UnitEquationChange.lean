@@ -23,7 +23,7 @@ namespace Projective.UnitEquationChange
 open DifferentialForms LogarithmicPrincipalParts LogarithmicLocalizedForms
 
 attribute [local instance 100] formsScalarModule formsScalarTower formsTower
-attribute [local instance 2100] numeratorCoefficientTower principalPartsIntermediateTower
+attribute [local instance 2100] jetFormsScalarTower principalPartsIntermediateTower
 
 /-- A unit multiple of the equation gives the same principal localization. -/
 theorem unitMulIsLocalization (P A : Type*) [CommRing P] [CommRing A]

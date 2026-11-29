@@ -64,8 +64,6 @@ theorem fermat_cubic_hilbert (q : ℕ) :
   rw [fermat_hilbert_coeff ℚ 3 3 (by norm_num), show 3 - 1 = 2 by decide,
     hilbertPolynomial_three_two]
 
-local instance : Fact (Nat.Prime 3) := ⟨by decide⟩
-
 /-- In characteristic 3, the plane Fermat quartic has integer Hilbert coefficients
 1,3,6,7,6,3,1. The coefficient 7 is a dimension, not a field element. -/
 theorem fermat_quartic_char_three_hilbert (q : ℕ) :

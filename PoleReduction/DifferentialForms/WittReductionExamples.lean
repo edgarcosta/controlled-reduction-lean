@@ -9,8 +9,6 @@ open scoped BigOperators
 
 namespace Projective.DifferentialForms.Examples
 
-local instance : Fact (Nat.Prime 3) := ⟨by decide⟩
-
 abbrev W3 := WittVector 3 (ZMod 3)
 abbrev P3 := MvPolynomial (Fin 3) W3
 

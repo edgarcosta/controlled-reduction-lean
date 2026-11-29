@@ -24,7 +24,7 @@ open DifferentialForms LogarithmicPrincipalParts IntrinsicLogarithmicResidue
 attribute [local instance] MvPolynomial.gradedAlgebra
 attribute [local instance 100] formsScalarModule formsScalarTower formsTower
 attribute [local instance 2000] Submodule.module
-attribute [local instance 2100] numeratorCoefficientTower principalPartsIntermediateTower
+attribute [local instance 2100] jetFormsScalarTower principalPartsIntermediateTower
 attribute [local instance 2100] NormalJetExterior.formCoefficientTower
   NormalJetExterior.formIntermediateTower deRhamStandardIntersectionCoefficientSMul
   standardAnchorChartCoefficientSMul

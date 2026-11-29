@@ -24,7 +24,7 @@ variable (R : Type u) (P A : Type v) [CommRing R] [CommRing P] [CommRing A]
   [Algebra R P] [Algebra R A] [Algebra P A] [IsScalarTower R P A]
 
 attribute [local instance 100] formsScalarModule formsScalarTower formsTower
-attribute [local instance 2100] numeratorCoefficientTower
+attribute [local instance 2100] jetFormsScalarTower
 
 -- Use the coefficient-module projection used by the actual exterior derivative.
 local instance (priority := 2100) principalPartsIntermediateTower (q : Nat) :
