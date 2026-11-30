@@ -100,6 +100,7 @@ theorem mem_powerLattice_wittGriffithsNumeratorLattice_iff_coordinates (x : H) (
   have : CharZero F := wittFractionField_charZero (p := p) (k := k) F
   have hpF : (p : F) ≠ 0 := Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero
   have hpc : (p : F) ^ c ≠ 0 := pow_ne_zero _ hpF
+  change (∃ y ∈ L, (p : W) ^ c • y = x) ↔ _
   constructor
   · rintro ⟨y, hy, rfl⟩ i
     obtain ⟨a, ha⟩ :=
