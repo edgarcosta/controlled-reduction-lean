@@ -115,14 +115,11 @@ private theorem total_mixed_cancel (a q : Nat)
       ambientStandardCechTotalDifferential R n (a + 1) q
         (ambientStandardCechTotalHead R n (a + 1) q
           (ambientStandardCechDelta R n a q x)) = 0 := by
-  rw [ambientStandardCechTotalDifferential_head]
-  rw [ambientStandardCechTotalHead_succ]
+  rw [ambientStandardCechTotalDifferential_head, ambientStandardCechTotalHead_succ]
   apply Prod.ext
   · exact ambientStandardCechTotal_mixed_terms R n a q x
-  · change 0 + ambientStandardCechTotalHead R n (a + 2) q
-      (ambientStandardCechDelta R n (a + 1) q
-        (ambientStandardCechDelta R n a q x)) = 0
-    rw [ambientStandardCechDelta_sq, map_zero, add_zero]
+  · simp [ambientStandardCechDelta_sq]
+    exact zero_add _
 
 /-- The actual total differential squares to zero in every degree. -/
 theorem ambientStandardCechTotalDifferential_sq_apply (a q : Nat)
@@ -134,12 +131,7 @@ theorem ambientStandardCechTotalDifferential_sq_apply (a q : Nat)
       rw [ambientStandardCechTotalDifferential_zero, ambientStandardCechTotalDifferential_succ]
       apply Prod.ext
       · simp [ambientStandardCechExteriorDerivative_sq_apply]
-      · change ambientStandardCechTotalHead R n (a + 1) 1
-            (ambientStandardCechDelta R n a 1
-              ((-1 : R) ^ a • ambientStandardCechExteriorDerivative R n a 0 x)) +
-          ambientStandardCechTotalDifferential R n (a + 1) 0
-            (ambientStandardCechDelta R n a 0 x) = 0
-        simpa only [ambientStandardCechTotalHead_zero] using total_mixed_cancel R n a 0 x
+      · exact total_mixed_cancel R n a 0 x
   | succ q ih =>
       rw [ambientStandardCechTotalDifferential_succ, ambientStandardCechTotalDifferential_succ]
       apply Prod.ext
@@ -150,9 +142,8 @@ theorem ambientStandardCechTotalDifferential_sq_apply (a q : Nat)
 /-- Square-zero as an equality of the actual total linear maps. -/
 theorem ambientStandardCechTotalDifferential_comp (a q : Nat) :
     (ambientStandardCechTotalDifferential R n a (q + 1)).comp
-      (ambientStandardCechTotalDifferential R n a q) = 0 := by
-  ext x
-  exact ambientStandardCechTotalDifferential_sq_apply R n a q x
+      (ambientStandardCechTotalDifferential R n a q) = 0 :=
+  LinearMap.ext (ambientStandardCechTotalDifferential_sq_apply R n a q)
 
 /-- The actual finite diagonals, bundled as an ordinary cochain complex. -/
 def ambientStandardCechTotalComplex (a : Nat) : CochainComplex (ModuleCat R) Nat :=
@@ -208,9 +199,7 @@ theorem ambientStandardCechTotalDifferential_primitive (a q : Nat)
     ambientStandardCechTotalDifferential R n a q
       (ambientStandardCechPrimitiveDifferential R n a q x) = 0 := by
   cases q with
-  | zero =>
-      change ambientStandardCechTotalDifferential R n a 0 0 = 0
-      exact map_zero _
+  | zero => exact map_zero (ambientStandardCechTotalDifferential R n a 0)
   | succ q => exact ambientStandardCechTotalDifferential_sq_apply R n a q x
 
 end Projective.Hypersurface
