@@ -44,25 +44,11 @@ theorem logarithmicGenerator_surjective (q : ℕ) :
   obtain ⟨w, hw⟩ := x.property
   exact ⟨w, Subtype.ext hw⟩
 
-/-- Equality on actual logarithmic generators determines a relative-linear map. -/
-theorem logarithmicGenerator_ext (q : ℕ) {M : Type*} [AddCommGroup M] [Module R M]
-    (F G : logarithmicPrincipalParts R P A t (q + 1) →ₗ[R] M)
-    (h : ∀ w, F (logarithmicGenerator R P A t q w) =
-      G (logarithmicGenerator R P A t q w)) : F = G := by
-  ext x : 1
-  obtain ⟨w, rfl⟩ := logarithmicGenerator_surjective R P A t q x
-  exact h w
-
 /-- The actual inclusion of logarithmic principal parts into the first pole stage. -/
 def logarithmicToPoleOne (q : ℕ) :
     logarithmicPrincipalParts R P A t (q + 1) →ₗ[P]
       polePrincipalParts R P A t (q + 1) 1 :=
   Submodule.inclusion (logarithmicPrincipalParts_le_poleOne R P A t q)
-
-@[simp]
-theorem logarithmicToPoleOne_generator (q : ℕ) (w : Forms R P q) :
-    logarithmicToPoleOne R P A t q (logarithmicGenerator R P A t q w) =
-      logarithmicStageMap R P A t q 0 w := rfl
 
 variable [Algebra.FormallySmooth R (P ⧸ Ideal.span {t})]
   (ht : Function.Injective (t * ·))
@@ -125,15 +111,6 @@ theorem residueEquiv_generator (q : ℕ) (w : Forms R P q) :
     residueEquiv R P A t ht hinj q (logarithmicGenerator R P A t q w) =
       formMap R P B q w := residue_generator R P A t ht hinj q w
 
-/-- The actual generator formula uniquely characterizes the residue map. -/
-theorem residue_unique (q : ℕ)
-    (F : logarithmicPrincipalParts R P A t (q + 1) →ₗ[R] Forms R B q)
-    (hF : ∀ w, F (logarithmicGenerator R P A t q w) = formMap R P B q w) :
-    F = residue R P A t ht hinj q := by
-  apply logarithmicGenerator_ext R P A t q
-  intro w
-  rw [hF, residue_generator]
-
 /-- Residue is linear over the original ambient algebra through its divisor quotient. -/
 theorem residue_smul (q : ℕ) (a : P)
     (x : logarithmicPrincipalParts R P A t (q + 1)) :
@@ -155,11 +132,5 @@ def residueAlgebraEquiv (q : ℕ) :
     logarithmicPrincipalParts R P A t (q + 1) ≃ₗ[P] Forms R B q :=
   LinearEquiv.ofBijective (residueAlgebraLinear R P A t ht hinj q)
     ⟨residue_injective R P A t ht hinj q, residue_surjective R P A t ht hinj q⟩
-
-include ht hinj in
-/-- Vanishing of a logarithmic generator is exactly vanishing of its divisor restriction. -/
-theorem logarithmicGenerator_eq_zero_iff (q : ℕ) (w : Forms R P q) :
-    logarithmicGenerator R P A t q w = 0 ↔ formMap R P B q w = 0 := by
-  rw [← (residueEquiv R P A t ht hinj q).map_eq_zero_iff, residueEquiv_generator]
 
 end Projective.IntrinsicLogarithmicResidue
