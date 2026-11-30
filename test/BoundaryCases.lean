@@ -1,3 +1,4 @@
+import PoleReduction.Toric.FanConstruction.WeightDescent
 import PoleReduction.Arithmetic
 import PoleReduction.Toric.FanConstruction.Basic
 import PoleReduction.Toric.FanConstruction.LocalStar
@@ -244,3 +245,15 @@ end StarIntersectionsBoundary
 example (r s w : Fin 0 -> Int) :
     exists b, Membership.mem (starCones (orthantFan (Fin 0)) r s) b /\ InCone b w :=
   star_cover (Fin 0) (orthantFan (Fin 0)) r s w
+example :
+    (width (Function.update (![2, 2, -2, -2] : Fin 4 -> Int) 0 0) =
+      width (![2, 2, -2, -2] : Fin 4 -> Int) /\
+    width (Function.update (![2, 2, -2, -2] : Fin 4 -> Int) 2 0) =
+      width (![2, 2, -2, -2] : Fin 4 -> Int)) /\
+    (score (Function.update (![2, 2, -2, -2] : Fin 4 -> Int) 0 0) <
+      score (![2, 2, -2, -2] : Fin 4 -> Int) /\
+    score (Function.update (![2, 2, -2, -2] : Fin 4 -> Int) 2 0) <
+      score (![2, 2, -2, -2] : Fin 4 -> Int)) := by
+  refine And.intro (by decide) ?_
+  apply score_decreases (Fin 4) _ 0 2
+  all_goals decide
