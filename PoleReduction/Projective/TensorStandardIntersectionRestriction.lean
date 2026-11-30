@@ -127,9 +127,8 @@ theorem tensorStandardIntersectionEquationUnit_cocycle (d : Nat)
     Units.map (tensorStandardIntersectionMap R K n hJL).toMonoidHom
         (tensorStandardIntersectionEquationUnit R K n d hIJ) *
       tensorStandardIntersectionEquationUnit R K n d hJL =
-      tensorStandardIntersectionEquationUnit R K n d (hIJ.trans hJL) := by
-  apply Units.ext
-  exact tensorStandardIntersectionEquationUnit_cocycle_coe R K n d hIJ hJL
+      tensorStandardIntersectionEquationUnit R K n d (hIJ.trans hJL) :=
+  Units.ext (tensorStandardIntersectionEquationUnit_cocycle_coe R K n d hIJ hJL)
 
 variable {d : Nat} (f : Coordinates R n) (hf : f.IsHomogeneous d)
   {I J L : StandardIntersectionIndex n}
@@ -319,9 +318,6 @@ theorem tensorStandardDivisorIntersectionMap_comp
   apply Ideal.Quotient.algHom_ext
   apply AlgHom.ext
   intro a
-  change Ideal.Quotient.mk _
-      (tensorStandardIntersectionMap R K n hJL (tensorStandardIntersectionMap R K n hIJ a)) =
-    Ideal.Quotient.mk _ (tensorStandardIntersectionMap R K n (hIJ.trans hJL) a)
   exact congrArg (Ideal.Quotient.mk _)
     (AlgHom.congr_fun (tensorStandardIntersectionMap_comp R K n hIJ hJL) a)
 
