@@ -33,8 +33,8 @@ theorem intersectionConeToLaurent_mk (I : Finset (Fin (n + 1)))
     intersectionConeToLaurent R n I
         (Localization.mk b ⟨intersectionMonomial R n I ^ m, m, rfl⟩) =
       CHK.polynomialToLaurent R b *
-        (↑(intersectionLaurentUnit R n I)⁻¹ : CHK.LaurentRing (ι := Fin (n + 1)) R) ^ m := by
-  exact Localization.awayLift_mk (CHK.polynomialToLaurent R).toRingHom
+        (↑(intersectionLaurentUnit R n I)⁻¹ : CHK.LaurentRing (ι := Fin (n + 1)) R) ^ m :=
+  Localization.awayLift_mk (CHK.polynomialToLaurent R).toRingHom
     (intersectionMonomial R n I) b ↑(intersectionLaurentUnit R n I)⁻¹
     (by
       change CHK.polynomialToLaurent R (intersectionMonomial R n I) *
@@ -50,13 +50,7 @@ theorem intersectionConeToLaurent_univ_surjective :
     (by intro v hv j hj; exact (hj (Finset.mem_univ j)).elim)
   refine ⟨Localization.mk b ⟨intersectionMonomial R n Finset.univ ^ m, m, rfl⟩, ?_⟩
   rw [intersectionConeToLaurent_mk, ← hb, ← intersectionLaurentUnit_pow]
-  calc
-    _ = h * ((intersectionLaurentUnit R n Finset.univ :
-        CHK.LaurentRing (ι := Fin (n + 1)) R) *
-        ↑(intersectionLaurentUnit R n Finset.univ)⁻¹) ^ m := by
-          rw [mul_pow]
-          ring
-    _ = h := by rw [Units.mul_inv, one_pow, mul_one]
+  rw [mul_right_comm, ← mul_pow, Units.mul_inv, one_pow, one_mul]
 
 /-- The actual polynomial localization is the full homogeneous Laurent algebra. -/
 def intersectionConeLaurentEquiv :
