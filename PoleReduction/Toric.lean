@@ -9,6 +9,7 @@ import PoleReduction.Toric.ToricLineExample
 import PoleReduction.Toric.AugmentedCech
 import PoleReduction.Toric.ConvexNerve
 import PoleReduction.Toric.ToricCechVanishing
+import PoleReduction.Toric.ToricWeightPolytope
 
 /-!
 # Toric pole reduction: results proved so far

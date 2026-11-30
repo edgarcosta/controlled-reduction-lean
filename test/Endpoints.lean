@@ -92,7 +92,14 @@ run_cmd do
     ``Projective.ToricVanishing.mem_nerve_iff,
     ``Projective.ToricVanishing.exists_primitive,
     ``Projective.ToricVanishing.zero_cocycle,
-    ``Projective.ToricVanishing.constant_cocycle]
+    ``Projective.ToricVanishing.constant_cocycle,
+    ``Projective.ToricVanishing.complete_of_lattice,
+    ``Projective.ToricVanishing.forall_exists_le_iff_mem_convexHull,
+    ``Projective.ToricVanishing.mem_allowed_iff_of_minimizer,
+    ``Projective.ToricVanishing.mem_allowed_singleton_iff,
+    ``Projective.ToricVanishing.convexHull_dilateWeights,
+    ``Projective.ToricVanishing.zero_cocycle_newton_support,
+    ``Projective.ToricVanishing.newton_support_constant_cocycle]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   for name in endpoints do
     let axioms ← collectAxioms name
