@@ -222,13 +222,8 @@ theorem completedToCoordinates_fromCoordinates
           AdicCompletion.eval (parameterIdeal B) B[X] m y.2) := by
     rw [completedToCoordinates_eval, completedFromCoordinates_eval,
       LinearEquiv.apply_symm_apply]
-  apply Prod.ext
-  · apply AdicCompletion.ext
-    intro m
-    exact congrArg Prod.fst (h m)
-  · apply AdicCompletion.ext
-    intro m
-    exact congrArg Prod.snd (h m)
+  exact Prod.ext (AdicCompletion.ext fun m => congrArg Prod.fst (h m))
+    (AdicCompletion.ext fun m => congrArg Prod.snd (h m))
 
 /-- The polynomial cotangent splitting extends to the actual adic completions,
 linearly over the completed polynomial ring. -/
