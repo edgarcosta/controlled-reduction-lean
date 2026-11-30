@@ -105,8 +105,8 @@ theorem finiteAdicDifferential_tangential (q m : ℕ) (a : CoefficientForms R B 
       Submodule.Quotient.mk
         (tangentialInclusion R B (q + 1)
           (polynomialCoefficientDifferential R A f t ht q a) +
-        normalInclusion R B q (polynomialNormalDerivative R A t q a)) := by
-  exact PolynomialSplitDifferential.tangential R B q m
+        normalInclusion R B q (polynomialNormalDerivative R A t q a)) :=
+  PolynomialSplitDifferential.tangential R B q m
     (CoefficientDeRham.differential R A f t ht q)
     (CoefficientDeRham.differential_weighted_exact_wedge R A f t ht q)
     (NormalJetDeRham.finiteAdicDifferential R A f t ht q m)
@@ -118,8 +118,8 @@ theorem finiteAdicDifferential_normal (q m : ℕ) (b : CoefficientForms R B q) :
         (Submodule.Quotient.mk (normalInclusion R B q b)) =
       Submodule.Quotient.mk
         (-normalInclusion R B (q + 1)
-          (polynomialCoefficientDifferential R A f t ht q b)) := by
-  exact PolynomialSplitDifferential.normal R B q m
+          (polynomialCoefficientDifferential R A f t ht q b)) :=
+  PolynomialSplitDifferential.normal R B q m
     (CoefficientDeRham.differential R A f t ht q)
     (CoefficientDeRham.differential_weighted_exact_wedge R A f t ht q)
     (NormalJetDeRham.finiteAdicDifferential R A f t ht (q + 1) m)
@@ -134,8 +134,8 @@ theorem finiteAdicDifferential_split_pair (q m : ℕ)
           ((jetEquiv R B q (m + 1)).symm (a, b))) =
       (finiteCoefficientDifferential R A f t ht (q + 1) m a,
         finiteNormalDerivative R A t (q + 1) m a -
-          finiteCoefficientDifferential R A f t ht q m b) := by
-  exact PolynomialSplitDifferential.split_pair R B q m
+          finiteCoefficientDifferential R A f t ht q m b) :=
+  PolynomialSplitDifferential.split_pair R B q m
     (CoefficientDeRham.differential R A f t ht q)
     (CoefficientDeRham.differential_weighted_exact_wedge R A f t ht q)
     (CoefficientDeRham.differential R A f t ht (q + 1))
@@ -164,8 +164,8 @@ theorem finiteAdicDifferential_zero_split_pair (m : ℕ) (a : CoefficientJet R B
         (NormalJetDeRham.finiteAdicDifferential R A f t ht 0 m
           ((PolynomialFormSequences.finiteZeroToCoefficients R B (m + 1)).symm a)) =
       (finiteCoefficientDifferential R A f t ht 0 m a,
-        finiteNormalDerivative R A t 0 m a) := by
-  exact PolynomialSplitDifferential.zero_split_pair R B m
+        finiteNormalDerivative R A t 0 m a) :=
+  PolynomialSplitDifferential.zero_split_pair R B m
     (CoefficientDeRham.differential R A f t ht 0)
     (CoefficientDeRham.differential_weighted_exact_wedge R A f t ht 0)
     (NormalJetDeRham.finiteAdicDifferential R A f t ht 0 m)
