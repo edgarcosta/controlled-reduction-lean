@@ -1,6 +1,7 @@
 import PoleReduction.Projective.GriffithsPrecision
 import PoleReduction.DifferentialForms.FrobeniusColumnPrecision
 import PoleReduction.Projective.FrobeniusColumnWitt
+import PoleReduction.Projective.DworkFrobeniusSeries
 import PoleReduction.DifferentialForms.FrobeniusPrecisionSummary
 import PoleReduction.Projective.FrobeniusSummaryWitt
 
