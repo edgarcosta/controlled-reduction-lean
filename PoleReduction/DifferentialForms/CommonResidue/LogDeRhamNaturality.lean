@@ -40,17 +40,12 @@ theorem logFormMap_exteriorDerivative (q : ℕ) (w : LogForms R A y q) :
   apply Finset.sum_congr rfl
   intro s _
   obtain ⟨v, hv⟩ := logExteriorBasis_is_weightedLogWedge R A y f e hy q s
-  rw [show b s = _ from hv]
-  simp only [weightedLogWedge, one_smul]
-  change logFormMap R A y V (q + 1)
-    (logExteriorDerivative R A y f e hy q (weightedLogWedge R A y q (b.repr w s) v)) =
-    logExteriorDerivative R V (fun i => algebraMap A V (y i)) g eV hyV q
-      (logFormMap R A y V q (weightedLogWedge R A y q (b.repr w s) v))
-  rw [logExteriorDerivative_generator, logFormMap_weightedLogWedge,
+  have hs : b.repr w s • b s = weightedLogWedge R A y q (b.repr w s) v := by
+    simpa only [weightedLogWedge, one_smul] using congrArg (b.repr w s • ·) hv
+  rw [hs, logExteriorDerivative_generator, logFormMap_weightedLogWedge,
     logFormMap_weightedLogWedge, logExteriorDerivative_generator, map_one]
   congr 1
-  funext j
-  refine Fin.cases ?_ (fun j => ?_) j <;> rfl
+  exact Fin.comp_cons _ _ _
 
 end Projective.CommonResidue
 
@@ -122,17 +117,12 @@ theorem logRelativeFormMap_exteriorDerivative (q : ℕ) (w : LogForms R A y q) :
   apply Finset.sum_congr rfl
   intro s _
   obtain ⟨v, hv⟩ := logExteriorBasis_is_weightedLogWedge R A y f e hy q s
-  rw [show b s = _ from hv]
-  simp only [weightedLogWedge, one_smul]
-  change logRelativeFormMap R S A V y (q + 1)
-    (logExteriorDerivative R A y f e hy q (weightedLogWedge R A y q (b.repr w s) v)) =
-    logExteriorDerivative S V (fun i => algebraMap A V (y i)) g eV hyV q
-      (logRelativeFormMap R S A V y q (weightedLogWedge R A y q (b.repr w s) v))
-  rw [logExteriorDerivative_generator, logRelativeFormMap_weightedLogWedge,
+  have hs : b.repr w s • b s = weightedLogWedge R A y q (b.repr w s) v := by
+    simpa only [weightedLogWedge, one_smul] using congrArg (b.repr w s • ·) hv
+  rw [hs, logExteriorDerivative_generator, logRelativeFormMap_weightedLogWedge,
     logRelativeFormMap_weightedLogWedge, logExteriorDerivative_generator, map_one]
   congr 1
-  funext j
-  refine Fin.cases ?_ (fun j => ?_) j <;> rfl
+  exact Fin.comp_cons _ _ _
 
 /-- The base change comparison intertwines the differentials on pure scalar tensors. -/
 theorem logBaseChangeEquiv_exteriorDerivative (q : ℕ) (c : S) (w : LogForms R A y q) :
