@@ -84,9 +84,7 @@ theorem ambientStandardCechGeneric_restriction_boundary
       map_smul, hpsi, smul_zero]
   obtain ⟨v, hv⟩ := ambientStandardCechIntegral_restriction_boundary R K n f hf hd q z hz
   have hcK : algebraMap R K c ≠ 0 := by
-    intro h
-    apply hc
-    exact IsFractionRing.injective R K (h.trans (map_zero _).symm)
+    simpa only [map_zero] using (IsFractionRing.injective R K).ne hc
   refine ⟨(algebraMap R K c)⁻¹ • v, ?_⟩
   rw [map_smul, hv, ← hzMap, map_smul, smul_smul, inv_mul_cancel₀ hcK, one_smul]
 
