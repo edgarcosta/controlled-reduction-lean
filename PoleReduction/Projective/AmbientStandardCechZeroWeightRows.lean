@@ -60,18 +60,6 @@ theorem ambientStandardCechZeroWeight_derivative (a q : Nat)
     ambientStandardCechExteriorDerivative R (n + 1) a q x = 0 := by
   exact funext fun I => standardIntersectionFormWeight_zero_closed R n I.val q (hx I)
 
-/-- The actual alternating restriction preserves zero Laurent weight. -/
-theorem ambientStandardCechZeroWeight_delta (a q : Nat)
-    (x : AmbientStandardCechForms R (n + 1) a q)
-    (hx : ∀ I, x I ∈ standardIntersectionFormWeight R (n + 1) I.val q 0)
-    (I : StandardCechIndex (n + 1) (a + 1)) :
-    ambientStandardCechDelta R (n + 1) a q x I ∈
-      standardIntersectionFormWeight R (n + 1) I.val q 0 := by
-  apply Submodule.sum_mem
-  intro j _
-  apply Submodule.smul_mem
-  exact standardIntersectionFormWeight_restriction R (n + 1) (I.face_subset j) q 0 (hx (I.face j))
-
 /-- The zero cochain has the actual zero-weight property. -/
 theorem ambientStandardCechZeroWeight_zero (a q : Nat) (I : StandardCechIndex (n + 1) a) :
     (0 : AmbientStandardCechForms R (n + 1) a q) I ∈
@@ -99,17 +87,16 @@ theorem ambientStandardCechZeroWeight_zero_closed_eq_zero (q : Nat) (hq : 1 ≤ 
 section Domain
 variable [IsDomain R]
 
-/-- Nonzero base scalars act faithfully on the original ambient zero-weight cochains. -/
-theorem ambientStandardCechZeroWeight_smul_eq_zero (a q : Nat) (c : R) (hc : c ≠ 0)
+/-- Nonzero base scalars act faithfully on ambient cochains. -/
+theorem ambientStandardCech_smul_eq_zero (a q : Nat) (c : R) (hc : c ≠ 0)
     (x : AmbientStandardCechForms R (n + 1) a q)
-    (hm : ∀ I, x I ∈ standardIntersectionFormWeight R (n + 1) I.val q 0)
     (hx : c • x = 0) : x = 0 := by
   apply ambientStandardCechToLaurent_injective R n a q
   rw [map_zero]
   have hL := congrArg (ambientStandardCechToLaurent R n a q) hx
   rw [map_smul, map_zero] at hL
-  exact funext fun I => standardLaurentFormWeight_zero_smul_eq_zero R (n + 1) q c hc
-    (standardIntersectionFormToLaurent R (n + 1) I.val q (x I)) (hm I) (congrFun hL I)
+  exact funext fun I => standardLaurentForm_smul_eq_zero R (n + 1) q c hc
+    (standardIntersectionFormToLaurent R (n + 1) I.val q (x I)) (congrFun hL I)
 
 /-- Scalar saturation on the original ambient zero-weight rows, in every form degree. -/
 theorem ambientStandardCechZeroWeight_delta_saturated
