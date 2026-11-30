@@ -146,6 +146,12 @@ theorem normalizedColumn_divisible (hp : p.Prime) (hnp : n + 1 < p)
     column ∈ powerLattice L p (n + 1 - m) := by
   exact ⟨x, integral hp hnp hm hclear hexp, hcolumn.symm⟩
 
+private theorem sum_range_sub_mem (S : Submodule R H) (u : ℕ → H) {k I : ℕ}
+    (hkI : k ≤ I) (hu : ∀ i, k ≤ i → u i ∈ S) :
+    (∑ i ∈ Finset.range I, u i) - ∑ i ∈ Finset.range k, u i ∈ S := by
+  rw [← Finset.sum_Ico_eq_sub _ hkI]
+  exact S.sum_mem fun i hi => hu i (Finset.mem_Ico.mp hi).1
+
 /-- A single `frobeniusGap` check implies Costa's tail condition (1.8) and bounds
 its infinite remainder modulo `p ^ r L`. The cofinal convergence field supplies a
 sufficiently long partial sum, and all omitted finite terms have precision `r`. -/
@@ -157,10 +163,8 @@ theorem truncation (hp : p.Prime) (hnp : n + 1 < p) (hm : 1 ≤ m)
   obtain ⟨I, hkI, hI⟩ := hexp.converges r k
   have htail : (∑ i ∈ Finset.range I, omega i) -
       ∑ i ∈ Finset.range k, omega i ∈ powerLattice L p r := by
-    rw [← Finset.sum_Ico_eq_sub _ hkI]
-    apply (powerLattice L p r).sum_mem
+    apply sum_range_sub_mem _ _ hkI
     intro i hi
-    have hi := (Finset.mem_Ico.mp hi).1
     have hri := hgap.trans (frobeniusGap_monotone hp hnp (Nat.add_le_add_left hi m))
     exact powerLattice_antitone L p hri (term_mem hp hnp hm hclear hexp i)
   convert (powerLattice L p r).add_mem hI htail using 1
