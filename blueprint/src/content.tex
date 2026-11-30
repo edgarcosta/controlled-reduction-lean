@@ -1344,7 +1344,10 @@ numerator class at pole $m$ into the Griffiths lattice. Consequently
   Projective.DifferentialForms.lemma110_regroup,
   Projective.DifferentialForms.dworkSeries_truncation_phi,
   Projective.DifferentialForms.dworkSeries_coefficient_truncation_phi,
-  Projective.DifferentialForms.witt_dwork_column_precision_phi}
+  Projective.DifferentialForms.witt_dwork_column_precision_phi,
+  Projective.DifferentialForms.lemma110_exponent_count_le,
+  Projective.DifferentialForms.lemma110_pow_support_count_le,
+  Projective.DifferentialForms.lemma110Numerator_support_count_le}
 \leanok
 \uses{prop:phi, lem:frobenius-gap}
 For the smooth projective hypersurface above, $p>n$, and $m\geq1$, the
@@ -1359,9 +1362,12 @@ For $p\nmid d$, the precision endpoint uses the thesis condition
 \]
 with $\varphi$ as in thesis Definition~1.6, formalized as
 \texttt{griffithsPhi} in Definition~\ref{def:griffiths-phi}.
-\leanstatus{The monomial-count bound in Lemma~1.10 is not covered.
-Dwork's comparison identifying the series with Frobenius remains a cited
-hypothesis.}
+The monomial-count bound is proved for monomial basis numerators at
+separate pole orders, before taking a common denominator.
+\leanstatus{The index bound also covers coefficient reduction modulo
+$p^{N+m-1}$ mathematically; Lean does not construct the expression with
+reduced coefficients. Dwork's comparison identifying the series with
+Frobenius remains a cited hypothesis.}
 \end{auxlemma}
 
 \begin{auxtheorem}[Controlled reduction: restricted thesis Proposition 1.15]
@@ -1441,8 +1447,9 @@ hypothesis of Theorem~\ref{thm:thesis-endpoints} is not that inequality.
 The thesis's choice of precisions is not formalized.
 Proposition~1.15 still lacks the case of a zero reducing exponent on the
 selected subset when the corresponding exponent parameter is zero.
-Lemma~1.10 has exact regrouping and precision proofs with the thesis
-cutoff; its monomial-count bound is not covered.
+Lemma~1.10 has exact regrouping, precision with the thesis cutoff, and
+monomial-count proofs for separate pole-order numerators. The expression
+with reduced coefficients is not constructed in Lean.
 The final correctness statements require supplied computation data.
 
 \begin{thebibliography}{9}
