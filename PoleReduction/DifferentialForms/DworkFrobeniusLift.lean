@@ -67,14 +67,10 @@ theorem exists_lift_sub_pow_eq (u : MvPolynomial σ (WittVector p k)) :
       AlgHom.coe_toRingHom, map_expand]
     rw [map_map, hc, ← map_map, ← map_expand, map_frobenius_expand]
     exact sub_self _
-  have hm : lift u - u ^ p ∈ Ideal.map C
-      (RingHom.ker (WittVector.constantCoeff : WittVector p k →+* k)) := by
-    rw [← MvPolynomial.ker_map]
-    exact hmap
-  rw [WittVector.ker_constantCoeff, Ideal.map_span, Set.image_singleton,
-    Ideal.mem_span_singleton] at hm
-  obtain ⟨g, hg⟩ := hm
-  exact ⟨g, hg⟩
+  exact (MvPolynomial.C_dvd_iff_map_hom_eq_zero WittVector.constantCoeff (p : WittVector p k)
+    (fun x => by
+      simpa only [Ideal.mem_span_singleton, WittVector.constantCoeff_apply] using
+        (WittVector.mem_span_p_iff_coeff_zero_eq_zero x).symm) _).mpr hmap
 
 /-- The graded form: for `u` homogeneous of degree `e`, the quotient can be taken
 homogeneous of degree `p * e`. -/

@@ -1,5 +1,5 @@
 import PoleReduction.DifferentialForms.FrobeniusColumnPrecision
-import Mathlib.RingTheory.AdicCompletion.Basic
+import Mathlib.RingTheory.AdicCompletion.Functoriality
 import Mathlib.LinearAlgebra.Basis.Defs
 
 /-!
@@ -17,41 +17,24 @@ namespace Projective.FrobeniusColumn
 
 variable {R H : Type*} [CommRing R] [AddCommGroup H] [Module R H]
 
-/-- Ideal divisibility in a finite free module can be checked in each coordinate. -/
-private theorem basis_mem_ideal_smul_iff {ι M : Type*} [Finite ι]
-    [AddCommGroup M] [Module R M] (b : Module.Basis ι R M) (J : Ideal R) (x : M) :
-    x ∈ J • (⊤ : Submodule R M) ↔ ∀ i, b.repr x i ∈ J := by
-  let := Fintype.ofFinite ι
-  constructor
-  · intro hx i
-    refine Submodule.smul_induction_on hx (fun r hr y _ => ?_) (fun y z hy hz => ?_)
-    · simpa only [map_smul, Finsupp.smul_apply, smul_eq_mul] using J.mul_mem_right _ hr
-    · simpa only [map_add, Finsupp.add_apply] using J.add_mem hy hz
-  · intro hx
-    rw [← b.sum_repr x]
-    exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem_smul (hx i) Submodule.mem_top
-
 /-- A module with a finite basis over an `I`-adically precomplete ring is precomplete. -/
 theorem isPrecomplete_of_basis {ι M : Type*} [Finite ι] [AddCommGroup M] [Module R M]
     (I : Ideal R) [IsPrecomplete I R] (b : Module.Basis ι R M) : IsPrecomplete I M := by
   classical
   let := Fintype.ofFinite ι
-  rw [isPrecomplete_iff]
-  intro f hf
-  have hc (i : ι) : ∃ x : R, ∀ n,
-      b.repr (f n) i ≡ x [SMOD (I ^ n • ⊤ : Submodule R R)] := by
-    apply IsPrecomplete.prec (inferInstance : IsPrecomplete I R)
-    intro m n hmn
-    rw [SModEq.sub_mem]
-    have h := (basis_mem_ideal_smul_iff b (I ^ m) (f m - f n)).mp
-      (SModEq.sub_mem.mp (hf hmn)) i
-    simpa only [map_sub, Finsupp.sub_apply, smul_eq_mul, Ideal.mul_top] using h
-  choose x hx using hc
-  refine ⟨∑ i : ι, x i • b i, fun n => ?_⟩
-  rw [SModEq.sub_mem, basis_mem_ideal_smul_iff b]
-  intro i
-  simpa [map_sub, Finsupp.sub_apply, SModEq.sub_mem, smul_eq_mul,
-    Ideal.mul_top, Finsupp.single_apply] using hx i n
+  let e := (AdicCompletion.congr I b.equivFun).trans
+    (AdicCompletion.piEquivOfFintype I (fun _ : ι => R))
+  apply AdicCompletion.of_surjective_iff.mp
+  intro y
+  choose x hx using fun i => AdicCompletion.of_surjective I R (e y i)
+  refine ⟨b.equivFun.symm x, e.injective ?_⟩
+  simp only [e, LinearEquiv.trans_apply, AdicCompletion.congr_apply,
+    AdicCompletion.piEquivOfFintype_apply, AdicCompletion.map_of,
+    LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply]
+  funext i
+  simpa only [e, LinearEquiv.trans_apply, AdicCompletion.congr_apply,
+    AdicCompletion.piEquivOfFintype_apply, AdicCompletion.pi, LinearMap.pi_apply,
+    AdicCompletion.map_of, LinearMap.proj_apply] using hx i
 
 /-- The adic filtration on a lattice is its filtration by scalar powers. -/
 private theorem mem_adic_iff (L : Submodule R H) (p r : ℕ) (x : L) :
@@ -60,19 +43,6 @@ private theorem mem_adic_iff (L : Submodule R H) (p r : ℕ) (x : L) :
   rw [Submodule.mem_smul_top_iff, Ideal.span_singleton_pow,
     Submodule.ideal_span_singleton_smul, Submodule.mem_smul_pointwise_iff_exists]
   rfl
-
-/-- A difference of partial sums contains only terms after the smaller index. -/
-private theorem partial_sum_sub_mem (S : Submodule R H) (u : ℕ → H) {k I : ℕ}
-    (hkI : k ≤ I) (hu : ∀ i, k ≤ i → u i ∈ S) :
-    (∑ i ∈ Finset.range I, u i) - ∑ i ∈ Finset.range k, u i ∈ S := by
-  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hkI
-  clear hkI
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    rw [Nat.add_succ, Finset.sum_range_succ]
-    convert S.add_mem ih (hu (k + j) (by omega)) using 1
-    abel
 
 /-- The term field of `Expansion` already forces convergence when the lattice is
 `p`-adically precomplete: under `p > n + 1` the terms lie in `p ^ frobeniusGap L`
@@ -95,10 +65,11 @@ theorem exists_expansion {P : ℕ → Submodule R H} {L : Submodule R H} {p n m 
   let s (I : ℕ) : L := ⟨∑ i ∈ Finset.range I, omega i, L.sum_mem (fun i _ => hmem i)⟩
   have htail (r k I : ℕ) (hk : p ^ r ≤ k) (hI : k ≤ I) :
       (s I : H) - (s k : H) ∈ powerLattice L p r := by
-    apply partial_sum_sub_mem _ _ hI
+    rw [← Finset.sum_Ico_eq_sub _ hI]
+    apply Submodule.sum_mem
     intro i hi
     apply powerLattice_antitone L p _ (hgap i)
-    exact frobeniusGap_ge_of_pow_le hp hnp (by omega)
+    exact frobeniusGap_ge_of_pow_le hp hnp (by have := (Finset.mem_Ico.mp hi).1; omega)
   have hc {a b : ℕ} (hab : a ≤ b) :
       s (p ^ a) ≡ s (p ^ b)
         [SMOD ((Ideal.span {(p : R)}) ^ a • (⊤ : Submodule R L))] := by
