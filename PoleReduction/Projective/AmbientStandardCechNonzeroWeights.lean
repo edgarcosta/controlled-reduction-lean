@@ -48,8 +48,8 @@ theorem standardIntersectionFormWeightProjection_toLaurent
     standardIntersectionFormToLaurent R (n + 1) I q
         (standardIntersectionFormWeightProjection R n I q alpha w) =
       standardLaurentFormWeightProjection R (n + 1) q alpha
-        (standardIntersectionFormToLaurent R (n + 1) I q w) := by
-  exact congrArg Subtype.val
+        (standardIntersectionFormToLaurent R (n + 1) I q w) :=
+  congrArg Subtype.val
     ((LinearEquiv.ofInjective (standardIntersectionFormToLaurent R (n + 1) I q)
       (standardIntersectionFormToLaurent_injective R n I q)).apply_symm_apply
         ⟨_, standardIntersectionFormToLaurent_weightProjection_mem_range R (n + 1) I q alpha w⟩)
@@ -117,8 +117,8 @@ theorem ambientStandardCechFormWeightProjection_delta (a q : Nat)
     ambientStandardCechDelta R (n + 1) a q
         (ambientStandardCechFormWeightProjection R n a q alpha x) =
       ambientStandardCechFormWeightProjection R n (a + 1) q alpha
-        (ambientStandardCechDelta R (n + 1) a q x) := by
-  exact LinearMap.congr_fun (FiniteOrderedCech.delta_map R
+        (ambientStandardCechDelta R (n + 1) a q x) :=
+  LinearMap.congr_fun (FiniteOrderedCech.delta_map R
     (fun I => Forms R (StandardIntersectionRing R (n + 1) I.val) q)
     (fun hIJ => ambientStandardCechRestriction R (n + 1) q hIJ)
     (fun I => Forms R (StandardIntersectionRing R (n + 1) I.val) q)
