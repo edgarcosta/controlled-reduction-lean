@@ -54,14 +54,6 @@ def wittGriffithsNumeratorLatticeBasis :
       wittGriffithsNumeratorFamily F f hf hd (n + 1) i := by
   simp [wittGriffithsNumeratorLatticeBasis]
 
-/-- The rank of the specified Witt lattice is the number of selected monomials. -/
-theorem wittGriffithsNumeratorLattice_finrank :
-    finrank W (wittGriffithsNumeratorLattice F f hf hd) =
-      Nat.card (wittGriffithsNumeratorIndex (d := d) f (n + 1)) := by
-  let := Fintype.ofFinite (wittGriffithsNumeratorIndex (d := d) f (n + 1))
-  simpa only [Nat.card_eq_fintype_card] using
-    finrank_eq_card_basis (wittGriffithsNumeratorLatticeBasis F f hf hd h0 hpd)
-
 section Full
 
 local notation "H" => HomologicalComplex.homology (C := ModuleCat F)
@@ -83,23 +75,6 @@ def wittGriffithsCohomologyBasis :
       wittGriffithsNumeratorFamily F f hf hd (n + 1) i := by
   simp [wittGriffithsCohomologyBasis]
 
-/-- The actual top de Rham cohomology is finite-dimensional. -/
-theorem wittGriffithsCohomology_finite : Module.Finite F H :=
-  Module.Finite.of_basis (wittGriffithsCohomologyBasis F f hf hd h0 hpd)
-
-/-- The cohomological dimension is the number of specified Griffiths monomials. -/
-theorem wittGriffithsCohomology_finrank :
-    finrank F H = Nat.card (wittGriffithsNumeratorIndex (d := d) f (n + 1)) := by
-  let := Fintype.ofFinite (wittGriffithsNumeratorIndex (d := d) f (n + 1))
-  simpa only [Nat.card_eq_fintype_card] using
-    finrank_eq_card_basis (wittGriffithsCohomologyBasis F f hf hd h0 hpd)
-
-/-- The specified integral lattice has the full generic-fiber rank. -/
-theorem wittGriffithsNumeratorLattice_finrank_eq :
-    finrank W (wittGriffithsNumeratorLattice F f hf hd) = finrank F H := by
-  rw [wittGriffithsNumeratorLattice_finrank F f hf hd h0 hpd,
-    wittGriffithsCohomology_finrank F f hf hd h0 hpd]
-
 /-- The canonical scalar-extension map from the specified Witt lattice to
 actual generic-fiber cohomology is a linear equivalence. -/
 def wittGriffithsNumeratorLatticeBaseChange :
@@ -110,22 +85,6 @@ def wittGriffithsNumeratorLatticeBaseChange :
     ((LinearEquiv.ofEq _ _
       (wittGriffithsNumeratorLattice_span_allPrimes F f hf hd h0 hpd)).trans
         Submodule.topEquiv)
-
-/-- This is the canonical map: a pure tensor is sent to scalar multiplication
-of the actual integral cohomology class. -/
-@[simp] theorem wittGriffithsNumeratorLatticeBaseChange_tmul
-    (a : F) (x : wittGriffithsNumeratorLattice F f hf hd) :
-    wittGriffithsNumeratorLatticeBaseChange F f hf hd h0 hpd (a ⊗ₜ[W] x) =
-      a • (x : H) := rfl
-
-/-- Extending each specified integral basis vector gives the specified
-cohomology basis vector with the same index. -/
-@[simp] theorem wittGriffithsNumeratorLatticeBaseChange_basis
-    (i : wittGriffithsNumeratorIndex (d := d) f (n + 1)) :
-    wittGriffithsNumeratorLatticeBaseChange F f hf hd h0 hpd
-      (1 ⊗ₜ[W] wittGriffithsNumeratorLatticeBasis F f hf hd h0 hpd i) =
-        wittGriffithsCohomologyBasis F f hf hd h0 hpd i := by
-  simp
 
 /-- A class belongs to the specified integral lattice exactly when all its
 coordinates in the specified Griffiths basis are integral Witt scalars. -/
