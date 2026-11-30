@@ -118,24 +118,4 @@ def homogeneousCoordinateSectionsEquiv [Nontrivial ι] (q : ℤ) :
   LinearEquiv.ofBijective (homogeneousPolynomialSection R q)
     ⟨homogeneousPolynomialSection_injective R q, homogeneousPolynomialSection_surjective R q⟩
 
-@[simp]
-theorem homogeneousCoordinateSectionsEquiv_apply [Nontrivial ι] (q : ℤ)
-    (b : Koszul.coefficientSpace R ι q) (i : ι) :
-    (homogeneousCoordinateSectionsEquiv R q b).val i =
-      algebraMap (MvPolynomial ι R) (Localization.Away (X i : MvPolynomial ι R)) b.val := rfl
-
-/-- Negative-degree compatible homogeneous coordinate sections are zero. -/
-theorem homogeneousCoordinateSections_eq_zero_of_negative [Nontrivial ι]
-    (q : ℤ) (hq : q < 0) (w : homogeneousCoordinateSections R (ι := ι) q) : w = 0 := by
-  apply Subtype.ext
-  funext i
-  apply coordinateLocalizationToLaurent_injective R i
-  change coordinateLocalizationToLaurent R i (w.val i) = coordinateLocalizationToLaurent R i 0
-  rw [map_zero]
-  apply homogeneous_laurent_eq_zero_of_chart_regular_of_negative R _ q hq
-  · exact (mem_homogeneousLaurentSubmodule_iff R q _).mp (w.property.1 i)
-  · intro j
-    apply (mem_range_coordinateLocalizationToLaurent_iff R _ j).mp
-    exact ⟨w.val j, w.property.2 j i⟩
-
 end Projective

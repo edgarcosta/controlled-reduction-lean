@@ -77,19 +77,6 @@ theorem equiv_ιMulti (t : A) (q m : Nat) (v : Fin q → KaehlerDifferential R A
             (FiniteJetCotangent.Thickening A t m) (v i))) := by
   rw [equiv_mk, formMap_ιMulti]
 
-/-- On exact wedges the map is induced by the original function quotient. -/
-theorem equiv_exact_wedge (t : A) (q m : Nat) (a : Fin q → A) :
-    equiv R A t q m
-      (Submodule.Quotient.mk
-        (exteriorPower.ιMulti A q (fun i => KaehlerDifferential.D R A (a i)))) =
-      Submodule.Quotient.mk
-        (exteriorPower.ιMulti (FiniteJetCotangent.Thickening A t m) q
-          (fun i => KaehlerDifferential.D R (FiniteJetCotangent.Thickening A t m)
-            (Ideal.Quotient.mk _ (a i)))) := by
-  rw [equiv_ιMulti]
-  simp only [KaehlerDifferential.map_D]
-  rfl
-
 /-- Weighted exact wedges retain the original coefficient as well as every differential. -/
 theorem equiv_weighted_exact_wedge (t : A) (q m : Nat) (a : A) (v : Fin q → A) :
     equiv R A t q m
@@ -103,24 +90,5 @@ theorem equiv_weighted_exact_wedge (t : A) (q m : Nat) (a : A) (v : Fin q → A)
   rw [equiv_mk, formMap_smul, formMap_ιMulti]
   simp only [KaehlerDifferential.map_D]
   rfl
-
-/-- In degree zero the comparison is the function-quotient map on coefficients. -/
-theorem equiv_degree_zero (t : A) (m : Nat) (a : A) :
-    equiv R A t 0 m
-      (Submodule.Quotient.mk ((exteriorPower.zeroEquiv A (KaehlerDifferential R A)).symm a)) =
-      Submodule.Quotient.mk
-        ((exteriorPower.zeroEquiv (FiniteJetCotangent.Thickening A t m)
-          (KaehlerDifferential R (FiniteJetCotangent.Thickening A t m))).symm
-            (Ideal.Quotient.mk _ a)) := by
-  simp only [exteriorPower.zeroEquiv_symm_apply, equiv_mk, formMap_smul, formMap_ιMulti]
-  congr 2
-
-/-- Order zero is included: the receiving module quotient is zero. -/
-theorem equiv_order_zero (t : A) (q : Nat) (w : RegularJet R A t q 0) :
-    equiv R A t q 0 w = 0 := by
-  obtain ⟨v, rfl⟩ := Submodule.Quotient.mk_surjective _ w
-  rw [equiv_mk]
-  apply (Submodule.Quotient.mk_eq_zero _).mpr
-  simp only [pow_zero, one_smul, Submodule.mem_top]
 
 end Projective.FiniteJetExterior

@@ -1,4 +1,5 @@
 import PoleReduction.DifferentialForms.CommonResidue.LogBasis
+import PoleReduction.DifferentialForms.LocalizedExteriorPower
 import Mathlib.RingTheory.Etale.Kaehler
 import Mathlib.LinearAlgebra.TensorProduct.Basis
 import Mathlib.LinearAlgebra.ExteriorPower.Basis
@@ -15,7 +16,7 @@ nonzerodivisor, this comparison is injective in every exterior degree.
 noncomputable section
 
 open KaehlerDifferential
-open scoped BigOperators TensorProduct
+open scoped BigOperators
 
 namespace Projective.CommonResidue
 
@@ -50,21 +51,14 @@ def logEmbedding : LogCotangent R A y →ₗ[A] Ω[B⁄R] :=
       (↑(boundaryUnit A y B i)⁻¹ : B) • D R B (algebraMap A B (y i)) := by
   simp [logEmbedding]
 
-/-- The alternating wedge over the localization, viewed over the original ring. -/
-def localizedWedge (q : ℕ) : Ω[B⁄R] [⋀^Fin q]→ₗ[A] (⋀[B]^q Ω[B⁄R]) where
-  toMultilinearMap := (exteriorPower.ιMulti B q).toMultilinearMap.restrictScalars A
-  map_eq_zero_of_eq' := (exteriorPower.ιMulti B q).map_eq_zero_of_eq
-
 /-- The comparison on exterior powers, retaining linearity over the original ring. -/
 def logFormsEmbedding (q : ℕ) : LogForms R A y q →ₗ[A] (⋀[B]^q Ω[B⁄R]) :=
-  exteriorPower.alternatingMapLinearEquiv
-    ((localizedWedge R A B q).compLinearMap (logEmbedding R A y B))
+  DifferentialForms.localizedExteriorMap A B (logEmbedding R A y B) q
 
 @[simp] theorem logFormsEmbedding_ιMulti (q : ℕ) (v : Fin q → LogCotangent R A y) :
     logFormsEmbedding R A y B q (exteriorPower.ιMulti A q v) =
-      exteriorPower.ιMulti B q (fun i => logEmbedding R A y B (v i)) := by
-  rw [logFormsEmbedding, exteriorPower.alternatingMapLinearEquiv_apply_ιMulti]
-  rfl
+      exteriorPower.ιMulti B q (fun i => logEmbedding R A y B (v i)) :=
+  DifferentialForms.localizedExteriorMap_ιMulti A B _ q v
 
 variable {σ : Type*} (b : Module.Basis σ A Ω[A⁄R])
 
@@ -117,22 +111,6 @@ theorem logEmbedding_basis (j : σ) :
 theorem boundaryLocalization_injective (h : (∏ i, y i) ∈ nonZeroDivisors A) :
     Function.Injective (algebraMap A B) :=
   IsLocalization.injective B (Submonoid.powers_le.mpr h)
-
-include hb hy in
-theorem logEmbedding_injective (h : (∏ i, y i) ∈ nonZeroDivisors A) :
-    Function.Injective (logEmbedding R A y B) := by
-  have hlin : LinearIndependent A (localizedLogBasis R A y B b e) :=
-    LinearIndependent.restrict_scalars
-      (by simpa only [Algebra.smul_def, mul_one] using boundaryLocalization_injective A y B h)
-      (localizedLogBasis R A y B b e).linearIndependent
-  have he : logEmbedding R A y B =
-      (logBasis y b e x hb hy).constr A (localizedLogBasis R A y B b e) := by
-    apply (logBasis y b e x hb hy).ext
-    intro j
-    rw [Module.Basis.constr_basis]
-    exact logEmbedding_basis R A y B b e x hb hy j
-  rw [he]
-  exact Module.Basis.injective_constr_of_linearIndependent _ hlin
 
 include hb hy in
 theorem logFormsEmbedding_injective (h : (∏ i, y i) ∈ nonZeroDivisors A) (q : ℕ) :

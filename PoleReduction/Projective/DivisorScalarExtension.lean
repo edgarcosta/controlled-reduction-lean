@@ -27,14 +27,6 @@ local instance divisorAlgebra (t : P) :
   Ideal.Quotient.algebraQuotientOfLEComap
     ((Ideal.map_le_iff_le_comap).mp (le_of_eq (parameterIdeal_map R S P t)))
 
-/-- The induced divisor map retains the original quotient representatives. -/
-@[simp]
-theorem divisor_algebraMap_mk (t : P) (p : P) :
-    algebraMap (P ⧸ Ideal.span ({t} : Set P))
-        ((S ⊗[R] P) ⧸ Ideal.span ({parameter R S P t} : Set (S ⊗[R] P)))
-        (Ideal.Quotient.mk (Ideal.span {t}) p) =
-      Ideal.Quotient.mk (Ideal.span {parameter R S P t}) ((1 : S) ⊗ₜ[R] p) := rfl
-
 /-- The quotient divisor map is compatible with the original base-ring action. -/
 local instance divisorScalarTower (t : P) :
     IsScalarTower R (P ⧸ Ideal.span ({t} : Set P))

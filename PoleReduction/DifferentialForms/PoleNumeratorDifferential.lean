@@ -37,11 +37,6 @@ theorem poleNumeratorDifferential_apply (t : P) (q m : ℕ) (w : Forms R P q) :
     poleNumeratorDifferential R P f t q m w =
       t • exteriorDerivative R P f q w - m • wedgeLeft R P q (D R P t) w := rfl
 
-/-- At pole zero the correction vanishes; the displayed extra denominator cancels. -/
-theorem poleNumeratorDifferential_zero (t : P) (q : ℕ) (w : Forms R P q) :
-    poleNumeratorDifferential R P f t q 0 w = t • exteriorDerivative R P f q w := by
-  simp only [poleNumeratorDifferential_apply, zero_smul, sub_zero]
-
 /-- Changing a pole numerator by its denominator changes its differential by
 the next denominator times the ordinary differential. -/
 theorem poleNumeratorDifferential_parameter_pow_smul (t : P) (q m : ℕ)
@@ -103,29 +98,5 @@ theorem poleNumeratorJetDifferential_sq (t : P) (q m : ℕ)
   obtain ⟨v, rfl⟩ := (poleNumeratorMultiples R P t q m).mkQ_surjective w
   rw [poleNumeratorJetDifferential_mk, poleNumeratorJetDifferential_mk,
     poleNumeratorDifferential_sq, map_zero]
-
-/-- Raising the displayed pole order commutes with its corrected numerator differential. -/
-theorem poleNumeratorDifferential_raise (t : P) (q m : ℕ) (w : Forms R P q) :
-    poleNumeratorDifferential R P f t q (m + 1) (t • w) =
-      t • poleNumeratorDifferential R P f t q m w := by
-  simp only [poleNumeratorDifferential_apply, exteriorDerivative_smul, map_smul]
-  module
-
-/-- The same compatibility for an arbitrary finite increase of displayed pole order. -/
-theorem poleNumeratorDifferential_raise_pow (t : P) (q m k : ℕ) (w : Forms R P q) :
-    poleNumeratorDifferential R P f t q (m + k) (t ^ k • w) =
-      t ^ k • poleNumeratorDifferential R P f t q m w := by
-  induction k with
-  | zero => simp only [Nat.add_zero, pow_zero, one_smul]
-  | succ k ih =>
-    rw [Nat.add_succ m k, pow_succ', mul_smul, poleNumeratorDifferential_raise, ih, mul_smul]
-
-/-- Corrected numerator differentiation commutes with arbitrary comparable pole bounds. -/
-theorem poleNumeratorDifferential_raise_le (t : P) (q : ℕ) {m n : ℕ} (h : m ≤ n)
-    (w : Forms R P q) :
-    poleNumeratorDifferential R P f t q n (t ^ (n - m) • w) =
-      t ^ (n - m) • poleNumeratorDifferential R P f t q m w := by
-  simpa only [Nat.add_sub_of_le h] using
-    poleNumeratorDifferential_raise_pow R P f t q m (n - m) w
 
 end Projective.DifferentialForms

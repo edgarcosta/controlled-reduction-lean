@@ -110,31 +110,6 @@ theorem completedDifferential_eval (q m : ℕ) (x : CompletedNormalForms R A t q
       finiteAdicDifferential R A f t ht q m
         (AdicCompletion.eval J (Forms R P q) (m + 1) x) := rfl
 
-/-- On every original weighted exact wedge the completed differential has
-the standard relative formula. No coefficient differential is discarded. -/
-theorem completedDifferential_weighted_exact_wedge (q : ℕ)
-    (u : P) (w : Fin q → P) :
-    completedDifferential R A f t ht q
-        (AdicCompletion.of J (Forms R P q)
-          (u • exteriorPower.ιMulti P q (fun i => D R P (w i)))) =
-      AdicCompletion.of J (Forms R P (q + 1))
-        (exteriorPower.ιMulti P (q + 1)
-          (Fin.cons (D R P u) (fun i => D R P (w i)))) := by
-  apply AdicCompletion.ext
-  intro m
-  exact finiteAdicDifferential_weighted_exact_wedge R A f t ht q m u w
-
-/-- The normal completed differential retains the one-order estimate. -/
-theorem completedDifferential_maps_idealPower (q m : ℕ)
-    (x : CompletedNormalForms R A t q)
-    (hx : x ∈ J ^ (m + 1) • (⊤ : Submodule P (CompletedNormalForms R A t q))) :
-    completedDifferential R A f t ht q x ∈
-      J ^ m • (⊤ : Submodule P (CompletedNormalForms R A t (q + 1))) := by
-  exact AdicMaps.completedMapOfFinite_maps_idealPower 1
-    (finiteAdicDifferential R A f t ht q)
-    (finiteAdicDifferential_compatible R A f t ht q)
-    (Submodule.fg_span_singleton (Polynomial.X : P)) m x hx
-
 /-- The completed normal differential squares to zero. -/
 theorem completedDifferential_sq (q : ℕ) (x : CompletedNormalForms R A t q) :
     completedDifferential R A f t ht (q + 1)

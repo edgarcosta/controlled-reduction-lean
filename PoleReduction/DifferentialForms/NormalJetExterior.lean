@@ -156,19 +156,6 @@ theorem finiteComparison_weighted_exact_wedge (t : A) (q m : Nat) (a : A) (v : F
   exact congrArg (scalarJetEquiv R A (FiniteJetCotangent.Thickening A t m) t q m)
     (FiniteJetExterior.equiv_weighted_exact_wedge R A t q m a v)
 
-theorem finiteComparison_symm_weighted_exact_wedge (t : A) (q m : Nat) (a : A)
-    (v : Fin q → A) :
-    (finiteComparison R A t q m).symm
-      (Submodule.Quotient.mk
-        ((Ideal.Quotient.mk _ a : FiniteJetCotangent.Thickening A t m) •
-          exteriorPower.ιMulti (FiniteJetCotangent.Thickening A t m) q
-            (fun i => KaehlerDifferential.D R (FiniteJetCotangent.Thickening A t m)
-              (Ideal.Quotient.mk _ (v i))))) =
-      Submodule.Quotient.mk
-        (a • exteriorPower.ιMulti A q (fun i => KaehlerDifferential.D R A (v i))) :=
-  (finiteComparison R A t q m).symm_apply_eq.mpr
-    (finiteComparison_weighted_exact_wedge R A t q m a v).symm
-
 /-- Truncation of the actual scalar-quotient form modules. -/
 def truncate (t : A) (q : Nat) {m n : Nat} (h : m ≤ n) :
     RegularJet R A t q n →ₗ[R] RegularJet R A t q m :=
@@ -255,23 +242,6 @@ theorem normalExteriorEquiv_weighted_exact_wedge_of_lifts (q m : Nat)
     (congrArg₂ (fun (c : Q) (z : Fin q → Q) =>
       c • exteriorPower.ιMulti Q q (fun i => KaehlerDifferential.D R Q (z i))) ha' (funext hv'))
 
-/-- The inverse uses the same original-function and polynomial lift data. -/
-theorem normalExteriorEquiv_symm_weighted_exact_wedge_of_lifts (q m : Nat)
-    (a : A) (v : Fin q → A) (u : Polynomial (A ⧸ Ideal.span {t}))
-    (w : Fin q → Polynomial (A ⧸ Ideal.span {t}))
-    (ha : NormalJets.normalCoordinateEquiv R t ht m (Ideal.Quotient.mk _ u) =
-      Ideal.Quotient.mk _ a)
-    (hv : ∀ i, NormalJets.normalCoordinateEquiv R t ht m (Ideal.Quotient.mk _ (w i)) =
-      Ideal.Quotient.mk _ (v i)) :
-    (normalExteriorEquiv R A t ht q m).symm
-      (Submodule.Quotient.mk
-        (u • exteriorPower.ιMulti (Polynomial (A ⧸ Ideal.span {t})) q
-          (fun i => KaehlerDifferential.D R (Polynomial (A ⧸ Ideal.span {t})) (w i)))) =
-      Submodule.Quotient.mk
-        (a • exteriorPower.ιMulti A q (fun i => KaehlerDifferential.D R A (v i))) :=
-  (normalExteriorEquiv R A t ht q m).symm_apply_eq.mpr
-    (normalExteriorEquiv_weighted_exact_wedge_of_lifts R A t ht q m a v u w ha hv).symm
-
 /-- Every original function has a polynomial normal-coordinate lift at each finite order. -/
 theorem exists_normalCoordinateLift (m : Nat) (a : A) :
     ∃ u : Polynomial (A ⧸ Ideal.span {t}),
@@ -308,15 +278,5 @@ theorem normalExteriorEquiv_truncate_apply (q : Nat) {m n : Nat} (h : m ≤ n)
         (normalExteriorEquiv R A t ht q n x) =
       normalExteriorEquiv R A t ht q m (truncate R A t q h x) :=
   LinearMap.congr_fun (normalExteriorEquiv_truncate R A t ht q h) x
-
-/-- The inverse normal coordinates have the same pointwise truncation compatibility. -/
-theorem normalExteriorEquiv_symm_truncate_apply (q : Nat) {m n : Nat} (h : m ≤ n)
-    (x : RegularJet R (Polynomial (A ⧸ Ideal.span {t})) Polynomial.X q n) :
-    truncate R A t q h ((normalExteriorEquiv R A t ht q n).symm x) =
-      (normalExteriorEquiv R A t ht q m).symm
-        (truncate R (Polynomial (A ⧸ Ideal.span {t})) Polynomial.X q h x) := by
-  apply (normalExteriorEquiv R A t ht q m).eq_symm_apply.mpr
-  simpa only [LinearEquiv.apply_symm_apply] using (normalExteriorEquiv_truncate_apply R A t ht q h
-    ((normalExteriorEquiv R A t ht q n).symm x)).symm
 
 end Projective.NormalJetExterior

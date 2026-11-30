@@ -56,10 +56,6 @@ def divToK (q : ℕ) : LogForms R (P ⧸ Ideal.span {t})
     (fun i => algebraMap P (P ⧸ Ideal.span {t}) (y i)) q →ₗ[R] H R K P y t q :=
   TensorProduct.mk R K _ 1
 
-/-- The scalar-extended ordinary pole stage. -/
-def poleK (q s : ℕ) : Submodule K (EK R K P A y q) :=
-  ((pole R P A y t q s).restrictScalars R).baseChange K
-
 /-- The scalar-extended geometric logarithmic stage. -/
 def LK (q : ℕ) : Submodule K (EK R K P A y q) :=
   ((L R P A y t q).restrictScalars R).baseChange K
@@ -77,13 +73,6 @@ variable [Module.Flat R K]
 theorem ppKMap_injective (q s : ℕ) : Function.Injective (ppKMap R K P A y t q s) :=
   Module.Flat.lTensor_preserves_injective_linearMap
     ((PP R P A y t q s).subtype.restrictScalars R) Subtype.val_injective
-
-/-- The extended quotient is the quotient by extended regular forms. -/
-def quotientKEquiv (q : ℕ) :
-    (K ⊗[R] Q R P A y q) ≃ₗ[K]
-      EK R K P A y q ⧸ ((LinearMap.range (reg R P A y q)).restrictScalars R).baseChange K :=
-  TensorProduct.AlgebraTensorModule.tensorQuotientEquiv K P K
-    (LinearMap.range (reg R P A y q))
 
 /-- The class of a logarithmic form belongs to the geometric generator image. -/
 def logClass (q : ℕ) : L R P A y t (q + 1) →ₗ[R]

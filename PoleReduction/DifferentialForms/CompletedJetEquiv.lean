@@ -63,15 +63,6 @@ theorem completedEquivOfFinite_symm_eval (m : ℕ) (y : AdicCompletion J N) :
         ((completedEquivOfFinite R A B I J M N F hF).symm y) =
       (F m).symm (AdicCompletion.eval J N m y) := rfl
 
-/-- Matching representatives at every finite order give matching completed
-original elements. No map between the original modules is assumed. -/
-theorem completedEquivOfFinite_of (x : M) (y : N)
-    (hxy : ∀ m, F m ((I ^ m • (⊤ : Submodule A M)).mkQ x) =
-      (J ^ m • (⊤ : Submodule B N)).mkQ y) :
-    completedEquivOfFinite R A B I J M N F hF (AdicCompletion.of I M x) =
-      AdicCompletion.of J N y :=
-  AdicCompletion.ext hxy
-
 /-- For finitely generated ideals the equivalence preserves and reflects
 every completed ideal-power stage. -/
 theorem completedEquivOfFinite_mem_idealPower_iff (hI : I.FG) (hJ : J.FG)

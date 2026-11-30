@@ -32,12 +32,6 @@ def integralStandardCechGlobalAugmentation (q : Nat) :
     Forms R (ComplementRing R n f) q →ₗ[R] IntegralStandardCechForms R n f hf 0 q :=
   LinearMap.pi fun I => standardGlobalFormRestriction R n f hf I.val q
 
-@[simp]
-theorem integralStandardCechGlobalAugmentation_apply (q : Nat)
-    (w : Forms R (ComplementRing R n f) q) (I : StandardCechIndex n 0) :
-    integralStandardCechGlobalAugmentation R n f hf q w I =
-      standardGlobalFormRestriction R n f hf I.val q w := rfl
-
 /-- The original global restriction is an actual integral Cech zero-cocycle. -/
 theorem integralStandardCechDelta_globalAugmentation (hd : 0 < d) (q : Nat)
     (w : Forms R (ComplementRing R n f) q) :
@@ -116,14 +110,5 @@ theorem integralStandardCechGlobalAugmentation_injective (hd : 0 < d) (q : Nat) 
       (by simp [StandardCechIndex.singleton, FiniteOrderedCech.Index.singleton])] at hi
   exact (formsEquivOfAlgEquiv R _ _
     (standardSingletonComplementEquiv R (n + 1) f hf i) q).injective hi
-
-/-- The actual integral augmentation commutes with the original global derivative. -/
-theorem integralStandardCechGlobalAugmentation_derivative (hd : 0 < d) (q : Nat)
-    (w : Forms R (ComplementRing R (n + 1) f) q) :
-    integralStandardCechGlobalAugmentation R (n + 1) f hf (q + 1)
-        (complementGlobalDerivative R f hf hd q w) =
-      integralStandardCechExteriorDerivative R (n + 1) f hf 0 q
-        (integralStandardCechGlobalAugmentation R (n + 1) f hf q w) := by
-  exact funext fun I => standardGlobalFormRestriction_derivative R f hf hd I.val q w
 
 end Projective.Hypersurface

@@ -151,18 +151,4 @@ theorem complementNumeratorClass_remainder_reduction (k : ℕ)
   rw [map_sub, nsmul_sub] at h
   exact ((sub_eq_iff_eq_add).mp h).trans (add_comm _ _)
 
-/-- An invertible pole factor gives an integral remainder plus an integral lower-pole class. -/
-theorem complementNumeratorClass_remainder_reduction_unit (k : ℕ)
-    (b r : complementNumeratorSpace R n d (k + 1))
-    (a : Fin (n + 2) → Coordinates R (n + 1))
-    (ha : ∀ i, (a i).IsWeightedHomogeneous (1 : Fin (n + 2) → ℤ)
-      ((k : ℤ) * (d : ℤ) - (n + 1 : ℕ)))
-    (hsum : r.val + ∑ i, a i * pderiv i f = b.val) (c : R) (hc : c * (k : R) = 1) :
-    complementNumeratorClass R S f hf hd (k + 1) b =
-      complementNumeratorClass R S f hf hd (k + 1) r +
-        c • complementNumeratorClass R S f hf hd k (complementNumeratorDivergence R k a ha) := by
-  have h := congrArg (fun v => c • v)
-    (complementNumeratorClass_remainder_reduction R S f hf hd k b r a ha hsum)
-  simpa only [smul_add, ← Nat.cast_smul_eq_nsmul R, smul_smul, hc, one_smul] using h
-
 end Projective.DifferentialForms

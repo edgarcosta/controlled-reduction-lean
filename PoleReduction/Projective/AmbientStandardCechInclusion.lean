@@ -37,13 +37,6 @@ def ambientStandardCechToComplement (a b : Nat) :
     (fun I => formMap R (StandardIntersectionRing R n I.val)
       (StandardComplementIntersectionRing R n f hf I) b) a
 
-@[simp]
-theorem ambientStandardCechToComplement_apply (a b : Nat)
-    (x : AmbientStandardCechForms R n a b) (I : StandardCechIndex n a) :
-    ambientStandardCechToComplement R n f hf a b x I =
-      formMap R (StandardIntersectionRing R n I.val.val)
-        (StandardComplementIntersectionRing R n f hf I.val) b (x I) := rfl
-
 /-- Ambient inclusion commutes with alternating restriction. -/
 theorem ambientStandardCechToComplement_delta (a b : Nat)
     (x : AmbientStandardCechForms R n a b) :
@@ -124,18 +117,6 @@ theorem ambientStandardCechTotalToComplement_succ (a q : Nat)
     ambientStandardCechTotalToComplement R n f hf a (q + 1) x =
       (ambientStandardCechToComplement R n f hf a (q + 1) x.1,
         ambientStandardCechTotalToComplement R n f hf (a + 1) q x.2) := rfl
-
-@[simp]
-theorem ambientStandardCechTotalToComplement_head (a q : Nat)
-    (x : AmbientStandardCechForms R n a q) :
-    ambientStandardCechTotalToComplement R n f hf a q
-        (ambientStandardCechTotalHead R n a q x) =
-      integralStandardCechTotalHead R n f hf a q
-        (ambientStandardCechToComplement R n f hf a q x) := by
-  cases q <;> simp only [ambientStandardCechTotalToComplement_zero,
-    ambientStandardCechTotalToComplement_succ, ambientStandardCechTotalHead_zero,
-    ambientStandardCechTotalHead_succ, integralStandardCechTotalHead_zero,
-    integralStandardCechTotalHead_succ, map_zero]
 
 /-- The actual integral ambient inclusion commutes with the total differential. -/
 theorem ambientStandardCechTotalToComplement_differential (a q : Nat)

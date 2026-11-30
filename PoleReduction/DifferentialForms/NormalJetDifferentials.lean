@@ -198,30 +198,4 @@ def normalCotangentEquiv (m : Nat) :
       (normalCoordinateEquiv_symm_parameter R A t ht m) m).trans
       (finiteComparison R (Polynomial (A ⧸ Ideal.span {t})) Polynomial.X m).symm)
 
-/-- The original normal differential is sent to the polynomial normal differential. -/
-theorem normalCotangentEquiv_D_parameter (m : Nat) :
-    normalCotangentEquiv R A t ht m
-      (Submodule.Quotient.mk (KaehlerDifferential.D R A t)) =
-      Submodule.Quotient.mk
-        (KaehlerDifferential.D R (Polynomial (A ⧸ Ideal.span {t})) Polynomial.X) := by
-  simp only [normalCotangentEquiv, LinearEquiv.trans_apply, finiteComparison_mk_D,
-    jetEquivOfAlgEquiv_mk_D]
-  change (finiteComparison R (Polynomial (A ⧸ Ideal.span {t})) Polynomial.X m).symm
-    (Submodule.Quotient.mk
-      (KaehlerDifferential.D R (Thickening (Polynomial (A ⧸ Ideal.span {t})) Polynomial.X m)
-        ((NormalJets.normalCoordinateEquiv R t ht m).symm
-          (NormalJets.normalParameter t m)))) = _
-  rw [normalCoordinateEquiv_symm_parameter]
-  exact finiteComparison_symm_mk_D R (Polynomial (A ⧸ Ideal.span {t})) Polynomial.X m
-    Polynomial.X
-
-/-- The inverse normal-coordinate map preserves the same normal differential. -/
-theorem normalCotangentEquiv_symm_D_X (m : Nat) :
-    (normalCotangentEquiv R A t ht m).symm
-      (Submodule.Quotient.mk
-        (KaehlerDifferential.D R (Polynomial (A ⧸ Ideal.span {t})) Polynomial.X)) =
-      Submodule.Quotient.mk (KaehlerDifferential.D R A t) :=
-  (normalCotangentEquiv R A t ht m).symm_apply_eq.mpr
-    (normalCotangentEquiv_D_parameter R A t ht m).symm
-
 end Projective.NormalJetDifferentials

@@ -55,27 +55,6 @@ def complementGeometricPoleCohomology (hd : 0 < d) (m : ℕ) :
   (complementGeometricPoleForms R f hf (n + 1) m).map
     (complementGlobalTopClass R f hf hd)
 
-/-- Geometric pole classes increase with their allowed pole order. -/
-theorem complementGeometricPoleCohomology_mono (hd : 0 < d) :
-    Monotone (complementGeometricPoleCohomology R f hf hd) :=
-  fun _ _ hmk => Submodule.map_mono (complementGeometricPoleForms_mono R f hf (n + 1) hmk)
-
-/-- Every top cohomology class has a finite geometric pole representative. -/
-theorem exists_mem_complementGeometricPoleCohomology (hd : 0 < d)
-    (c : (complementGlobalDeRhamComplex R f hf hd).homology (n + 1)) :
-    ∃ m : ℕ, c ∈ complementGeometricPoleCohomology R f hf hd m := by
-  obtain ⟨w, rfl⟩ := complementGlobalTopClass_surjective R f hf hd c
-  obtain ⟨m, hm⟩ := exists_mem_complementGeometricPoleForms R f hf (n + 1) w
-  exact ⟨m, w, hm, rfl⟩
-
-/-- The independently defined geometric pole filtration exhausts actual top cohomology. -/
-theorem iSup_complementGeometricPoleCohomology (hd : 0 < d) :
-    (⨆ m : ℕ, complementGeometricPoleCohomology R f hf hd m) = ⊤ := by
-  apply top_unique
-  intro c _
-  obtain ⟨m, hm⟩ := exists_mem_complementGeometricPoleCohomology R f hf hd c
-  exact (le_iSup (complementGeometricPoleCohomology R f hf hd) m) hm
-
 section BaseChange
 
 variable (S : Type u) [CommRing S] [Algebra R S]
@@ -90,30 +69,6 @@ def complementGeometricPoleSubmodule (hd : 0 < d) (m : ℕ) :
         (hf.map (algebraMap R S)) hd).homology (n + 1)) :=
   (complementGeometricPoleCohomology R f hf hd m).map
     (complementBaseChangeTopMap R S f hf hd)
-
-/-- Existing integral numerator bounds refer to a submodule of the independent geometric stage. -/
-theorem complementNumeratorPoleSubmodule_le_geometric (hd : 0 < d) (m : ℕ) :
-    complementNumeratorPoleSubmodule R S f hf hd m ≤
-      complementGeometricPoleSubmodule R f hf S hd m := by
-  rw [complementNumeratorPoleSubmodule_eq_range]
-  rintro _ ⟨b, rfl⟩
-  refine ⟨complementGlobalTopClass R f hf hd
-    (complementGlobalNumeratorLinear R f hf hd m b), ?_, rfl⟩
-  exact ⟨complementGlobalNumeratorLinear R f hf hd m b,
-    complementGlobalNumeratorLinear_mem_geometricPoleForms R f hf hd m b, rfl⟩
-
-/-- Coefficient extension preserves the increasing geometric pole filtration. -/
-theorem complementGeometricPoleSubmodule_mono (hd : 0 < d) :
-    Monotone (complementGeometricPoleSubmodule R f hf S hd) :=
-  fun _ _ hmk => Submodule.map_mono (complementGeometricPoleCohomology_mono R f hf hd hmk)
-
-/-- Every class in the integral coefficient-extension image has a finite geometric pole bound. -/
-theorem exists_mem_complementGeometricPoleSubmodule (hd : 0 < d)
-    (c : (complementGlobalDeRhamComplex R f hf hd).homology (n + 1)) :
-    ∃ m : ℕ, complementBaseChangeTopMap R S f hf hd c ∈
-      complementGeometricPoleSubmodule R f hf S hd m := by
-  obtain ⟨m, hm⟩ := exists_mem_complementGeometricPoleCohomology R f hf hd c
-  exact ⟨m, c, hm, rfl⟩
 
 end BaseChange
 

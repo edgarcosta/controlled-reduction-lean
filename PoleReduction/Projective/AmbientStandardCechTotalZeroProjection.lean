@@ -151,18 +151,4 @@ theorem ambientStandardCechTotalZeroProjection_differential (a q : Nat)
           ← ambientStandardCechFormWeightProjection_delta, ih]
         rfl
 
-/-- Weight-zero membership of a total head is exactly membership of its original components. -/
-theorem ambientStandardCechTotalWeightZero_head (a q : Nat)
-    (x : AmbientStandardCechForms R (n + 1) a q)
-    (hx : ∀ I, x I ∈ standardIntersectionFormWeight R (n + 1) I.val q 0) :
-    AmbientStandardCechTotalWeightZero R n a q
-      (ambientStandardCechTotalHead R (n + 1) a q x) := by
-  cases q with
-  | zero => exact hx
-  | succ q =>
-      refine ⟨hx, ?_⟩
-      have h := ambientStandardCechTotalZeroProjection_mem R n (a + 1) q 0
-      rw [map_zero] at h
-      exact h
-
 end Projective.Hypersurface

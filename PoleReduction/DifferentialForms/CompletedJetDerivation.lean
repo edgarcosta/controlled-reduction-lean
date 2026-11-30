@@ -97,17 +97,6 @@ theorem completedDerivation_of (d : Derivation R A M) (t a : A) :
   intro m
   rfl
 
-/-- The completed differential preserves the same one-order continuity estimate. -/
-theorem completedDerivation_maps_idealPower (d : Derivation R A M) (t : A) (m : ℕ)
-    (x : AdicCompletion (Ideal.span {t}) A)
-    (hx : x ∈ (Ideal.span {t}) ^ (m + 1) •
-      (⊤ : Submodule A (AdicCompletion (Ideal.span {t}) A))) :
-    completedDerivation d t x ∈ (Ideal.span {t}) ^ m •
-      (⊤ : Submodule A (AdicCompletion (Ideal.span {t}) M)) := by
-  rw [AdicCompletion.pow_smul_top_eq_ker_eval (Submodule.fg_span_singleton t),
-    LinearMap.mem_ker] at hx ⊢
-  rw [completedDerivation_eval, hx, map_zero]
-
 /-- The continuous universal differential, valued in the completion of the
 original relative differential module. -/
 abbrev completedKaehlerDerivative (R A : Type*) [CommRing R] [CommRing A] [Algebra R A]

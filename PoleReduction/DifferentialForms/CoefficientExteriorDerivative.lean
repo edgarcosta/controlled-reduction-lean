@@ -107,32 +107,6 @@ theorem evaluateJet_weighted_exact_wedge (q m : ℕ)
         (fun i => D R B (evaluationHom R B (w i))) := by
   rw [evaluateJet_mk, formMapOfHom_smul, formMapOfHom_exact_wedge]
 
-/-- Form evaluation really removes the normal differential, even though the
-scalar quotient by `X` alone retains it. -/
-theorem evaluateJet_normal_exact_wedge (q m : ℕ) (w : Fin q → Polynomial B) :
-    evaluateJet R B (q + 1) m
-        (Submodule.Quotient.mk
-          (exteriorPower.ιMulti (Polynomial B) (q + 1)
-            (fun i => D R (Polynomial B)
-              ((Fin.cons (Polynomial.X : Polynomial B) w : Fin (q + 1) → Polynomial B) i)))) =
-      0 := by
-  rw [evaluateJet_mk, formMapOfHom_exact_wedge]
-  apply (exteriorPower.ιMulti B (q + 1)).map_coord_zero 0
-  simp
-
-/-- Including coefficient forms and then evaluating returns the original form. -/
-theorem evaluateJet_includeJet (q m : ℕ) (w : Forms R B q) :
-    evaluateJet R B q m (includeJet R B q (m + 1) w) = w := by
-  rw [includeJet_apply, evaluateJet_mk]
-  have h := LinearMap.congr_fun
-    (formMapOfHom_comp_general R B (Polynomial B) B
-      (constantHom R B) (evaluationHom R B) q) w
-  have he : (evaluationHom R B).comp (constantHom R B) = AlgHom.id R B := by
-    ext b
-    simp
-  rw [he, formMapOfHom_id_general] at h
-  exact h
-
 end FormEvaluation
 
 section CoefficientDifferential

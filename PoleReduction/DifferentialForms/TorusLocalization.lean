@@ -86,15 +86,4 @@ def torusLift (x : ι → Aˣ) (hf : IsUnit (MvPolynomial.aeval (fun i => (x i :
     torusLift R f A x hf (torusCoordinateUnit R f i : TorusRing R f) = (x i : A) := by
   rw [torusCoordinateUnit_val, torusLift_polynomial, MvPolynomial.aeval_X]
 
-/-- Existence and uniqueness of the actual algebra extension from invertible coordinate data. -/
-theorem torusLift_existsUnique (x : ι → Aˣ)
-    (hf : IsUnit (MvPolynomial.aeval (fun i => (x i : A)) f)) :
-    ∃! φ : TorusRing R f →ₐ[R] A,
-      ∀ i, φ (torusCoordinateUnit R f i : TorusRing R f) = (x i : A) := by
-  refine ⟨torusLift R f A x hf, torusLift_coordinate R f A x hf, ?_⟩
-  intro φ hφ
-  apply torusHom_ext R f A
-  intro i
-  simpa only [← torusCoordinateUnit_val, torusLift_coordinate] using hφ i
-
 end CHK

@@ -83,37 +83,6 @@ section Tensor
 
 variable [Algebra.IsPushout R S P P_S]
 
-/-- The degree-zero equivalence retains the actual scalar-valued form. -/
-theorem formsBaseChangeEquiv_degreeZero (s : S) (a : P) :
-    formsBaseChangeEquiv R S P P_S 0
-        (s ⊗ₜ[R] (exteriorPower.zeroEquiv P (KaehlerDifferential R P)).symm a) =
-      s • (exteriorPower.zeroEquiv P_S (KaehlerDifferential S P_S)).symm
-        (algebraMap P P_S a) := by
-  rw [formsBaseChangeEquiv_tmul, relativeFormMap_degreeZero]
-
-/-- The degree-one equivalence retains the actual cotangent base-change map. -/
-theorem formsBaseChangeEquiv_degreeOne (s : S) (v : KaehlerDifferential R P) :
-    formsBaseChangeEquiv R S P P_S 1
-        (s ⊗ₜ[R] (exteriorPower.oneEquiv P (KaehlerDifferential R P)).symm v) =
-      s • (exteriorPower.oneEquiv P_S (KaehlerDifferential S P_S)).symm
-        (KaehlerDifferential.map R S P P_S v) := by
-  rw [formsBaseChangeEquiv_tmul, relativeFormMap_degreeOne]
-
-/-- Parameter multiplication is retained by the canonical form equivalence. -/
-theorem formsBaseChangeEquiv_tmul_smul (q : ℕ) (s : S) (a : P) (w : Forms R P q) :
-    formsBaseChangeEquiv R S P P_S q (s ⊗ₜ[R] (a • w)) =
-      s • (algebraMap P P_S a • relativeFormMap R S P P_S q w) := by
-  rw [formsBaseChangeEquiv_tmul, relativeFormMap_smul]
-
-/-- The canonical tensor equivalence retains the actual normal wedge formula. -/
-theorem formsBaseChangeEquiv_tmul_wedge_D (q : ℕ) (s : S) (t : P)
-    (w : Forms R P q) :
-    formsBaseChangeEquiv R S P P_S (q + 1)
-        (s ⊗ₜ[R] wedgeLeft R P q (D R P t) w) =
-      s • wedgeLeft S P_S q (D S P_S (algebraMap P P_S t))
-        (relativeFormMap R S P P_S q w) := by
-  rw [formsBaseChangeEquiv_tmul, relativeFormMap_wedge_D]
-
 /-- An already proved actual relative differential comparison extends to every tensor. -/
 theorem formsBaseChangeEquiv_differential (q : ℕ)
     (dP : Forms R P q →ₗ[R] Forms R P (q + 1))
@@ -162,29 +131,6 @@ theorem relativeFormMap_poleNumeratorDifferential (t : P) (q m : ℕ)
     relativeFormMap_exteriorDerivative R S P P_S f g q w, relativeFormMap_wedge_D,
     poleNumeratorDifferential_apply]
 
-variable [Algebra.IsPushout R S P P_S]
-
-/-- The canonical all-degree equivalence intertwines the actual localized differentials. -/
-theorem formsBaseChangeEquiv_exteriorDerivative (q : ℕ) (x : S ⊗[R] Forms R P q) :
-    formsBaseChangeEquiv R S P P_S (q + 1)
-        ((exteriorDerivative R P f q).baseChange S x) =
-      exteriorDerivative S P_S g q (formsBaseChangeEquiv R S P P_S q x) :=
-  formsBaseChangeEquiv_differential R S P P_S q
-    (exteriorDerivative R P f q) (exteriorDerivative S P_S g q)
-    (relativeFormMap_exteriorDerivative R S P P_S f g q) x
-
-/-- Scalar extension retains every pole numerator operator, including pole zero. -/
-theorem formsBaseChangeEquiv_poleNumeratorDifferential (t : P) (q m : ℕ)
-    (x : S ⊗[R] Forms R P q) :
-    formsBaseChangeEquiv R S P P_S (q + 1)
-        ((poleNumeratorDifferential R P f t q m).baseChange S x) =
-      poleNumeratorDifferential S P_S g (algebraMap P P_S t) q m
-        (formsBaseChangeEquiv R S P P_S q x) :=
-  formsBaseChangeEquiv_differential R S P P_S q
-    (poleNumeratorDifferential R P f t q m)
-    (poleNumeratorDifferential S P_S g (algebraMap P P_S t) q m)
-    (relativeFormMap_poleNumeratorDifferential R S P P_S f g t q m) x
-
 end Localized
 
 section Coefficients
@@ -220,21 +166,6 @@ theorem relativeFormMap_coefficientDifferential (q : ℕ)
     congr 1
     funext i
     exact Fin.cases rfl (fun _ => rfl) i
-
-variable [Algebra.IsPushout R S (P ⧸ Ideal.span {t}) (P_S ⧸ Ideal.span {u})]
-
-omit [Algebra P P_S] [IsScalarTower R P P_S] [SMulCommClass S P P_S] in
-/-- The canonical coefficient-form equivalence intertwines the actual divisor differentials. -/
-theorem formsBaseChangeEquiv_coefficientDifferential (q : ℕ)
-    (x : S ⊗[R] Forms R (P ⧸ Ideal.span {t}) q) :
-    formsBaseChangeEquiv R S (P ⧸ Ideal.span {t}) (P_S ⧸ Ideal.span {u}) (q + 1)
-        ((CoefficientDeRham.differential R P f t ht q).baseChange S x) =
-      CoefficientDeRham.differential S P_S g u hu q
-        (formsBaseChangeEquiv R S (P ⧸ Ideal.span {t}) (P_S ⧸ Ideal.span {u}) q x) :=
-  formsBaseChangeEquiv_differential R S (P ⧸ Ideal.span {t}) (P_S ⧸ Ideal.span {u}) q
-    (CoefficientDeRham.differential R P f t ht q)
-    (CoefficientDeRham.differential S P_S g u hu q)
-    (relativeFormMap_coefficientDifferential R S P P_S f g t u ht hu q) x
 
 end Coefficients
 

@@ -114,32 +114,6 @@ theorem polePrincipalParts_annihilated (q m : ℕ)
   rw [← map_smul, localizedPoleFormAlgebraLinear_denom]
   exact (Submodule.Quotient.mk_eq_zero _).mpr ⟨w, rfl⟩
 
-/-- The equation-power annihilator is exactly the actual bounded-pole stage. -/
-theorem mem_polePrincipalParts_iff_smul_eq_zero (q m : ℕ)
-    (x : LocalizedPrincipalParts R P A q) :
-    x ∈ polePrincipalParts R P A f q m ↔ f ^ m • x = 0 := by
-  constructor
-  · exact polePrincipalParts_annihilated R P A f q m x
-  · intro hx
-    obtain ⟨w, rfl⟩ := (regularLocalizedForms R P A q).mkQ_surjective x
-    refine (mem_polePrincipalParts_iff R P A f q m _).mpr ⟨w, ?_, rfl⟩
-    apply (mem_localizedPoleForms_iff_regular R P A f q m w).mpr
-    rw [← map_smul] at hx
-    exact (Submodule.Quotient.mk_eq_zero _).mp hx
-
-/-- Every actual principal part has a finite pole bound. -/
-theorem exists_mem_polePrincipalParts (q : ℕ) (x : LocalizedPrincipalParts R P A q) :
-    ∃ m : ℕ, x ∈ polePrincipalParts R P A f q m := by
-  obtain ⟨w, rfl⟩ := (regularLocalizedForms R P A q).mkQ_surjective x
-  obtain ⟨m, hm⟩ := exists_mem_localizedPoleForms R P A f q w
-  exact ⟨m, (mem_polePrincipalParts_iff R P A f q m _).mpr ⟨w, hm, rfl⟩⟩
-
-/-- Pole zero has no nonzero principal parts. -/
-theorem polePrincipalParts_zero (q : ℕ) : polePrincipalParts R P A f q 0 = ⊥ := by
-  ext x
-  rw [mem_polePrincipalParts_iff_smul_eq_zero]
-  simp only [pow_zero, one_smul, Submodule.mem_bot]
-
 /-- Pole stages give an increasing filtration of the principal-part quotient. -/
 theorem polePrincipalParts_mono (q : ℕ) :
     Monotone (polePrincipalParts R P A f q) := by
@@ -182,14 +156,6 @@ theorem poleNumeratorJetEquivPrincipalParts_mk (q m : ℕ)
       ((poleNumeratorMultiples R P f q m).mkQ w) : LocalizedPrincipalParts R P A q) =
       polePrincipalPartMap R P A f q m w := rfl
 
-/-- Two numerator lifts give the same principal part exactly when they agree modulo `f ^ m`. -/
-theorem polePrincipalPartMap_eq_iff (q m : ℕ)
-    (hinj : Function.Injective (formMapAlgebraLinear R P A q)) (w z : Forms R P q) :
-    polePrincipalPartMap R P A f q m w = polePrincipalPartMap R P A f q m z ↔
-      ∃ v : Forms R P q, f ^ m • v = w - z := by
-  rw [← sub_eq_zero, ← map_sub]
-  exact polePrincipalPartMap_eq_zero_iff_divisible R P A f q m hinj (w - z)
-
 /-- Regularity of the equation on forms makes the localization of forms injective. -/
 theorem formMapAlgebraLinear_injective_of_regular (q : ℕ)
     (hf : IsSMulRegular (Forms R P q) f) :
@@ -206,22 +172,6 @@ variable {σ : Type v} [IsDomain R]
 variable (B : Type (max u v)) [CommRing B] [Algebra R B]
 variable [Algebra (MvPolynomial σ R) B] [IsScalarTower R (MvPolynomial σ R) B]
 variable (g : MvPolynomial σ R) [IsLocalization.Away g B]
-
-/-- A nonzero polynomial has injective localization on forms in every exterior degree. -/
-theorem polynomial_formMap_injective (hg : g ≠ 0) (q : ℕ) :
-    Function.Injective (formMapAlgebraLinear R (MvPolynomial σ R) B q) := by
-  classical
-  let : LinearOrder σ := linearOrderOfSTO WellOrderingRel
-  let := Module.Free.of_basis ((mvPolynomialBasis R σ).exteriorPower q)
-  exact formMapAlgebraLinear_injective_of_regular R (MvPolynomial σ R) B g q
-    (IsSMulRegular.of_ne_zero hg)
-
-/-- The actual principal-part equivalence on a polynomial chart needs only a nonzero equation. -/
-def polynomialPoleNumeratorJetEquivPrincipalParts (hg : g ≠ 0) (q m : ℕ) :
-    PoleNumeratorJet R (MvPolynomial σ R) g q m ≃ₗ[MvPolynomial σ R]
-      polePrincipalParts R (MvPolynomial σ R) B g q m :=
-  poleNumeratorJetEquivPrincipalParts R (MvPolynomial σ R) B g q m
-    (polynomial_formMap_injective R B g hg q)
 
 end Polynomial
 

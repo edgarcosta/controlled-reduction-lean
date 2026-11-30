@@ -6,6 +6,8 @@ import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FieldSimp
 import Mathlib.NumberTheory.Padics.PadicVal.Basic
 import Mathlib.Data.Finset.Lattice.Fold
+import Mathlib.Algebra.Module.Submodule.Pointwise
+import Mathlib.Algebra.BigOperators.Intervals
 
 /-!
 # Precision of one normalized Frobenius column
@@ -48,49 +50,41 @@ Definitions 3.2.3 and 3.3.3 and Remarks 3.2.5 and 3.5.2.
 
 namespace Projective.FrobeniusColumn
 
-open scoped BigOperators
+open scoped BigOperators Pointwise
 
 variable {R H : Type*} [CommRing R] [AddCommGroup H] [Module R H]
 
-/-- The submodule `p ^ r L`, with multiplication taken in the coefficient ring. -/
-def powerLattice (L : Submodule R H) (p r : ℕ) : Submodule R H where
-  carrier := {x | ∃ y ∈ L, (p : R) ^ r • y = x}
-  zero_mem' := ⟨0, L.zero_mem, smul_zero _⟩
-  add_mem' := by
-    rintro x z ⟨y, hy, rfl⟩ ⟨w, hw, rfl⟩
-    exact ⟨y + w, L.add_mem hy hw, smul_add _ _ _⟩
-  smul_mem' := by
-    rintro a x ⟨y, hy, rfl⟩
-    refine ⟨a • y, L.smul_mem a hy, ?_⟩
-    simp only [smul_smul, mul_comm]
+/-- The submodule `p ^ r L`, with multiplication taken in the coefficient ring.
+The carrier exposes scalar multiplication so proofs can rewrite membership witnesses. -/
+def powerLattice (L : Submodule R H) (p r : ℕ) : Submodule R H :=
+  ((p : R) ^ r • L).copy {x | ∃ y ∈ L, (p : R) ^ r • y = x} rfl
 
 /-- Precision zero means membership in the original lattice. -/
 @[simp] theorem powerLattice_zero (L : Submodule R H) (p : ℕ) :
     powerLattice L p 0 = L := by
-  ext x
-  change (∃ y ∈ L, (p : R) ^ 0 • y = x) ↔ x ∈ L
-  simp
+  simp [powerLattice, Submodule.copy_eq]
 
 /-- Every nonnegative power of a lattice is contained in the lattice. -/
 theorem powerLattice_le (L : Submodule R H) (p r : ℕ) :
-    powerLattice L p r ≤ L := by
-  rintro x ⟨y, hy, rfl⟩
-  exact L.smul_mem _ hy
+    powerLattice L p r ≤ L :=
+  Submodule.smul_le_self_of_tower _ _
 
 /-- Increasing the exponent gives a smaller lattice. -/
 theorem powerLattice_antitone (L : Submodule R H) (p : ℕ) {a b : ℕ}
     (hab : a ≤ b) : powerLattice L p b ≤ powerLattice L p a := by
   obtain ⟨c, rfl⟩ := Nat.exists_eq_add_of_le hab
-  rintro x ⟨y, hy, rfl⟩
-  refine ⟨(p : R) ^ c • y, L.smul_mem _ hy, ?_⟩
-  rw [pow_add, mul_smul]
+  change (p : R) ^ (a + c) • L ≤ (p : R) ^ a • L
+  simpa only [pow_add, mul_smul] using
+    smul_mono_right ((p : R) ^ a) (Submodule.smul_le_self_of_tower ((p : R) ^ c) L)
 
 /-- Scaling a class by `p ^ s` adds `s` to its absolute precision. -/
 theorem powerLattice_smul {L : Submodule R H} {p r : ℕ} {x : H}
     (hx : x ∈ powerLattice L p r) (s : ℕ) :
     (p : R) ^ s • x ∈ powerLattice L p (s + r) := by
-  rcases hx with ⟨y, hy, rfl⟩
-  exact ⟨y, hy, by rw [pow_add, mul_smul]⟩
+  change (p : R) ^ s • x ∈ (p : R) ^ (s + r) • L
+  change x ∈ (p : R) ^ r • L at hx
+  simpa only [pow_add, mul_smul] using
+    Submodule.smul_mem_pointwise_smul x ((p : R) ^ s) ((p : R) ^ r • L) hx
 
 /-- A clearing exponent converts numerator precision to precision in the lattice. -/
 theorem powerLattice_transfer {P : ℕ → Submodule R H} {L : Submodule R H}
@@ -158,14 +152,8 @@ theorem normalizedColumn_divisible (hp : p.Prime) (hnp : n + 1 < p)
 private theorem sum_range_sub_mem (S : Submodule R H) (u : ℕ → H) {k I : ℕ}
     (hkI : k ≤ I) (hu : ∀ i, k ≤ i → u i ∈ S) :
     (∑ i ∈ Finset.range I, u i) - ∑ i ∈ Finset.range k, u i ∈ S := by
-  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hkI
-  clear hkI
-  induction j with
-  | zero => simp
-  | succ j ih =>
-      rw [Nat.add_succ, Finset.sum_range_succ]
-      convert S.add_mem ih (hu (k + j) (by omega)) using 1
-      abel
+  rw [← Finset.sum_Ico_eq_sub _ hkI]
+  exact S.sum_mem fun i hi => hu i (Finset.mem_Ico.mp hi).1
 
 /-- A single `frobeniusGap` check implies Costa's tail condition (1.8) and bounds
 its infinite remainder modulo `p ^ r L`. The cofinal convergence field supplies a
@@ -352,11 +340,6 @@ section FractionField
 
 variable {K : Type*} [Field K] [Algebra R K] [Module K H] [IsScalarTower R K H]
 
-private theorem cast_power_smul (p a : ℕ) (z : H) :
-    (p : R) ^ a • z = (p : K) ^ a • z := by
-  simpa only [map_pow, map_natCast] using
-    (algebraMap_smul K ((p : R) ^ a) z).symm
-
 /-- Dividing by an element of valuation `v` loses `v` digits, and multiplying by `p^n`
 gains `n` digits. The unit decomposition is algebraic data, not a Frobenius hypothesis.
 For Witt vectors it is provided by `witt_natCast_factorization`. -/
@@ -380,9 +363,9 @@ theorem factorial_rescale_precision {L : Submodule R H} {p n M v q D : ℕ}
   have hb : q + b + v = M + n := by dsimp only [b]; omega
   refine ⟨(p : R) ^ b • ((↑(u⁻¹) : R) • w),
     L.smul_mem _ (L.smul_mem _ hw), ?_⟩
-  rw [cast_power_smul (K := K) p q, cast_power_smul (K := K) p b,
-    cast_power_smul (K := K) p M,
-    ← algebraMap_smul K (↑(u⁻¹) : R)]
+  simp only [← Nat.cast_pow, Nat.cast_smul_eq_nsmul R]
+  simp only [← Nat.cast_smul_eq_nsmul K, Nat.cast_pow]
+  rw [← algebraMap_smul K (↑(u⁻¹) : R)]
   simp only [smul_smul]
   congr 1
   rw [div_mul_eq_mul_div]
@@ -438,8 +421,8 @@ theorem working_precision {L : Submodule R H} {p n m r M v D : ℕ}
       (p : R) ^ (n + 1 - m) • (x - approx) -
         ((p : K) ^ n / (D : K)) •
           (carried - ((D : K) / (p : K) ^ (m - 1)) • approx) := by
-    rw [smul_sub, smul_sub, smul_smul, hnormalize,
-      ← cast_power_smul (R := R) p (n + 1 - m)]
+    rw [smul_sub, smul_sub, smul_smul, hnormalize]
+    simp only [← Nat.cast_pow, Nat.cast_smul_eq_nsmul]
     abel
   rw [heq]
   exact (powerLattice L p (n + 1 - m + r)).sub_mem htrunc' hscale
@@ -482,10 +465,9 @@ theorem working_precision_of_reduction {P : ℕ → Submodule R H}
   have hraw : ((D : K) / (p : K) ^ (m - 1)) •
       ((p : R) ^ (m - 1) • (∑ i ∈ Finset.range k, a i)) =
       (D : R) • (∑ i ∈ Finset.range k, a i) := by
-    rw [cast_power_smul (K := K) p (m - 1), smul_smul,
-      div_mul_cancel₀ _ (pow_ne_zero _ hp)]
-    simpa only [map_natCast] using
-      algebraMap_smul K (D : R) (∑ i ∈ Finset.range k, a i)
+    simp only [← Nat.cast_pow, Nat.cast_smul_eq_nsmul R]
+    simp only [← Nat.cast_smul_eq_nsmul K, Nat.cast_pow]
+    rw [smul_smul, div_mul_cancel₀ _ (pow_ne_zero _ hp)]
   apply working_precision hp hm hmn u hD hM htrunc
   rw [hraw]
   exact hcarry

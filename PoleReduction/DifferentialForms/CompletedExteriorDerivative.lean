@@ -8,9 +8,8 @@ import PoleReduction.DifferentialForms.LocalizedDeRhamComplex
 Complete the original exterior-power modules, rather than replacing them by
 the differentials of a fixed truncated ring. The genuine exterior derivative
 extends by its successive-order quotient maps. Its one-order loss and square
-zero identity give an actual cochain complex, and the original de Rham complex
-maps to this completion. The regular polynomial specialization completes before
-the chosen parameter is inverted.
+zero identity give an actual cochain complex. The regular polynomial specialization
+completes before the chosen parameter is inverted.
 -/
 
 noncomputable section
@@ -98,17 +97,6 @@ theorem completedExteriorDerivative_of (t : A) (q : Nat) (w : Forms R A q) :
   intro m
   rfl
 
-/-- The original one-order estimate is retained on completed modules. -/
-theorem completedExteriorDerivative_maps_idealPower (t : A) (q m : Nat)
-    (w : CompletedForms R A t q)
-    (hw : w ∈ (Ideal.span {t}) ^ (m + 1) •
-      (⊤ : Submodule A (CompletedForms R A t q))) :
-    completedExteriorDerivative R A f t q w ∈ (Ideal.span {t}) ^ m •
-      (⊤ : Submodule A (CompletedForms R A t (q + 1))) := by
-  rw [AdicCompletion.pow_smul_top_eq_ker_eval (Submodule.fg_span_singleton t),
-    LinearMap.mem_ker] at hw ⊢
-  rw [completedExteriorDerivative_eval, hw, map_zero]
-
 /-- The completed exterior derivative squares to zero. -/
 theorem completedExteriorDerivative_sq (t : A) (q : Nat) (w : CompletedForms R A t q) :
     completedExteriorDerivative R A f t (q + 1)
@@ -132,19 +120,6 @@ theorem completedDeRhamComplex_d (t : A) (q : Nat) :
     (completedDeRhamComplex R A f t).d q (q + 1) =
       ModuleCat.ofHom (completedExteriorDerivative R A f t q) := by
   simp only [completedDeRhamComplex, CochainComplex.of_d]
-
-/-- Completion is an actual map of de Rham cochain complexes. -/
-def deRhamCompletionMap (t : A) :
-    localizedDeRhamComplex R A f ⟶ completedDeRhamComplex R A f t :=
-  CochainComplex.ofHom
-    (fun q => ModuleCat.ofHom
-      ((AdicCompletion.of (Ideal.span {t}) (Forms R A q)).restrictScalars R))
-    (fun q => by
-      rw [localizedDeRhamComplex_d, completedDeRhamComplex_d]
-      apply ModuleCat.hom_ext
-      apply LinearMap.ext
-      intro w
-      exact completedExteriorDerivative_of R A f t q w)
 
 /-- Completion on regular polynomial forms, without inverting the parameter. -/
 def polynomialCompletedDeRhamComplex (t : MvPolynomial σ R) :

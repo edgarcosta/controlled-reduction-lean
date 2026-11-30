@@ -138,18 +138,6 @@ theorem hilbertFunction_eq_zero_above {n : ℕ}
     boundedMonomials_eq_empty_of_gt d m (by simpa using hm)]
   simp
 
-/-- The highest possibly nonzero homogeneous quotient piece is one-dimensional. -/
-theorem hilbertFunction_top_eq_one {n : ℕ}
-    (g : Fin n → MvPolynomial (Fin n) K)
-    (hpowers : ∀ i, ∃ e : ℕ, X i ^ e ∈ Ideal.span (Set.range g))
-    (d : ℕ) (hd : 0 < d) (hg : ∀ i, (g i).IsHomogeneous d) :
-    hilbertFunction (Ideal.span (Set.range g)) (n * (d - 1) : ℕ) = 1 := by
-  rw [hilbertFunction_eq_card_boundedMonomials g hpowers d hg]
-  have ht := boundedMonomials_top (σ := Fin n) d hd
-  simp only [Fintype.card_fin] at ht
-  rw [ht]
-  simp
-
 /-- Every homogeneous polynomial above the cutoff lies in the generated ideal. -/
 theorem homogeneous_mem_ideal_above {n : ℕ}
     (g : Fin n → MvPolynomial (Fin n) K)
@@ -163,33 +151,5 @@ theorem homogeneous_mem_ideal_above {n : ℕ}
   have : Subsingleton (quotientPiece I (m : ℤ)) := Module.finrank_zero_iff.mp hzero
   let z : quotientPiece I (m : ℤ) := ⟨I.mkQ p, ⟨⟨p, homogeneous_int_of_nat hp⟩, rfl⟩⟩
   exact (Submodule.Quotient.mk_eq_zero I).mp (congrArg Subtype.val (Subsingleton.elim z 0))
-
-/-- Hilbert-function formula for the homogeneous Jacobian quotient. -/
-theorem jacobian_hilbertFunction_eq_card {n D : ℕ} (f : MvPolynomial (Fin n) K)
-    (hf : f.IsHomogeneous D)
-    (hpowers : ∀ i, ∃ e : ℕ, X i ^ e ∈ Ideal.span (Set.range fun j => pderiv j f))
-    (m : ℤ) :
-    hilbertFunction (Ideal.span (Set.range fun j => pderiv j f)) m =
-      Nat.card (boundedMonomials (Fin n) (D - 1) m) :=
-  hilbertFunction_eq_card_boundedMonomials (fun j => pderiv j f) hpowers
-    (D - 1) (fun _ => hf.pderiv) m
-
-/-- The sharp algebraic degree cutoff for the Jacobian ideal. -/
-theorem homogeneous_mem_jacobian_above {n D : ℕ} (f : MvPolynomial (Fin n) K)
-    (hf : f.IsHomogeneous D)
-    (hpowers : ∀ i, ∃ e : ℕ, X i ^ e ∈ Ideal.span (Set.range fun j => pderiv j f))
-    (p : MvPolynomial (Fin n) K) (m : ℕ) (hp : p.IsHomogeneous m)
-    (hm : n * (D - 2) < m) : p ∈ Ideal.span (Set.range fun j => pderiv j f) := by
-  apply homogeneous_mem_ideal_above (fun j => pderiv j f) hpowers
-    (D - 1) (fun _ => hf.pderiv) p m hp
-  simpa only [Nat.sub_sub, Nat.reduceAdd] using hm
-
-theorem jacobian_hilbertFunction_top_eq_one {n D : ℕ} (f : MvPolynomial (Fin n) K)
-    (hD : 1 < D) (hf : f.IsHomogeneous D)
-    (hpowers : ∀ i, ∃ e : ℕ, X i ^ e ∈ Ideal.span (Set.range fun j => pderiv j f)) :
-    hilbertFunction (Ideal.span (Set.range fun j => pderiv j f)) (n * (D - 2) : ℕ) = 1 := by
-  simpa only [Nat.sub_sub, Nat.reduceAdd] using
-    hilbertFunction_top_eq_one (fun j => pderiv j f) hpowers (D - 1) (by omega)
-      (fun _ => hf.pderiv)
 
 end Projective.Koszul

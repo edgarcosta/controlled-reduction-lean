@@ -34,15 +34,4 @@ theorem exteriorCoefficient_sub_anchor (b : Module.Basis ι A M) (q : Nat)
     fun he => hi (he ▸ hl)
   simp [Module.Basis.coord_apply, hne]
 
-/-- Scalar chart ratios factor out of the same actual exterior coefficient. -/
-theorem exteriorCoefficient_smul_sub_anchor (b : Module.Basis ι A M) (q : Nat)
-    (i : ι) (s : Set.powersetCard ι q) (hi : i ∉ s.val)
-    (v : Fin q → M) (c t : Fin q → A) :
-    (b.exteriorPower q).repr
-        (exteriorPower.ιMulti A q (fun k => t k • (v k - c k • b i))) s =
-      (∏ k, t k) * (b.exteriorPower q).repr (exteriorPower.ιMulti A q v) s := by
-  rw [AlternatingMap.map_smul_univ, map_smul, Finsupp.smul_apply]
-  change (∏ k, t k) * _ = _
-  rw [exteriorCoefficient_sub_anchor A M b q i s hi v c]
-
 end Projective.DifferentialForms

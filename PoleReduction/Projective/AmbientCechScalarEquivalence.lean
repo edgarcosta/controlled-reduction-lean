@@ -96,19 +96,5 @@ theorem ambientStandardCechTotalBaseChangeEquiv_tmul (a q : Nat) (c : K)
       exact Prod.ext (ambientStandardCechFormsBaseChangeEquiv_tmul_cochain R K n a (q + 1) c x.1)
         (ih (a + 1) x.2)
 
-/-- Coefficient extension is an isomorphism of the actual total differentials. -/
-theorem ambientStandardCechTotalBaseChangeEquiv_differential (a q : Nat)
-    (x : K ⊗[R] AmbientStandardCechTotalForms R n a q) :
-    ambientStandardCechTotalBaseChangeEquiv R K n a (q + 1)
-        ((ambientStandardCechTotalDifferential R n a q).baseChange K x) =
-      tensorAmbientStandardCechTotalDifferential R K n a q
-        (ambientStandardCechTotalBaseChangeEquiv R K n a q x) := by
-  induction x using TensorProduct.inductionOn with
-  | tmul c x =>
-      rw [LinearMap.baseChange_tmul, ambientStandardCechTotalBaseChangeEquiv_tmul,
-        ambientStandardCechTotalBaseChangeEquiv_tmul, map_smul,
-        ambientStandardCechTotalToGeneric_differential]
-  | add x y hx hy => simp only [map_add, hx, hy]
-
 end Projective.Hypersurface
 

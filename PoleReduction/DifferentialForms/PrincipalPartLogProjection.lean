@@ -5,7 +5,7 @@ import PoleReduction.DifferentialForms.FinitePolarLogReduction
 
 The zero normal Laurent coefficient defines a split projection on each actual
 positive-pole principal-part module. The section and projection retain the
-selected compatible normal coordinates and commute with pole inclusions.
+selected compatible normal coordinates.
 Identifying their image with geometric logarithmic forms is a separate result.
 -/
 
@@ -120,19 +120,5 @@ theorem residueSection_inclusion (q m : ℕ) (b : Forms R B q) :
   congr 2
   funext i
   cases i using Fin.lastCases <;> simp
-
-/-- Actual pole inclusion commutes with the selected logarithmic projection. -/
-theorem logarithmicPart_inclusion (q m : ℕ)
-    (x : polePrincipalParts R P A t (q + 1) (m + 1)) :
-    logarithmicPart R P A t ht hinj q (m + 1)
-        (polePrincipalPartsInclusion R P A t (q + 1) (Nat.le_succ (m + 1)) x) =
-      polePrincipalPartsInclusion R P A t (q + 1) (Nat.le_succ (m + 1))
-        (logarithmicPart R P A t ht hinj q m x) := by
-  change residueSection R P A t ht hinj q (m + 1)
-      (residue q (m + 1) (hinj (q + 1))
-        (polePrincipalPartsInclusion R P A t (q + 1) (Nat.le_succ (m + 1)) x)) = _
-  rw [NormalPolarPrincipalPartCoordinates.residueCandidate_inclusion]
-  exact (residueSection_inclusion R P A t ht hinj q m
-    (residue q m (hinj (q + 1)) x)).symm
 
 end Projective.PrincipalPartPolarCalculus

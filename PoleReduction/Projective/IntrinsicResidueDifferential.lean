@@ -78,19 +78,6 @@ theorem residue_logarithmicDifferential (q : ℕ)
   exact PrincipalPartPolarCalculus.residue_boundedDifferential
     R P A f g t ht hinj q 0 X
 
-/-- The same normal-first sign on actual logarithmic forms, before passing
-to principal parts, with the actual localized exterior derivative. -/
-theorem residue_exteriorDerivative (q : ℕ) (w : Forms R A (q + 1))
-    (hw : w ∈ LogarithmicLocalizedForms.logarithmicForms R P A t (q + 1)) :
-    residue R P A t ht hinj (q + 1)
-        ⟨(regularLocalizedForms R P A (q + 2)).mkQ (exteriorDerivative R A g (q + 1) w),
-          LogarithmicLocalizedForms.exteriorDerivative_mem_logarithmicForms
-            R P A t f g (q + 1) w hw⟩ =
-      -CoefficientDeRham.differential R P f t ht q
-        (residue R P A t ht hinj q ⟨(regularLocalizedForms R P A (q + 1)).mkQ w, hw⟩) :=
-  residue_logarithmicDifferential R P A t ht hinj f g q
-    ⟨(regularLocalizedForms R P A (q + 1)).mkQ w, hw⟩
-
 end Differential
 
 end Projective.IntrinsicLogarithmicResidue

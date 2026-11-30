@@ -169,17 +169,8 @@ theorem unit_closed_degreeZero_eq_zero (m : ℕ) (u : Fin m → Rˣ)
   change PolarCoefficientComplex.normalWeight R (Forms R B 0) m
       (coordZero m (hinj 0) x) i.succ = 0 at hn
   rw [PolarCoefficientComplex.normalWeight_succ, neg_eq_zero] at hn
-  have hu0 : (u i : R) • (coordZero m (hinj 0) x) i = 0 := by
-    exact (congrArg (fun r : R => r • (coordZero m (hinj 0) x) i) (hu i)).trans
-      ((Nat.cast_smul_eq_nsmul R (i.val + 1) ((coordZero m (hinj 0) x) i)).trans hn)
-  have h := congrArg (fun z : Forms R B 0 => (↑((u i)⁻¹) : R) • z) hu0
-  have hi : (↑((u i)⁻¹) : R) * (u i : R) = 1 := by simp
-  have hs : (↑((u i)⁻¹) : R) • ((u i : R) • (coordZero m (hinj 0) x) i) =
-      (coordZero m (hinj 0) x) i :=
-    (smul_smul (↑((u i)⁻¹) : R) (u i : R) ((coordZero m (hinj 0) x) i)).trans
-      ((congrArg (fun r : R => r • (coordZero m (hinj 0) x) i) hi).trans
-        (one_smul R ((coordZero m (hinj 0) x) i)))
-  exact hs.symm.trans (h.trans (smul_zero (↑((u i)⁻¹) : R)))
+  apply (u i).isUnit.smul_eq_zero.mp
+  simpa only [hu i, Nat.cast_smul_eq_nsmul] using hn
 
 /-- Logarithmic differentiation of a function forces its actual principal part
 to vanish when the finite positive weights are units. -/
@@ -298,9 +289,8 @@ theorem unit_primitiveDegreeOne (m : ℕ) (u : Fin (m + 1) → Rˣ)
     (hr : residue 0 m (hinj 1) x = 0) :
     boundedPrincipalPartDifferential R P A f g t 0 m
         (primitiveDegreeOne R P A t ht hinj m (fun i => ↑((u i)⁻¹)) x) = x := by
-  have hc (i : Fin (m + 1)) : (↑((u i)⁻¹) : R) * ((i.val + 1 : ℕ) : R) = 1 := by
-    rw [← hu]
-    simp
+  have hc (i : Fin (m + 1)) : (↑((u i)⁻¹) : R) * ((i.val + 1 : ℕ) : R) = 1 :=
+    Units.inv_mul_eq_one.mpr (hu i)
   exact (scaled_primitiveDegreeOne R P A f g t ht hinj m 1 _ hc x hx hr).trans
     (one_smul R x)
 
@@ -312,25 +302,10 @@ theorem unit_primitivePositive (q m : ℕ) (u : Fin (m + 1) → Rˣ)
     (hr : residue (q + 1) m (hinj (q + 2)) x = 0) :
     boundedPrincipalPartDifferential R P A f g t (q + 1) m
         (primitivePositive R P A t ht hinj q m (fun i => ↑((u i)⁻¹)) x) = x := by
-  have hc (i : Fin (m + 1)) : (↑((u i)⁻¹) : R) * ((i.val + 1 : ℕ) : R) = 1 := by
-    rw [← hu]
-    simp
+  have hc (i : Fin (m + 1)) : (↑((u i)⁻¹) : R) * ((i.val + 1 : ℕ) : R) = 1 :=
+    Units.inv_mul_eq_one.mpr (hu i)
   exact (scaled_primitivePositive R P A f g t ht hinj q m 1 _ hc x hx hr).trans
     (one_smul R x)
-
-/-- The selected actual logarithmic projection commutes with the independently
-constructed bounded principal-part differential. -/
-theorem boundedDifferential_logarithmicPart (q m : ℕ)
-    (x : polePrincipalParts R P A t (q + 1) (m + 1)) :
-    boundedPrincipalPartDifferential R P A f g t (q + 1) (m + 1)
-        (logarithmicPart R P A t ht hinj q m x) =
-      logarithmicPart R P A t ht hinj (q + 1) (m + 1)
-        (boundedPrincipalPartDifferential R P A f g t (q + 1) (m + 1) x) := by
-  apply (coord (q + 1) (m + 2) (hinj (q + 2))).injective
-  rw [boundedDifferential_coordinates, logarithmicPart_coordinates,
-    logarithmicPart_coordinates, boundedDifferential_coordinates]
-  exact FinitePolarLogReduction.positive_logarithmicPart R G dB m q
-    (coord q (m + 1) (hinj (q + 1)) x)
 
 /-- Logarithmic differentiation of an actual principal part is detected by
 the finite positive-weight criterion in its selected normal coordinates. -/
@@ -444,9 +419,8 @@ theorem unit_reductionDegreeOne (m : ℕ) (u : Fin (m + 1) → Rˣ)
     boundedPrincipalPartDifferential R P A f g t 0 m
         (primitiveDegreeOne R P A t ht hinj m (fun i => ↑((u i)⁻¹)) x) =
       x - logarithmicPart R P A t ht hinj 0 m x := by
-  have hc (i : Fin (m + 1)) : (↑((u i)⁻¹) : R) * ((i.val + 1 : ℕ) : R) = 1 := by
-    rw [← hu]
-    simp
+  have hc (i : Fin (m + 1)) : (↑((u i)⁻¹) : R) * ((i.val + 1 : ℕ) : R) = 1 :=
+    Units.inv_mul_eq_one.mpr (hu i)
   exact (scaled_reductionDegreeOne R P A f g t ht hinj m 1 _ hc x hx).trans
     (one_smul R (x - logarithmicPart R P A t ht hinj 0 m x))
 
@@ -461,9 +435,8 @@ theorem unit_reductionPositive (q m : ℕ) (u : Fin (m + 1) → Rˣ)
     boundedPrincipalPartDifferential R P A f g t (q + 1) m
         (primitivePositive R P A t ht hinj q m (fun i => ↑((u i)⁻¹)) x) =
       x - logarithmicPart R P A t ht hinj (q + 1) m x := by
-  have hc (i : Fin (m + 1)) : (↑((u i)⁻¹) : R) * ((i.val + 1 : ℕ) : R) = 1 := by
-    rw [← hu]
-    simp
+  have hc (i : Fin (m + 1)) : (↑((u i)⁻¹) : R) * ((i.val + 1 : ℕ) : R) = 1 :=
+    Units.inv_mul_eq_one.mpr (hu i)
   exact (scaled_reductionPositive R P A f g t ht hinj q m 1 _ hc x hx).trans
     (one_smul R (x - logarithmicPart R P A t ht hinj (q + 1) m x))
 

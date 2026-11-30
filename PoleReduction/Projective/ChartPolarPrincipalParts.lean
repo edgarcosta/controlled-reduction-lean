@@ -8,7 +8,7 @@ The finite polar coordinates and coefficient differential use the original
 chart and divisor-chart rings. Actual smoothness supplies the formal
 smoothness required by the normal coordinates, and the nonzero homogeneous
 equation supplies every regularity and injectivity hypothesis. All pole
-orders and the degree-zero differential are included.
+orders and degree-zero coordinates are included.
 -/
 
 noncomputable section
@@ -33,8 +33,6 @@ attribute [local instance] chartOrderedPolynomialAlgebra chartOrderedPolynomialT
 
 variable {d : ℕ} (f : Coordinates R n) (hf : f.IsHomogeneous d) (hf0 : f ≠ 0)
   [Smooth (divisorToBase R n f hf)] (i : Fin (n + 1))
-
-local notation "G" => fun q : ℕ => (DivisorChartExterior R n f hf i q : Type _)
 
 /-- The actual positive-degree principal parts in increasing finite polar weights. -/
 def chartPolarPrincipalPartCoordinates (q m : ℕ) :
@@ -63,49 +61,5 @@ def chartPrincipalPartResidue (q m : ℕ) :
   exact NormalPolarPrincipalPartCoordinates.residueCandidate R (ChartRing R n i)
     (chartEquation R n f hf i) (chartEquation_mul_injective R n f hf hf0 i)
     (ComplementChartRing R n f hf i) q m (chartRegularFormMap_injective R n f hf hf0 i (q + 1))
-
-set_option maxHeartbeats 1000000 in
--- Comparing the original chart actions with the selected coefficient actions unfolds both towers.
-/-- The actual chart derivative has the finite polar coefficient formula. -/
-theorem chartPolarPrincipalPartCoordinates_differential (q m : ℕ)
-    (x : ChartPrincipalPartStage R n f hf i (q + 1) m) :
-    chartPolarPrincipalPartCoordinates R n f hf hf0 i (q + 1) (m + 1)
-        (chartBoundedPrincipalPartDifferential R n f hf i (q + 1) m x) =
-      PolarCoefficientComplex.positive R G (chartCoefficientDifferential R n f hf hf0 i)
-        m q (chartPolarPrincipalPartCoordinates R n f hf hf0 i q m x) := by
-  have := divisorChart_formallySmooth R n f hf i
-  exact PrincipalPartPolarCalculus.boundedDifferential_coordinates R (ChartRing R n i)
-    (ComplementChartRing R n f hf i) (1 : MvPolynomial (Fin n) R)
-    (chartAlgEquivFin R n i (chartEquation R n f hf i)) (chartEquation R n f hf i)
-    (chartEquation_mul_injective R n f hf hf0 i)
-    (chartRegularFormMap_injective R n f hf hf0 i) q m x
-
-/-- The actual degree-zero chart derivative has the separate one-array input formula. -/
-theorem chartPolarPrincipalPartCoordinates_differential_zero (m : ℕ)
-    (x : ChartPrincipalPartStage R n f hf i 0 m) :
-    chartPolarPrincipalPartCoordinates R n f hf hf0 i 0 (m + 1)
-        (chartBoundedPrincipalPartDifferential R n f hf i 0 m x) =
-      PolarCoefficientComplex.degreeZero R G (chartCoefficientDifferential R n f hf hf0 i)
-        m (chartZeroPolarPrincipalPartCoordinates R n f hf hf0 i m x) := by
-  have := divisorChart_formallySmooth R n f hf i
-  exact PrincipalPartPolarCalculus.boundedDifferential_zero_coordinates R (ChartRing R n i)
-    (ComplementChartRing R n f hf i) (1 : MvPolynomial (Fin n) R)
-    (chartAlgEquivFin R n i (chartEquation R n f hf i)) (chartEquation R n f hf i)
-    (chartEquation_mul_injective R n f hf hf0 i)
-    (chartRegularFormMap_injective R n f hf hf0 i) m x
-
-/-- The normal-first residue coefficient satisfies the negative coefficient differential sign. -/
-theorem chartPrincipalPartResidue_differential (q m : ℕ)
-    (x : ChartPrincipalPartStage R n f hf i (q + 1) (m + 1)) :
-    chartPrincipalPartResidue R n f hf hf0 i (q + 1) (m + 1)
-        (chartBoundedPrincipalPartDifferential R n f hf i (q + 1) (m + 1) x) =
-      -chartCoefficientDifferential R n f hf hf0 i q
-        (chartPrincipalPartResidue R n f hf hf0 i q m x) := by
-  have := divisorChart_formallySmooth R n f hf i
-  exact PrincipalPartPolarCalculus.residue_boundedDifferential R (ChartRing R n i)
-    (ComplementChartRing R n f hf i) (1 : MvPolynomial (Fin n) R)
-    (chartAlgEquivFin R n i (chartEquation R n f hf i)) (chartEquation R n f hf i)
-    (chartEquation_mul_injective R n f hf hf0 i)
-    (chartRegularFormMap_injective R n f hf hf0 i) q m x
 
 end Projective.Hypersurface

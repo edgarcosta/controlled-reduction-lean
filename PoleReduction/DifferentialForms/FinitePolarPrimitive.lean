@@ -160,9 +160,8 @@ theorem unit_primitiveDegreeOne (m : ℕ) (u : Fin (m + 1) → Rˣ)
     (x : (Fin (m + 1) → G 1) × (Fin (m + 1) → G 0))
     (hx : positive R G d (m + 1) 0 x = 0) (hr : residue R G m 0 x = 0) :
     degreeZero R G d m (primitiveDegreeOne R G m (fun i => ↑((u i)⁻¹)) x) = x := by
-  have hc (i : Fin (m + 1)) : (↑((u i)⁻¹) : R) * ((i.val + 1 : ℕ) : R) = 1 := by
-    rw [← hu]
-    simp
+  have hc (i : Fin (m + 1)) : (↑((u i)⁻¹) : R) * ((i.val + 1 : ℕ) : R) = 1 :=
+    Units.inv_mul_eq_one.mpr (hu i)
   simpa only [one_smul] using scaled_primitiveDegreeOne R G d m 1 _ hc x hx hr
 
 /-- Unit weights give the finite higher-degree primitive with one less ordinary pole. -/
@@ -171,9 +170,8 @@ theorem unit_primitivePositive (m q : ℕ) (u : Fin (m + 1) → Rˣ)
     (x : (Fin (m + 1) → G (q + 2)) × (Fin (m + 1) → G (q + 1)))
     (hx : positive R G d (m + 1) (q + 1) x = 0) (hr : residue R G m (q + 1) x = 0) :
     positive R G d m q (primitivePositive R G m q (fun i => ↑((u i)⁻¹)) x) = x := by
-  have hc (i : Fin (m + 1)) : (↑((u i)⁻¹) : R) * ((i.val + 1 : ℕ) : R) = 1 := by
-    rw [← hu]
-    simp
+  have hc (i : Fin (m + 1)) : (↑((u i)⁻¹) : R) * ((i.val + 1 : ℕ) : R) = 1 :=
+    Units.inv_mul_eq_one.mpr (hu i)
   simpa only [one_smul] using scaled_primitivePositive R G d m q 1 _ hc x hx hr
 
 end Projective.FinitePolarPrimitive
