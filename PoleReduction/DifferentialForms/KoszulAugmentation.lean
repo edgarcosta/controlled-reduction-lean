@@ -103,24 +103,4 @@ def augmentation (M : ModuleCat.{v} R) (xs : List R) :
   (Ideal.ofList xs • (⊤ : Submodule R M)).mkQ.comp
     (degreeZeroEquiv M xs.length).toLinearMap
 
-theorem augmentation_surjective (M : ModuleCat.{v} R) (xs : List R) :
-    Function.Surjective (augmentation M xs) :=
-  (Submodule.mkQ_surjective _).comp (degreeZeroEquiv M xs.length).surjective
-
-/-- The augmented Koszul sequence is exact at degree zero without any regularity
-or coordinate-power hypothesis. -/
-theorem augmentation_exact (M : ModuleCat.{v} R) (xs : List R) :
-    Function.Exact (dAt M xs 0) (augmentation M xs) := by
-  intro z
-  constructor
-  · intro hz
-    have hzmem : degreeZeroEquiv M xs.length z ∈ Ideal.ofList xs • (⊤ : Submodule R M) :=
-      (Submodule.Quotient.mk_eq_zero _).mp hz
-    rw [← range_degreeZero_dAt] at hzmem
-    obtain ⟨y, hy⟩ := hzmem
-    exact ⟨y, (degreeZeroEquiv M xs.length).injective hy⟩
-  · rintro ⟨y, rfl⟩
-    apply (Submodule.Quotient.mk_eq_zero _).mpr
-    exact projectZero_differential_mem M xs y
-
 end Projective.Koszul

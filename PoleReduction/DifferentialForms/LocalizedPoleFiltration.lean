@@ -35,13 +35,6 @@ def localizedPoleFormMap (q m : ℕ) : Forms R P q →ₗ[R] Forms R A q where
 def localizedPoleForms (q m : ℕ) : Submodule R (Forms R A q) :=
   LinearMap.range (localizedPoleFormMap R P A f q m)
 
-/-- Membership asks for a regular form, without a homogeneous presentation. -/
-theorem mem_localizedPoleForms_iff (q m : ℕ) (w : Forms R A q) :
-    w ∈ localizedPoleForms R P A f q m ↔
-      ∃ v : Forms R P q,
-        IsLocalization.Away.invSelf (S := A) f ^ m • formMap R P A q v = w :=
-  Iff.rfl
-
 /-- Multiplying a regular numerator by the equation raises its displayed pole bound. -/
 theorem localizedPoleFormMap_raise (q m : ℕ) (w : Forms R P q) :
     localizedPoleFormMap R P A f q (m + 1) (f • w) =
@@ -88,13 +81,5 @@ theorem exists_mem_localizedPoleForms (q : ℕ) (w : Forms R A q) :
   change algebraMap P A (s : P) • w = formMap R P A q v at hs
   rw [← hm] at hs
   exact hs.symm
-
-/-- The pole filtration exhausts the entire localized form module. -/
-theorem iSup_localizedPoleForms (q : ℕ) :
-    (⨆ m : ℕ, localizedPoleForms R P A f q m) = ⊤ := by
-  apply top_unique
-  intro w _
-  obtain ⟨m, hm⟩ := exists_mem_localizedPoleForms R P A f q w
-  exact (le_iSup (localizedPoleForms R P A f q) m) hm
 
 end Projective.DifferentialForms

@@ -62,15 +62,6 @@ theorem logarithmicFormMap_apply (q : ℕ) (w : Forms R P q) :
     logarithmicFormMap R P A t q w =
       localizedPoleFormMap R P A t (q + 1) 1 (wedgeLeft R P q (D R P t) w) := rfl
 
-/-- The regular wedge numerator is the literal actual localized `dt/t` wedge. -/
-theorem logarithmicFormMap_actual_wedge (q : ℕ) (w : Forms R P q) :
-    logarithmicFormMap R P A t q w =
-      IsLocalization.Away.invSelf (S := A) t •
-        wedgeLeft R A q (D R A (algebraMap P A t)) (formMap R P A q w) := by
-  change IsLocalization.Away.invSelf (S := A) t ^ 1 •
-      formMap R P A (q + 1) (wedgeLeft R P q (D R P t) w) = _
-  rw [pow_one, formMap_wedgeLeft, KaehlerDifferential.map_D]
-
 /-- The actual logarithmic generator has the original geometric principal part. -/
 @[simp]
 theorem mkQ_logarithmicFormMap (q : ℕ) (w : Forms R P q) :
@@ -104,30 +95,11 @@ theorem mem_logarithmicForms_iff_regular_add (q : ℕ) (w : Forms R A (q + 1)) :
     rw [map_add, hu, zero_add, mkQ_logarithmicFormMap]
     exact ⟨v, rfl⟩
 
-/-- Membership has a representative as a regular form plus the actual `dt/t` wedge. -/
-theorem mem_logarithmicForms_iff_regular_add_wedge (q : ℕ) (w : Forms R A (q + 1)) :
-    w ∈ logarithmicForms R P A t (q + 1) ↔
-      ∃ u : Forms R P (q + 1), ∃ v : Forms R P q,
-        w = formMap R P A (q + 1) u + IsLocalization.Away.invSelf (S := A) t •
-          wedgeLeft R A q (D R A (algebraMap P A t)) (formMap R P A q v) := by
-  simpa only [formMapAlgebraLinear_apply, logarithmicFormMap_actual_wedge] using
-    mem_logarithmicForms_iff_regular_add R P A t q w
-
 variable {σ τ : Type*} [Fintype σ] [LinearOrder σ] [Fintype τ] [LinearOrder τ]
   [Algebra (MvPolynomial σ R) P] [IsScalarTower R (MvPolynomial σ R) P]
   [Algebra (MvPolynomial τ R) A] [IsScalarTower R (MvPolynomial τ R) A]
   (f : MvPolynomial σ R) [IsLocalization.Away f P]
   (g : MvPolynomial τ R) [IsLocalization.Away g A]
-
-/-- Actual differentiation of a logarithmic generator retains the normal-first minus sign. -/
-theorem exteriorDerivative_logarithmicFormMap (q : ℕ) (w : Forms R P q) :
-    exteriorDerivative R A g (q + 1) (logarithmicFormMap R P A t q w) =
-      -logarithmicFormMap R P A t (q + 1) (exteriorDerivative R P f q w) := by
-  rw [logarithmicFormMap_apply, exteriorDerivative_localizedPoleFormMap R P A f g t,
-    poleNumeratorDifferential_apply, exteriorDerivative_wedge_D, wedgeLeft_self,
-    smul_zero, sub_zero, smul_neg, map_neg, logarithmicFormMap_apply]
-  exact congrArg Neg.neg (localizedPoleFormMap_raise R P A t (q + 2) 1
-    (wedgeLeft R P (q + 1) (D R P t) (exteriorDerivative R P f q w)))
 
 include f in
 omit [Fintype σ] in

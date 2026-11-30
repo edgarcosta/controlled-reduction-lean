@@ -116,27 +116,4 @@ variable (R A : Type*) [CommRing R] [CommRing A] [Algebra R A] {n D m : ℕ}
   [Algebra (MvPolynomial (Fin (n + 1)) R) A]
   [IsScalarTower R (MvPolynomial (Fin (n + 1)) R) A]
 
-/-- Every fixed splitting gives the same reduction identity on the actual forms. -/
-theorem splitting_pole_reduction
-    (f : MvPolynomial (Fin (n + 1)) R) (hf : f.IsHomogeneous D)
-    (s : Koszul.HomogeneousSplitting (fun i => pderiv i f) (D - 1) (fun _ => hf.pderiv) m)
-    (b : Koszul.coefficientSpace R (Fin (n + 1)) (m : ℤ))
-    (u : A) (hu : u * algebraMap (MvPolynomial (Fin (n + 1)) R) A f = 1) (l : ℕ) :
-    l • (exactDifferentialSpan R A n).mkQ (poleForm R A u b.val (l + 1)) =
-      (exactDifferentialSpan R A n).mkQ (poleForm R A u (s.reductionOperator b) l) := by
-  simpa only [Koszul.HomogeneousSplitting.reductionOperator_apply, numeratorDivergence] using
-    polynomial_pole_reduction R A f b.val (fun i => s.coefficient i b) (s.equation b) u hu l
-
-/-- The reduced form class is independent of the chosen integral splitting. -/
-theorem splitting_reduction_class_independent
-    (f : MvPolynomial (Fin (n + 1)) R) (hf : f.IsHomogeneous D)
-    (s t : Koszul.HomogeneousSplitting
-      (fun i => pderiv i f) (D - 1) (fun _ => hf.pderiv) m)
-    (b : Koszul.coefficientSpace R (Fin (n + 1)) (m : ℤ))
-    (u : A) (hu : u * algebraMap (MvPolynomial (Fin (n + 1)) R) A f = 1) (l : ℕ) :
-    (exactDifferentialSpan R A n).mkQ (poleForm R A u (s.reductionOperator b) l) =
-      (exactDifferentialSpan R A n).mkQ (poleForm R A u (t.reductionOperator b) l) :=
-  (splitting_pole_reduction R A f hf s b u hu l).symm.trans
-    (splitting_pole_reduction R A f hf t b u hu l)
-
 end Projective.DifferentialForms
