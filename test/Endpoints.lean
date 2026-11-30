@@ -54,6 +54,7 @@ run_cmd do
     ``Projective.DifferentialForms.griffithsPhi_le_log_sum,
     ``Projective.poleExponent_prime_mul,
     ``Projective.poleExponent_prime_mul_le,
+    ``Projective.frobeniusGap_succ,
     ``Projective.frobeniusGap_monotone,
     ``Projective.frobeniusGap_ge_of_pow_le,
     ``Projective.FrobeniusColumn.normalizedColumn_divisible,

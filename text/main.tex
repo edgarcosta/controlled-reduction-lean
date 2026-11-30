@@ -70,8 +70,10 @@ The other formal results concern local differential evaluation,
 Newton support, the range $m\leq n$, the all-pole example $f=1-x$,
 and the arithmetic comparison with the factorial bound.
 The precision results for the Frobenius matrix are formalized with the
-Frobenius expansion, the integral reduction maps, the Weil bounds and
-the functional equation as hypotheses.
+Frobenius expansion and its regrouping, the integral reduction maps, the
+identification of the zeta polynomial with the characteristic polynomial
+of the Frobenius product, the Weil bounds and the functional equation as
+hypotheses.
 Section~\ref{sec:formal-status} separates these
 claims and identifies the missing statements. The repository's
 continuous integration builds the library and checks the axioms of
@@ -953,14 +955,16 @@ exponent $\varphi$ of \cite[Definition~1.6]{CostaThesis}, which the
 algorithm does not compute; the thesis bounds it by
 \cite[Lemma~1.7 and Proposition~1.8]{CostaThesis}.
 We use the exponent $e_n$ instead. It bounds $\varphi$
-by Corollary~\ref{cor:projective-coordinates}, it is explicit and
+(Proposition~\ref{prop:phi}), it is explicit and
 nondecreasing, and multiplying the pole order by $p$ shifts it by an
 explicit amount, so every precision condition below is a finite check.
 This section carries that bound through the truncated Frobenius
 expansion, the final factorial division, the product of Frobenius
 conjugates, and the recovery of the zeta function.
-The Frobenius expansion, the integral reduction maps, the Weil bounds and
-the functional equation are cited, and enter as hypotheses.
+The Frobenius expansion and its regrouping, the integral reduction maps,
+the identification of the zeta polynomial with the characteristic
+polynomial of the Frobenius product, the Weil bounds and the functional
+equation are cited, and enter as hypotheses.
 
 Throughout this section $D\subseteq\PP^n_R$ is the smooth hypersurface of
 degree $d$ of Section~\ref{sec:projective}, with $p\nmid d$.
@@ -1105,7 +1109,7 @@ Assume $p>n$ is prime, $1\leq m\leq n$, and the expansion hypothesis.
 \item[(c)] In (b), put $s=N+m-1$. Replacing each $\omega_i$, $i<N$, by
   any $\omega_i'$ with $\omega_i-\omega_i'\in p^s\mathcal P_{p(m+i)}$ changes the
   truncated sum by an element of $p^rL$.
-\item[(d)] In (b), suppose that $\sum_{i<N}\omega_i=p^{m-1}\sum_{i<N}a_i$
+\item[(d)] In (b), suppose that $N\geq1$, that $\sum_{i<N}\omega_i=p^{m-1}\sum_{i<N}a_i$
   with $a_i\in\mathcal P_{p(m+i)}$, and assume the integral reduction hypothesis
   for $e=m+i$, $i<N$. Let $b_i$ satisfy
   $b_i-a_i\in p^M\mathcal P_{p(m+i)}$ for $i<N$, and let $C$ satisfy
@@ -1192,23 +1196,23 @@ factor $q^{-1}$ there accompanies the unnormalized matrix of $\sigma$.
 \label{thm:frobenius-polynomial}
 Let $\kappa\geq0$ with $\kappa\leq w_j+r_j$ for every $j$.
 \begin{enumerate}
-\item[(a)] Let $i\geq0$ and $s_i\geq0$. Suppose that for every set $S$ of
+\item[(a)] Let $i\geq0$ and $\nu_i\geq0$. Suppose that for every set $S$ of
   $i$ basis indices and every $j\in S$,
   \[
-   s_i\leq\sum_{l\in S}w_l+\rho_j,\qquad
-   \rho_j=\begin{cases} r_j,&a=1,\\ \min\{r_j,\kappa\},&a\geq2.\end{cases}
+   \nu_i\leq\sum_{l\in S}w_l+\delta_j,\qquad
+   \delta_j=\begin{cases} r_j,&a=1,\\ \min\{r_j,\kappa\},&a\geq2.\end{cases}
   \]
   Then the coefficients of $t^i$ in $\det(1-tF')$ and
-  $\det(1-t\widetilde F')$ agree modulo $p^{s_i}$.
+  $\det(1-t\widetilde F')$ agree modulo $p^{\nu_i}$.
 \item[(b)] Suppose that $Q(t)=\det(1-tF')$ lies in $\ZZ[t]$ and has
   degree at most $k$. Let $h\geq0$ with $k\leq2h+1$, and suppose (a)
   applies for every $i\leq h$. Let $c_i$ be integers with
-  $|Q_i|\leq c_i$ and $2c_i<p^{s_i}$ for $i\leq h$, and let
+  $|Q_i|\leq c_i$ and $2c_i<p^{\nu_i}$ for $i\leq h$, and let
   $\lambda_i\neq0$ and $\mu_i$ be integers with
   $\lambda_iQ_{k-i}=\mu_iQ_i$ for $i\leq k$. Then every
   $\widetilde Q\in\ZZ[t]$ of degree at most $k$ that satisfies the same
   bounds and relations, and whose coefficients of $t^i$, $i\leq h$, are
-  congruent modulo $p^{s_i}$ to those of $\det(1-t\widetilde F')$,
+  congruent modulo $p^{\nu_i}$ to those of $\det(1-t\widetilde F')$,
   equals $Q$.
 \end{enumerate}
 \end{theorem}
@@ -1219,21 +1223,21 @@ If that factor is the last one, the $j$-th column of the product is
 divisible by $p^{w_j+r_j}$. Otherwise the last factor is
 $F^{\sigma^{a-1}}$, whose $j$-th column is divisible by $p^{w_j}$, and the
 difference factor is divisible by $p^\kappa$. Either way the $j$-th column of
-$F'-\widetilde F'$ is divisible by $p^{w_j+\rho_j}$, and the $j$-th column
+$F'-\widetilde F'$ is divisible by $p^{w_j+\delta_j}$, and the $j$-th column
 of $F'$ by $p^{w_j}$. For $a=1$ this is the hypothesis on $\widetilde F$.
 The coefficient of $t^i$ in $\det(1-tF')$ is $(-1)^i$ times the sum of
 the principal $i\times i$ minors. In each minor on a set $S$, write the
 difference of the two determinants as a sum over $j\in S$ of determinants
 in which column $j$ is a difference and the other columns are columns
 of $F'$ or $\widetilde F'$. That term is divisible by
-$p^{w_j+\rho_j+\sum_{l\in S,\,l\neq j}w_l}$, which is
-$p^{\rho_j+\sum_{l\in S}w_l}$.
+$p^{w_j+\delta_j+\sum_{l\in S,\,l\neq j}w_l}$, which is
+$p^{\delta_j+\sum_{l\in S}w_l}$.
 
 (b) By (a), $Q_i$ and $\widetilde Q_i$ are both congruent modulo
-$p^{s_i}$ in $R$ to the coefficient of $t^i$ in $\det(1-t\widetilde F')$,
+$p^{\nu_i}$ in $R$ to the coefficient of $t^i$ in $\det(1-t\widetilde F')$,
 for $i\leq h$. Since $R=W(\FF_q)$ is unramified, an integer divisible by
-$p^{s_i}$ in $R$ is divisible by $p^{s_i}$ in $\ZZ$. So $Q_i-\widetilde Q_i$
-is a multiple of $p^{s_i}$ of absolute value at most $2c_i<p^{s_i}$,
+$p^{\nu_i}$ in $R$ is divisible by $p^{\nu_i}$ in $\ZZ$. So $Q_i-\widetilde Q_i$
+is a multiple of $p^{\nu_i}$ of absolute value at most $2c_i<p^{\nu_i}$,
 hence zero. For $h<i\leq k$, $k-i\leq h$ because $k\leq2h+1$, and the
 relation $\lambda_{k-i}Q_i=\mu_{k-i}Q_{k-i}$ with $\lambda_{k-i}\neq0$
 determines $Q_i$ from $Q_{k-i}$; the same holds for $\widetilde Q$.
@@ -1378,8 +1382,8 @@ There \code{griffithsPhi} is defined by integrality of the coordinates,
 and \code{griffithsPhi_eq_leastClearingExponent} identifies it with the
 least clearing exponent of the numerator filtration.
 Lemma~\ref{lem:frobenius-gap} is \code{Projective.poleExponent_prime_mul},
-\code{poleExponent_prime_mul_le}, \code{frobeniusGap_monotone} and
-\code{frobeniusGap_ge_of_pow_le}, in
+\code{poleExponent_prime_mul_le}, \code{frobeniusGap_succ},
+\code{frobeniusGap_monotone} and \code{frobeniusGap_ge_of_pow_le}, in
 \code{PoleReduction/Arithmetic/PoleExponentFrobenius.lean}.
 Theorem~\ref{thm:frobenius-column} is proved for an abstract filtration
 and lattice in
