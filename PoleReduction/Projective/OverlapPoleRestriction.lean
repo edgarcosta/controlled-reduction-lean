@@ -110,15 +110,11 @@ local instance complementOverlapRightParameterIsLocalization : IsLocalization.Aw
 
 /-- The left localization instance in the explicit algebra-map notation. -/
 local instance complementOverlapLeftAlgHomParameterIsLocalization :
-    IsLocalization.Away (LP ti) C := by
-  change IsLocalization.Away tL C
-  infer_instance
+    IsLocalization.Away (LP ti) C := inferInstanceAs (IsLocalization.Away tL C)
 
 /-- The right localization instance in the explicit algebra-map notation. -/
 local instance complementOverlapRightAlgHomParameterIsLocalization :
-    IsLocalization.Away (RP tj) C := by
-  change IsLocalization.Away tR C
-  infer_instance
+    IsLocalization.Away (RP tj) C := inferInstanceAs (IsLocalization.Away tR C)
 
 /-- Both original overlap equations define the same module at each ordinary pole bound. -/
 theorem complementOverlap_localizedPoleForms_equations (q m : ℕ) :
@@ -151,8 +147,8 @@ theorem complementOverlapRight_localizedPoleFormMap_ownEquation (q m : ℕ)
 theorem complementOverlapRight_localizedPoleFormMap (q m : ℕ) (w : Forms R Pj q) :
     formMapOfHom R Aj C M q (localizedPoleFormMap R Pj Aj tj q m w) =
       localizedPoleFormMap R O C tL q m
-        (((uij : O) ^ m) • formMapOfHom R Pj O RP q w) := by
-  exact (complementOverlapRight_localizedPoleFormMap_ownEquation R n f hf i j q m w).trans
+        (((uij : O) ^ m) • formMapOfHom R Pj O RP q w) :=
+  (complementOverlapRight_localizedPoleFormMap_ownEquation R n f hf i j q m w).trans
     (localizedPoleFormMap_to_unit_equation R O C tR tL uij
       (overlap_left_eq_unit_mul_right R n f hf i j) q m (formMapOfHom R Pj O RP q w))
 
