@@ -17,6 +17,7 @@ import PoleReduction.Toric.ToricCechVanishing
 import PoleReduction.Toric.ToricWeightPolytope
 import PoleReduction.Toric.ToricChartSections
 import PoleReduction.Toric.ToricRefinementComparison
+import PoleReduction.Toric.ToricAmbientLift
 import PoleReduction.DifferentialForms.FiniteCechCoverComparison
 
 /-!
