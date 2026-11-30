@@ -42,9 +42,7 @@ theorem logForms_induction (q : ℕ) {p : LogForms R A y q → Prop}
     induction hw using Submodule.span_induction with
     | mem x hx =>
       obtain ⟨v, hv', rfl⟩ := hx
-      have hh : ∀ i, ∃ z, logDifferentialGenerator R A y z = v i :=
-        fun i => hv' ⟨i, rfl⟩
-      choose z hz' using hh
+      choose z hz' using fun i => hv' ⟨i, rfl⟩
       intro a
       simpa only [weightedLogWedge, Function.comp_def, hz'] using hv a z
     | zero => intro a; simpa using hz
@@ -101,31 +99,24 @@ def equiv (e : A ≃ₐ[R] B) (he : ∀ i, e (y i) = z i) (q : ℕ) :
     (by
       apply LinearMap.ext
       intro w
-      change map R A y B z e.toAlgHom he q
-        (map R B z A y e.symm.toAlgHom (fun i => e.symm_apply_eq.mpr (he i).symm) q w) = w
+      simp only [LinearMap.comp_apply, LinearMap.id_apply]
       induction w using logForms_induction R B z q with
       | hz => simp
       | ha w v hw hv => simp only [map_add, hw, hv]
       | hv a v =>
-        rw [map_weightedLogWedge R B z A y e.symm.toAlgHom
-          (fun i => e.symm_apply_eq.mpr (he i).symm) q a v,
-          map_weightedLogWedge]
-        simp only [AlgEquiv.coe_toAlgHom, AlgEquiv.apply_symm_apply]
+        simp only [map_weightedLogWedge, AlgEquiv.coe_toAlgHom, AlgEquiv.apply_symm_apply]
         congr 1
         funext i
         cases v i <;> simp)
     (by
       apply LinearMap.ext
       intro w
-      change map R B z A y e.symm.toAlgHom (fun i => e.symm_apply_eq.mpr (he i).symm) q
-        (map R A y B z e.toAlgHom he q w) = w
+      simp only [LinearMap.comp_apply, LinearMap.id_apply]
       induction w using logForms_induction R A y q with
       | hz => simp
       | ha w v hw hv => simp only [map_add, hw, hv]
       | hv a v =>
-        rw [map_weightedLogWedge R A y B z e.toAlgHom he q a v,
-          map_weightedLogWedge]
-        simp only [AlgEquiv.coe_toAlgHom, AlgEquiv.symm_apply_apply]
+        simp only [map_weightedLogWedge, AlgEquiv.coe_toAlgHom, AlgEquiv.symm_apply_apply]
         congr 1
         funext i
         cases v i <;> simp)

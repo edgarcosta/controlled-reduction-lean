@@ -147,33 +147,21 @@ theorem standardIntersectionZeroWeightPreimage_coefficient
         (fun k => hs (Finset.orderEmbOfFin_mem s.val s.property k))) = Finsupp.single s 1 t :=
     standardIntersectionLogarithmicRatioWedge_coefficient R n I q s hs t ht
   change c (standardIntersectionZeroWeightPreimage R n I q w) = _
-  rw [standardIntersectionZeroWeightPreimage, map_sum]
-  have hsum : (∑ s : Set.powersetCard (Fin (n + 1)) q,
-      c (if hs : s.val ⊆ I.val then
-        (((standardLaurentExteriorBasis R n q).repr w s).coeff 0) •
-          standardIntersectionLogarithmicRatioWedge R n I I.anchor I.anchor_mem q
-            (Set.powersetCard.ofFinEmbEquiv.symm s)
-            (fun k => hs (Finset.orderEmbOfFin_mem s.val s.property k)) else 0)) =
-      c (if hs : t.val ⊆ I.val then
-        (((standardLaurentExteriorBasis R n q).repr w t).coeff 0) •
-          standardIntersectionLogarithmicRatioWedge R n I I.anchor I.anchor_mem q
-            (Set.powersetCard.ofFinEmbEquiv.symm t)
-            (fun k => hs (Finset.orderEmbOfFin_mem t.val t.property k)) else 0) := by
-    apply Finset.sum_eq_single t
-    · intro s _ hst
-      by_cases hs : s.val ⊆ I.val
-      · rw [dite_eq_left hs, map_smul, hc s hs]
-        simp [hst]
-      · rw [dite_eq_right hs, map_zero]
-    · intro h
-      exact (h (Finset.mem_univ t)).elim
-  rw [hsum]
-  by_cases hs : t.val ⊆ I.val
-  · rw [dite_eq_left hs, map_smul, hc t hs, Finsupp.single_eq_same, Algebra.smul_def, mul_one]
-    exact (standardLaurentFormWeight_zero_coefficient R n q
-      (standardLaurentZeroHorizontalForms_weight R n I.val q hw) t).symm
-  · rw [dite_eq_right hs, map_zero]
-    exact (standardLaurentZeroHorizontalForms_supported R n I.val q hw t hs).symm
+  rw [standardIntersectionZeroWeightPreimage, map_sum, Finset.sum_eq_single t]
+  · by_cases hs : t.val ⊆ I.val
+    · rw [dite_eq_left hs, map_smul, hc t hs, Finsupp.single_eq_same, Algebra.smul_def, mul_one]
+      exact (standardLaurentFormWeight_zero_coefficient R n q
+        (standardLaurentZeroHorizontalForms_weight R n I.val q hw) t).symm
+    · rw [dite_eq_right hs, map_zero]
+      exact (standardLaurentZeroHorizontalForms_supported R n I.val q hw t hs).symm
+  · intro s _ hst
+    by_cases hs : s.val ⊆ I.val
+    · rw [dite_eq_left hs, map_smul, hc s hs]
+      simp [hst]
+    · rw [dite_eq_right hs, map_zero]
+  · intro h
+    exact (h (Finset.mem_univ t)).elim
+
 
 /-- Every actual zero-weight supported Euler-horizontal Laurent form lifts on the intersection. -/
 theorem standardIntersectionZeroWeightPreimage_toLaurent

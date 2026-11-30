@@ -159,13 +159,7 @@ theorem complementOverlap_poleForm_int {m : ℤ} (f b : Coordinates R (n + 1))
       have h : (m.toNat : ℤ) + (n + 2 : ℕ) = (k : ℤ) * (d : ℤ) := by rwa [hm']
       exact_mod_cast h
     exact complementOverlap_poleForm R f b hf hb' i j k he
-  · have hb0 : b = 0 := by
-      ext a
-      change b.coeff a = 0
-      by_contra h
-      have he := hb h
-      rw [Koszul.weight_one_int] at he
-      omega
+  · have hb0 : b = 0 := Koszul.coefficientsHomogeneous_eq_zero_of_neg 0 m (by omega) b hb
     simp only [hb0, complementChartPoleForm, map_zero, zero_mul, zero_smul, smul_zero]
 
 end Projective.DifferentialForms

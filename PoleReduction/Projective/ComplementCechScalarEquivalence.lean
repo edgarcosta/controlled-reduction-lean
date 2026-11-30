@@ -69,8 +69,7 @@ theorem integralStandardCechFormsBaseChangeEquiv_tmul_cochain (a q : Nat) (c : K
     (x : IntegralStandardCechForms R n f hf a q) :
     integralStandardCechFormsBaseChangeEquiv R K n f hf a q (c ⊗ₜ[R] x) =
       c • integralStandardCechToGeneric R K n f hf a q x := by
-  funext I
-  exact integralStandardCechFormsBaseChangeEquiv_tmul R K n f hf a q c x I
+  exact funext fun I => integralStandardCechFormsBaseChangeEquiv_tmul R K n f hf a q c x I
 
 /-- Alternating restriction agrees under actual form-module base change. -/
 theorem integralStandardCechFormsBaseChangeEquiv_delta (a q : Nat)

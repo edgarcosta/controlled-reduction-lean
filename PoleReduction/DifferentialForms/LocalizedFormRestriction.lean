@@ -86,10 +86,7 @@ theorem map_invSelf :
     rw [← hcomm, ← map_mul, IsLocalization.Away.mul_invSelf, map_one]
   have hb : c * b = 1 := IsLocalization.Away.mul_invSelf (hP t)
   change a = b
-  calc
-    a = a * (c * b) := by rw [hb, mul_one]
-    _ = (c * a) * b := by rw [← mul_assoc, mul_comm a c]
-    _ = b := by rw [ha, one_mul]
+  exact left_inv_eq_right_inv ((mul_comm a c).trans ha) hb
 
 /-- Restriction preserves the displayed numerator, parameter, and exact integer pole bound. -/
 theorem formMapOfHom_localizedPoleFormMap (q m : ℕ) (w : Forms R P q) :

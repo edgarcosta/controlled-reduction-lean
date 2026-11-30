@@ -162,9 +162,7 @@ theorem homogeneous_mem_ideal_above {n : ℕ}
     hilbertFunction_eq_zero_above g hpowers d hg m (by exact_mod_cast hm)
   have : Subsingleton (quotientPiece I (m : ℤ)) := Module.finrank_zero_iff.mp hzero
   let z : quotientPiece I (m : ℤ) := ⟨I.mkQ p, ⟨⟨p, homogeneous_int_of_nat hp⟩, rfl⟩⟩
-  have hz := congrArg Subtype.val (Subsingleton.elim z 0)
-  change I.mkQ p = 0 at hz
-  exact (Submodule.Quotient.mk_eq_zero I).mp hz
+  exact (Submodule.Quotient.mk_eq_zero I).mp (congrArg Subtype.val (Subsingleton.elim z 0))
 
 /-- Hilbert-function formula for the homogeneous Jacobian quotient. -/
 theorem jacobian_hilbertFunction_eq_card {n D : ℕ} (f : MvPolynomial (Fin n) K)

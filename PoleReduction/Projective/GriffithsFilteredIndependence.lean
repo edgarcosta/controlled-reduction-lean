@@ -147,8 +147,7 @@ theorem wittGriffithsNumeratorClass_sigma_linearIndependent_of_kernel_control
   have h := globalNumeratorFamily_linearIndependent_of_kernel_control K g
     (hf.map (algebraMap W K)) hd hkernel b hli
   convert h using 1
-  funext i
-  exact complementNumeratorClass_eq_mapped_global W K f hf hd i.1
+  exact funext fun i => complementNumeratorClass_eq_mapped_global W K f hf hd i.1
     (Koszul.wittJacobianMonomialLift f _ i.2)
 
 /-- Restriction to the actual finite selected Griffiths family. -/
@@ -163,11 +162,8 @@ theorem wittGriffithsNumeratorFamily_linearIndependent_of_kernel_control
       (Σ m : ℕ, Koszul.wittJacobianMonomialIndex f ((m : ℤ) * d - (n + 2 : ℕ))) :=
     fun i => ⟨i.1.val, i.2⟩
   have hemb : Function.Injective emb := by
-    rintro ⟨i, x⟩ ⟨j, y⟩ he
-    have hij : i = j := Fin.ext (congrArg Sigma.fst he)
-    subst j
-    have hxy : x = y := eq_of_heq (Sigma.mk.inj_iff.mp he).2
-    subst y
+    rintro ⟨⟨i, hi⟩, x⟩ ⟨⟨j, hj⟩, y⟩ he
+    cases he
     rfl
   exact (wittGriffithsNumeratorClass_sigma_linearIndependent_of_kernel_control
     K f hf h0 hpd hd hkernel).comp emb hemb

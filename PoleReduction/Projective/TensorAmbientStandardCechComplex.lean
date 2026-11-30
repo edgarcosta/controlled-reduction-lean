@@ -180,9 +180,7 @@ theorem tensorAmbientStandardCechTotal_mixed_terms (a b : Nat)
 theorem tensorAmbientStandardCechExteriorDerivative_sq (a b : Nat) :
     (tensorAmbientStandardCechExteriorDerivative R K n a (b + 1)).comp
       (tensorAmbientStandardCechExteriorDerivative R K n a b) = 0 := by
-  apply LinearMap.ext
-  intro x
-  funext I
+  refine LinearMap.ext fun x => funext fun I => ?_
   exact exteriorDerivative_sq K
     (TensorStandardIntersectionRing R K n I.val)
     (MvPolynomial.map (algebraMap R K) (standardIntersectionPolynomial R n I.val))
@@ -198,9 +196,7 @@ theorem tensorAmbientStandardCechExteriorDerivative_sq_apply (a b : Nat)
 theorem tensorAmbientStandardCechExteriorDerivative_eq_zero_of_dimension_le (a b : Nat) (hb : n ≤
   b) :
     tensorAmbientStandardCechExteriorDerivative R K n a b = 0 := by
-  apply LinearMap.ext
-  intro x
-  funext I
+  refine LinearMap.ext fun x => funext fun I => ?_
   have h := exteriorDerivative_eq_zero_of_card_le K
     (TensorStandardIntersectionRing R K n I.val)
     (MvPolynomial.map (algebraMap R K) (standardIntersectionPolynomial R n I.val))
@@ -209,8 +205,7 @@ theorem tensorAmbientStandardCechExteriorDerivative_eq_zero_of_dimension_le (a b
 
 /-- No ordered intersection has Cech degree greater than the dimension. -/
 theorem tensorAmbientStandardCechForms_eq_zero_of_dimension_lt (a b : Nat) (ha : n < a)
-    (x : TensorAmbientStandardCechForms R K n a b) : x = 0 := by
-  funext I
-  exact (Nat.not_lt_of_ge I.degree_le_dimension ha).elim
+    (x : TensorAmbientStandardCechForms R K n a b) : x = 0 :=
+  funext fun I => (Nat.not_lt_of_ge I.degree_le_dimension ha).elim
 
 end Projective.Hypersurface

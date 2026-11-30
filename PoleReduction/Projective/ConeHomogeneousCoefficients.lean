@@ -164,24 +164,19 @@ theorem coneHomogeneousPiece_partial {q : ℤ} {a : Localization.Away f}
   obtain ⟨m, b, hb, rfl⟩ := (mem_coneHomogeneousPiece_iff R f hf q a).mp ha
   apply (mem_coneHomogeneousPiece_iff R f hf (q - 1) _).mpr
   refine ⟨m + 1, f * pderiv i b - (m : R) • (b * pderiv i f), ?_, ?_⟩
-  · have h1 := (Koszul.homogeneous_int_of_nat hf).mul
-      (pderiv_weighted_homogeneous R hb i)
-    have h2 := hb.mul (pderiv_weighted_homogeneous R (Koszul.homogeneous_int_of_nat hf) i)
-    have h1' : (f * pderiv i b).IsWeightedHomogeneous (1 : Fin (n + 1) → ℤ)
+  · have h1 : (f * pderiv i b).IsWeightedHomogeneous (1 : Fin (n + 1) → ℤ)
         (((m + 1 : ℕ) : ℤ) * (d : ℤ) + (q - 1)) := by
-      convert h1 using 1
+      convert (Koszul.homogeneous_int_of_nat hf).mul
+        (pderiv_weighted_homogeneous R hb i) using 1
       push_cast
       ring
-    have h2' : (b * pderiv i f).IsWeightedHomogeneous (1 : Fin (n + 1) → ℤ)
+    have h2 : (b * pderiv i f).IsWeightedHomogeneous (1 : Fin (n + 1) → ℤ)
         (((m + 1 : ℕ) : ℤ) * (d : ℤ) + (q - 1)) := by
-      convert h2 using 1
+      convert hb.mul (pderiv_weighted_homogeneous R (Koszul.homogeneous_int_of_nat hf) i)
+        using 1
       push_cast
       ring
-    have h2s : (m : R) • (b * pderiv i f) ∈
-        Koszul.coefficientSpace R (Fin (n + 1))
-          (((m + 1 : ℕ) : ℤ) * (d : ℤ) + (q - 1)) :=
-      (Koszul.coefficientSpace R (Fin (n + 1)) _).smul_mem (m : R) h2'
-    exact h1'.sub h2s
+    exact h1.sub ((Koszul.coefficientSpace R (Fin (n + 1)) _).smul_mem (m : R) h2)
   · exact (localizedPartial_fraction R f i b m).symm
 
 include hf in

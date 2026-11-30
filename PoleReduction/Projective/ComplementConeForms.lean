@@ -45,17 +45,7 @@ theorem complementConeInclusion_mk (f : Coordinates R n) (hf : f.IsHomogeneous d
       (IsLocalization.mk'_spec' (M := Submonoid.powers f)
         (Localization.Away f) b ⟨f ^ m, by use m⟩)
   rw [hspec]
-  have h : algebraMap (Coordinates R n) (Localization.Away f) f *
-      IsLocalization.Away.invSelf (S := Localization.Away f) f = 1 :=
-    IsLocalization.Away.mul_invSelf f
-  symm
-  calc
-    _ = algebraMap (Coordinates R n) (Localization.Away f) b *
-        (algebraMap (Coordinates R n) (Localization.Away f) f *
-          IsLocalization.Away.invSelf (S := Localization.Away f) f) ^ m := by
-            rw [mul_pow, map_pow]
-            ring
-    _ = _ := by rw [h, one_pow, mul_one]
+  rw [map_pow, mul_left_comm, ← mul_pow, IsLocalization.Away.mul_invSelf, one_pow, mul_one]
 
 /-- Every global function is a homogeneous fraction of degree zero in the cone. -/
 theorem exists_complementConeInclusion_fraction (f : Coordinates R n)
@@ -195,15 +185,6 @@ theorem complementConeEulerLift_contract (f : Coordinates R n)
       congrArg (algebraMap R (Localization.Away f)) hc
   simp only [complementConeEulerLift, map_smul,
     complementConeForm_contraction_wedge R f hf, he, Int.cast_natCast, smul_smul]
-  have hs : (algebraMap R (Localization.Away f) c *
-      IsLocalization.Away.invSelf (S := Localization.Away f) f) *
-      ((d : Localization.Away f) *
-        algebraMap (Coordinates R n) (Localization.Away f) f) = 1 := by
-    calc
-      _ = (algebraMap R (Localization.Away f) c * (d : Localization.Away f)) *
-          (IsLocalization.Away.invSelf (S := Localization.Away f) f *
-            algebraMap (Coordinates R n) (Localization.Away f) f) := by ring
-      _ = 1 := by rw [hc', hu, one_mul]
-  rw [hs, one_smul]
+  rw [mul_mul_mul_comm, hc', hu, one_mul, one_smul]
 
 end Projective.DifferentialForms

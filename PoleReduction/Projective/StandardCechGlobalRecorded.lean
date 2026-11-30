@@ -40,8 +40,7 @@ private theorem mixedInputForm_singleton_one
         (fun _ : PUnit => (1 : R)) (fun _ => eta) =
       relativeFormMap R K A AK q eta := by
   simp only [ActualMixedDenominatorForms.mixedInputForm, Fintype.sum_unique, map_one, inv_one]
-  apply Subtype.ext
-  exact one_smul K _
+  exact Subtype.ext (one_smul K _)
 
 variable (f : Coordinates R (n + 1)) (hf : f.IsHomogeneous d) (hd : 0 < d)
 

@@ -97,11 +97,10 @@ omit [IsDomain R] in
 /-- Right restriction retains the original regular numerator after the actual unit comparison. -/
 theorem overlapLogarithmicPrincipalPartsRight_generator (q : ℕ) (w : Forms R Pj q) :
     overlapLogarithmicPrincipalPartsRight R n f hf i j q (logarithmicGenerator R Pj Aj tj q w) =
-      logarithmicGenerator R O C tL q (formMapOfHom R Pj O RP q w) := by
-  apply Subtype.ext
-  exact (IntrinsicResidueNaturality.principalPartRestriction_logarithmicMap
+      logarithmicGenerator R O C tL q (formMapOfHom R Pj O RP q w) :=
+  Subtype.ext ((IntrinsicResidueNaturality.principalPartRestriction_logarithmicMap
     R Pj Aj O C RP M (complementOverlapRight_map R n f hf i j) tj q w).trans
-      (overlapRight_logarithmicMap_eq_left R n f hf i j q (formMapOfHom R Pj O RP q w))
+      (overlapRight_logarithmicMap_eq_left R n f hf i j q (formMapOfHom R Pj O RP q w)))
 
 variable (hf0 : f ≠ 0) [Smooth (divisorToBase R n f hf)]
 
@@ -164,8 +163,8 @@ theorem overlapIntrinsicResidue_right_generator (q : ℕ) (w : Forms R Pj q) :
     overlapIntrinsicResidue R n f hf i j hf0 q
         (overlapLogarithmicPrincipalPartsRight R n f hf i j q
           (logarithmicGenerator R Pj Aj tj q w)) =
-      formMap R O (OverlapDivisorRing R n f hf i j) q (formMapOfHom R Pj O RP q w) := by
-  exact (congrArg (overlapIntrinsicResidue R n f hf i j hf0 q)
+      formMap R O (OverlapDivisorRing R n f hf i j) q (formMapOfHom R Pj O RP q w) :=
+  (congrArg (overlapIntrinsicResidue R n f hf i j hf0 q)
     (overlapLogarithmicPrincipalPartsRight_generator R n f hf i j q w)).trans
       (overlapIntrinsicResidue_generator R n f hf i j hf0 q (formMapOfHom R Pj O RP q w))
 

@@ -99,10 +99,7 @@ theorem standardLaurentFormWeightProjection_single_smul_zero
   classical
   rw [standardLaurentFormWeightProjection_smul_constant R n q alpha _ v
     ((standardLaurentFormWeight_zero_iff R n q v).mp hv), standardLaurentWeightProjection_apply]
-  by_cases he : alpha = beta
-  · subst alpha
-    simp only [AddMonoidAlgebra.coeff_single, Finsupp.single_eq_same, ite_true]
-  · simp [AddMonoidAlgebra.coeff_single, he]
+  by_cases he : alpha = beta <;> simp [AddMonoidAlgebra.coeff_single, he]
 
 /-- The derivative of a character-weighted logarithmic basis vector retains that weight. -/
 theorem standardLaurentSingleExterior_derivative (q : Nat)
@@ -161,14 +158,12 @@ theorem standardLaurentFormWeightProjection_derivative (q : Nat)
   conv_lhs => rw [← b.sum_repr w]
   conv_rhs => rw [← b.sum_repr w]
   simp only [map_sum]
-  apply Finset.sum_congr rfl
-  intro s _
+  refine Finset.sum_congr rfl fun s _ => ?_
   have hc := (b.repr w s).sum_coeff_single
   conv_lhs => rw [← hc]
   conv_rhs => rw [← hc]
   simp only [Finsupp.sum, Finset.sum_smul, map_sum]
-  apply Finset.sum_congr rfl
-  intro beta _
+  refine Finset.sum_congr rfl fun beta _ => ?_
   exact standardLaurentFormWeightProjection_derivative_single R n q alpha beta _ s
 
 end Projective.Hypersurface
