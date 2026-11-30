@@ -82,14 +82,11 @@ theorem factorial_mem_griffiths_lattice (m : ℕ) (b : complementNumeratorSpace 
           thesis_boundedMonomials_isEmpty n d j (by omega) (by omega)
         let I := Koszul.wittJacobianMonomialIndex f
           ((j : ℤ) * (d : ℤ) - (n + 2 : ℕ))
-        let : Fintype I := Fintype.ofFinite I
         have hcard : Nat.card I = 0 := by
           dsimp only [I]
           rw [Koszul.wittJacobianMonomialIndex_card_of_smooth f hf h0 hpd]
           simp only [Nat.card_of_isEmpty]
-        let : IsEmpty I := Fintype.card_eq_zero_iff.mp
-          (by simpa only [Nat.card_eq_fintype_card] using hcard)
-        exact isEmptyElim u
+        exact False.elim ((Nat.card_ne_zero.mpr ⟨⟨u⟩, inferInstance⟩) hcard)
     induction m with
     | zero =>
         have hb : b = 0 :=
@@ -114,54 +111,37 @@ theorem factorial_mem_griffiths_lattice (m : ℕ) (b : complementNumeratorSpace 
           apply L.smul_mem
           change wittGriffithsNumeratorClass F f hf hd (m + 1) u ∈ L
           exact hmono (m + 1) u
+        have ha' : ∀ i, (a i).IsWeightedHomogeneous
+            (1 : Fin (n + 2) → ℤ) ((m : ℤ) * (d : ℤ) - (n + 1 : ℕ)) := by
+          intro i
+          convert ha i using 1
+          dsimp only [q]
+          rw [Nat.cast_sub hd]
+          push_cast
+          ring
         cases m with
         | zero =>
-            have ha0 : ∀ i, (a i).IsWeightedHomogeneous
-                (1 : Fin (n + 2) → ℤ) (-(n + 1 : ℕ) : ℤ) := by
-              intro i
-              convert ha i using 1
-              dsimp only [q]
-              rw [Nat.cast_sub hd]
-              push_cast
-              ring
             have hz := complementNumeratorClass_jacobian_one_eq_zero
-              W F f hf hd (b - r) a ha0 (by
+              W F f hf hd (b - r) a (by simpa using ha') (by
                 change (∑ i, a i * pderiv i f) = b.val - r.val
                 exact eq_sub_of_add_eq' hsum)
             have heq : complementNumeratorClass W F f hf hd 1 b =
                 complementNumeratorClass W F f hf hd 1 r := by
-              exact sub_eq_zero.mp (by simpa only [map_sub] using hz)
+              simpa only [map_sub, sub_eq_zero] using hz
             simpa only [Nat.succ_sub_one, Nat.factorial_zero, Nat.cast_one,
               one_smul, heq] using hr
         | succ k =>
-            have ha1 : ∀ i, (a i).IsWeightedHomogeneous
-                (1 : Fin (n + 2) → ℤ)
-                (((k + 1 : ℕ) : ℤ) * (d : ℤ) - (n + 1 : ℕ)) := by
-              intro i
-              convert ha i using 1
-              dsimp only [q]
-              rw [Nat.cast_sub hd]
-              push_cast
-              ring
             have hred := complementNumeratorClass_remainder_reduction
-              W F f hf hd (k + 1) b r a ha1 hsum
+              W F f hf hd (k + 1) b r a ha' hsum
             have hy : (k.factorial : W) •
                 complementNumeratorClass W F f hf hd (k + 1)
-                  (complementNumeratorDivergence W (k + 1) a ha1) ∈ L := by
+                  (complementNumeratorDivergence W (k + 1) a ha') ∈ L := by
               simpa only [Nat.add_sub_cancel] using
-                ih (complementNumeratorDivergence W (k + 1) a ha1)
-            have hh := congrArg (fun z => (k.factorial : W) • z) hred
-            have heq : ((k + 1).factorial : W) •
-                complementNumeratorClass W F f hf hd (k + 1 + 1) b =
-                ((k + 1).factorial : W) •
-                  complementNumeratorClass W F f hf hd (k + 1 + 1) r +
-                (k.factorial : W) •
-                  complementNumeratorClass W F f hf hd (k + 1)
-                    (complementNumeratorDivergence W (k + 1) a ha1) := by
-              simpa only [smul_add, ← Nat.cast_smul_eq_nsmul W, ← mul_smul,
-                Nat.factorial_succ, Nat.cast_mul, mul_comm] using hh
-            simpa only [Nat.succ_sub_one, heq] using
-              L.add_mem (L.smul_mem ((k + 1).factorial : W) hr) hy
+                ih (complementNumeratorDivergence W (k + 1) a ha')
+            convert L.add_mem (L.smul_mem ((k + 1).factorial : W) hr) hy using 1
+            simpa only [Nat.succ_sub_one, smul_add, ← Nat.cast_smul_eq_nsmul W,
+              ← mul_smul, Nat.factorial_succ, Nat.cast_mul, mul_comm] using
+              congrArg (fun z => (k.factorial : W) • z) hred
 
 /-- The precision function of Definition 1.6 satisfies the first bound of Lemma 1.7. -/
 theorem griffithsPhi_le_factorial (m : ℕ) :
