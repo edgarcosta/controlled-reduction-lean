@@ -7,6 +7,11 @@ open Lean Elab Command
 
 run_cmd do
   let endpoints := #[
+    ``Projective.Koszul.bounded_exponents_residue_card,
+    ``Projective.Koszul.sum_stride_hilbertPolynomial_coeff,
+    ``Projective.Koszul.sum_stride_hilbertFunction,
+    ``Projective.Koszul.finrank_stride_quotientPieces,
+    ``Projective.Koszul.shifted_top_quotientPiece_subsingleton,
     ``Projective.ToricFixedPoint.atOrigin_sum_coordinate_mul,
     ``Projective.DifferentialForms.torus_dividedNumerator_reduction,
     ``Projective.Hypersurface.wittAllPoleBoundedRepresentative,
