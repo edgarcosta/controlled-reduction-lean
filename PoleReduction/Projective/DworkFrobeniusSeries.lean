@@ -356,11 +356,76 @@ theorem dworkSeries_unique (hnp : n + 1 < p) {m : ℕ} (hm : 1 ≤ m)
     (IsHausdorff.of_isLocalRing _ _ hproper) hx
     (expansion_dworkSeries F f hf hd h0 hnp hm b)
 
+/-- The exact precision function supplies a lattice-clearing inclusion. -/
+theorem griffithsPhi_clears (hpd : ¬p ∣ d) (t : ℕ) :
+    Clears P L p t (griffithsPhi F f hf hd h0 hpd t) :=
+  (griffithsCoordinatesClear_iff_clears F f hf hd h0 hpd t _).mp
+    (griffithsCoordinatesClear_phi F f hf hd h0 hpd t)
+
+/-- The existing numerical cutoff implies the thesis's cutoff because `phi <= E`. -/
+theorem griffithsPhi_tail_of_gap (hpd : ¬p ∣ d) (hnp : n + 1 < p)
+    {m N r : ℕ} (hm : 1 ≤ m)
+    (hgap : r ≤ frobeniusGap p (n + 1) (m + N)) :
+    ∀ i, N ≤ i → r + griffithsPhi F f hf hd h0 hpd (p * (m + i)) ≤ m - 1 + i :=
+  tail_bound_of_gap (Fact.out : p.Prime) hnp hm (griffithsPhi F f hf hd h0 hpd)
+    (griffithsPhi_le_poleExponent F f hf hd h0 hpd hnp.le) hgap
+
+/-- Equation (1.8), with the thesis's least clearing exponent, bounds the Dwork tail. -/
+theorem dworkSeries_truncation_phi (hpd : ¬p ∣ d) (hnp : n + 1 < p)
+    {m N r : ℕ} (hm : 1 ≤ m) (b : complementNumeratorSpace W n d m)
+    (htail : ∀ i, N ≤ i → r + griffithsPhi F f hf hd h0 hpd (p * (m + i)) ≤ m - 1 + i) :
+    dworkSeries F f hf hd m b - ∑ i ∈ Finset.range N, dworkTerm F f hf hd m b i ∈
+      powerLattice L p r :=
+  truncation_of_tail (Fact.out : p.Prime) hm (griffithsPhi F f hf hd h0 hpd)
+    (fun t _ => griffithsPhi_clears F f hf hd h0 hpd t)
+    (expansion_dworkSeries F f hf hd h0 hnp hm b) htail
+
+/-- Sparse regrouping and coefficient reduction modulo `p^(N+m-1)` under (1.8). -/
+theorem dworkSeries_coefficient_truncation_phi (hpd : ¬p ∣ d) (hnp : n + 1 < p)
+    {m N r : ℕ} (hm : 1 ≤ m) (b : complementNumeratorSpace W n d m)
+    (htail : ∀ i, N ≤ i → r + griffithsPhi F f hf hd h0 hpd (p * (m + i)) ≤ m - 1 + i)
+    (v : ℕ → H)
+    (herr : ∀ i, i < N →
+      (p : W) ^ (m - 1) • lemma110Term F f hf hd m N b i - v i ∈
+        powerLattice (P (p * (m + i))) p (N + m - 1)) :
+    dworkSeries F f hf hd m b - ∑ i ∈ Finset.range N, v i ∈ powerLattice L p r := by
+  apply coefficient_truncation_of_tail (Fact.out : p.Prime) hm
+    (griffithsPhi F f hf hd h0 hpd) (griffithsPhi_monotone F f hf hd h0 hpd)
+    (fun t _ => griffithsPhi_clears F f hf hd h0 hpd t)
+    (expansion_dworkSeries F f hf hd h0 hnp hm b) htail
+    (fun i => (p : W) ^ (m - 1) • lemma110Term F f hf hd m N b i) v ?_ herr
+  rw [← Finset.smul_sum]
+  exact lemma110_regroup F f hf hd m N b
+
 include h0 hSmooth in
 /-- `witt_column_precision` for the actual Dwork series: the expansion and the finite
 regrouping are proved. The remaining inputs are the integral reductions `red` and the
 computational congruences `hcoeff`, `hround`, whose targets are the exact regrouped
 classes `lemma110Term` of Lemma 1.10. -/
+theorem witt_dwork_column_precision_phi (hpd : ¬p ∣ d) {m : ℕ} (hnp : n + 1 < p)
+    (hm : 1 ≤ m) (hmn : m ≤ n + 1) (r cutoff : ℕ → ℕ)
+    (b : complementNumeratorSpace W n d m)
+    (htail : ∀ i, cutoff m ≤ i →
+      r m + griffithsPhi F f hf hd h0 hpd (p * (m + i)) ≤ m - 1 + i)
+    (red : ∀ i, i < cutoff m → IntegralReduction P p (m + i) (n + 1))
+    {c : ℕ → H} {carried : H}
+    (hcoeff : ∀ i, i < cutoff m → c i - lemma110Term F f hf hd m (cutoff m) b i ∈
+      powerLattice (P (p * (m + i))) p (workingPrecision p n r cutoff))
+    (hround : carried - (((p * (cutoff m + m - 1) - 1).factorial : ℕ) : W) •
+      (∑ i ∈ Finset.range (cutoff m), c i) ∈
+        powerLattice L p (workingPrecision p n r cutoff)) :
+    (p : W) ^ (n + 1 - m) • dworkSeries F f hf hd m b ∈ powerLattice L p (n + 1 - m) ∧
+      (p : W) ^ (n + 1 - m) • dworkSeries F f hf hd m b -
+          ((p : F) ^ n / (((p * (cutoff m + m - 1) - 1).factorial : ℕ) : F)) •
+            carried ∈ powerLattice L p (n + 1 - m + r m) :=
+  witt_column_precision_of_tail F f hf hd h0 hnp hm hmn r cutoff
+    (expansion_dworkSeries F f hf hd h0 hnp hm b)
+    (griffithsPhi F f hf hd h0 hpd)
+    (fun t _ => griffithsPhi_clears F f hf hd h0 hpd t) htail red
+    (lemma110_regroup F f hf hd m (cutoff m) b) hcoeff hround
+
+include h0 hSmooth in
+/-- The Dwork column theorem with the sufficient pole-exponent cutoff. -/
 theorem witt_dwork_column_precision {m : ℕ} (hnp : n + 1 < p)
     (hm : 1 ≤ m) (hmn : m ≤ n + 1) (r cutoff : ℕ → ℕ)
     (b : complementNumeratorSpace W n d m)
@@ -375,16 +440,67 @@ theorem witt_dwork_column_precision {m : ℕ} (hnp : n + 1 < p)
     (p : W) ^ (n + 1 - m) • dworkSeries F f hf hd m b ∈ powerLattice L p (n + 1 - m) ∧
       (p : W) ^ (n + 1 - m) • dworkSeries F f hf hd m b -
           ((p : F) ^ n / (((p * (cutoff m + m - 1) - 1).factorial : ℕ) : F)) •
-            carried ∈ powerLattice L p (n + 1 - m + r m) :=
-  witt_column_precision F f hf hd h0 hnp hm hmn r cutoff
-    (expansion_dworkSeries F f hf hd h0 hnp hm b) hgap red
-    (lemma110_regroup F f hf hd m (cutoff m) b) hcoeff hround
+            carried ∈ powerLattice L p (n + 1 - m + r m) := by
+  by_cases hpd : ¬p ∣ d
+  · exact witt_dwork_column_precision_phi F f hf hd h0 hpd hnp hm hmn r cutoff b
+      (griffithsPhi_tail_of_gap F f hf hd h0 hpd hnp hm hgap) red hcoeff hround
+  · exact witt_column_precision F f hf hd h0 hnp hm hmn r cutoff
+      (expansion_dworkSeries F f hf hd h0 hnp hm b) hgap red
+      (lemma110_regroup F f hf hd m (cutoff m) b) hcoeff hround
+
+omit [PerfectRing k p] hSmooth in
+/-- The comparison's powers of `p` identify the normalized column with the Dwork sum. -/
+private theorem frobenius_column_eq_dworkSeries (frob : H → H)
+    (hfrob : DworkComparison F f hf hd frob) {m : ℕ}
+    (hm : 1 ≤ m) (hmn : m ≤ n + 1) (b : complementNumeratorSpace W n d m) :
+    (p : F)⁻¹ • frob (complementNumeratorClass W F f hf hd m b) =
+      (p : W) ^ (n + 1 - m) • dworkSeries F f hf hd m b := by
+  have : CharZero F := wittFractionField_charZero (p := p) (k := k) F
+  have hp0 : (p : F) ≠ 0 := Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero
+  have hcol : (p : F)⁻¹ • frob (complementNumeratorClass W F f hf hd m b) =
+      (p : W) ^ (n + 1 - m) • dworkSeries F f hf hd m b := by
+    have h := hfrob m b hm
+    rw [← algebraMap_smul F ((p : W) ^ m), ← algebraMap_smul F ((p : W) ^ (n + 2))] at h
+    rw [← algebraMap_smul F ((p : W) ^ (n + 1 - m))]
+    simp only [map_pow, map_natCast] at h ⊢
+    have hc : frob (complementNumeratorClass W F f hf hd m b) =
+        ((p : F) ^ m)⁻¹ • (p : F) ^ (n + 2) • dworkSeries F f hf hd m b := by
+      rw [← h, smul_smul, inv_mul_cancel₀ (pow_ne_zero _ hp0), one_smul]
+    rw [hc, smul_smul, smul_smul]
+    congr 1
+    rw [show n + 2 = (n + 1 - m) + m + 1 by omega, pow_add, pow_add]
+    field_simp
+  exact hcol
 
 include h0 hSmooth in
 /-- The column of `p^(-1) sigma` for the class of `b Omega / f^m`, with `1 <= m <= n + 1`: it is
 divisible by `p^(n+1-m)` and the computed column agrees with it to absolute precision
 `p^(n+1-m+r m)`. Literature inputs: `hfrob` (the series computes Frobenius) and `red`
 (integral scaled reductions); `hcoeff` and `hround` describe the executed computation. -/
+theorem witt_frobenius_column_precision_phi (hpd : ¬p ∣ d) (frob : H → H)
+    (hfrob : DworkComparison F f hf hd frob) {m : ℕ} (hnp : n + 1 < p)
+    (hm : 1 ≤ m) (hmn : m ≤ n + 1) (r cutoff : ℕ → ℕ)
+    (b : complementNumeratorSpace W n d m)
+    (htail : ∀ i, cutoff m ≤ i →
+      r m + griffithsPhi F f hf hd h0 hpd (p * (m + i)) ≤ m - 1 + i)
+    (red : ∀ i, i < cutoff m → IntegralReduction P p (m + i) (n + 1))
+    {c : ℕ → H} {carried : H}
+    (hcoeff : ∀ i, i < cutoff m → c i - lemma110Term F f hf hd m (cutoff m) b i ∈
+      powerLattice (P (p * (m + i))) p (workingPrecision p n r cutoff))
+    (hround : carried - (((p * (cutoff m + m - 1) - 1).factorial : ℕ) : W) •
+      (∑ i ∈ Finset.range (cutoff m), c i) ∈
+        powerLattice L p (workingPrecision p n r cutoff)) :
+    (p : F)⁻¹ • frob (complementNumeratorClass W F f hf hd m b) ∈
+        powerLattice L p (n + 1 - m) ∧
+      (p : F)⁻¹ • frob (complementNumeratorClass W F f hf hd m b) -
+          ((p : F) ^ n / (((p * (cutoff m + m - 1) - 1).factorial : ℕ) : F)) •
+            carried ∈ powerLattice L p (n + 1 - m + r m) := by
+  rw [frobenius_column_eq_dworkSeries F f hf hd frob hfrob hm hmn b]
+  exact witt_dwork_column_precision_phi F f hf hd h0 hpd hnp hm hmn
+    r cutoff b htail red hcoeff hround
+
+include h0 hSmooth in
+/-- The Frobenius column theorem with the sufficient pole-exponent cutoff. -/
 theorem witt_frobenius_column_precision (frob : H → H)
     (hfrob : DworkComparison F f hf hd frob) {m : ℕ} (hnp : n + 1 < p)
     (hm : 1 ≤ m) (hmn : m ≤ n + 1) (r cutoff : ℕ → ℕ)
@@ -402,22 +518,10 @@ theorem witt_frobenius_column_precision (frob : H → H)
       (p : F)⁻¹ • frob (complementNumeratorClass W F f hf hd m b) -
           ((p : F) ^ n / (((p * (cutoff m + m - 1) - 1).factorial : ℕ) : F)) •
             carried ∈ powerLattice L p (n + 1 - m + r m) := by
-  have : CharZero F := wittFractionField_charZero (p := p) (k := k) F
-  have hp0 : (p : F) ≠ 0 := Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero
-  have hcol : (p : F)⁻¹ • frob (complementNumeratorClass W F f hf hd m b) =
-      (p : W) ^ (n + 1 - m) • dworkSeries F f hf hd m b := by
-    have h := hfrob m b hm
-    rw [← algebraMap_smul F ((p : W) ^ m), ← algebraMap_smul F ((p : W) ^ (n + 2))] at h
-    rw [← algebraMap_smul F ((p : W) ^ (n + 1 - m))]
-    simp only [map_pow, map_natCast] at h ⊢
-    have hc : frob (complementNumeratorClass W F f hf hd m b) =
-        ((p : F) ^ m)⁻¹ • (p : F) ^ (n + 2) • dworkSeries F f hf hd m b := by
-      rw [← h, smul_smul, inv_mul_cancel₀ (pow_ne_zero _ hp0), one_smul]
-    rw [hc, smul_smul, smul_smul]
-    congr 1
-    rw [show n + 2 = (n + 1 - m) + m + 1 by omega, pow_add, pow_add]
-    field_simp
-  rw [hcol]
+  by_cases hpd : ¬p ∣ d
+  · exact witt_frobenius_column_precision_phi F f hf hd h0 hpd frob hfrob hnp hm hmn
+      r cutoff b (griffithsPhi_tail_of_gap F f hf hd h0 hpd hnp hm hgap) red hcoeff hround
+  rw [frobenius_column_eq_dworkSeries F f hf hd frob hfrob hm hmn b]
   exact witt_dwork_column_precision F f hf hd h0 hnp hm hmn r cutoff b hgap red hcoeff hround
 
 end Projective.DifferentialForms

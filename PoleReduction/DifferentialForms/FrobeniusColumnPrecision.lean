@@ -29,9 +29,10 @@ Their displayed numerator divisibility uses `p ∣ σ(f) - f^p`. The literature 
 formula; `Expansion` records its term membership and convergence in cohomology.
 
 For a prime `p > n + 1`, the proved arithmetic bound pays for all reduction losses.
-The coefficient argument uses monotonicity of `poleExponent`, not monotonicity of an
-unformalized least clearing exponent. Exact finite regrouping, as in Lemma 1.10, may
-be supplied separately as an equality of sums.
+The truncation lemmas also accept any proved clearing function with the tail
+condition of equation (1.8). For coefficient errors, monotonicity of that function
+transfers the cutoff's bound to retained poles. Exact finite regrouping, as in
+Lemma 1.10, is supplied separately as an equality of sums.
 
 For the actual Witt cohomology, take `P` to be `complementNumeratorPoleSubmodule` and
 `L` to be `wittGriffithsNumeratorLattice`. The inclusion `hclear` is obtained from
@@ -167,6 +168,34 @@ private theorem sum_range_sub_mem (S : Submodule R H) (u : ℕ → H) {k I : ℕ
       convert S.add_mem ih (hu (k + j) (by omega)) using 1
       abel
 
+/-- Costa's tail condition bounds the remainder for any proved clearing function. -/
+theorem truncation_of_tail (hp : p.Prime) (hm : 1 ≤ m) (e : ℕ → ℕ)
+    (hclear : ∀ t, 1 ≤ t → Clears P L p t (e t))
+    (hexp : Expansion P L p m x omega) {k r : ℕ}
+    (htail : ∀ i, k ≤ i → r + e (p * (m + i)) ≤ m - 1 + i) :
+    x - ∑ i ∈ Finset.range k, omega i ∈ powerLattice L p r := by
+  obtain ⟨I, hkI, hI⟩ := hexp.converges r k
+  have hsum : (∑ i ∈ Finset.range I, omega i) -
+      ∑ i ∈ Finset.range k, omega i ∈ powerLattice L p r := by
+    apply sum_range_sub_mem _ _ hkI
+    intro i hi
+    apply powerLattice_transfer (hclear _ (Nat.mul_pos hp.pos (by omega)))
+      (by have := htail i hi; omega) (hexp.terms i)
+  convert (powerLattice L p r).add_mem hI hsum using 1
+  abel
+
+/-- The pole-exponent cutoff implies the tail condition for every smaller clearing bound. -/
+theorem tail_bound_of_gap (hp : p.Prime) (hnp : n + 1 < p) (hm : 1 ≤ m)
+    (e : ℕ → ℕ) (he : ∀ t, e t ≤ poleExponent p (n + 1) t) {k r : ℕ}
+    (hgap : r ≤ frobeniusGap p (n + 1) (m + k)) :
+    ∀ i, k ≤ i → r + e (p * (m + i)) ≤ m - 1 + i := by
+  intro i hi
+  have hri := hgap.trans (frobeniusGap_monotone hp hnp (Nat.add_le_add_left hi m))
+  have hE := poleExponent_prime_mul_le hp hnp (show 1 ≤ m + i by omega)
+  have he' := he (p * (m + i))
+  unfold frobeniusGap at hri
+  omega
+
 /-- A single `frobeniusGap` check implies Costa's tail condition (1.8) and bounds
 its infinite remainder modulo `p ^ r L`. The cofinal convergence field supplies a
 sufficiently long partial sum, and all omitted finite terms have precision `r`. -/
@@ -174,16 +203,9 @@ theorem truncation (hp : p.Prime) (hnp : n + 1 < p) (hm : 1 ≤ m)
     (hclear : ∀ t, 1 ≤ t → Clears P L p t (poleExponent p (n + 1) t))
     (hexp : Expansion P L p m x omega) {k r : ℕ}
     (hgap : r ≤ frobeniusGap p (n + 1) (m + k)) :
-    x - ∑ i ∈ Finset.range k, omega i ∈ powerLattice L p r := by
-  obtain ⟨I, hkI, hI⟩ := hexp.converges r k
-  have htail : (∑ i ∈ Finset.range I, omega i) -
-      ∑ i ∈ Finset.range k, omega i ∈ powerLattice L p r := by
-    apply sum_range_sub_mem _ _ hkI
-    intro i hi
-    have hri := hgap.trans (frobeniusGap_monotone hp hnp (Nat.add_le_add_left hi m))
-    exact powerLattice_antitone L p hri (term_mem hp hnp hm hclear hexp i)
-  convert (powerLattice L p r).add_mem hI htail using 1
-  abel
+    x - ∑ i ∈ Finset.range k, omega i ∈ powerLattice L p r :=
+  truncation_of_tail hp hm (poleExponent p (n + 1)) hclear hexp
+    (tail_bound_of_gap hp hnp hm _ (fun _ => le_rfl) hgap)
 
 /-- The coefficient bound used in place of monotonicity of the least clearing exponent:
 for `i < k` and `s = k + m - 1`, one has `r + e(p * (m + i)) ≤ s`.
@@ -197,6 +219,45 @@ theorem coefficient_bound (hp : p.Prime) (hnp : n + 1 < p) (hm : 1 ≤ m)
   unfold frobeniusGap at hgap
   omega
 
+/-- Monotonicity of a clearing function transfers the cutoff's bound to retained poles. -/
+theorem coefficient_bound_of_tail (hm : 1 ≤ m) (e : ℕ → ℕ) (he : Monotone e)
+    {k r i : ℕ} (htail : ∀ j, k ≤ j → r + e (p * (m + j)) ≤ m - 1 + j)
+    (hi : i < k) : r + e (p * (m + i)) ≤ k + m - 1 := by
+  have hk := htail k le_rfl
+  have hmono := he (Nat.mul_le_mul_left p (show m + i ≤ m + k by omega))
+  omega
+
+/-- Coefficient errors at modulus `p^(k+m-1)` retain precision under Costa's cutoff. -/
+theorem kept_coefficients_of_tail (hp : p.Prime) (hm : 1 ≤ m) (e : ℕ → ℕ)
+    (he : Monotone e) (hclear : ∀ t, 1 ≤ t → Clears P L p t (e t))
+    {k r : ℕ} (htail : ∀ i, k ≤ i → r + e (p * (m + i)) ≤ m - 1 + i)
+    (u v : ℕ → H)
+    (herr : ∀ i, i < k → u i - v i ∈
+      powerLattice (P (p * (m + i))) p (k + m - 1)) :
+    (∑ i ∈ Finset.range k, u i) - ∑ i ∈ Finset.range k, v i ∈
+      powerLattice L p r := by
+  rw [← Finset.sum_sub_distrib]
+  apply (powerLattice L p r).sum_mem
+  intro i hi
+  have hik := Finset.mem_range.mp hi
+  apply powerLattice_transfer (hclear _ (Nat.mul_pos hp.pos (by omega)))
+    (by have := coefficient_bound_of_tail hm e he htail hik; omega) (herr i hik)
+
+/-- The sparse coefficient approximation satisfies Lemma 1.10's precision condition. -/
+theorem coefficient_truncation_of_tail (hp : p.Prime) (hm : 1 ≤ m) (e : ℕ → ℕ)
+    (he : Monotone e) (hclear : ∀ t, 1 ≤ t → Clears P L p t (e t))
+    (hexp : Expansion P L p m x omega) {k r : ℕ}
+    (htail : ∀ i, k ≤ i → r + e (p * (m + i)) ≤ m - 1 + i) (u v : ℕ → H)
+    (hregroup : (∑ i ∈ Finset.range k, u i) = ∑ i ∈ Finset.range k, omega i)
+    (herr : ∀ i, i < k → u i - v i ∈
+      powerLattice (P (p * (m + i))) p (k + m - 1)) :
+    x - ∑ i ∈ Finset.range k, v i ∈ powerLattice L p r := by
+  have hrem := truncation_of_tail hp hm e hclear hexp htail
+  have hcoeff := kept_coefficients_of_tail hp hm e he hclear htail u v herr
+  rw [hregroup] at hcoeff
+  convert (powerLattice L p r).add_mem hrem hcoeff using 1
+  abel
+
 /-- Changing each retained numerator coefficient modulo `p ^ (k + m - 1)` changes
 the finite sum only modulo `p ^ r L`. The two families can be the exact sparse
 regrouping and its coefficient approximations in Costa's Lemma 1.10. -/
@@ -206,15 +267,10 @@ theorem kept_coefficients (hp : p.Prime) (hnp : n + 1 < p) (hm : 1 ≤ m)
     (herr : ∀ i, i < k → u i - v i ∈
       powerLattice (P (p * (m + i))) p (k + m - 1)) :
     (∑ i ∈ Finset.range k, u i) - ∑ i ∈ Finset.range k, v i ∈
-      powerLattice L p r := by
-  rw [← Finset.sum_sub_distrib]
-  apply (powerLattice L p r).sum_mem
-  intro i hi
-  have hik : i < k := Finset.mem_range.mp hi
-  have hpi : 1 ≤ p * (m + i) := Nat.mul_pos hp.pos (by omega : 1 ≤ m + i)
-  apply powerLattice_transfer (hclear _ hpi) _ (herr i hik)
-  have hbound := coefficient_bound hp hnp hm hgap hik
-  omega
+      powerLattice L p r :=
+  kept_coefficients_of_tail hp hm (poleExponent p (n + 1))
+    (poleExponent_monotone p (n + 1)) hclear
+    (tail_bound_of_gap hp hnp hm _ (fun _ => le_rfl) hgap) u v herr
 
 /-- The truncated, coefficient-approximated expansion is correct modulo `p ^ r L`.
 Besides (1.7), the only extra input is exact finite regrouping (`hregroup`) and the
@@ -226,12 +282,10 @@ theorem coefficient_truncation (hp : p.Prime) (hnp : n + 1 < p) (hm : 1 ≤ m)
     (hregroup : (∑ i ∈ Finset.range k, u i) = ∑ i ∈ Finset.range k, omega i)
     (herr : ∀ i, i < k → u i - v i ∈
       powerLattice (P (p * (m + i))) p (k + m - 1)) :
-    x - ∑ i ∈ Finset.range k, v i ∈ powerLattice L p r := by
-  have htail := truncation hp hnp hm hclear hexp hgap
-  have hcoeff := kept_coefficients hp hnp hm hclear hgap u v herr
-  rw [hregroup] at hcoeff
-  convert (powerLattice L p r).add_mem htail hcoeff using 1
-  abel
+    x - ∑ i ∈ Finset.range k, v i ∈ powerLattice L p r :=
+  coefficient_truncation_of_tail hp hm (poleExponent p (n + 1))
+    (poleExponent_monotone p (n + 1)) hclear hexp
+    (tail_bound_of_gap hp hnp hm _ (fun _ => le_rfl) hgap) u v hregroup herr
 
 end Projective.FrobeniusColumn
 
@@ -520,12 +574,13 @@ inputs; preservation of their precision is proved by the integral reduction lemm
 The first conclusion concerns `p⁻¹ σ`, identified with `p^(n + 1 - m) • x` by (1.7).
 The second gives `r m` digits after dividing by this guaranteed power of `p`; it does
 not assert that the exact column has valuation equal to `n + 1 - m`. -/
-theorem column_precision {P : ℕ → Submodule R H} {L : Submodule R H}
+theorem column_precision_of_tail {P : ℕ → Submodule R H} {L : Submodule R H}
     {p n m : ℕ} (hp : p.Prime) (hnp : n + 1 < p) (hpK : (p : K) ≠ 0)
     (hm : 1 ≤ m) (hmn : m ≤ n + 1) (r cutoff : ℕ → ℕ)
     (hclear : ∀ t, 1 ≤ t → Clears P L p t (poleExponent p (n + 1) t))
     {x : H} {omega : ℕ → H} (hexp : Expansion P L p m x omega)
-    (hgap : r m ≤ frobeniusGap p (n + 1) (m + cutoff m))
+    (e : ℕ → ℕ) (he : ∀ t, 1 ≤ t → Clears P L p t (e t))
+    (htail : ∀ i, cutoff m ≤ i → r m + e (p * (m + i)) ≤ m - 1 + i)
     (red : ∀ i, i < cutoff m → IntegralReduction P p (m + i) (n + 1))
     (hcutoff : P (n + 1) ≤ L) (u : Rˣ)
     (hD : (((p * (cutoff m + m - 1) - 1).factorial : ℕ) : K) =
@@ -548,6 +603,35 @@ theorem column_precision {P : ℕ → Submodule R H} {L : Submodule R H}
   · apply working_precision_of_reduction hpK hm hmn red hcutoff u hD
       (le_workingPrecision r cutoff hm hmn) ?_ hcoeff hround
     rw [hregroup]
-    exact truncation hp hnp hm hclear hexp hgap
+    exact truncation_of_tail hp hm e he hexp htail
+
+/-- The column theorem with the sufficient pole-exponent cutoff. -/
+theorem column_precision {P : ℕ → Submodule R H} {L : Submodule R H}
+    {p n m : ℕ} (hp : p.Prime) (hnp : n + 1 < p) (hpK : (p : K) ≠ 0)
+    (hm : 1 ≤ m) (hmn : m ≤ n + 1) (r cutoff : ℕ → ℕ)
+    (hclear : ∀ t, 1 ≤ t → Clears P L p t (poleExponent p (n + 1) t))
+    {x : H} {omega : ℕ → H} (hexp : Expansion P L p m x omega)
+    (hgap : r m ≤ frobeniusGap p (n + 1) (m + cutoff m))
+    (red : ∀ i, i < cutoff m → IntegralReduction P p (m + i) (n + 1))
+    (hcutoff : P (n + 1) ≤ L) (u : Rˣ)
+    (hD : (((p * (cutoff m + m - 1) - 1).factorial : ℕ) : K) =
+      (p : K) ^ padicValNat p (p * (cutoff m + m - 1) - 1).factorial *
+        algebraMap R K (u : R))
+    {a b : ℕ → H} {carried : H}
+    (hregroup : (p : R) ^ (m - 1) • (∑ i ∈ Finset.range (cutoff m), a i) =
+      ∑ i ∈ Finset.range (cutoff m), omega i)
+    (hcoeff : ∀ i, i < cutoff m → b i - a i ∈
+      powerLattice (P (p * (m + i))) p (workingPrecision p n r cutoff))
+    (hround : carried - (((p * (cutoff m + m - 1) - 1).factorial : ℕ) : R) •
+      (∑ i ∈ Finset.range (cutoff m), b i) ∈
+        powerLattice L p (workingPrecision p n r cutoff)) :
+    (p : R) ^ (n + 1 - m) • x ∈ powerLattice L p (n + 1 - m) ∧
+      (p : R) ^ (n + 1 - m) • x -
+          ((p : K) ^ n / (((p * (cutoff m + m - 1) - 1).factorial : ℕ) : K)) •
+            carried ∈ powerLattice L p (n + 1 - m + r m) :=
+  column_precision_of_tail hp hnp hpK hm hmn r cutoff hclear hexp
+    (poleExponent p (n + 1)) hclear
+    (tail_bound_of_gap hp hnp hm _ (fun _ => le_rfl) hgap)
+    red hcutoff u hD hregroup hcoeff hround
 
 end Projective.FrobeniusColumn

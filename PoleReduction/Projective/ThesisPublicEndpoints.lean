@@ -76,6 +76,29 @@ theorem controlled_dwork_carried (hnp : n + 1 < p) (m N : ℕ) (hm : 1 ≤ m) (h
 variable (h0 : f ≠ 0) [hSmooth : Smooth (divisorToBase (WittVector p k) (n + 1) f hf)]
 include h0 hSmooth hFrac hchar hperfect
 
+/-- The normalized Frobenius column at the cutoff of thesis equation (1.8). -/
+theorem thesis_frobenius_column_phi (hpd : ¬p ∣ d) (frob : H → H)
+    (hfrob : DworkComparison F f hf hd frob) {m : ℕ} (hnp : n + 1 < p)
+    (hm : 1 ≤ m) (hmn : m ≤ n + 1) (r cutoff : ℕ → ℕ)
+    (b : complementNumeratorSpace W n d m)
+    (htail : ∀ i, cutoff m ≤ i →
+      r m + griffithsPhi F f hf hd h0 hpd (p * (m + i)) ≤ m - 1 + i)
+    {c : ℕ → H} {carried : H}
+    (hcoeff : ∀ i, i < cutoff m → c i - lemma110Term F f hf hd m (cutoff m) b i ∈
+      powerLattice (P (p * (m + i))) p (workingPrecision p n r cutoff))
+    (hround : carried - (((p * (cutoff m + m - 1) - 1).factorial : ℕ) : W) •
+      (∑ i ∈ Finset.range (cutoff m), c i) ∈
+        powerLattice L p (workingPrecision p n r cutoff)) :
+    (p : F)⁻¹ • frob (complementNumeratorClass W F f hf hd m b) ∈
+        powerLattice L p (n + 1 - m) ∧
+      (p : F)⁻¹ • frob (complementNumeratorClass W F f hf hd m b) -
+          ((p : F) ^ n / (((p * (cutoff m + m - 1) - 1).factorial : ℕ) : F)) •
+            carried ∈ powerLattice L p (n + 1 - m + r m) := by
+  refine witt_frobenius_column_precision_phi F f hf hd h0 hpd frob hfrob hnp hm hmn
+    r cutoff b htail ?_ hcoeff hround
+  intro i hi
+  exact wittIntegralReduction F f hf hd h0 hnp (m + i) (by omega)
+
 theorem thesis_frobenius_column (frob : H → H)
     (hfrob : DworkComparison F f hf hd frob) {m : ℕ} (hnp : n + 1 < p)
     (hm : 1 ≤ m) (hmn : m ≤ n + 1) (r cutoff : ℕ → ℕ)
@@ -157,5 +180,75 @@ theorem thesis_frobenius_polynomial (b : Module.Basis ι W L)
   · exact witt_end_to_end_precision data b σ a e kdeg h s
       he hbudget bound D E hQmap hcover hQdeg hComputedDeg hD
       hQdual hComputedDual hQbound hComputedBound hmodulus hcomputed
+
+section PhiCutoff
+
+variable (hpd : ¬p ∣ d)
+variable {ι : Type u} [Fintype ι] [DecidableEq ι]
+  (frob : (HomologicalComplex.homology (C := ModuleCat F) (complementGlobalDeRhamComplex F (MvPolynomial.map (algebraMap (WittVector p k) F) f) (hf.map (algebraMap (WittVector p k) F)) hd) (n + 1)) → (HomologicalComplex.homology (C := ModuleCat F) (complementGlobalDeRhamComplex F (MvPolynomial.map (algebraMap (WittVector p k) F) f) (hf.map (algebraMap (WittVector p k) F)) hd) (n + 1))) (hfrob : DworkComparison F f hf hd frob) (hnp : n + 1 < p)
+  (m : ι → ℕ) (r cutoff : ℕ → ℕ)
+  (hm : ∀ j, 1 ≤ m j) (hmn : ∀ j, m j ≤ n + 1)
+  (num : (j : ι) → complementNumeratorSpace (WittVector p k) n d (m j))
+  (htail : ∀ j i, cutoff (m j) ≤ i →
+    r (m j) + griffithsPhi F f hf hd h0 hpd (p * (m j + i)) ≤ m j - 1 + i)
+  (approx : ι → ℕ → (HomologicalComplex.homology (C := ModuleCat F) (complementGlobalDeRhamComplex F (MvPolynomial.map (algebraMap (WittVector p k) F) f) (hf.map (algebraMap (WittVector p k) F)) hd) (n + 1))) (carried : ι → (HomologicalComplex.homology (C := ModuleCat F) (complementGlobalDeRhamComplex F (MvPolynomial.map (algebraMap (WittVector p k) F) f) (hf.map (algebraMap (WittVector p k) F)) hd) (n + 1)))
+  (hcoeff : ∀ j i, i < cutoff (m j) →
+    approx j i - lemma110Term F f hf hd (m j) (cutoff (m j)) (num j) i ∈
+      powerLattice ((complementNumeratorPoleSubmodule (WittVector p k) F f hf hd) (p * (m j + i))) p (workingPrecision p n r cutoff))
+  (hround : ∀ j, carried j - (((p * (cutoff (m j) + m j - 1) - 1).factorial : ℕ) : (WittVector p k)) •
+    (∑ i ∈ Finset.range (cutoff (m j)), approx j i) ∈
+      powerLattice (wittGriffithsNumeratorLattice F f hf hd) p (workingPrecision p n r cutoff))
+
+/-- Column data with the exact precision cutoff from equation (1.8). -/
+def thesisColumnApproximationPhi : ColumnApproximation L p n m r where
+  column j := (p : F)⁻¹ • frob (complementNumeratorClass W F f hf hd (m j) (num j))
+  computed j := ((p : F) ^ n /
+    (((p * (cutoff (m j) + m j - 1) - 1).factorial : ℕ) : F)) • carried j
+  pole_pos := hm
+  pole_le := hmn
+  precision j := thesis_frobenius_column_phi F f hf hd h0 hpd frob hfrob hnp (hm j) (hmn j)
+    r cutoff (num j) (htail j) (hcoeff j) (hround j)
+
+local notation "phiData" => thesisColumnApproximationPhi F f hf hd h0 hpd frob hfrob hnp
+  m r cutoff hm hmn num htail approx carried hcoeff hround
+
+/-- Polynomial recovery from columns satisfying the thesis's exact cutoff. -/
+theorem thesis_frobenius_polynomial_phi (b : Module.Basis ι W L)
+    (hb : ∀ j, (b j).val = complementNumeratorClass W F f hf hd (m j) (num j))
+    (σ : W →+* W) (a e kdeg h : ℕ) (s : ℕ → ℕ)
+    (he : ∀ j, e ≤ n + 1 - m j + r (m j))
+    (hbudget : ∀ i, i ≤ h →
+      ∀ t ∈ (Finset.univ : Finset ι).powersetCard i, ∀ j : t,
+        s i ≤ (∑ l : ↥t, (n + 1 - m l.1)) +
+          if a ≤ 1 then r (m j.1) else min (r (m j.1)) e)
+    {Q Qcomputed : Polynomial ℤ} (bound D E : ℕ → ℤ)
+    (hQmap : Q.map (Int.castRingHom W) =
+      (frobeniusProduct σ ((phiData).matrix b) a).charpolyRev)
+    (hcover : kdeg ≤ 2 * h + 1) (hQdeg : Q.natDegree ≤ kdeg)
+    (hComputedDeg : Qcomputed.natDegree ≤ kdeg)
+    (hD : ∀ i, i ≤ kdeg → D i ≠ 0)
+    (hQdual : ∀ i, i ≤ kdeg → D i * Q.coeff (kdeg - i) = E i * Q.coeff i)
+    (hComputedDual : ∀ i, i ≤ kdeg →
+      D i * Qcomputed.coeff (kdeg - i) = E i * Qcomputed.coeff i)
+    (hQbound : ∀ i, i ≤ h → |Q.coeff i| ≤ bound i)
+    (hComputedBound : ∀ i, i ≤ h → |Qcomputed.coeff i| ≤ bound i)
+    (hmodulus : ∀ i, i ≤ h → 2 * bound i < (p : ℤ) ^ s i)
+    (hcomputed : ∀ i, i ≤ h → (p : W) ^ s i ∣ (Qcomputed.coeff i : W) -
+      (frobeniusProduct σ ((phiData).computedMatrix b) a).charpolyRev.coeff i) :
+    (∀ j, (phiData).column j = (p : F)⁻¹ • frob (b j).val) ∧
+      PrecisionSummary p n m r σ ((phiData).matrix b) ((phiData).computedMatrix b) ∧ Q = Qcomputed := by
+  constructor
+  · intro j
+    change
+      (p : F)⁻¹ • frob
+          (complementNumeratorClass W F f hf hd (m j) (num j)) =
+        (p : F)⁻¹ • frob (b j).val
+    rw [hb j]
+  · exact witt_end_to_end_precision phiData b σ a e kdeg h s
+      he hbudget bound D E hQmap hcover hQdeg hComputedDeg hD
+      hQdual hComputedDual hQbound hComputedBound hmodulus hcomputed
+
+
+end PhiCutoff
 
 end Projective.DifferentialForms
