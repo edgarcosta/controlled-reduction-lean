@@ -197,6 +197,14 @@ theorem griffithsPhi_le_iff (m t : ℕ) :
     classical
     exact Nat.find_min' (griffithsCoordinatesClear_exists F f hf hd h0 hpd m) h
 
+/-- The thesis's precision function increases with the pole filtration. -/
+theorem griffithsPhi_monotone : Monotone (griffithsPhi F f hf hd h0 hpd) := by
+  intro a b hab
+  apply (griffithsPhi_le_iff F f hf hd h0 hpd a _).mpr
+  intro x hx
+  exact griffithsCoordinatesClear_phi F f hf hd h0 hpd b x
+    (complementNumeratorPoleSubmodule_mono W F f hf hd hab hx)
+
 /-- The precision function is at most the proved capped pole exponent, with no
 existential wrapper and no unnecessary lower bound on the degree. -/
 theorem griffithsPhi_le_poleExponent (hp : n + 1 ≤ p) (m : ℕ) :

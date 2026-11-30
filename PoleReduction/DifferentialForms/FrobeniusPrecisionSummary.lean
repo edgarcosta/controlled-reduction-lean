@@ -24,9 +24,9 @@ divisibility reflection and the computed residue classes are also explicit input
 
 The matrices represent `p⁻¹ σ`; their product of `a` twists already represents
 `q⁻¹ Frob_q`, where `q = p^a`. Consequently its `charpolyRev` is the desired normalized
-polynomial, with no additional division by `q`. The precision selection using Newton
-identities and Mazur's inequality in Section 1.6 remains a literature input: the
-theorems here check an explicitly supplied sufficient coefficient-precision budget.
+polynomial, with no additional division by `q`. The theorems here check an explicitly
+supplied sufficient coefficient-precision budget. The precision selection of Section 1.6,
+by Newton identities and Hodge numbers, is `witt_end_to_end_precision_newton`.
 -/
 
 noncomputable section

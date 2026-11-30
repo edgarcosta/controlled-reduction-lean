@@ -13,8 +13,8 @@ variable {R σ ι : Type*} [CommRing R]
 
 /-- A homogeneous component of an element of a homogeneously generated ideal
 belongs to the same ideal. -/
-theorem weightedComponent_mem_ideal [Finite ι]
-    (g : ι → MvPolynomial σ R) (d : ℕ) (hg : ∀ i, (g i).IsHomogeneous d)
+theorem weightedComponent_mem_ideal_mixed [Finite ι]
+    (g : ι → MvPolynomial σ R) (d : ι → ℕ) (hg : ∀ i, (g i).IsHomogeneous (d i))
     {p : MvPolynomial σ R} (hp : p ∈ Ideal.span (Set.range g)) (q : ℤ) :
     weightedHomogeneousComponent (1 : σ → ℤ) q p ∈ Ideal.span (Set.range g) := by
   classical
@@ -23,12 +23,19 @@ theorem weightedComponent_mem_ideal [Finite ι]
   rw [← hc, map_sum]
   apply Submodule.sum_mem
   intro i _
-  have he := weighted_component_mul (homogeneous_int_of_nat (hg i)) (c i) (q - d)
+  have he := weighted_component_mul (homogeneous_int_of_nat (hg i)) (c i) (q - d i)
   have he' : weightedHomogeneousComponent (1 : σ → ℤ) q (c i • g i) =
-      weightedHomogeneousComponent (1 : σ → ℤ) (q - d) (c i) * g i := by
+      weightedHomogeneousComponent (1 : σ → ℤ) (q - d i) (c i) * g i := by
     simpa only [sub_add_cancel, smul_eq_mul, mul_comm] using he
   rw [he']
   exact Ideal.mul_mem_left _ _ (Ideal.subset_span (Set.mem_range_self i))
+
+/-- A degree projection preserves an ideal generated in one degree. -/
+theorem weightedComponent_mem_ideal [Finite ι]
+    (g : ι → MvPolynomial σ R) (d : ℕ) (hg : ∀ i, (g i).IsHomogeneous d)
+    {p : MvPolynomial σ R} (hp : p ∈ Ideal.span (Set.range g)) (q : ℤ) :
+    weightedHomogeneousComponent (1 : σ → ℤ) q p ∈ Ideal.span (Set.range g) :=
+  weightedComponent_mem_ideal_mixed g (fun _ => d) hg hp q
 
 /-- Sum the quotient classes in degrees zero through B. -/
 def sumQuotientPieces (I : Ideal (MvPolynomial σ R)) (B : ℕ) :

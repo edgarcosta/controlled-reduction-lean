@@ -10,18 +10,19 @@ The proofs are short summaries; the paper has the details.
 The \href{https://edgarcosta.org/controlled-reduction-lean/}{project page}
 links the paper, this blueprint, and the Lean source.
 
-In short: the projective pole bound, Theorem~\ref{thm:projective}, and its
+The projective pole bound, Theorem~\ref{thm:projective}, and its
 coordinate corollary are formalized completely.
 The common residue theorem, Theorem~\ref{thm:common-residue}, is formalized
 from its two local lemmas.
 These lemmas are formalized on the standard cover of projective space with
 empty boundary, and on charts that are principal opens of affine space.
-The toric pole bound, Theorem~\ref{thm:toric}, is proved on paper only;
-the local evaluation step, the case $m\leq n$, and the example $f=1-x$ are
-formalized.
-The precision results for the Frobenius matrix are formalized with the
-Frobenius expansion, the integral reduction maps, the Weil bounds, and the
-functional equation as hypotheses.
+The toric pole bound, Theorem~\ref{thm:toric}, is formalized for every pole
+order without a supplied fan. Its coordinate corollary retains the assumed
+rational basis and integral splittings.
+Lean proves the Dwork expansion, exact regrouping, factorial clearing,
+restricted controlled reduction, and recursive nondegenerate reduction.
+The final column and polynomial endpoints prove correctness conditional on
+supplied computation data and the cited inputs listed below.
 
 \paragraph{Numbering.}
 A statement of the paper keeps its number: Theorem~4.3 here is Theorem~4.3
@@ -39,10 +40,10 @@ Several statements take cited inputs as hypotheses, exactly as the paper
 does; the \textbf{Lean status} line of each statement names them.
 Where Lean proves only a special case of a statement, the statement carries
 no mark, and its Lean status line says what is proved and what is missing.
-Two statements differ from the paper and are given in the form Lean proves.
+Where a statement differs from the paper, its status line records the scope.
 Lemma~\ref{lem:projective-ambient} keeps only the two consequences used
-later, and Theorem~\ref{thm:frobenius-polynomial}(b) adds a divisibility
-hypothesis that the paper proves.
+later, and the abstract Theorem~\ref{thm:frobenius-polynomial}(b) retains a
+divisibility hypothesis that its Witt-vector specialization discharges.
 
 The Lean files write $n+1$ for the relative dimension $n$ of the paper.
 Continuous integration checks that every Lean name in this blueprint is a
@@ -148,10 +149,10 @@ logarithmic forms, and residues form an adapted cover.
 $\PP^n_R$ with empty boundary is constructed in
 Lemma~\ref{lem:standard-cover}. Lean proves the common residue theorem with
 a boundary only on covers with logarithmic chart models
-(Corollary~\ref{cor:common-residue-log-charts}); no such cover with
-nonempty boundary is constructed. A smooth proper curve of positive genus
+(Corollary~\ref{cor:common-residue-log-charts}). The toric refinement
+supplies such models (Theorem~\ref{thm:toric-adapted}). A smooth proper curve of positive genus
 has no such charts; for the toric pair of Chapter~\ref{chap:toric-geometry}
-they exist on a principal-open refinement of the toric charts.}
+Lean constructs them on a principal-open refinement of the toric charts.}
 \end{auxlemma}
 
 \begin{proof}
@@ -412,9 +413,9 @@ Let $C$ be an adapted cover with a logarithmic chart model on every
 intersection meeting $D$. Assume $K$ has characteristic zero and is flat
 over $R$, and every integer prime to $p$ is a unit in $R$. Then the
 conclusion of Theorem~\ref{thm:common-residue} holds for $C$.
-\leanstatus{The chart models are hypotheses; no adapted cover with
-nonempty boundary is constructed in Lean
-(Lemma~\ref{lem:adapted-cover-exists}).}
+\leanstatus{The chart models are hypotheses of this endpoint.
+Theorem~\ref{thm:toric-adapted} supplies them for the toric refinement;
+a general pair need not admit these charts.}
 \end{auxcorollary}
 
 \begin{proof}
@@ -437,8 +438,9 @@ Suppose $H^{n+1}(M)\to H^{n+1}(M_K)$ is injective. Let $\rho$ be the cocycle
 of Theorem~\ref{thm:common-residue}, and set $e=e_n(m)$. There is an
 integral logarithmic cocycle $\lambda$ such that $\lambda_K-p^e\rho$ is an
 ambient $M_K$-cocycle.
-\leanstatus{Formalized only for $\PP^n_R$ with empty boundary
-(Lemma~\ref{lem:closed-lift-projective}).}
+\leanstatus{Formalized for $\PP^n_R$ with empty boundary
+(Lemma~\ref{lem:closed-lift-projective}) and on the toric effective cover
+(Proposition~\ref{prop:toric-log-representative}).}
 \end{lemma}
 
 \begin{proof}
@@ -457,8 +459,9 @@ $i$ and every $a>0$, and suppose $U$ is affine. If an integral
 $L$-cocycle $\lambda$ represents $p^e[\omega_K]$ on $U$, there are
 $\eta\in\Gamma(X,M^n(nD))$ and $\xi\in\Gamma(U,\Omega^{n-1}_{U/K})$ with
 $p^e\omega_K=\eta_K+\dd\xi$ on $U$.
-\leanstatus{Formalized only for $\PP^n_R$ with empty boundary
-(Lemma~\ref{lem:bounded-gluing-projective}).}
+\leanstatus{Formalized for $\PP^n_R$ with empty boundary
+(Lemma~\ref{lem:bounded-gluing-projective}); the toric proof supplies
+bounded descent and the global primitive directly in its chart complexes.}
 \end{lemma}
 
 \begin{proof}
@@ -631,13 +634,59 @@ every vertex. For every face $F$ of $\Delta$, including $\Delta$, assume
 that $f_F$ and its logarithmic derivatives have no common zero on the torus
 over either geometric fiber of $R$. Choose a smooth complete fan refining the
 normal fan of $\Delta$, let $X$ be its toric scheme over $R$, and let
-$B=X\setminus T$. Nothing in this chapter is formalized.
+$B=X\setminus T$.
+Lean proves the chart-ring and Cech-complex statements used by the toric
+endpoint. It does not package this chapter as a theorem about a toric
+scheme in mathlib.
+
+\begin{auxlemma}[Smooth fan existence]
+\label{lem:smooth-fan}
+\lean{Projective.ToricChart.FanConstruction.smoothFan_exists,
+  Projective.ToricChart.FanConstruction.newton_minimum_on_real_cone}
+\leanok
+For every nonzero Laurent polynomial over a commutative ring there exists
+smooth complete fan data with a support point minimizing on each cone.
+The cones are given by integral lattice bases and refine the minimizing
+normal fan of the Newton polytope.
+\leanstatus{The construction in
+\texttt{PoleReduction/Toric/FanConstruction/} starts from the orthant fan
+and uses compatible star subdivisions. No supplied fan or full-dimensional
+Newton polytope is required.}
+\end{auxlemma}
+
+\begin{auxtheorem}[Adapted toric refinement]
+\label{thm:toric-adapted}
+\lean{Projective.ToricChart.SmoothFan.effectiveCover_isAdapted,
+  Projective.ToricChart.SmoothFan.effectiveLogChartModel,
+  Projective.ToricChart.SmoothFan.toric_commonResidue}
+\leanok
+\uses{lem:smooth-fan, thm:common-residue-deduction, def:log-chart-model}
+For a face-nondegenerate Laurent equation and smooth fan data, the
+principal-open refinement supplies an adapted cover and logarithmic chart
+models on its intersections. Over a characteristic-zero fraction field,
+the common residue theorem applies when integers prime to $p$ are units
+in the coefficient domain.
+\end{auxtheorem}
+
+\begin{auxtheorem}[Integral toric rows and supported sections]
+\label{thm:toric-rows}
+\lean{Projective.ToricChart.SmoothFan.effective_form_rows_exact,
+  Projective.ToricChart.SmoothFan.effective_form_global_sections}
+\leanok
+\uses{thm:toric-adapted}
+For a face-nondegenerate Laurent equation, the positive-degree Cech rows
+of the bounded logarithmic form modules on the effective cover are exact
+over the coefficient domain. Their global sections are identified with
+the supported Laurent numerators and exterior logarithmic frames.
+\end{auxtheorem}
 
 \begin{lemma}[The closure and a fixed section]
 \label{lem:toric-model}
 The closure $D$ of $V(f)$ in $X$ is smooth over $R$ and transverse to every
 boundary stratum. There is a torus-fixed section disjoint from $D$.
-\leanstatus{Not formalized.}
+\leanstatus{The chart-ring consequences used in the endpoint are formalized
+in Theorems~\ref{thm:toric-adapted} and~\ref{thm:toric-rows};
+the scheme statement here is not separately packaged.}
 \end{lemma}
 
 \begin{proof}
@@ -655,7 +704,9 @@ linear on each cone of the fan, and let $\mathcal L_Q$ be the corresponding
 line bundle. Then
 $H^0(X,\mathcal L_Q)=\bigoplus_{u\in Q\cap M}R\chi^u$ and
 $H^a(X,\mathcal L_Q)=0$ for $a>0$, integrally over $R$.
-\leanstatus{Not formalized.}
+\leanstatus{The chart-ring consequences used in the endpoint are formalized
+in Theorems~\ref{thm:toric-adapted} and~\ref{thm:toric-rows};
+the scheme statement here is not separately packaged.}
 \end{lemma}
 
 \begin{proof}
@@ -673,7 +724,9 @@ $\mathcal L_{i\Delta}$, and
 $\Gamma(X,\OO_X(iD))=\{h/f^i:h\in R[M],\ \Supp(h)\subseteq i\Delta\}$.
 Moreover $\Omega^j_X(\log B)=\OO_X\otimes_\ZZ\bigwedge^jM$, and each
 $\Omega^j_X(\log B)(jD)$ has zero higher cohomology.
-\leanstatus{Not formalized.}
+\leanstatus{The chart-ring consequences used in the endpoint are formalized
+in Theorems~\ref{thm:toric-adapted} and~\ref{thm:toric-rows};
+the scheme statement here is not separately packaged.}
 \end{corollary}
 
 \begin{proof}
@@ -734,6 +787,10 @@ the last step of the proof of Proposition~6.2 of the paper.
 
 \begin{proposition}[Integral toric logarithmic representative]
 \label{prop:toric-log-representative}
+\lean{Projective.ToricChart.SmoothFan.effective_closed_integral_lift,
+  Projective.ToricChart.SmoothFan.effective_ambient_coefficient_integral,
+  Projective.ToricChart.SmoothFan.effective_integral_log_representative}
+\leanok
 \uses{def:pole-exponent}
 For every integral section
 \[
@@ -741,15 +798,13 @@ For every integral section
 \]
 the class $p^{e_n(m)}[\omega_K]$ on $U=T_K\setminus V(f)$ has an integral
 logarithmic Cech--de Rham representative on $(X,B+D)$.
-\leanstatus{Only the local step, Lemma~\ref{lem:ambient-coefficient-local},
-is formalized. The adapted cover with logarithmic chart models
-(Lemma~\ref{lem:adapted-cover-exists}) and the global ambient Cech
-correction on the toric cover are open.}
+\leanstatus{Formalized on the effective toric cover by the listed declarations.}
+
 \end{proposition}
 
 \begin{proof}
-\uses{thm:common-residue, lem:closed-lift, lem:toric-model,
-  lem:toric-vanishing, lem:ambient-coefficient-local}
+\leanok
+\uses{thm:toric-adapted, thm:toric-rows, lem:ambient-coefficient-local}
 Apply Theorem~\ref{thm:common-residue} on an adapted cover containing the
 fixed neighborhood $W$ of Lemma~\ref{lem:toric-model}, with zero primitive
 on $W$. By Lemma~\ref{lem:toric-vanishing} with $Q=\{0\}$ the ambient
@@ -762,6 +817,8 @@ applying Lemma~\ref{lem:ambient-coefficient-local} gives $c\in R$
 
 \begin{theorem}[Toric pole bound]
 \label{thm:toric}
+\lean{Projective.Toric.toric_boundedRepresentative}
+\leanok
 \uses{def:pole-exponent}
 Let $f\in R[x_1^{\pm1},\ldots,x_n^{\pm1}]$ satisfy the hypotheses of
 Chapter~\ref{chap:toric-geometry}, and put
@@ -774,13 +831,16 @@ $\xi\in\Gamma(U,\Omega^{n-1}_{U/K})$ such that, as actual forms on $U$,
  p^{e_n(m)}(g/f^m)\tau=(h/f^n)\tau+\dd\xi.
 \]
 This holds at every prime.
-\leanstatus{Not formalized for general $m$. The case $m\leq n$
-(Theorem~\ref{thm:toric-small-pole}) and the example $f=1-x$, $g=1$
-(Example~\ref{ex:line}) are formalized.}
+\leanstatus{Proved without a supplied fan. Lean allows any domain $R$ with a
+characteristic-zero fraction field in which integers prime to $p$ are units.
+It assumes $f\ne0$, face nondegeneracy, and unit vertex coefficients;
+it does not require a full-dimensional Newton polytope.}
+
 \end{theorem}
 
 \begin{proof}
-\uses{cor:toric-sections, prop:toric-log-representative, lem:bounded-gluing}
+\leanok
+\uses{lem:smooth-fan, thm:toric-rows, prop:toric-log-representative}
 Corollary~\ref{cor:toric-sections} makes $(g/f^m)\tau$ an integral section
 of $\Omega^n_X(\log B)(mD)$ and verifies the bounded-row vanishings;
 Proposition~\ref{prop:toric-log-representative} gives the integral
@@ -855,14 +915,20 @@ $H^n_\dR(U/K)$ of \cite[Section~3]{CHK}.
 
 \begin{corollary}[Toric coordinates]
 \label{cor:toric-coordinates}
+\lean{Projective.Toric.toric_coordinates}
+\leanok
 \uses{def:pole-exponent}
 If $p\geq n$, the coordinates of $p^{e_n(m)}[(g/f^m)\tau]$ in this basis lie
 in $R$.
-\leanstatus{Not formalized: it depends on Theorem~\ref{thm:toric}. The
-reduction step of its proof is Lemma~\ref{lem:chk-step}.}
+\leanstatus{Proved under the geometric and scalar hypotheses of
+Theorem~\ref{thm:toric}, with $p\geq n$. The input
+\texttt{IntegralToricBasis} supplies the paper's assumed rational cohomology
+basis and integral splittings; Lean does not derive these from face
+nondegeneracy alone.}
 \end{corollary}
 
 \begin{proof}
+\leanok
 \uses{thm:toric, lem:chk-step}
 Theorem~\ref{thm:toric} gives an integral numerator at pole $n$. At pole
 $k\geq2$ split it as $r+fg_0+\sum_ig_i\partial_if$; by
@@ -958,10 +1024,10 @@ Differentiate the finite sum and use the finite geometric series.
 The algorithm of \cite[Chapter~1]{CostaThesis} computes the zeta function of
 a smooth projective hypersurface from the matrix of Frobenius on the
 Griffiths basis, and must decide how many $p$-adic digits to keep. This
-chapter bounds those precisions with $e_n$. The Frobenius expansion and its
-regrouping, the integral reduction maps, the identification of the zeta
-polynomial with the characteristic polynomial of the Frobenius product, the
-Weil bounds, and the functional equation are cited and enter as hypotheses.
+chapter bounds those precisions with $e_n$. Lean proves the Dwork expansion,
+its exact regrouping, and the integral reduction maps. Dwork's comparison,
+the identification of the zeta polynomial, and Deligne's Weil bounds and
+functional equation remain cited inputs.
 
 Throughout, $D\subseteq\PP^n_R$ is the smooth hypersurface of degree $d$ of
 Chapter~\ref{chap:projective}, with $p\nmid d$. Let $B$ be the basis of
@@ -1067,8 +1133,8 @@ $x=p^{m-n-1}\sigma(\omega)$, and \cite[(1.7)]{CostaThesis} expands
 For every $i\geq0$, $\omega_i\in p^{m-1+i}\mathcal P_{p(m+i)}$; and for all
 $r,J\geq0$ there is $I\geq J$ with $x-\sum_{i<I}\omega_i\in p^rL$.
 \leanstatus{A hypothesis about the class $x$ and the terms $\omega_i$.
-Frobenius and its expansion \cite[(1.7)]{CostaThesis}, following
-\cite{AKR}, are not formalized.}
+The concrete Dwork series satisfies this condition by
+Lemma~\ref{lem:thesis-dwork}; comparison with Frobenius remains a cited input.}
 \end{definition}
 
 \begin{definition}[Integral reduction hypothesis]
@@ -1078,9 +1144,9 @@ Frobenius and its expansion \cite[(1.7)]{CostaThesis}, following
 For an index $e$, an $R$-linear map $\rho_e$ on $H^n_\dR(U/K)$ with
 $\rho_e(\mathcal P_{pe})\subseteq\mathcal P_n$ and
 $(n-1)!\,\rho_e(z)=(pe-1)!\,z$ for $z\in\mathcal P_{pe}$.
-\leanstatus{A hypothesis. The maps come from
-\cite[Lemma~1.7, Propositions~1.15 and~1.18]{CostaThesis} and are not
-formalized.}
+\leanstatus{A hypothesis of the abstract theorem, discharged for the
+Griffiths lattice by \texttt{wittIntegralReduction}. The thesis reduction
+results are recorded below with their scope.}
 \end{definition}
 
 \begin{theorem}[One Frobenius column]
@@ -1117,8 +1183,10 @@ Assume $p>n$ is prime, $1\leq m\leq n$, and the expansion hypothesis.
   \]
 \end{enumerate}
 \leanstatus{The expansion hypothesis, the integral reduction hypothesis, and
-the regrouping identity in (d) are hypotheses, as in the statement;
-Frobenius is not constructed. Lean proves (a) to (d) for an abstract
+the regrouping identity in (d) are hypotheses of this abstract statement.
+The concrete expansion and regrouping are Lemma~\ref{lem:thesis-dwork};
+the concrete correctness endpoints are Theorem~\ref{thm:thesis-endpoints}.
+Lean proves (a) to (d) for an abstract
 filtration and lattice that satisfy the conclusion of
 Proposition~\ref{prop:phi}; part (d) also needs $(ps-1)!$ to be a power of
 $p$ times a unit of $R$. Both hold for the Griffiths lattice over $W(k)$, to
@@ -1183,8 +1251,9 @@ Let $\kappa\geq0$ with $\kappa\leq w_j+r_j$ for every $j$.
 relations $\lambda_iQ_{k-i}=\mu_iQ_i$ are hypotheses, as in the statement.
 The bounds come from the Weil bounds and the relations from the functional
 equation with its sign; neither is formalized, nor is the identification of
-$Q$ with the zeta polynomial. The paper deduces the divisibility hypothesis
-in (b) from $R=W(\FF_q)$ being unramified; Lean takes it as a hypothesis. Lean proves the theorem over any
+$Q$ with the zeta polynomial. The abstract theorem retains the divisibility hypothesis in (b);
+Lemma~\ref{lem:divisibility-descent} discharges it over Witt vectors.
+Lean proves the abstract theorem over any
 commutative ring $R$ with an endomorphism $\sigma$ fixing $p$, for columns
 satisfying the conclusion of Theorem~\ref{thm:frobenius-column}.}
 \end{theorem}
@@ -1230,7 +1299,8 @@ at least the least prime listed. The row $p=3$ of Table~1.3 also satisfies
 both equalities, but lies outside the hypothesis $p>n$ of
 Theorem~\ref{thm:frobenius-column}.
 \leanstatus{That the $r_m$ of the tables suffice to recover the zeta
-function rests on \cite[Section~1.6]{CostaThesis} and is not checked.}
+function, as \cite[Section~1.6]{CostaThesis} asserts, is
+Theorem~\ref{thm:thesis-recovery}.}
 \end{proposition}
 
 \begin{proof}
@@ -1242,34 +1312,272 @@ $e_n(p(m+N_m))=\min\{n-1,m+N_m-1\}$, independent of $p$, and
 $v_p((ps_m-1)!)=s_m-1$ since $s_m\leq p$ (paper, Proposition~9.5).
 \end{proof}
 
+\section{Thesis Chapter 1 endpoints}
+
+\begin{auxlemma}[Descent of divisibility]
+\label{lem:divisibility-descent}
+\lean{Projective.FrobeniusPrecision.int_pow_dvd_of_cast_dvd,
+  Projective.DifferentialForms.witt_int_pow_dvd_of_cast_dvd}
+\leanok
+Let $R$ be a domain in which $p>1$ is nonzero and not a unit, and every
+integer prime to $p$ is a unit. If $p^s$ divides the image of an integer
+$z$ in $R$, then $p^s$ divides $z$ in $\ZZ$.
+In particular this holds in Witt vectors over a field of characteristic $p$.
+\end{auxlemma}
+
+\begin{auxlemma}[Factorial clearing: thesis Lemma 1.7]
+\label{lem:thesis-factorial}
+\lean{Projective.DifferentialForms.factorial_mem_griffiths_lattice,
+  Projective.DifferentialForms.thesis_lemma_1_7}
+\leanok
+\uses{def:griffiths-phi}
+For a nonzero smooth homogeneous equation of positive degree with
+$p\nmid d$ and $m>0$, multiplication by $(m-1)!$ sends every integral
+numerator class at pole $m$ into the Griffiths lattice. Consequently
+\[
+ \varphi(m)\leq v_p((m-1)!)\leq\left\lfloor\frac{m-1}{p-1}\right\rfloor.
+\]
+\end{auxlemma}
+
+\begin{auxlemma}[Dwork expansion and thesis Lemma 1.10]
+\label{lem:thesis-dwork}
+\lean{Projective.DifferentialForms.expansion_dworkSeries,
+  Projective.DifferentialForms.lemma110_regroup,
+  Projective.DifferentialForms.dworkSeries_truncation_phi,
+  Projective.DifferentialForms.dworkSeries_coefficient_truncation_phi,
+  Projective.DifferentialForms.witt_dwork_column_precision_phi,
+  Projective.DifferentialForms.lemma110_exponent_count_le,
+  Projective.DifferentialForms.lemma110_pow_support_count_le,
+  Projective.DifferentialForms.lemma110Numerator_support_count_le}
+\leanok
+\uses{prop:phi, lem:frobenius-gap}
+For the smooth projective hypersurface above, $p>n$, and $m\geq1$, the
+concrete Dwork series satisfies the expansion condition. For every finite
+cutoff $N$, its sparse terms $a_j$ satisfy the exact regrouping identity
+\[
+ p^{m-1}\sum_{j<N}a_j=\sum_{i<N}\omega_i.
+\]
+For $p\nmid d$, the precision endpoint uses the thesis condition
+\[
+ r+\varphi(p(m+i))\leq m-1+i\qquad\text{for every }i\geq N,
+\]
+with $\varphi$ as in thesis Definition~1.6, formalized as
+\texttt{griffithsPhi} in Definition~\ref{def:griffiths-phi}.
+The monomial-count bound is proved for monomial basis numerators at
+separate pole orders, before taking a common denominator.
+\leanstatus{The index bound also covers coefficient reduction modulo
+$p^{N+m-1}$ mathematically; Lean does not construct the expression with
+reduced coefficients. Dwork's comparison identifying the series with
+Frobenius remains a cited hypothesis.}
+\end{auxlemma}
+
+\begin{auxtheorem}[Controlled reduction: restricted thesis Proposition 1.15]
+\label{thm:thesis-controlled}
+\lean{Projective.DifferentialForms.witt_controlled_reduction,
+  Projective.DifferentialForms.witt_controlled_reduction_of_pos,
+  Projective.DifferentialForms.controlledMatrix_affine}
+\leanok
+For a homogeneous equation with $T$-smooth reduction, $d\geq1$, and
+reducing monomial $x^v$ of degree $d$ with $v_i\geq1$ on $T$, the cited
+Macaulay cutoff gives an integral controlled-reduction operator on the
+homogeneous piece of degree $n(d-1)$. Under the projective degree
+constraint it lowers a pole-$(m+1)$ numerator to pole $m$ after multiplying
+its class by $m$. The operator is affine in the exponent parameters $u_i$.
+\leanstatus{The mixed-degree endpoint includes degree one and takes
+Macaulay's theorem as \texttt{MacaulayCutoff}. The thesis also allows $v_i=0$ on $T$ when $u_i=0$;
+that case is not covered.}
+\end{auxtheorem}
+
+\begin{auxtheorem}[Recursive reduction and its Hilbert count]
+\label{thm:thesis-recursive}
+\lean{Projective.DifferentialForms.recursiveReduction_class,
+  Projective.DifferentialForms.recursiveReduction_matrix,
+  Projective.DifferentialForms.witt_recursiveSplittings,
+  Projective.Koszul.witt_stride_quotient_free_finrank,
+  Projective.Koszul.finrank_stride_quotientPieces}
+\leanok
+For a homogeneous equation of positive degree whose residue logarithmic
+Jacobian ideal contains a power of every coordinate, integral quotient
+complements can be chosen in each degree $d\ell+r$, $0\leq r<d$.
+Their sum over $0\leq\ell\leq n$ is free of rank $d^n$.
+The resulting recursive operator satisfies the factorial-scaled class
+identity of thesis Proposition~1.18. With a zero remainder above level $L$, its matrix entries are polynomials
+in the exponent parameters of degree at most $L+1$.
+The unshifted sum therefore gives degree at most $n+1$.
+\end{auxtheorem}
+
+\begin{auxtheorem}[Conditional column and polynomial correctness]
+\label{thm:thesis-endpoints}
+\lean{Projective.DifferentialForms.controlled_dwork_carried,
+  Projective.DifferentialForms.thesis_frobenius_column,
+  Projective.DifferentialForms.thesis_frobenius_column_phi,
+  Projective.DifferentialForms.thesis_frobenius_polynomial,
+  Projective.DifferentialForms.thesis_frobenius_polynomial_phi}
+\leanok
+\uses{lem:divisibility-descent, lem:thesis-factorial, lem:thesis-dwork,
+  thm:frobenius-column, thm:frobenius-polynomial}
+For the smooth projective hypersurface above and $p>n$, supplied exact
+carried paths give the factorial-scaled class of the finite Dwork sum.
+With $p\nmid d$, Dwork comparison, the thesis cutoff of
+Lemma~\ref{lem:thesis-dwork}, and coefficient and rounding certificates,
+the column endpoint gives its error in the Griffiths lattice.
+The polynomial endpoint also requires basis identification, the polynomial
+comparison, degree bounds, precision budgets, computed congruences,
+coefficient bounds, and functional equations. It then proves equality with
+the supplied integer polynomial.
+\leanstatus{These are correctness statements conditional on supplied
+computation data; they do not construct the computation. Dwork's comparison,
+the zeta-polynomial identification, and Deligne's Weil bounds and functional
+equation remain cited inputs. The explicit precision-budget hypothesis is
+not Mazur's inequality. Theorem~\ref{thm:thesis-recovery} replaces it by the
+choice of precisions of \cite[Section~1.6]{CostaThesis}.}
+\end{auxtheorem}
+
+\begin{auxlemma}[Recovery by Newton identities]
+\label{lem:newton-recovery}
+\lean{Projective.FrobeniusPrecision.powerSum,
+  Projective.FrobeniusPrecision.powerSum_zero,
+  Projective.FrobeniusPrecision.sum_antidiagonal_coeff_mul_powerSum,
+  Projective.FrobeniusPrecision.powerSum_map,
+  Projective.FrobeniusPrecision.powerSum_prod_one_sub,
+  Projective.FrobeniusPrecision.powerSum_sq_le_of_roots,
+  Projective.FrobeniusPrecision.low_coeff_eq_of_powerSum_sq_le}
+\leanok
+For $P\in\ZZ[t]$ with $P(0)=1$, let $s_i(P)$ be the coefficient of $t^i$ in
+$-tP'(t)/P(t)$. If $P=\prod_\alpha(1-\alpha t)$, then
+$s_i(P)=\sum_\alpha\alpha^i$ for $i\geq1$, and Newton's identities read
+$\sum_{a+b=i}P_a\,s_b(P)=-iP_i$. If $P$ has $k$ reciprocal roots in
+$\mathbf C$, each with $|\alpha|^2\leq q^w$, then $s_i(P)^2\leq k^2q^{wi}$
+for $i\geq1$. Let $P,\widetilde Q\in\ZZ[t]$ have constant term $1$, and let
+$h\geq0$. For $1\leq i\leq h$, let $V_i$ and $M_i$ be integers with
+\[
+ s_i(P)^2\leq V_i,\qquad s_i(\widetilde Q)^2\leq V_i,\qquad
+ 4V_i<(iM_i)^2,\qquad M_i\mid P_i-\widetilde Q_i.
+\]
+Then $P_i=\widetilde Q_i$ for every $i\leq h$.
+\end{auxlemma}
+
+\begin{proof}
+\leanok
+Newton's identities follow from multiplying $-tP'/P$ by $P$, and the bound
+on $s_i(P)$ is the triangle inequality. For the recovery, induct on $i$. If
+the coefficients and power sums of $P$ and $\widetilde Q$ agree below $i$,
+Newton's identities give $i(P_i-\widetilde Q_i)=s_i(\widetilde Q)-s_i(P)$.
+The left side is divisible by $iM_i$, and the square of the right side is at
+most $4V_i<(iM_i)^2$, so both vanish.
+\end{proof}
+
+\begin{auxlemma}[Column precision from Hodge numbers]
+\label{lem:hodge-budget}
+\lean{Projective.FrobeniusPrecision.weightCount,
+  Projective.FrobeniusPrecision.hodgeBudget,
+  Projective.FrobeniusPrecision.hodgeBudget_le}
+\leanok
+Suppose that $h_l$ basis elements have pole order $l$, for $1\leq l\leq n$,
+and let $W_v$ be the number of basis elements of weight $w_j\leq v$. For
+$i\geq1$, a pole order $l$, and integers $\rho_l\geq0$, put
+\[
+ \beta_i(l)=n-l+\rho_l+\sum_{0\leq v<n}
+ \max\bigl\{0,\ i-1-\bigl(W_v-[\,n-l\leq v\,]\bigr)\bigr\}.
+\]
+Then $\beta_i(m_j)\leq\sum_{l\in S}w_l+\rho_{m_j}$ for every set $S$ of $i$
+basis indices and every $j\in S$.
+\end{auxlemma}
+
+\begin{proof}
+\leanok
+Write $\sum_{l\in S\setminus\{j\}}w_l$ as $\sum_{0\leq v<n}\#\{l\in
+S\setminus\{j\}:w_l>v\}$. At most $W_v-[w_j\leq v]$ elements of
+$S\setminus\{j\}$ have weight at most $v$, so at least
+$i-1-(W_v-[w_j\leq v])$ of them have weight above $v$.
+\end{proof}
+
+\begin{auxtheorem}[Recovery with the precisions of Section~1.6]
+\label{thm:thesis-recovery}
+\lean{Projective.FrobeniusPrecision.RecoveryCertificate,
+  Projective.DifferentialForms.witt_end_to_end_precision_newton,
+  Projective.ThesisPrecisionTables.table12_recovery_middle,
+  Projective.ThesisPrecisionTables.table12_recovery_large,
+  Projective.ThesisPrecisionTables.table13_recovery_p3,
+  Projective.ThesisPrecisionTables.table13_recovery_p5,
+  Projective.ThesisPrecisionTables.table13_recovery_middle,
+  Projective.ThesisPrecisionTables.table13_recovery_23_to_41,
+  Projective.ThesisPrecisionTables.table13_recovery_large,
+  Projective.ThesisPrecisionTables.table14_recovery_p3,
+  Projective.ThesisPrecisionTables.table14_recovery_p5,
+  Projective.ThesisPrecisionTables.table14_recovery_middle,
+  Projective.ThesisPrecisionTables.table14_recovery_p23,
+  Projective.ThesisPrecisionTables.table14_recovery_large,
+  Projective.ThesisPrecisionTables.table15_recovery_p3,
+  Projective.ThesisPrecisionTables.table15_recovery_large}
+\leanok
+\uses{lem:newton-recovery, lem:hodge-budget, lem:divisibility-descent,
+  thm:frobenius-polynomial}
+Work over $R=W(K)$ with the notation of
+Theorem~\ref{thm:frobenius-polynomial}, where the relative precision $r_j$
+depends only on the pole order $m_j$. Let $h_l$ basis elements have pole
+order $l$, so that the rank is $k=\sum_lh_l$, and let $\rho_l\leq r_l$ if
+$a=1$ and $\rho_l\leq\min\{r_l,\kappa\}$ if $a\geq2$. Suppose that
+$\nu_1,\dots,\nu_h$ satisfy, for $1\leq i\leq h$,
+\[
+ \nu_i\leq\beta_i(l)\ \text{whenever }h_l\geq1,\qquad
+ 4k^2p^{a(n-1)i}<i^2p^{2\nu_i}.
+\]
+Suppose that $Q=\det(1-tF')$ lies in $\ZZ[t]$ and $k\leq2h+1$. Let
+$\widetilde Q\in\ZZ[t]$ have $\widetilde Q(0)=1$, and let $Q$ and
+$\widetilde Q$ have degree at most $k$, satisfy the relations
+$\lambda_iQ_{k-i}=\mu_iQ_i$ of Theorem~\ref{thm:frobenius-polynomial}, and
+satisfy $s_i^2\leq k^2q^{(n-1)i}$ for $1\leq i\leq h$. If the coefficient
+of $t^i$ in $\widetilde Q$ is congruent modulo $p^{\nu_i}$ to that of
+$\det(1-t\widetilde F')$ for $1\leq i\leq h$, then $\widetilde Q=Q$.
+
+Every row of \cite[Tables~1.1--1.5]{CostaThesis} satisfies this
+certificate with $a=1$, its relative precisions as $\rho$, and an explicit
+$\nu$, for every $p$ at least the least prime of the row. The families are
+quartic plane curves ($n=2$, $h_l=(3,3)$, $h=3$), quartic surfaces ($n=3$,
+$h_l=(1,19,1)$, $h=10$), quintic surfaces ($n=3$, $h_l=(4,44,4)$, $h=26$),
+and the factor $R(t)$ of quintic threefolds in the Dwork pencil ($n=4$,
+$h_l=(1,1,1,1)$, $h=2$).
+\leanstatus{The identification of $Q$, the bounds on power sums from the
+Weil bounds, and the relations from the functional equation with its sign
+are hypotheses. Mazur's inequality is not used. For the rows with $p\leq n$
+the certificate is arithmetic only: the column precisions it relies on come
+from Theorem~\ref{thm:frobenius-column}, which assumes $p>n$.}
+\end{auxtheorem}
+
+\begin{proof}
+\leanok
+\uses{lem:newton-recovery, lem:hodge-budget, lem:divisibility-descent}
+By Lemma~\ref{lem:hodge-budget} and the first inequality, $\nu_i$ meets the
+hypothesis of Theorem~\ref{thm:frobenius-polynomial}(a), and
+Lemma~\ref{lem:divisibility-descent} moves the congruences to $\ZZ$.
+Lemma~\ref{lem:newton-recovery} with $V_i=k^2q^{(n-1)i}$ and
+$M_i=p^{\nu_i}$ gives $Q_i=\widetilde Q_i$ for $i\leq h$, and the relations
+give the remaining coefficients. For the tables, each certificate is a
+finite computation at the least prime of its row. It persists for larger
+$p$ because $2\nu_i\geq a(n-1)i$.
+\end{proof}
+
 \chapter{Remaining formal statements}
 \label{chap:remaining}
 
-The statements without a mark above are open in Lean. They reduce to the
-following missing formal statements (paper, Section~10).
-\begin{itemize}
-\item The common residue theorem with a nonempty boundary needs, for an
-  actual smooth proper pair, an adapted finite affine cover with its
-  restriction maps and a logarithmic chart model on every intersection
-  meeting $D$ (Lemma~\ref{lem:adapted-cover-exists}). Such charts do not
-  exist for every pair; for the toric theorem they exist on a principal-open
-  refinement of the toric charts.
-\item The toric pole bound needs the smooth refinement of the normal fan,
-  the actual charts, and the transverse closure
-  (Lemma~\ref{lem:toric-model}), the integral cohomology calculation
-  (Lemma~\ref{lem:toric-vanishing} and
-  Corollary~\ref{cor:toric-sections}), the global ambient Cech correction
-  (Proposition~\ref{prop:toric-log-representative}), and bounded descent
-  with the affine comparison (Lemma~\ref{lem:bounded-gluing}), leading to
-  Theorem~\ref{thm:toric} and Corollary~\ref{cor:toric-coordinates}.
-\item The precision of the Frobenius matrix rests on cited inputs: the
-  construction of Frobenius and its expansion
-  (Definition~\ref{def:expansion-hypothesis}), the integral reduction maps
-  (Definition~\ref{def:integral-reduction}), the identification of the zeta
-  polynomial, the Weil bounds, and the functional equation
-  (Theorem~\ref{thm:frobenius-polynomial}), and the choice of the relative
-  precisions in \cite[Section~1.6]{CostaThesis}.
-\end{itemize}
+The general common residue theorem still requires an adapted cover with
+logarithmic chart models. Such principal-open charts do not exist for every
+smooth proper pair. The projective and toric applications supply their
+respective covers; the toric pole theorem and coordinate corollary are proved.
+
+The thesis comparison inputs remain Dwork's comparison theorem, the
+identification of the zeta polynomial, Deligne's Weil bounds and functional
+equation, and Macaulay's theorem for mixed-degree controlled reduction.
+Mazur's inequality is not proved. The explicit precision-budget hypothesis
+of Theorem~\ref{thm:thesis-endpoints} is not that inequality, and the
+recovery of Theorem~\ref{thm:thesis-recovery} does not use it.
+Proposition~1.15 still lacks the case of a zero reducing exponent on the
+selected subset when the corresponding exponent parameter is zero.
+Lemma~1.10 has exact regrouping, precision with the thesis cutoff, and
+monomial-count proofs for separate pole-order numerators. The expression
+with reduced coefficients is not constructed in Lean.
+The final correctness statements require supplied computation data.
 
 \begin{thebibliography}{9}
 \bibitem{AKR}
