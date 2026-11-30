@@ -14,6 +14,7 @@ import PoleReduction.Toric.AugmentedCech
 import PoleReduction.Toric.ConvexNerve
 import PoleReduction.Toric.ToricCechVanishing
 import PoleReduction.Toric.ToricWeightPolytope
+import PoleReduction.DifferentialForms.FiniteCechCoverComparison
 
 /-!
 # Toric pole reduction: results proved so far

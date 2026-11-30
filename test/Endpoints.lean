@@ -162,7 +162,10 @@ run_cmd do
     ``Projective.ToricVanishing.mem_allowed_singleton_iff,
     ``Projective.ToricVanishing.convexHull_dilateWeights,
     ``Projective.ToricVanishing.zero_cocycle_newton_support,
-    ``Projective.ToricVanishing.newton_support_constant_cocycle]
+    ``Projective.ToricVanishing.newton_support_constant_cocycle,
+    ``Projective.FiniteOrderedCech.CoverComparison.global_sections_eq,
+    ``Projective.FiniteOrderedCech.CoverComparison.positiveExact_iff,
+    ``Projective.FiniteOrderedCech.CoverComparison.exists_primitive_on_second_cover]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   for name in endpoints do
     let axioms ← collectAxioms name
