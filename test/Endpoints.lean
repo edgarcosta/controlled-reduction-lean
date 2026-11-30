@@ -49,6 +49,7 @@ run_cmd do
     ``Projective.CommonResidue.AdaptedCover.commonResidue_of_logChartModels,
     ``Projective.DifferentialForms.griffithsPhi_eq_leastClearingExponent,
     ``Projective.DifferentialForms.griffithsPhi_le_poleExponent,
+    ``Projective.DifferentialForms.griffithsPhi_eq_zero_of_le,
     ``Projective.DifferentialForms.griffithsPhi_le_log,
     ``Projective.DifferentialForms.griffithsPhi_le_log_sum,
     ``Projective.poleExponent_prime_mul,
@@ -56,6 +57,9 @@ run_cmd do
     ``Projective.frobeniusGap_monotone,
     ``Projective.frobeniusGap_ge_of_pow_le,
     ``Projective.FrobeniusColumn.normalizedColumn_divisible,
+    ``Projective.FrobeniusColumn.truncation,
+    ``Projective.FrobeniusColumn.coefficient_truncation,
+    ``Projective.FrobeniusColumn.working_precision_of_reduction,
     ``Projective.FrobeniusColumn.column_precision,
     ``Projective.DifferentialForms.witt_column_precision,
     ``Projective.FrobeniusPrecision.frobeniusProduct_column_precision,
@@ -68,7 +72,8 @@ run_cmd do
     ``Projective.ThesisPrecisionTables.table13_p5,
     ``Projective.ThesisPrecisionTables.table13_middle,
     ``Projective.ThesisPrecisionTables.table13_23_to_41,
-    ``Projective.ThesisPrecisionTables.table13_large]
+    ``Projective.ThesisPrecisionTables.table13_large,
+    ``Projective.ThesisPrecisionTables.table13_p3_arithmetic]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   for name in endpoints do
     let axioms ← collectAxioms name
