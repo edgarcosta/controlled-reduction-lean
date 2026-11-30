@@ -56,10 +56,8 @@ theorem logarithmicPartial_apply (i : Fin (n + 1)) (a : A) :
 theorem logarithmicPartial_coordinate (i j : Fin (n + 1)) :
     logarithmicPartial R A F i (polynomialCoordinates R A j) =
       if i = j then polynomialCoordinates R A j else 0 := by
-  simp only [logarithmicPartial_apply, polynomialCoordinates, localizedPartial_coordinate]
-  split_ifs with h
-  · subst j; simp
-  · simp
+  by_cases h : i = j <;>
+    simp [logarithmicPartial_apply, polynomialCoordinates, localizedPartial_coordinate, h]
 
 variable (x : Fin (n + 1) → Aˣ)
   (hx : ∀ i, (x i : A) = polynomialCoordinates R A i)
@@ -172,18 +170,12 @@ theorem logarithmicReductionPrimitive_derivative
         (k : A) * z * u ^ (k + 1) * ∑ i, a i * logarithmicPartial R A F i f := by
     simp only [hi, Finset.sum_sub_distrib, ← Finset.mul_sum]
   have hfu : f * u ^ (k + 1) = u ^ k := by
-    calc
-      _ = u ^ k * (u * f) := by rw [pow_succ]; ring
-      _ = _ := by rw [hu, mul_one]
+    rw [pow_succ, mul_comm f, mul_assoc, hu, mul_one]
   have hc : (k : A) * (z * p * u ^ (k + 1)) -
         (z * logarithmicControlledNumerator R A F k w a₀ a) * u ^ k =
       -(∑ i, logarithmicPartial R A F i ((z * a i) * u ^ k)) := by
     rw [hsumD, ← hsum, logarithmicControlledNumerator]
-    calc
-      _ = ((k : A) * z * a₀) * (f * u ^ (k + 1) - u ^ k) -
-          (z * u ^ k * ∑ i, (logarithmicPartial R A F i (a i) + w i * a i) -
-            (k : A) * z * u ^ (k + 1) * ∑ i, a i * logarithmicPartial R A F i f) := by ring
-      _ = _ := by rw [hfu, sub_self, mul_zero, zero_sub]
+    linear_combination ((k : A) * z * a₀) * hfu
   rw [logarithmicReductionPrimitive, map_neg, map_sum]
   simp only [exteriorDerivative_logarithmicSlotPrimitive R A F x hx,
     ← Finset.sum_smul, ← neg_smul, ← hc, logarithmicPoleForm,
@@ -201,14 +193,9 @@ theorem logarithmic_pole_reduction
       topDeRhamClass R A F n (by simp)
         (logarithmicPoleForm R A x u
           (z * logarithmicControlledNumerator R A F k w a₀ a) k) := by
-  calc
-    _ = topDeRhamClass R A F n (by simp)
-        (k • logarithmicPoleForm R A x u (z * p) (k + 1)) :=
-      (map_nsmul (topDeRhamClass R A F n (by simp)) k _).symm
-    _ = _ := (topDeRhamClass_eq_iff R A F n (by simp) _ _).mpr (by
-      rw [← range_exteriorDerivative R A F n]
-      exact ⟨logarithmicReductionPrimitive R A x u z a k,
-        logarithmicReductionPrimitive_derivative R A F x hx f u p a₀ z a w hu hsum hz k⟩)
+  rw [← map_nsmul, topDeRhamClass_eq_iff, ← range_exteriorDerivative R A F n]
+  exact ⟨logarithmicReductionPrimitive R A x u z a k,
+    logarithmicReductionPrimitive_derivative R A F x hx f u p a₀ z a w hu hsum hz k⟩
 
 include hx in
 /-- Division by the pole factor is made only when an inverse in the base ring is supplied. -/
