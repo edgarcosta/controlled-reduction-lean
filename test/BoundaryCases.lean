@@ -1,5 +1,5 @@
 import PoleReduction.DifferentialForms.ControlledExactCutoff
-import PoleReduction.DifferentialForms.ControlledPolynomialDomain
+import PoleReduction.DifferentialForms.ControlledMissingCoordinates
 import PoleReduction.Arithmetic
 import PoleReduction.DifferentialForms.FrobeniusColumnPrecision
 
@@ -158,3 +158,16 @@ example (p : Nat) [Fact p.Prime] (k : Type*) [Field k] [CharP k p] [PerfectRing 
     (hT : IsControlledSmooth (map (WittVector.constantCoeff : WittVector p k →+* k) f)
       Finset.univ) : Nonempty (ControlledSplitting f 2 Finset.univ 1) := by
   simpa using witt_exact_controlledSplitting p k 1 2 hmac f hf (by decide) Finset.univ hT
+
+example (R : Type*) [CommRing R] (f : Polynomial R 1)
+    (s : ControlledSplitting f 2 Finset.univ 1)
+    (q : SeedMap R 1 2 1 Finset.univ (Finsupp.single 0 2))
+    (c : Vars 1 → R) (h1 : c 1 = 0) (h2 : c 2 = 0)
+    (g : Numerators R 1 2 Finset.univ (Finsupp.single 0 2)) :
+    monomial (controlledShift ({1, 2} : Finset (Vars 1))) (1 : R) ∣ rawMatrix s q c g := by
+  have hm : missing (Finset.univ : Finset (Vars 1)) (Finsupp.single 0 2) = {1, 2} := by
+    ext i
+    fin_cases i <;> simp [missing]
+  have hmem := rawMatrix_mem s q (by simp [baseDegree]) c (by simpa [hm] using And.intro h1 h2) g
+  simpa [hm] using domain_dvd (⟨rawMatrix s q c g, hmem⟩ :
+    Numerators R 1 2 Finset.univ (Finsupp.single 0 2))
