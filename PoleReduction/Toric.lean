@@ -1,3 +1,6 @@
+import PoleReduction.Toric.ToricFan
+import PoleReduction.Toric.ToricChartGluing
+import PoleReduction.Toric.ToricFaceFibers
 import PoleReduction.Toric.ToricChartTransversality
 import PoleReduction.Toric.ToricFixedPointEvaluation
 import PoleReduction.Toric.TorusControlledPrecision
@@ -16,6 +19,10 @@ import PoleReduction.Toric.ToricWeightPolytope
 
 The general toric all-pole theorem is not formalized yet. This module collects what is.
 
+* `Projective.ToricChart.SmoothFan.overlapEquiv`: the monomial changes of coordinates
+  identify the principal-open overlap of two smooth cone charts.
+* `Projective.ToricChart.faceNondegenerate_of_geometricFibers`: over a discrete
+  valuation ring, nondegeneracy on both geometric fibers gives face nondegeneracy.
 * `Projective.ToricChart.constantCoeff_chartPolynomial` and
   `Projective.ToricChart.aeval_chartPolynomial_units`: a minimizing lattice point gives
   the fixed-section coefficient and the torus evaluation of a smooth cone chart equation.
