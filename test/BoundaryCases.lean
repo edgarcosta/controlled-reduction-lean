@@ -1,3 +1,4 @@
+import PoleReduction.DifferentialForms.ControlledPolynomialDomain
 import PoleReduction.Arithmetic
 import PoleReduction.DifferentialForms.FrobeniusColumnPrecision
 
@@ -125,3 +126,27 @@ example {x : ℤ} {omega : ℕ → ℤ}
   · exact coefficient_truncation_of_tail (by decide) (by decide) (fun _ => 0)
       (fun _ _ _ => le_rfl) (fun _ _ _ _ => Submodule.mem_top)
       hexp (by intro i hi; omega) u v hregroup herr
+
+open Projective.DifferentialForms Projective.DifferentialForms.Remark116 MvPolynomial
+
+example (R : Type*) [CommRing R] (g : Polynomial R 1) :
+    (monomial (controlledShift Finset.univ) (1 : R) ∣
+        monomial (Finsupp.single 0 2) 1 * g ↔
+        monomial (controlledShift ({1, 2} : Finset (Vars 1))) (1 : R) ∣ g) := by
+  have hm : missing (Finset.univ : Finset (Vars 1)) (Finsupp.single 0 2) = {1, 2} := by
+    ext i
+    fin_cases i <;> simp [missing]
+  simpa [hm] using polynomial_domain_iff R 1 Finset.univ (Finsupp.single 0 2) g
+
+example (u : Exponent 1) :
+    (∀ i ∈ missing Finset.univ (Finsupp.single 0 2 : Exponent 1), u i = 0) ↔
+      u 1 = 0 ∧ u 2 = 0 := by
+  have hm : missing (Finset.univ : Finset (Vars 1)) (Finsupp.single 0 2) = {1, 2} := by
+    ext i
+    fin_cases i <;> simp [missing]
+  simp [hm]
+
+example (R : Type*) [CommRing R]
+    (g : Numerators R 0 1 Finset.univ (Finsupp.single 0 1)) : g = 0 :=
+  linear_degree_domain_zero R 0 Finset.univ (Finsupp.single 0 1)
+    (Finsupp.degree_single _ _) (by decide) g

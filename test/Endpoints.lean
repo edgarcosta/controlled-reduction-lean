@@ -7,6 +7,10 @@ open Lean Elab Command
 
 run_cmd do
   let endpoints := #[
+    ``Projective.DifferentialForms.Remark116.polynomial_domain_iff,
+    ``Projective.DifferentialForms.Remark116.missing_nonempty,
+    ``Projective.DifferentialForms.Remark116.polynomial_seed,
+    ``Projective.DifferentialForms.Remark116.linear_degree_domain_zero,
     ``Projective.FrobeniusColumn.truncation_of_tail,
     ``Projective.FrobeniusColumn.tail_bound_of_gap,
     ``Projective.FrobeniusColumn.coefficient_bound_of_tail,
