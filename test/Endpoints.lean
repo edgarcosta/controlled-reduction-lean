@@ -7,6 +7,10 @@ open Lean Elab Command
 
 run_cmd do
   let endpoints := #[
+    ``Projective.OperationCount.recursive_line_coefficients,
+    ``Projective.OperationCount.counted_recursive_step,
+    ``Projective.OperationCount.witt_counted_recursive_model,
+
     ``Projective.OperationCount.degreeMonomials_card,
     ``Projective.OperationCount.controlled_basis_size,
     ``Projective.OperationCount.controlledEnd_affine_line,
