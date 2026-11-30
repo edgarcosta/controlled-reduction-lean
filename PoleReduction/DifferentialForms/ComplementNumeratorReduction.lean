@@ -135,34 +135,4 @@ theorem complementNumeratorClass_jacobian_one_eq_zero
     simpa only [ha0, Pi.zero_apply, zero_mul, Finset.sum_const_zero] using hsum.symm
   rw [hb0, map_zero]
 
-/-- A specified homogeneous monomial remainder is retained by the integral pole step. -/
-theorem complementNumeratorClass_remainder_reduction (k : ℕ)
-    (b r : complementNumeratorSpace R n d (k + 1))
-    (a : Fin (n + 2) → Coordinates R (n + 1))
-    (ha : ∀ i, (a i).IsWeightedHomogeneous (1 : Fin (n + 2) → ℤ)
-      ((k : ℤ) * (d : ℤ) - (n + 1 : ℕ)))
-    (hsum : r.val + ∑ i, a i * pderiv i f = b.val) :
-    k • complementNumeratorClass R S f hf hd (k + 1) b =
-      k • complementNumeratorClass R S f hf hd (k + 1) r +
-        complementNumeratorClass R S f hf hd k (complementNumeratorDivergence R k a ha) := by
-  have he : ∑ i, a i * pderiv i f = (b - r).val := by
-    exact (eq_sub_iff_add_eq).mpr ((add_comm _ _).trans hsum)
-  have h := complementNumeratorClass_jacobian_reduction R S f hf hd k (b - r) a ha he
-  rw [map_sub, nsmul_sub] at h
-  exact ((sub_eq_iff_eq_add).mp h).trans (add_comm _ _)
-
-/-- An invertible pole factor gives an integral remainder plus an integral lower-pole class. -/
-theorem complementNumeratorClass_remainder_reduction_unit (k : ℕ)
-    (b r : complementNumeratorSpace R n d (k + 1))
-    (a : Fin (n + 2) → Coordinates R (n + 1))
-    (ha : ∀ i, (a i).IsWeightedHomogeneous (1 : Fin (n + 2) → ℤ)
-      ((k : ℤ) * (d : ℤ) - (n + 1 : ℕ)))
-    (hsum : r.val + ∑ i, a i * pderiv i f = b.val) (c : R) (hc : c * (k : R) = 1) :
-    complementNumeratorClass R S f hf hd (k + 1) b =
-      complementNumeratorClass R S f hf hd (k + 1) r +
-        c • complementNumeratorClass R S f hf hd k (complementNumeratorDivergence R k a ha) := by
-  have h := congrArg (fun v => c • v)
-    (complementNumeratorClass_remainder_reduction R S f hf hd k b r a ha hsum)
-  simpa only [smul_add, ← Nat.cast_smul_eq_nsmul R, smul_smul, hc, one_smul] using h
-
 end Projective.DifferentialForms
