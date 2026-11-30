@@ -54,14 +54,15 @@ open scoped BigOperators Pointwise
 
 variable {R H : Type*} [CommRing R] [AddCommGroup H] [Module R H]
 
-/-- The submodule `p ^ r L`, with multiplication taken in the coefficient ring. -/
+/-- The submodule `p ^ r L`, with multiplication taken in the coefficient ring.
+The carrier exposes scalar multiplication so proofs can rewrite membership witnesses. -/
 def powerLattice (L : Submodule R H) (p r : ℕ) : Submodule R H :=
-  (p : R) ^ r • L
+  ((p : R) ^ r • L).copy {x | ∃ y ∈ L, (p : R) ^ r • y = x} rfl
 
 /-- Precision zero means membership in the original lattice. -/
 @[simp] theorem powerLattice_zero (L : Submodule R H) (p : ℕ) :
     powerLattice L p 0 = L := by
-  simp [powerLattice]
+  simp [powerLattice, Submodule.copy_eq]
 
 /-- Every nonnegative power of a lattice is contained in the lattice. -/
 theorem powerLattice_le (L : Submodule R H) (p r : ℕ) :
@@ -72,15 +73,18 @@ theorem powerLattice_le (L : Submodule R H) (p r : ℕ) :
 theorem powerLattice_antitone (L : Submodule R H) (p : ℕ) {a b : ℕ}
     (hab : a ≤ b) : powerLattice L p b ≤ powerLattice L p a := by
   obtain ⟨c, rfl⟩ := Nat.exists_eq_add_of_le hab
-  simpa only [powerLattice, pow_add, mul_smul] using
+  change (p : R) ^ (a + c) • L ≤ (p : R) ^ a • L
+  simpa only [pow_add, mul_smul] using
     smul_mono_right ((p : R) ^ a) (Submodule.smul_le_self_of_tower ((p : R) ^ c) L)
 
 /-- Scaling a class by `p ^ s` adds `s` to its absolute precision. -/
 theorem powerLattice_smul {L : Submodule R H} {p r : ℕ} {x : H}
     (hx : x ∈ powerLattice L p r) (s : ℕ) :
     (p : R) ^ s • x ∈ powerLattice L p (s + r) := by
-  simpa only [powerLattice, pow_add, mul_smul] using
-    Submodule.smul_mem_pointwise_smul x ((p : R) ^ s) (powerLattice L p r) hx
+  change (p : R) ^ s • x ∈ (p : R) ^ (s + r) • L
+  change x ∈ (p : R) ^ r • L at hx
+  simpa only [pow_add, mul_smul] using
+    Submodule.smul_mem_pointwise_smul x ((p : R) ^ s) ((p : R) ^ r • L) hx
 
 /-- A clearing exponent converts numerator precision to precision in the lattice. -/
 theorem powerLattice_transfer {P : ℕ → Submodule R H} {L : Submodule R H}
@@ -89,7 +93,6 @@ theorem powerLattice_transfer {P : ℕ → Submodule R H} {L : Submodule R H}
   intro x hx
   rcases powerLattice_antitone (P t) p hea hx with ⟨y, hy, hyx⟩
   refine ⟨(p : R) ^ e • y, hclear y hy, ?_⟩
-  change (p : R) ^ r • ((p : R) ^ e • y) = x
   rw [← mul_smul, ← pow_add, Nat.add_comm r e]
   exact hyx
 
@@ -253,7 +256,7 @@ theorem integral_map_precision {A : Type*} [AddCommGroup A] [Module R A]
     f a - f b ∈ powerLattice L p M := by
   obtain ⟨z, hz, heq⟩ := hab
   refine ⟨f z, hf z hz, ?_⟩
-  simpa only [DistribSMul.toLinearMap_apply, map_smul, map_sub] using congrArg f heq
+  simpa only [map_smul, map_sub] using congrArg f heq
 
 /-- The common factorial clears every earlier scaled reduction. Step V includes the final
 integral coordinate map `T` of Section 1.5.3, which multiplies the pole-`n + 1` class by
@@ -360,8 +363,6 @@ theorem factorial_rescale_precision {L : Submodule R H} {p n M v q D : ℕ}
   have hb : q + b + v = M + n := by dsimp only [b]; omega
   refine ⟨(p : R) ^ b • ((↑(u⁻¹) : R) • w),
     L.smul_mem _ (L.smul_mem _ hw), ?_⟩
-  change (p : R) ^ q • ((p : R) ^ b • ((↑(u⁻¹) : R) • w)) =
-    ((p : K) ^ n / (D : K)) • ((p : R) ^ M • w)
   simp only [← Nat.cast_pow, Nat.cast_smul_eq_nsmul R]
   simp only [← Nat.cast_smul_eq_nsmul K, Nat.cast_pow]
   rw [← algebraMap_smul K (↑(u⁻¹) : R)]
