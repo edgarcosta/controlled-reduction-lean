@@ -7,6 +7,12 @@ open Lean Elab Command
 
 run_cmd do
   let endpoints := #[
+    ``Projective.OperationCount.degreeMonomials_card,
+    ``Projective.OperationCount.controlled_basis_size,
+    ``Projective.OperationCount.controlledEnd_affine_line,
+    ``Projective.OperationCount.counted_controlled_step,
+    ``Projective.OperationCount.counted_controlled_step_cost,
+
     ``Projective.OperationCount.tabulate_value,
     ``Projective.OperationCount.tabulate_cost,
     ``Projective.OperationCount.dot_value,
