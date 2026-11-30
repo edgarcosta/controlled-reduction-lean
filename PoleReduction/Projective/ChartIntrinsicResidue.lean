@@ -164,8 +164,8 @@ theorem overlapIntrinsicResidue_right_generator (q : ℕ) (w : Forms R Pj q) :
     overlapIntrinsicResidue R n f hf i j hf0 q
         (overlapLogarithmicPrincipalPartsRight R n f hf i j q
           (logarithmicGenerator R Pj Aj tj q w)) =
-      formMap R O (OverlapDivisorRing R n f hf i j) q (formMapOfHom R Pj O RP q w) := by
-  exact (congrArg (overlapIntrinsicResidue R n f hf i j hf0 q)
+      formMap R O (OverlapDivisorRing R n f hf i j) q (formMapOfHom R Pj O RP q w) :=
+  (congrArg (overlapIntrinsicResidue R n f hf i j hf0 q)
     (overlapLogarithmicPrincipalPartsRight_generator R n f hf i j q w)).trans
       (overlapIntrinsicResidue_generator R n f hf i j hf0 q (formMapOfHom R Pj O RP q w))
 
