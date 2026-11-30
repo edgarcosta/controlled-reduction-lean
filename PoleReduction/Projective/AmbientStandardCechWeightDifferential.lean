@@ -44,8 +44,7 @@ theorem standardIntersectionFormWeightProjection_idempotent
   apply standardIntersectionFormToLaurent_injective R n I q
   simp only [standardIntersectionFormWeightProjection_toLaurent]
   apply (standardLaurentExteriorBasis R (n + 1) q).repr.injective
-  apply Finsupp.ext
-  intro s
+  ext s
   simp only [standardLaurentFormWeightProjection_repr, standardLaurentWeightProjection_apply,
     AddMonoidAlgebra.coeff_single, Finsupp.single_eq_same]
 
@@ -72,8 +71,7 @@ theorem ambientStandardCechFormWeightProjection_idempotent (a q : Nat)
     ambientStandardCechFormWeightProjection R n a q alpha
       (ambientStandardCechFormWeightProjection R n a q alpha x) =
         ambientStandardCechFormWeightProjection R n a q alpha x := by
-  funext I
-  exact standardIntersectionFormWeightProjection_idempotent R n I.val q alpha (x I)
+  exact funext fun I => standardIntersectionFormWeightProjection_idempotent R n I.val q alpha (x I)
 
 /-- Every actual ambient Cech component retains its weight under exterior differentiation. -/
 theorem ambientStandardCechFormWeightProjection_derivative (a q : Nat)
@@ -82,16 +80,14 @@ theorem ambientStandardCechFormWeightProjection_derivative (a q : Nat)
         (ambientStandardCechFormWeightProjection R n a q alpha x) =
       ambientStandardCechFormWeightProjection R n a (q + 1) alpha
         (ambientStandardCechExteriorDerivative R (n + 1) a q x) := by
-  funext I
-  exact standardIntersectionFormWeightProjection_derivative R n I.val q alpha (x I)
+  exact funext fun I => standardIntersectionFormWeightProjection_derivative R n I.val q alpha (x I)
 
 /-- The original zero-weight projection has zero exterior derivative in every Cech degree. -/
 theorem ambientStandardCechFormWeightProjection_zero_closed (a q : Nat)
     (x : AmbientStandardCechForms R (n + 1) a q) :
     ambientStandardCechExteriorDerivative R (n + 1) a q
         (ambientStandardCechFormWeightProjection R n a q 0 x) = 0 := by
-  funext I
-  exact standardIntersectionFormWeight_zero_closed R n I.val q
+  exact funext fun I => standardIntersectionFormWeight_zero_closed R n I.val q
     (standardIntersectionFormWeightProjection_mem R n I.val q 0 (x I))
 
 end Projective.Hypersurface
