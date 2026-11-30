@@ -165,13 +165,8 @@ theorem shifted_top_quotientPiece_subsingleton
   apply (Module.finrank_zero_iff (R := K)).mp
   change hilbertFunction (Ideal.span (Set.range g)) ((d * N + r : ℕ) : ℤ) = 0
   apply hilbertFunction_eq_zero_above g hpowers d hg
-  have hpred : d - 1 + 1 = d := by omega
-  have hidentity : (N + 1) * (d - 1) + (N + 1) = d * N + d := by
-    calc
-      (N + 1) * (d - 1) + (N + 1) = (N + 1) * (d - 1 + 1) := by ring
-      _ = (N + 1) * d := by rw [hpred]
-      _ = d * N + d := by ring
-  have hdegree : (N + 1) * (d - 1) < d * N + r := by omega
+  have hdegree : (N + 1) * (d - 1) < d * N + r := by
+    nlinarith [congrArg (fun t => (N + 1) * t) (Nat.sub_add_cancel hd)]
   exact_mod_cast hdegree
 
 end Projective.Koszul

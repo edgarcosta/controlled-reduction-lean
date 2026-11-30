@@ -39,6 +39,26 @@ local notation "P" => complementNumeratorPoleSubmodule W F f hf hd
 local notation "L" => wittGriffithsNumeratorLattice F f hf hd
 
 omit [CharP k p] [PerfectRing k p] in
+private theorem liftedNumerator_mem (m : ℕ) (b : complementNumeratorSpace W n d m)
+    {g : MvPolynomial (Fin (n + 2)) W}
+    (hg : g.IsWeightedHomogeneous (1 : Fin (n + 2) → ℤ) ((p : ℤ) * d)) (i : ℕ) :
+    (∏ j : Fin (n + 2), X j ^ (p - 1)) * DworkLift.lift b.val * g ^ i ∈
+      complementNumeratorSpace W n d (p * (m + i)) := by
+  have hX : IsWeightedHomogeneous (1 : Fin (n + 2) → ℤ)
+      (∏ j : Fin (n + 2), (X j : MvPolynomial (Fin (n + 2)) W) ^ (p - 1))
+      (∑ _j : Fin (n + 2), ((p - 1 : ℕ) : ℤ)) := by
+    apply IsWeightedHomogeneous.prod
+    intro j _
+    simpa using (isWeightedHomogeneous_X (R := W) (1 : Fin (n + 2) → ℤ) j).pow (p - 1)
+  have htot := (hX.mul (DworkLift.lift_isWeightedHomogeneous b.property)).mul (hg.pow i)
+  change _ ∈ weightedHomogeneousSubmodule W (1 : Fin (n + 2) → ℤ) _
+  rw [mem_weightedHomogeneousSubmodule]
+  convert htot using 1
+  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  push_cast [Nat.cast_sub (Fact.out : p.Prime).one_le]
+  ring
+
+omit [CharP k p] [PerfectRing k p] in
 include hf in
 /-- The numerator `x^(p*1 - 1) sigma(b) (sigma(f) - f^p)^i` of the `i`-th term of (1.6) applied to
 `b Omega / f^m` has the degree of pole order `p * (m + i)`.
@@ -47,27 +67,9 @@ theorem dworkTermNumerator_mem (m : ℕ) (b : complementNumeratorSpace W n d m) 
     (∏ j : Fin (n + 2), X j ^ (p - 1)) * DworkLift.lift b.val *
         (DworkLift.lift f - f ^ p) ^ i ∈
       complementNumeratorSpace W n d (p * (m + i)) := by
-  have hp1 : 1 ≤ p := (Fact.out : p.Prime).one_le
-  have hX : IsWeightedHomogeneous (1 : Fin (n + 2) → ℤ)
-      (∏ j : Fin (n + 2), (X j : MvPolynomial (Fin (n + 2)) W) ^ (p - 1))
-      (∑ _j : Fin (n + 2), ((p - 1 : ℕ) : ℤ)) := by
-    apply IsWeightedHomogeneous.prod
-    intro j _
-    simpa using (isWeightedHomogeneous_X (R := W) (1 : Fin (n + 2) → ℤ) j).pow (p - 1)
-  have hb : b.val.IsWeightedHomogeneous (1 : Fin (n + 2) → ℤ)
-      ((m : ℤ) * (d : ℤ) - (n + 2 : ℕ)) := b.property
-  have hlb := DworkLift.lift_isWeightedHomogeneous hb
-  have hfW := Koszul.homogeneous_int_of_nat hf
-  have hfp : (f ^ p).IsWeightedHomogeneous (1 : Fin (n + 2) → ℤ) ((p : ℤ) * d) := by
-    simpa [nsmul_eq_mul] using hfW.pow p
-  have hΔ := (DworkLift.lift_isWeightedHomogeneous hfW).sub hfp
-  have htot := (hX.mul hlb).mul (hΔ.pow i)
-  change _ ∈ weightedHomogeneousSubmodule W (1 : Fin (n + 2) → ℤ) _
-  rw [mem_weightedHomogeneousSubmodule]
-  convert htot using 1
-  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  push_cast [Nat.cast_sub hp1]
-  ring
+  apply liftedNumerator_mem m b
+  exact (DworkLift.lift_isWeightedHomogeneous (Koszul.homogeneous_int_of_nat hf)).sub
+    (by simpa [nsmul_eq_mul] using (Koszul.homogeneous_int_of_nat hf).pow p)
 
 /-- The numerator of the `i`-th term of (1.7), as an element of the numerator space of
 pole order `p * (m + i)`. -/
@@ -87,24 +89,7 @@ theorem dworkTerm_mem (m : ℕ) (b : complementNumeratorSpace W n d m) (i : ℕ)
     dworkTerm F f hf hd m b i ∈ powerLattice (P (p * (m + i))) p (m - 1 + i) := by
   obtain ⟨g, hg, he⟩ := DworkLift.exists_homogeneous_lift_sub_pow_eq
     (Koszul.homogeneous_int_of_nat hf)
-  have hp1 : 1 ≤ p := (Fact.out : p.Prime).one_le
-  have hX : IsWeightedHomogeneous (1 : Fin (n + 2) → ℤ)
-      (∏ j : Fin (n + 2), (X j : MvPolynomial (Fin (n + 2)) W) ^ (p - 1))
-      (∑ _j : Fin (n + 2), ((p - 1 : ℕ) : ℤ)) := by
-    apply IsWeightedHomogeneous.prod
-    intro j _
-    simpa using (isWeightedHomogeneous_X (R := W) (1 : Fin (n + 2) → ℤ) j).pow (p - 1)
-  have hb : b.val.IsWeightedHomogeneous (1 : Fin (n + 2) → ℤ)
-      ((m : ℤ) * (d : ℤ) - (n + 2 : ℕ)) := b.property
-  have hq : (∏ j : Fin (n + 2), X j ^ (p - 1)) * DworkLift.lift b.val * g ^ i ∈
-      complementNumeratorSpace W n d (p * (m + i)) := by
-    have htot := (hX.mul (DworkLift.lift_isWeightedHomogeneous hb)).mul (hg.pow i)
-    change _ ∈ weightedHomogeneousSubmodule W (1 : Fin (n + 2) → ℤ) _
-    rw [mem_weightedHomogeneousSubmodule]
-    convert htot using 1
-    simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-    push_cast [Nat.cast_sub hp1]
-    ring
+  have hq := liftedNumerator_mem m b hg i
   let q : complementNumeratorSpace W n d (p * (m + i)) := ⟨_, hq⟩
   have hnum : dworkTermNumerator f hf m b i = (p : W) ^ i • q := by
     apply Subtype.ext
@@ -129,24 +114,8 @@ has the degree of pole order `p * (m + j)`. -/
 theorem lemma110Numerator_mem (m : ℕ) (b : complementNumeratorSpace W n d m) (j : ℕ) :
     (∏ i : Fin (n + 2), X i ^ (p - 1)) * DworkLift.lift b.val * DworkLift.lift f ^ j ∈
       complementNumeratorSpace W n d (p * (m + j)) := by
-  have hp1 : 1 ≤ p := (Fact.out : p.Prime).one_le
-  have hX : IsWeightedHomogeneous (1 : Fin (n + 2) → ℤ)
-      (∏ i : Fin (n + 2), (X i : MvPolynomial (Fin (n + 2)) W) ^ (p - 1))
-      (∑ _i : Fin (n + 2), ((p - 1 : ℕ) : ℤ)) := by
-    apply IsWeightedHomogeneous.prod
-    intro i _
-    simpa using (isWeightedHomogeneous_X (R := W) (1 : Fin (n + 2) → ℤ) i).pow (p - 1)
-  have hb : b.val.IsWeightedHomogeneous (1 : Fin (n + 2) → ℤ)
-      ((m : ℤ) * (d : ℤ) - (n + 2 : ℕ)) := b.property
-  have hlb := DworkLift.lift_isWeightedHomogeneous hb
-  have hlf := DworkLift.lift_isWeightedHomogeneous (Koszul.homogeneous_int_of_nat hf)
-  have htot := (hX.mul hlb).mul (hlf.pow j)
-  change _ ∈ weightedHomogeneousSubmodule W (1 : Fin (n + 2) → ℤ) _
-  rw [mem_weightedHomogeneousSubmodule]
-  convert htot using 1
-  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  push_cast [Nat.cast_sub hp1]
-  ring
+  exact liftedNumerator_mem m b
+    (DworkLift.lift_isWeightedHomogeneous (Koszul.homogeneous_int_of_nat hf)) j
 
 /-- The numerator of the `j`-th regrouped term of Lemma 1.10. -/
 def lemma110Numerator (m : ℕ) (b : complementNumeratorSpace W n d m) (j : ℕ) :
@@ -251,42 +220,29 @@ theorem lemma110_regroup (m N : ℕ) (b : complementNumeratorSpace W n d m) :
     simp [DworkLift.lemma110Coeff]
   have he := DworkLift.regroup A B (fun i => C (DworkLift.negBinom m i : W)) N
   simp_rw [hc] at he
-  have hleft : Q (U * ∑ i ∈ Finset.range N,
-      C (DworkLift.negBinom m i : W) * (A - B) ^ i * B ^ (N - 1 - i)) =
-      ∑ i ∈ Finset.range N, (DworkLift.negBinom m i : W) •
-        complementNumeratorClass W F f hf hd (p * (m + i))
-          (dworkTermNumerator f hf m b i) := by
+  have hsum (c : ℕ → W) (g : MvPolynomial (Fin (n + 2)) W)
+      (v : (i : ℕ) → complementNumeratorSpace W n d (p * (m + i)))
+      (hv : ∀ i, (v i).val = U * g ^ i) :
+      Q (U * ∑ i ∈ Finset.range N, C (c i) * g ^ i * B ^ (N - 1 - i)) =
+        ∑ i ∈ Finset.range N, c i •
+          complementNumeratorClass W F f hf hd (p * (m + i)) (v i) := by
     rw [Finset.mul_sum, map_sum]
     apply Finset.sum_congr rfl
     intro i hi
-    have hiN := Finset.mem_range.mp hi
     calc
-      _ = (DworkLift.negBinom m i : W) • Q
-          ((dworkTermNumerator f hf m b i).val * B ^ (N - 1 - i)) := by
+      _ = c i • Q ((v i).val * B ^ (N - 1 - i)) := by
         rw [← map_smul]
-        congr 1
-        change U * (C _ * (A - B) ^ i * B ^ _) =
-          (DworkLift.negBinom m i : W) • (U * (A - B) ^ i * B ^ _)
-        rw [MvPolynomial.smul_eq_C_mul]
+        apply congrArg Q
+        rw [hv, MvPolynomial.smul_eq_C_mul]
         ring
-      _ = _ := by rw [hraise i hiN]
+      _ = _ := by rw [hraise i (Finset.mem_range.mp hi)]
+  have hleft := hsum (fun i => (DworkLift.negBinom m i : W)) (A - B)
+    (dworkTermNumerator f hf m b) (fun _ => rfl)
   have hright : Q (U * ∑ j ∈ Finset.range N,
       C (DworkLift.lemma110Coeff m N j : W) * A ^ j * B ^ (N - 1 - j)) =
-      ∑ j ∈ Finset.range N, lemma110Term F f hf hd m N b j := by
-    rw [Finset.mul_sum, map_sum]
-    apply Finset.sum_congr rfl
-    intro j hj
-    have hjN := Finset.mem_range.mp hj
-    calc
-      _ = (DworkLift.lemma110Coeff m N j : W) • Q
-          ((lemma110Numerator f hf m b j).val * B ^ (N - 1 - j)) := by
-        rw [← map_smul]
-        congr 1
-        change U * (C _ * A ^ j * B ^ _) =
-          (DworkLift.lemma110Coeff m N j : W) • (U * A ^ j * B ^ _)
-        rw [MvPolynomial.smul_eq_C_mul]
-        ring
-      _ = _ := by rw [hraise j hjN]; rfl
+      ∑ j ∈ Finset.range N, lemma110Term F f hf hd m N b j :=
+    hsum (fun j => (DworkLift.lemma110Coeff m N j : W)) A
+      (lemma110Numerator f hf m b) (fun _ => rfl)
   rw [← hright, ← he, hleft, Finset.smul_sum]
   apply Finset.sum_congr rfl
   intro i _

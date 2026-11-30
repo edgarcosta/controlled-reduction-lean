@@ -33,14 +33,10 @@ attribute [local instance] baseChangeModuleCatModule baseChangeModuleCatTower
 
 variable {R : Type u} [CommRing R] {n d r : ℕ}
 
-theorem recursive_weight_eq_degree {σ : Type*} (u : σ →₀ ℕ) :
-    Finsupp.weight (1 : σ → ℤ) u = (u.degree : ℤ) := by
-  simp [Finsupp.weight_apply, Finsupp.degree_apply, Finsupp.sum, Nat.cast_sum]
-
 theorem recursive_monomial_homogeneous (u : Fin (n + 2) →₀ ℕ) :
     (monomial u 1 : MvPolynomial (Fin (n + 2)) R).IsWeightedHomogeneous
       (1 : Fin (n + 2) → ℤ) (u.degree : ℤ) :=
-  isWeightedHomogeneous_monomial _ _ _ (recursive_weight_eq_degree u)
+  isWeightedHomogeneous_monomial _ _ _ (weight_one_int u)
 
 theorem recursive_log_divergence_term (u : Fin (n + 2) →₀ ℕ)
     (g : MvPolynomial (Fin (n + 2)) R) (i : Fin (n + 2)) :
@@ -143,43 +139,6 @@ theorem recursiveBlock_step {f : MvPolynomial (Fin (n + 2)) R}
   have hj : j ≠ l + 1 := by omega
   simp [recursiveBlock, hj]
 
-theorem recursive_monomials_finite (σ : Type*) [Finite σ] (q : ℕ) :
-    Finite (degreeMonomials σ (q : ℤ)) := by
-  let : Finite {a : σ →₀ ℕ // a.degree = q} :=
-    (Finsupp.finite_of_degree_eq (σ := σ) q).to_subtype
-  exact Finite.of_injective
-    (fun a : degreeMonomials σ (q : ℤ) =>
-      (⟨a.val, by
-        have ha := a.property
-        rw [recursive_weight_eq_degree] at ha
-        exact_mod_cast ha⟩ : {a : σ →₀ ℕ // a.degree = q}))
-    (by
-      intro a b hab
-      exact Subtype.ext (congrArg (fun z : {a : σ →₀ ℕ // a.degree = q} => z.val) hab))
-
-private theorem recursive_totalDegree_X_le {R : Type*} [CommRing R]
-    {σ : Type*} (i : σ) : (X i : MvPolynomial σ R).totalDegree ≤ 1 := by
-  cases subsingleton_or_nontrivial R with
-  | inl h =>
-    let := h
-    have hz : (X i : MvPolynomial σ R) = 0 := Subsingleton.elim _ _
-    simp [hz]
-  | inr h =>
-    let := h
-    simp
-
-private theorem recursive_matrix_product_degree
-    {R : Type*} [CommRing R] {σ α β γ : Type*} [Fintype β]
-    (A : Matrix α β (MvPolynomial σ R)) (D : Matrix β γ (MvPolynomial σ R))
-    (a b : ℕ) (hA : ∀ i j, (A i j).totalDegree ≤ a)
-    (hD : ∀ i j, (D i j).totalDegree ≤ b) :
-    ∀ i j, ((A * D) i j).totalDegree ≤ a + b := by
-  classical
-  intro i j
-  apply totalDegree_finsetSum_le
-  intro k hk
-  exact (totalDegree_mul _ _).trans (Nat.add_le_add (hA i k) (hD k j))
-
 private theorem recursive_matrix_product_eval
     {R : Type*} [CommRing R] {σ α β γ : Type*} [Fintype β]
     {M N O : Type*} [AddCommGroup M] [AddCommGroup N] [AddCommGroup O]
@@ -262,9 +221,8 @@ private theorem recursiveLower_matrixPolynomial
     · simp
     · apply totalDegree_finsetSum_le
       intro i hi
-      exact (totalDegree_mul _ _).trans (by
-        simpa only [totalDegree_C, Nat.add_zero] using
-          (recursive_totalDegree_X_le (R := R) i))
+      apply (totalDegree_mul _ _).trans
+      simpa [X] using (totalDegree_monomial_le (Finsupp.single i 1) (1 : R))
   · intro c b a
     rw [recursiveLower_affine]
     simp [Q, B, D, map_sum]
@@ -283,44 +241,33 @@ theorem recursiveBlock_matrixPolynomial
             (homogeneousMonomialBasis R (Fin (n + 2))
               ((d * l + r : ℕ) : ℤ) a)) b = eval c (P b a) := by
   classical
-  induction l generalizing j with
-  | zero =>
-    cases j with
-    | zero =>
-      refine ⟨fun b a => C ((homogeneousMonomialBasis R (Fin (n + 2))
-        ((d * 0 + r : ℕ) : ℤ)).repr ((s 0).remainder
-          (homogeneousMonomialBasis R (Fin (n + 2))
-            ((d * 0 + r : ℕ) : ℤ) a)) b), ?_, ?_⟩
-      · simp
-      · intro c b a
-        simp [recursiveBlock_diagonal]
-    | succ j =>
-      refine ⟨0, ?_, ?_⟩
-      · simp
-      · intro c b a
-        rw [recursiveBlock_above s c 0 (j + 1) (by omega)]
-        simp
-  | succ l ih =>
-    by_cases hj : j = l + 1
+  induction l using Nat.strong_induction_on generalizing j with
+  | h l ih =>
+    by_cases hj : j = l
     · subst j
       refine ⟨fun b a => C ((homogeneousMonomialBasis R (Fin (n + 2))
-        ((d * (l + 1) + r : ℕ) : ℤ)).repr ((s (l + 1)).remainder
+        ((d * l + r : ℕ) : ℤ)).repr ((s l).remainder
           (homogeneousMonomialBasis R (Fin (n + 2))
-            ((d * (l + 1) + r : ℕ) : ℤ) a)) b), ?_, ?_⟩
+            ((d * l + r : ℕ) : ℤ) a)) b), ?_, ?_⟩
       · simp
       · intro c b a
         simp [recursiveBlock_diagonal]
-    · by_cases hjl : j ≤ l
-      · let : Finite (degreeMonomials (Fin (n + 2)) ((d * l + r : ℕ) : ℤ)) :=
-          recursive_monomials_finite _ _
+    · by_cases hlj : l < j
+      · refine ⟨0, by simp, ?_⟩
+        intro c b a
+        simp [recursiveBlock_above s c l j hlj]
+      · obtain ⟨l, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show l ≠ 0 by omega)
+        have hjl : j ≤ l := by omega
         let : Fintype (degreeMonomials (Fin (n + 2)) ((d * l + r : ℕ) : ℤ)) :=
           Fintype.ofFinite _
-        obtain ⟨A, hA, hAe⟩ := ih j
+        obtain ⟨A, hA, hAe⟩ := ih l (by omega) j
         obtain ⟨Q, hQ, hQe⟩ := recursiveLower_matrixPolynomial s l
         refine ⟨A * Q, ?_, ?_⟩
         · intro b a
-          have hdeg := recursive_matrix_product_degree A Q (l - j) 1 hA hQ b a
-          exact hdeg.trans (by omega)
+          apply totalDegree_finsetSum_le
+          intro k _
+          exact ((totalDegree_mul _ _).trans (Nat.add_le_add (hA b k) (hQ k a))).trans
+            (by omega)
         · intro c b a
           rw [recursiveBlock_step s c l j hjl, LinearMap.comp_apply]
           exact recursive_matrix_product_eval
@@ -328,11 +275,6 @@ theorem recursiveBlock_matrixPolynomial
             (homogeneousMonomialBasis R (Fin (n + 2)) ((d * l + r : ℕ) : ℤ))
             (homogeneousMonomialBasis R (Fin (n + 2)) ((d * j + r : ℕ) : ℤ))
             (recursiveBlock s c l j) (recursiveLower s c l) A Q c (hAe c) (hQe c) b a
-      · refine ⟨0, ?_, ?_⟩
-        · simp
-        · intro c b a
-          rw [recursiveBlock_above s c (l + 1) j (by omega)]
-          simp
 
 /-- Each matrix entry is one polynomial, uniformly for all exponent parameters. -/
 theorem recursiveBlock_polynomial {f : MvPolynomial (Fin (n + 2)) R}
@@ -422,59 +364,6 @@ theorem recursiveReduction_apply {f : MvPolynomial (Fin (n + 2)) R}
         (recursiveShift v hv i.val (a i).val) := by
   simp [recursiveReduction]
 
-theorem recursiveBlock_polynomial_apply {f : MvPolynomial (Fin (n + 2)) R}
-    (s : RecursiveSplittings f d r) (l j : ℕ)
-    (h : RecursivePiece R n d r l)
-    (b : degreeMonomials (Fin (n + 2)) ((d * j + r : ℕ) : ℤ)) :
-    ∃ P : MvPolynomial (Fin (n + 2)) R, P.totalDegree ≤ l - j ∧
-      ∀ c : Fin (n + 2) → R,
-        (homogeneousMonomialBasis R (Fin (n + 2)) ((d * j + r : ℕ) : ℤ)).repr
-          (recursiveBlock s c l j h) b = eval c P := by
-  classical
-  let : Finite (degreeMonomials (Fin (n + 2)) ((d * l + r : ℕ) : ℤ)) :=
-    recursive_monomials_finite _ _
-  let : Fintype (degreeMonomials (Fin (n + 2)) ((d * l + r : ℕ) : ℤ)) :=
-    Fintype.ofFinite _
-  let B := homogeneousMonomialBasis R (Fin (n + 2)) ((d * l + r : ℕ) : ℤ)
-  let D := homogeneousMonomialBasis R (Fin (n + 2)) ((d * j + r : ℕ) : ℤ)
-  obtain ⟨P, hP, hPe⟩ := recursiveBlock_matrixPolynomial s l j
-  refine ⟨∑ a, C (B.repr h a) * P b a, ?_, ?_⟩
-  · apply totalDegree_finsetSum_le
-    intro a ha
-    exact (totalDegree_mul _ _).trans (by simpa using hP b a)
-  · intro c
-    change D.repr (recursiveBlock s c l j h) b = _
-    calc
-      D.repr (recursiveBlock s c l j h) b =
-          ∑ a, B.repr h a * D.repr (recursiveBlock s c l j (B a)) b := by
-        conv_lhs => rw [← B.sum_repr h]
-        simp only [map_sum, map_smul, Finsupp.finsetSum_apply, Finsupp.smul_apply,
-          smul_eq_mul]
-      _ = eval c (∑ a, C (B.repr h a) * P b a) := by
-        simp only [map_sum, map_mul, eval_C]
-        apply Finset.sum_congr rfl
-        intro a ha
-        rw [hPe]
-
-/-- The matrix's first subdiagonal is constant; entries below it vanish. -/
-theorem recursiveReduction_block_polynomial {f : MvPolynomial (Fin (n + 2)) R}
-    (s : RecursiveSplittings f d r) (v : Fin (n + 2) →₀ ℕ) (hv : v.degree = d)
-    (i j : ℕ) (a : RecursiveComplement s i)
-    (b : degreeMonomials (Fin (n + 2)) ((d * j + r : ℕ) : ℤ)) :
-    ∃ P : MvPolynomial (Fin (n + 2)) R,
-      P.totalDegree ≤ i + 1 - j ∧ (i + 1 < j → P = 0) ∧
-      ∀ c : Fin (n + 2) → R,
-        (homogeneousMonomialBasis R (Fin (n + 2)) ((d * j + r : ℕ) : ℤ)).repr
-          (recursiveBlock s c (i + 1) j (recursiveShift v hv i a.val)) b = eval c P := by
-  by_cases hij : i + 1 < j
-  · refine ⟨0, by simp, fun _ => rfl, ?_⟩
-    intro c
-    rw [recursiveBlock_above s c (i + 1) j hij]
-    simp
-  · obtain ⟨P, hP, hPe⟩ := recursiveBlock_polynomial_apply s (i + 1) j
-      (recursiveShift v hv i a.val) b
-    exact ⟨P, hP, fun h => (hij h).elim, hPe⟩
-
 private theorem recursive_polynomial_functional
     {R : Type*} [CommRing R] {sigma alpha beta : Type*}
     [Finite alpha] [Finite beta]
@@ -515,19 +404,41 @@ private theorem recursiveBlock_polynomial_functional
     ∃ P : MvPolynomial (Fin (n + 2)) R, P.totalDegree ≤ l - j ∧
       ∀ c, phi (recursiveBlock s c l j h) = eval c P := by
   classical
-  let : Finite (degreeMonomials (Fin (n + 2)) ((d * l + r : ℕ) : ℤ)) :=
-    recursive_monomials_finite _ _
-  let : Finite (degreeMonomials (Fin (n + 2)) ((d * j + r : ℕ) : ℤ)) :=
-    recursive_monomials_finite _ _
-  let : Fintype (degreeMonomials (Fin (n + 2)) ((d * l + r : ℕ) : ℤ)) :=
-    Fintype.ofFinite _
-  let : Fintype (degreeMonomials (Fin (n + 2)) ((d * j + r : ℕ) : ℤ)) :=
-    Fintype.ofFinite _
   obtain ⟨P, hP, hPe⟩ := recursiveBlock_matrixPolynomial s l j
   exact recursive_polynomial_functional
     (homogeneousMonomialBasis R (Fin (n + 2)) ((d * l + r : ℕ) : ℤ))
     (homogeneousMonomialBasis R (Fin (n + 2)) ((d * j + r : ℕ) : ℤ))
     (fun c => recursiveBlock s c l j) P (l - j) hP hPe h phi
+
+theorem recursiveBlock_polynomial_apply {f : MvPolynomial (Fin (n + 2)) R}
+    (s : RecursiveSplittings f d r) (l j : ℕ)
+    (h : RecursivePiece R n d r l)
+    (b : degreeMonomials (Fin (n + 2)) ((d * j + r : ℕ) : ℤ)) :
+    ∃ P : MvPolynomial (Fin (n + 2)) R, P.totalDegree ≤ l - j ∧
+      ∀ c : Fin (n + 2) → R,
+        (homogeneousMonomialBasis R (Fin (n + 2)) ((d * j + r : ℕ) : ℤ)).repr
+          (recursiveBlock s c l j h) b = eval c P := by
+  exact recursiveBlock_polynomial_functional s l j h
+    ((homogeneousMonomialBasis R (Fin (n + 2)) ((d * j + r : ℕ) : ℤ)).coord b)
+
+/-- The matrix's first subdiagonal is constant; entries below it vanish. -/
+theorem recursiveReduction_block_polynomial {f : MvPolynomial (Fin (n + 2)) R}
+    (s : RecursiveSplittings f d r) (v : Fin (n + 2) →₀ ℕ) (hv : v.degree = d)
+    (i j : ℕ) (a : RecursiveComplement s i)
+    (b : degreeMonomials (Fin (n + 2)) ((d * j + r : ℕ) : ℤ)) :
+    ∃ P : MvPolynomial (Fin (n + 2)) R,
+      P.totalDegree ≤ i + 1 - j ∧ (i + 1 < j → P = 0) ∧
+      ∀ c : Fin (n + 2) → R,
+        (homogeneousMonomialBasis R (Fin (n + 2)) ((d * j + r : ℕ) : ℤ)).repr
+          (recursiveBlock s c (i + 1) j (recursiveShift v hv i a.val)) b = eval c P := by
+  by_cases hij : i + 1 < j
+  · refine ⟨0, by simp, fun _ => rfl, ?_⟩
+    intro c
+    rw [recursiveBlock_above s c (i + 1) j hij]
+    simp
+  · obtain ⟨P, hP, hPe⟩ := recursiveBlock_polynomial_apply s (i + 1) j
+      (recursiveShift v hv i a.val) b
+    exact ⟨P, hP, fun h => (hij h).elim, hPe⟩
 
 /-- Any fixed integral basis gives a polynomial matrix of degree at most L+1. -/
 theorem recursiveReduction_matrix {f : MvPolynomial (Fin (n + 2)) R}
@@ -590,12 +501,7 @@ theorem recursiveReduction_matrix {f : MvPolynomial (Fin (n + 2)) R}
         rw [hcomp]
         simp only [map_sum, phi, LinearMap.comp_apply]
       _ = eval c (∑ j : Fin (L + 1), ∑ i : Fin (L + 1), P a b i j) := by
-        simp only [map_sum]
-        apply Finset.sum_congr rfl
-        intro j hj
-        apply Finset.sum_congr rfl
-        intro i hi
-        exact hPe a b i j c
+        simp only [map_sum, ← hPe]
 
 universe v w
 theorem recursive_factorial_step {H : Type v} [AddCommMonoid H]
@@ -603,16 +509,10 @@ theorem recursive_factorial_step {H : Type v} [AddCommMonoid H]
     (h : (m + l) • x = (m + l) • y + z) :
     (m + (l + 1) - 1).factorial • x =
       (m + (l + 1) - 1).factorial • y + (m + l - 1).factorial • z := by
-  have hk : m + l - 1 + 1 = m + l := by omega
-  have ht : m + (l + 1) - 1 = m + l := by omega
   have hf : (m + l - 1).factorial * (m + l) = (m + l).factorial := by
-    calc
-      (m + l - 1).factorial * (m + l) =
-          (m + l - 1 + 1) * (m + l - 1).factorial := by rw [hk, mul_comm]
-      _ = (m + l - 1 + 1).factorial := (Nat.factorial_succ _).symm
-      _ = (m + l).factorial := congrArg Nat.factorial hk
-  have hh := congrArg (fun t : H => (m + l - 1).factorial • t) h
-  simpa only [smul_add, smul_smul, hf, ht] using hh
+    rw [mul_comm, Nat.mul_factorial_pred (by omega)]
+  simpa only [smul_add, smul_smul, hf, show m + (l + 1) - 1 = m + l by omega] using
+    congrArg (fun t : H => (m + l - 1).factorial • t) h
 
 theorem recursive_telescope_linear
     {V : ℕ → Type v} [∀ l, AddCommMonoid (V l)] [∀ l, Module R (V l)]
@@ -660,24 +560,14 @@ def recursiveNumeratorMap (u : Fin (n + 2) →₀ ℕ) (m : ℕ)
   map_add' a b := by ext; simp [recursiveNumerator, mul_add]
   map_smul' c a := by ext; simp [recursiveNumerator]
 
-theorem recursive_coefficient_eq_zero_of_neg {q : ℤ} (hq : q < 0)
-    (h : coefficientSpace R (Fin (n + 2)) q) : h = 0 := by
-  apply Subtype.ext
-  apply MvPolynomial.ext
-  intro t
-  by_contra ht
-  have hne : h.val.coeff t ≠ 0 := by simpa using ht
-  have hw := h.property hne
-  rw [recursive_weight_eq_degree] at hw
-  omega
-
 theorem recursive_remainder_zero_degree {f : MvPolynomial (Fin (n + 2)) R}
     (s : RecursiveSplittings f d r) (hr : r < d) (h : RecursivePiece R n d r 0) :
     (s 0).remainder h = h := by
   apply Subtype.ext
   have he := (s 0).equation h
   have hg (i : Fin (n + 2)) : (s 0).coeff i h = 0 :=
-    recursive_coefficient_eq_zero_of_neg (by push_cast; omega) _
+    Subtype.ext (coefficientsHomogeneous_eq_zero_of_neg 0 _ (by push_cast; omega) _
+      ((s 0).coeff i h).property)
   simpa [hg] using he
 
 theorem recursive_jacobian_coefficient_homogeneous
@@ -909,15 +799,10 @@ theorem witt_recursiveSplittings {p : ℕ} [Fact p.Prime]
     apply remainder_eq_zero_above (logJacobianGenerator f) d hd hg hpowers
     have h : (n + 2) * (d - 1) < d * (n + 1) + r := by nlinarith
     exact_mod_cast h
-  have hz : ∀ a : RecursiveComplement s (n + 1), a = 0 := by
-    intro a
-    apply Subtype.ext
-    rcases a.property with ⟨b, hb⟩
-    simpa only [htop', LinearMap.zero_apply, Submodule.coe_zero] using hb.symm
   let : Subsingleton (RecursiveComplement s (Fin.last (n + 1)).val) := by
-    simpa only [Fin.val_last] using
-      (show Subsingleton (RecursiveComplement s (n + 1)) from
-        ⟨fun a b => (hz a).trans (hz b).symm⟩)
+    change Subsingleton (LinearMap.range (s (n + 1)).remainder)
+    rw [htop', LinearMap.range_zero]
+    infer_instance
   let e' : ((i : Fin (n + 2)) → RecursiveComplement s i.val) ≃ₗ[WittVector p k]
       ((i : Fin (n + 1)) → RecursiveComplement s i.val) :=
     recursiveDropLastEquiv (T := WittVector p k) (N := n + 1)
