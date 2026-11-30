@@ -7,6 +7,15 @@ open Lean Elab Command
 
 run_cmd do
   let endpoints := #[
+    ``Projective.ToricChart.SmoothFan.effectiveCover_isAdapted,
+    ``Projective.ToricChart.SmoothFan.effectiveLogChartModel,
+    ``Projective.ToricChart.SmoothFan.effectiveToGeneric_differential,
+    ``Projective.ToricChart.SmoothFan.effective_ambient_cohomology,
+    ``Projective.ToricChart.SmoothFan.effective_generic_ambient_cohomology,
+    ``Projective.ToricChart.SmoothFan.effective_closed_integral_lift,
+    ``Projective.ToricChart.SmoothFan.effective_ambient_coefficient_integral,
+    ``Projective.ToricChart.SmoothFan.effective_integral_log_representative,
+
     ``Projective.ToricChart.SmoothFan.effectiveData,
     ``Projective.ToricChart.SmoothFan.effectiveInt,
     ``Projective.ToricChart.SmoothFan.effectiveRes,
