@@ -50,8 +50,8 @@ theorem ambientStandardCechFunctionWeightProjection_delta
     ambientStandardCechDelta R n a 0
         (ambientStandardCechFunctionWeightProjection R n a alpha x) =
       ambientStandardCechFunctionWeightProjection R n (a + 1) alpha
-        (ambientStandardCechDelta R n a 0 x) := by
-  exact LinearMap.congr_fun (FiniteOrderedCech.delta_map R
+        (ambientStandardCechDelta R n a 0 x) :=
+  LinearMap.congr_fun (FiniteOrderedCech.delta_map R
     (fun I => Forms R (StandardIntersectionRing R n I.val) 0)
     (fun hIJ => ambientStandardCechRestriction R n 0 hIJ)
     (fun I => Forms R (StandardIntersectionRing R n I.val) 0)
@@ -122,8 +122,7 @@ theorem ambientStandardCechFunctionWeight_exact
         standardLaurentWeightProjection_regular_erase R n I.val.val j alpha hj _ h.2⟩
   · refine ⟨0, ?_⟩
     rw [map_zero]
-    funext I
-    exact (standardIntersectionZeroFormWeightProjection_eq_zero R n I.val alpha ha (x I)).symm
+    exact funext fun I => (standardIntersectionZeroFormWeightProjection_eq_zero R n I.val alpha ha (x I)).symm
 
 /-- Positive Cech rows of actual regular projective functions are integrally exact. -/
 theorem ambientStandardCechFunctions_exact (a : Nat)
