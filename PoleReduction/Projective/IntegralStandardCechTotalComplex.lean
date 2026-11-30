@@ -117,10 +117,9 @@ private theorem total_mixed_cancel (a q : Nat)
         (integralStandardCechTotalHead R n f hf (a + 1) q
           (integralStandardCechDelta R n f hf a q x)) = 0 := by
   rw [integralStandardCechTotalDifferential_head, integralStandardCechTotalHead_succ]
-  apply Prod.ext
-  · exact integralStandardCechTotal_mixed_terms R n f hf a q x
-  · simp [integralStandardCechDelta_sq]
-    exact zero_add _
+  refine Prod.ext (integralStandardCechTotal_mixed_terms R n f hf a q x) ?_
+  simp only [integralStandardCechDelta_sq, map_zero]
+  exact zero_add _
 
 /-- The actual total differential squares to zero in every degree. -/
 theorem integralStandardCechTotalDifferential_sq_apply (a q : Nat)

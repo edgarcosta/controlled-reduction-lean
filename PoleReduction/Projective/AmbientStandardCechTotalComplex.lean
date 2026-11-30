@@ -116,10 +116,9 @@ private theorem total_mixed_cancel (a q : Nat)
         (ambientStandardCechTotalHead R n (a + 1) q
           (ambientStandardCechDelta R n a q x)) = 0 := by
   rw [ambientStandardCechTotalDifferential_head, ambientStandardCechTotalHead_succ]
-  apply Prod.ext
-  · exact ambientStandardCechTotal_mixed_terms R n a q x
-  · simp [ambientStandardCechDelta_sq]
-    exact zero_add _
+  refine Prod.ext (ambientStandardCechTotal_mixed_terms R n a q x) ?_
+  simp only [ambientStandardCechDelta_sq, map_zero]
+  exact zero_add _
 
 /-- The actual total differential squares to zero in every degree. -/
 theorem ambientStandardCechTotalDifferential_sq_apply (a q : Nat)
