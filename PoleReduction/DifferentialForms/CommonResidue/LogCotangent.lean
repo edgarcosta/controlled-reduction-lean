@@ -207,10 +207,6 @@ def unitChangeMap : LogCotangent R A y' →ₗ[A] LogCotangent R A y :=
       dlog R A y i + (↑(u i)⁻¹ : A) • d R A y (u i) :=
   lift_dlog _ _ _ _
 
-include hy in
-private theorem inverse_boundary (i : I) : y i = (↑(u i)⁻¹ : A) * y' i := by
-  rw [hy i, ← mul_assoc, Units.inv_mul, one_mul]
-
 private theorem inverse_derivative (i : I) :
     (↑(u i)⁻¹ : A) • d R A y (u i) +
       (u i : A) • d R A y (↑(u i)⁻¹ : A) = 0 := by
@@ -220,7 +216,8 @@ private theorem inverse_derivative (i : I) :
 /-- Unit multiples of boundary equations have equivalent logarithmic cotangent modules. -/
 def unitChangeEquiv : LogCotangent R A y' ≃ₗ[A] LogCotangent R A y := by
   let f := unitChangeMap R A y u hy
-  let g := unitChangeMap R A y' (fun i => (u i)⁻¹) (inverse_boundary A y u hy)
+  let g := unitChangeMap R A y' (fun i => (u i)⁻¹)
+    (fun i => by rw [hy i, Units.inv_mul_cancel_left])
   have hgf : g.comp f = LinearMap.id := by
     apply linearMap_ext_d
     · intro a

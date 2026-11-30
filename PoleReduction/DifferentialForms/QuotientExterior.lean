@@ -96,9 +96,6 @@ variable {M N : Type*} [AddCommGroup M] [Module A M]
 local instance exteriorScalarModule (q : Nat) : Module A (⋀[A ⧸ I]^q N) :=
   Module.compHom _ (algebraMap A (A ⧸ I))
 
-local instance exteriorScalarTower (q : Nat) : IsScalarTower A (A ⧸ I) (⋀[A ⧸ I]^q N) :=
-  IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
-
 /-- The actual exterior map with the change of coefficient ring explicit. -/
 def exteriorMap (f : M →ₗ[A] N) (q : Nat) : (⋀[A]^q M) →ₗ[A] (⋀[A ⧸ I]^q N) := by
   let F : N [⋀^Fin q]→ₗ[A] (⋀[A ⧸ I]^q N) :=
