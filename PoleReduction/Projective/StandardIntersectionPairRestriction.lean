@@ -6,7 +6,7 @@ import PoleReduction.Projective.ChartIntrinsicResidue
 
 These maps connect the original complement and divisor rings used by
 `twoStepChartOverlapReduction` to the same finite-intersection construction.
-The triple identities check all three original pairs on actual ring maps.
+The complement and divisor restrictions commute with the original pair maps.
 -/
 
 noncomputable section
@@ -199,82 +199,5 @@ theorem divisorOverlapToStandardIntersection_right (hij : i ≠ j) :
   intro a
   exact congrArg (Ideal.Quotient.mk _)
     (overlapToStandardIntersection_right_apply R n I.val i j hi hj hij a)
-
-omit I hi hj in
-/-- The canonically ordered nonempty index for the first triple composition test. -/
-def standardTripleIndex (i j k : Fin (n + 1)) : StandardIntersectionIndex n :=
-  ⟨{i, j, k}, ⟨i, by simp⟩⟩
-
-omit I hi hj in
-/-- The old pair complement maps give equal first-chart-to-triple composites. -/
-theorem triple_complement_left_composition (i j k : Fin (n + 1))
-    (hij : i ≠ j) (hik : i ≠ k) :
-    (complementOverlapToStandardIntersection R n f hf (standardTripleIndex n i j k)
-      i j (by simp [standardTripleIndex]) (by simp [standardTripleIndex]) hij).comp
-        (complementOverlapLeft R n f hf i j) =
-      (complementOverlapToStandardIntersection R n f hf (standardTripleIndex n i j k)
-        i k (by simp [standardTripleIndex]) (by simp [standardTripleIndex]) hik).comp
-          (complementOverlapLeft R n f hf i k) := by
-  rw [complementOverlapToStandardIntersection_left, complementOverlapToStandardIntersection_left]
-
-omit I hi hj in
-/-- The old pair complement maps give equal middle-chart-to-triple composites. -/
-theorem triple_complement_middle_composition (i j k : Fin (n + 1))
-    (hij : i ≠ j) (hjk : j ≠ k) :
-    (complementOverlapToStandardIntersection R n f hf (standardTripleIndex n i j k)
-      i j (by simp [standardTripleIndex]) (by simp [standardTripleIndex]) hij).comp
-        (complementOverlapRight R n f hf i j) =
-      (complementOverlapToStandardIntersection R n f hf (standardTripleIndex n i j k)
-        j k (by simp [standardTripleIndex]) (by simp [standardTripleIndex]) hjk).comp
-          (complementOverlapLeft R n f hf j k) := by
-  rw [complementOverlapToStandardIntersection_right, complementOverlapToStandardIntersection_left]
-
-omit I hi hj in
-/-- The old pair complement maps give equal last-chart-to-triple composites. -/
-theorem triple_complement_right_composition (i j k : Fin (n + 1))
-    (hik : i ≠ k) (hjk : j ≠ k) :
-    (complementOverlapToStandardIntersection R n f hf (standardTripleIndex n i j k)
-      i k (by simp [standardTripleIndex]) (by simp [standardTripleIndex]) hik).comp
-        (complementOverlapRight R n f hf i k) =
-      (complementOverlapToStandardIntersection R n f hf (standardTripleIndex n i j k)
-        j k (by simp [standardTripleIndex]) (by simp [standardTripleIndex]) hjk).comp
-          (complementOverlapRight R n f hf j k) := by
-  rw [complementOverlapToStandardIntersection_right, complementOverlapToStandardIntersection_right]
-
-omit I hi hj in
-/-- The original divisor pairs give equal first-chart-to-triple composites. -/
-theorem triple_divisor_left_composition (i j k : Fin (n + 1))
-    (hij : i ≠ j) (hik : i ≠ k) :
-    (divisorOverlapToStandardIntersection R n f hf (standardTripleIndex n i j k)
-      i j (by simp [standardTripleIndex]) (by simp [standardTripleIndex]) hij).comp
-        (overlapDivisorLeft R n f hf i j) =
-      (divisorOverlapToStandardIntersection R n f hf (standardTripleIndex n i j k)
-        i k (by simp [standardTripleIndex]) (by simp [standardTripleIndex]) hik).comp
-          (overlapDivisorLeft R n f hf i k) := by
-  rw [divisorOverlapToStandardIntersection_left, divisorOverlapToStandardIntersection_left]
-
-omit I hi hj in
-/-- The original divisor pairs give equal middle-chart-to-triple composites. -/
-theorem triple_divisor_middle_composition (i j k : Fin (n + 1))
-    (hij : i ≠ j) (hjk : j ≠ k) :
-    (divisorOverlapToStandardIntersection R n f hf (standardTripleIndex n i j k)
-      i j (by simp [standardTripleIndex]) (by simp [standardTripleIndex]) hij).comp
-        (overlapDivisorRight R n f hf i j) =
-      (divisorOverlapToStandardIntersection R n f hf (standardTripleIndex n i j k)
-        j k (by simp [standardTripleIndex]) (by simp [standardTripleIndex]) hjk).comp
-          (overlapDivisorLeft R n f hf j k) := by
-  rw [divisorOverlapToStandardIntersection_right, divisorOverlapToStandardIntersection_left]
-
-omit I hi hj in
-/-- The original divisor pairs give equal last-chart-to-triple composites. -/
-theorem triple_divisor_right_composition (i j k : Fin (n + 1))
-    (hik : i ≠ k) (hjk : j ≠ k) :
-    (divisorOverlapToStandardIntersection R n f hf (standardTripleIndex n i j k)
-      i k (by simp [standardTripleIndex]) (by simp [standardTripleIndex]) hik).comp
-        (overlapDivisorRight R n f hf i k) =
-      (divisorOverlapToStandardIntersection R n f hf (standardTripleIndex n i j k)
-        j k (by simp [standardTripleIndex]) (by simp [standardTripleIndex]) hjk).comp
-          (overlapDivisorRight R n f hf j k) := by
-  rw [divisorOverlapToStandardIntersection_right, divisorOverlapToStandardIntersection_right]
 
 end Projective.Hypersurface
