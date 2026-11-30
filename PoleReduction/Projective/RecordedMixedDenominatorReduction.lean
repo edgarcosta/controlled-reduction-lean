@@ -94,41 +94,6 @@ variable (R K P A PK AK : Type u)
   (gK : MvPolynomial τK K) [IsLocalization.Away gK AK]
   {J : Type*} [Fintype J]
 
-include hcomm ht hinj f g fK in
-/-- Actual local reduction appends one smaller positive weight to each incoming record. -/
-theorem exists_recorded_reduction (q M : ℕ) (source current : J → ℕ)
-    (hsource : ∀ j, 1 ≤ source j) (hbound : ∀ j, current j ≤ M + 1)
-    (records : ∀ j, Record R (source j) (current j))
-    (hden : ∀ j, algebraMap R K (records j).originalScalar ≠ 0)
-    (eta : J → Forms R A (q + 1))
-    (heta : ∀ j, eta j ∈ localizedPoleForms R P A t (q + 1) (current j))
-    (hx : exteriorDerivative K AK gK (q + 1)
-        (ActualMixedDenominatorForms.mixedInputForm R K A AK (q + 1)
-          (fun j => (records j).denominator) eta) ∈
-      LogarithmicLocalizedForms.logarithmicForms K PK AK (algebraMap P PK t) (q + 2)) :
-    ∃ gamma : ∀ j, Fin (current j - 1) → Forms R A q,
-      (∀ j i, gamma j i ∈ localizedPoleForms R P A t q (i.val + 1)) ∧
-      correctionForm R K A AK q records gamma ∈
-        localizedPoleForms K PK AK (algebraMap P PK t) q M ∧
-      ActualMixedDenominatorForms.mixedInputForm R K A AK (q + 1)
-          (fun j => (records j).denominator) eta -
-          exteriorDerivative K AK gK q (correctionForm R K A AK q records gamma) ∈
-        LogarithmicLocalizedForms.logarithmicForms K PK AK (algebraMap P PK t) (q + 1) := by
-  have hcurrent (j : J) : 1 ≤ current j :=
-    (records j).path.current_pos (hsource j)
-  have hnative (j : J) : current j - 1 ≤ M :=
-    Nat.sub_le_iff_le_add.mpr (hbound j)
-  have hpole (j : J) : eta j ∈
-      localizedPoleForms R P A t (q + 1) (current j - 1 + 1) := by
-    simpa only [Nat.sub_add_cancel (hcurrent j)] using heta j
-  obtain ⟨gamma, hgamma, hpole, hrem⟩ :=
-    ActualMixedDenominatorForms.exists_mixedForm_reduction
-      R K P A PK AK hcomm t ht hinj f g fK gK q
-      (fun j => current j - 1) M hnative (fun j => (records j).denominator)
-      (fun j => (records j).denominator_ne_zero (hden j)) eta hpole hx
-  exact ⟨gamma, hgamma, by simpa only [correctionForm_eq_mixedForm] using hpole,
-    by simpa only [correctionForm_eq_mixedForm] using hrem⟩
-
 section IntrinsicResidue
 
 variable [Algebra.FormallySmooth K (PK ⧸ Ideal.span {algebraMap P PK t})]

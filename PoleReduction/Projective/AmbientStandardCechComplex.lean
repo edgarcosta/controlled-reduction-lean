@@ -102,13 +102,6 @@ def ambientStandardCechComplex (b : Nat) : CochainComplex (ModuleCat R) Nat :=
     (fun a => ambientStandardCechDelta R n a b)
     (fun a x => ambientStandardCechDelta_sq R n a b x)
 
-theorem ambientStandardCechComplex_d (a b : Nat) :
-    (ambientStandardCechComplex R n b).d a (a + 1) =
-      ModuleCat.ofHom (ambientStandardCechDelta R n a b) :=
-  linearCochainComplex_d R (fun a => AmbientStandardCechForms R n a b)
-    (fun a => ambientStandardCechDelta R n a b)
-    (fun a x => ambientStandardCechDelta_sq R n a b x) a
-
 /-- The existing exterior derivative, independently on each actual intersection. -/
 def ambientStandardCechExteriorDerivative (a b : Nat) :
     AmbientStandardCechForms R n a b →ₗ[R] AmbientStandardCechForms R n a (b + 1) :=
@@ -117,13 +110,6 @@ def ambientStandardCechExteriorDerivative (a b : Nat) :
     (fun I => Forms R (StandardIntersectionRing R n I.val) (b + 1))
     (fun I => exteriorDerivative R (StandardIntersectionRing R n I.val)
       (standardIntersectionPolynomial R n I) b) a
-
-@[simp]
-theorem ambientStandardCechExteriorDerivative_apply (a b : Nat)
-    (x : AmbientStandardCechForms R n a b) (I : StandardCechIndex n a) :
-    ambientStandardCechExteriorDerivative R n a b x I =
-      exteriorDerivative R (StandardIntersectionRing R n I.val.val)
-      (standardIntersectionPolynomial R n I.val) b (x I) := rfl
 
 /-- The actual exterior and alternating restriction differentials commute. -/
 theorem ambientStandardCechExteriorDerivative_comp_delta (a b : Nat) :
@@ -169,21 +155,5 @@ theorem ambientStandardCechExteriorDerivative_sq_apply (a b : Nat)
     ambientStandardCechExteriorDerivative R n a (b + 1)
       (ambientStandardCechExteriorDerivative R n a b x) = 0 :=
   congrArg (fun F => F x) (ambientStandardCechExteriorDerivative_sq R n a b)
-
-/-- Exterior differentiation vanishes in the top degree of every actual intersection. -/
-theorem ambientStandardCechExteriorDerivative_eq_zero_of_dimension_le (a b : Nat) (hb : n ≤ b) :
-    ambientStandardCechExteriorDerivative R n a b = 0 := by
-  ext x : 1
-  funext I
-  have h := exteriorDerivative_eq_zero_of_card_le R
-    (StandardIntersectionRing R n I.val.val)
-    (standardIntersectionPolynomial R n I.val)
-    b (by simpa only [Fintype.card_fin] using hb)
-  exact congrArg (fun F => F (x I)) h
-
-/-- No ordered intersection has Cech degree greater than the dimension. -/
-theorem ambientStandardCechForms_eq_zero_of_dimension_lt (a b : Nat) (ha : n < a)
-    (x : AmbientStandardCechForms R n a b) : x = 0 := by
-  exact funext fun I => (Nat.not_lt_of_ge I.degree_le_dimension ha).elim
 
 end Projective.Hypersurface

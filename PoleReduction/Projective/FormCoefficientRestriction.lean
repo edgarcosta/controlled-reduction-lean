@@ -45,9 +45,4 @@ def formCoefficientRestrictScalars (q r : Nat) (g : Forms K A q →ₗ[K] Forms 
     rw [IsScalarTower.algebraMap_apply R K A, IsScalarTower.algebraMap_apply R K B]
     exact g.map_smul (algebraMap R K c) w
 
-@[simp]
-theorem formCoefficientRestrictScalars_apply (q r : Nat)
-    (g : Forms K A q →ₗ[K] Forms K B r) (w : Forms K A q) :
-    formCoefficientRestrictScalars R K A B q r g w = g w := rfl
-
 end Projective.DifferentialForms

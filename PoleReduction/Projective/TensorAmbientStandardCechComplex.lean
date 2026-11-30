@@ -124,13 +124,6 @@ def tensorAmbientStandardCechComplex (b : Nat) : CochainComplex (ModuleCat K) Na
     (fun a => tensorAmbientStandardCechDelta R K n a b)
     (fun a x => tensorAmbientStandardCechDelta_sq R K n a b x)
 
-theorem tensorAmbientStandardCechComplex_d (a b : Nat) :
-    (tensorAmbientStandardCechComplex R K n b).d a (a + 1) =
-      ModuleCat.ofHom (tensorAmbientStandardCechDelta R K n a b) :=
-  linearCochainComplex_d K (fun a => TensorAmbientStandardCechForms R K n a b)
-    (fun a => tensorAmbientStandardCechDelta R K n a b)
-    (fun a x => tensorAmbientStandardCechDelta_sq R K n a b x) a
-
 /-- The existing exterior derivative, independently on each actual intersection. -/
 def tensorAmbientStandardCechExteriorDerivative (a b : Nat) :
     TensorAmbientStandardCechForms R K n a b →ₗ[K] TensorAmbientStandardCechForms R K n a (b + 1) :=
@@ -139,13 +132,6 @@ def tensorAmbientStandardCechExteriorDerivative (a b : Nat) :
     (fun I => Forms K (TensorStandardIntersectionRing R K n I) (b + 1))
     (fun I => exteriorDerivative K (TensorStandardIntersectionRing R K n I)
       (MvPolynomial.map (algebraMap R K) (standardIntersectionPolynomial R n I)) b) a
-
-@[simp]
-theorem tensorAmbientStandardCechExteriorDerivative_apply (a b : Nat)
-    (x : TensorAmbientStandardCechForms R K n a b) (I : StandardCechIndex n a) :
-    tensorAmbientStandardCechExteriorDerivative R K n a b x I =
-      exteriorDerivative K (TensorStandardIntersectionRing R K n I.val)
-      (MvPolynomial.map (algebraMap R K) (standardIntersectionPolynomial R n I.val)) b (x I) := rfl
 
 /-- The actual exterior and alternating restriction differentials commute. -/
 theorem tensorAmbientStandardCechExteriorDerivative_comp_delta (a b : Nat) :
@@ -191,21 +177,5 @@ theorem tensorAmbientStandardCechExteriorDerivative_sq_apply (a b : Nat)
     tensorAmbientStandardCechExteriorDerivative R K n a (b + 1)
       (tensorAmbientStandardCechExteriorDerivative R K n a b x) = 0 :=
   congrArg (fun F => F x) (tensorAmbientStandardCechExteriorDerivative_sq R K n a b)
-
-/-- Exterior differentiation vanishes in the top degree of every actual intersection. -/
-theorem tensorAmbientStandardCechExteriorDerivative_eq_zero_of_dimension_le (a b : Nat) (hb : n ≤
-  b) :
-    tensorAmbientStandardCechExteriorDerivative R K n a b = 0 := by
-  refine LinearMap.ext fun x => funext fun I => ?_
-  have h := exteriorDerivative_eq_zero_of_card_le K
-    (TensorStandardIntersectionRing R K n I.val)
-    (MvPolynomial.map (algebraMap R K) (standardIntersectionPolynomial R n I.val))
-    b (by simpa only [Fintype.card_fin] using hb)
-  exact congrArg (fun F => F (x I)) h
-
-/-- No ordered intersection has Cech degree greater than the dimension. -/
-theorem tensorAmbientStandardCechForms_eq_zero_of_dimension_lt (a b : Nat) (ha : n < a)
-    (x : TensorAmbientStandardCechForms R K n a b) : x = 0 :=
-  funext fun I => (Nat.not_lt_of_ge I.degree_le_dimension ha).elim
 
 end Projective.Hypersurface

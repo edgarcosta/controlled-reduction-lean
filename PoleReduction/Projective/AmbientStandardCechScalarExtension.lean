@@ -41,8 +41,6 @@ attribute [local instance] LocalizedPresentationBaseChange.polynomialAlgebra
   LocalizedPresentationBaseChange.polynomialScalarTower
   LocalizedPresentationBaseChange.isLocalization
 
-
-
 /-- Ambient restriction and coefficient extension form the actual commuting square. -/
 theorem tensorAmbientStandardIntersection_relativeFormMap
     {I J : StandardIntersectionIndex n} (hIJ : I.val ⊆ J.val) (q : Nat)
@@ -150,18 +148,6 @@ theorem ambientStandardCechTotalToGeneric_smul (a q : Nat) (r : R)
   | succ q ih =>
       exact Prod.ext (ambientStandardCechToGeneric_smul R K n a (q + 1) r x.1)
         (ih (a + 1) x.2)
-
-@[simp]
-theorem ambientStandardCechTotalToGeneric_head (a q : Nat)
-    (x : AmbientStandardCechForms R n a q) :
-    ambientStandardCechTotalToGeneric R K n a q
-        (ambientStandardCechTotalHead R n a q x) =
-      tensorAmbientStandardCechTotalHead R K n a q
-        (ambientStandardCechToGeneric R K n a q x) := by
-  cases q <;> simp only [ambientStandardCechTotalToGeneric_zero,
-    ambientStandardCechTotalToGeneric_succ, ambientStandardCechTotalHead_zero,
-    ambientStandardCechTotalHead_succ, tensorAmbientStandardCechTotalHead_zero,
-    tensorAmbientStandardCechTotalHead_succ, map_zero]
 
 /-- The actual integral and generic total differentials commute with coefficient extension. -/
 theorem ambientStandardCechTotalToGeneric_differential (a q : Nat)

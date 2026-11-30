@@ -79,16 +79,6 @@ theorem standardIntersectionTensorFunction_regular_of_logarithmic_differential
     (standardIntersectionTensorRegularFormMap_injective R K n f hf I hf0) x hd
 
 include hf0 in
-/-- The terminal component is an actual ambient regular function after coefficient extension. -/
-theorem standardIntersectionTensorFunction_exists_regular_representative
-    (x : Forms K AK 0)
-    (hd : standardIntersectionTensorExteriorDerivative R K n f hf I 0 x ∈
-      standardIntersectionTensorLogarithmicForms R K n f hf I 1) :
-    ∃ y : Forms K PK 0, formMap K PK AK 0 y = x :=
-  standardIntersectionTensorFunction_regular_of_logarithmic_differential
-    R K n f hf I hf0 x hd
-
-include hf0 in
 /-- The regular terminal function belongs to the degree-zero logarithmic module. -/
 theorem standardIntersectionTensorFunction_logarithmic_of_logarithmic_differential
     (x : Forms K AK 0)
@@ -99,16 +89,5 @@ theorem standardIntersectionTensorFunction_logarithmic_of_logarithmic_differenti
   rw [logarithmicForms_zero]
   exact standardIntersectionTensorFunction_regular_of_logarithmic_differential
     R K n f hf I hf0 x hd
-
-include hf0 in
-/-- The terminal function has zero actual principal part and no residue contribution. -/
-theorem standardIntersectionTensorFunction_principalPart_eq_zero
-    (x : Forms K AK 0)
-    (hd : standardIntersectionTensorExteriorDerivative R K n f hf I 0 x ∈
-      standardIntersectionTensorLogarithmicForms R K n f hf I 1) :
-    (regularLocalizedForms K PK AK 0).mkQ x = 0 :=
-  (Submodule.Quotient.mk_eq_zero _).mpr
-    (standardIntersectionTensorFunction_regular_of_logarithmic_differential
-      R K n f hf I hf0 x hd)
 
 end Projective.Hypersurface

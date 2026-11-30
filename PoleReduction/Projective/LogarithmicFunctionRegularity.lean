@@ -81,24 +81,4 @@ theorem regular_of_logarithmic_differential (x : Forms K A 0)
   obtain ⟨m, hm⟩ := exists_mem_localizedPoleForms K P A t 0 x
   exact bounded_regular_of_logarithmic_differential K P A f g t ht hinj m x hm hd
 
-include f ht hinj in
-/-- The terminal logarithmic function component has zero actual principal part. -/
-theorem principalPart_eq_zero_of_logarithmic_differential (x : Forms K A 0)
-    (hd : exteriorDerivative K A g 0 x ∈ logarithmicForms K P A t 1) :
-    (regularLocalizedForms K P A 0).mkQ x = 0 :=
-  (Submodule.Quotient.mk_eq_zero _).mpr
-    (regular_of_logarithmic_differential K P A f g t ht hinj x hd)
-
-include f ht hinj in
-/-- In exterior degree zero, logarithmic differentiation is equivalent to regularity. -/
-theorem logarithmic_differential_iff_regular (x : Forms K A 0) :
-    exteriorDerivative K A g 0 x ∈ logarithmicForms K P A t 1 ↔
-      x ∈ regularLocalizedForms K P A 0 := by
-  let : Fintype sigma := Fintype.ofFinite sigma
-  constructor
-  · exact regular_of_logarithmic_differential K P A f g t ht hinj x
-  · intro hx
-    exact regularLocalizedForms_le_logarithmicForms K P A t 1
-      (exteriorDerivative_mem_regularLocalizedForms K P A f g 0 x hx)
-
 end Projective.LogarithmicFunctionRegularity

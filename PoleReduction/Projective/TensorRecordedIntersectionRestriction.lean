@@ -75,26 +75,4 @@ theorem tensorStandardComplementIntersectionMap_mixedInputForm {E : Type*} [Fint
       (congrArg (fun w : Forms K AjK q => (algebraMap R K (c e))⁻¹ • w)
         (tensorStandardComplementIntersectionMap_relativeFormMap R K n f hf hIJ q (eta e)))
 
-/-- Restriction retains the full appended denominator record of each actual correction. -/
-theorem tensorStandardComplementIntersectionMap_correctionForm {E : Type*} [Fintype E]
-    {source current : E → Nat} (hIJ : I.val ⊆ J.val) (q : Nat)
-    (records : ∀ e, DecreasingDenominatorRecords.Record R (source e) (current e))
-    (gamma : ∀ e, Fin (current e - 1) → Forms R Ai q) :
-    formMapOfHom K AiK AjK (tensorStandardComplementIntersectionMap R K n f hf hIJ) q
-        (RecordedMixedDenominatorReduction.correctionForm R K Ai AiK q records gamma) =
-      RecordedMixedDenominatorReduction.correctionForm R K Aj AjK q records
-        (fun e i => formMapOfHom R Ai Aj (standardComplementIntersectionMap R n f hf hIJ)
-          q (gamma e i)) := by
-  unfold RecordedMixedDenominatorReduction.correctionForm
-  simp only [map_sum]
-  refine Finset.sum_congr rfl fun e _ => ?_
-  exact ((formMapOfHom K AiK AjK (tensorStandardComplementIntersectionMap R K n f hf hIJ)
-    q).map_smul
-      ((algebraMap R K (DecreasingDenominatorRecords.extendFamily records e).denominator)⁻¹)
-      (relativeFormMap R K Ai AiK q (gamma e.1 e.2))).trans
-        (congrArg (fun w : Forms K AjK q =>
-          (algebraMap R K (DecreasingDenominatorRecords.extendFamily records e).denominator)⁻¹ • w)
-          (tensorStandardComplementIntersectionMap_relativeFormMap
-            R K n f hf hIJ q (gamma e.1 e.2)))
-
 end Projective.Hypersurface

@@ -104,13 +104,6 @@ def integralStandardCechComplex (b : Nat) : CochainComplex (ModuleCat R) Nat :=
     (fun a => integralStandardCechDelta R n f hf a b)
     (fun a x => integralStandardCechDelta_sq R n f hf a b x)
 
-theorem integralStandardCechComplex_d (a b : Nat) :
-    (integralStandardCechComplex R n f hf b).d a (a + 1) =
-      ModuleCat.ofHom (integralStandardCechDelta R n f hf a b) :=
-  linearCochainComplex_d R (fun a => IntegralStandardCechForms R n f hf a b)
-    (fun a => integralStandardCechDelta R n f hf a b)
-    (fun a x => integralStandardCechDelta_sq R n f hf a b x) a
-
 /-- The existing exterior derivative, independently on each actual intersection. -/
 def integralStandardCechExteriorDerivative (a b : Nat) :
     IntegralStandardCechForms R n f hf a b →ₗ[R] IntegralStandardCechForms R n f hf a (b + 1) :=
@@ -119,13 +112,6 @@ def integralStandardCechExteriorDerivative (a b : Nat) :
     (fun I => Forms R (StandardComplementIntersectionRing R n f hf I) (b + 1))
     (fun I => exteriorDerivative R (StandardComplementIntersectionRing R n f hf I)
       (standardComplementIntersectionPolynomial R n f hf I) b) a
-
-@[simp]
-theorem integralStandardCechExteriorDerivative_apply (a b : Nat)
-    (x : IntegralStandardCechForms R n f hf a b) (I : StandardCechIndex n a) :
-    integralStandardCechExteriorDerivative R n f hf a b x I =
-      exteriorDerivative R (StandardComplementIntersectionRing R n f hf I.val)
-      (standardComplementIntersectionPolynomial R n f hf I.val) b (x I) := rfl
 
 /-- The actual exterior and alternating restriction differentials commute. -/
 theorem integralStandardCechExteriorDerivative_comp_delta (a b : Nat) :
@@ -171,20 +157,5 @@ theorem integralStandardCechExteriorDerivative_sq_apply (a b : Nat)
     integralStandardCechExteriorDerivative R n f hf a (b + 1)
       (integralStandardCechExteriorDerivative R n f hf a b x) = 0 :=
   congrArg (fun F => F x) (integralStandardCechExteriorDerivative_sq R n f hf a b)
-
-/-- Exterior differentiation vanishes in the top degree of every actual intersection. -/
-theorem integralStandardCechExteriorDerivative_eq_zero_of_dimension_le (a b : Nat) (hb : n ≤ b) :
-    integralStandardCechExteriorDerivative R n f hf a b = 0 := by
-  refine LinearMap.ext fun x => funext fun I => ?_
-  have h := exteriorDerivative_eq_zero_of_card_le R
-    (StandardComplementIntersectionRing R n f hf I.val)
-    (standardComplementIntersectionPolynomial R n f hf I.val)
-    b (by simpa only [Fintype.card_fin] using hb)
-  exact congrArg (fun F => F (x I)) h
-
-/-- No ordered intersection has Cech degree greater than the dimension. -/
-theorem integralStandardCechForms_eq_zero_of_dimension_lt (a b : Nat) (ha : n < a)
-    (x : IntegralStandardCechForms R n f hf a b) : x = 0 :=
-  funext fun I => (Nat.not_lt_of_ge I.degree_le_dimension ha).elim
 
 end Projective.Hypersurface

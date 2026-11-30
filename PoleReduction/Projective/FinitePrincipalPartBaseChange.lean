@@ -51,23 +51,6 @@ def relativeBoundedPrincipalPartMap (q m : ℕ) :
   map_smul' r x :=
     Subtype.ext ((relativePrincipalPartMap R S P A PS AS hcomm q).map_smul r x)
 
-/-- The bounded map retains the actual ambient principal-part class. -/
-@[simp]
-theorem relativeBoundedPrincipalPartMap_coe (q m : ℕ)
-    (x : polePrincipalParts R P A t q m) :
-    (relativeBoundedPrincipalPartMap R S P A PS AS hcomm t q m x :
-      LocalizedPrincipalParts S PS AS q) =
-      relativePrincipalPartMap R S P A PS AS hcomm q x.1 := rfl
-
-/-- The bounded map retains the original regular numerator at the same pole bound. -/
-@[simp]
-theorem relativeBoundedPrincipalPartMap_rangeRestrict (q m : ℕ) (w : Forms R P q) :
-    relativeBoundedPrincipalPartMap R S P A PS AS hcomm t q m
-        ((polePrincipalPartMap R P A t q m).rangeRestrict w) =
-      (polePrincipalPartMap S PS AS (algebraMap P PS t) q m).rangeRestrict
-        (relativeFormMap R S P PS q w) :=
-  Subtype.ext (relativePrincipalPartMap_polePrincipalPartMap R S P A PS AS hcomm t q m w)
-
 /-- Changing coefficients commutes with every actual increasing pole-stage map. -/
 theorem relativeBoundedPrincipalPartMap_inclusion (q : ℕ) {m n : ℕ} (h : m ≤ n)
     (x : polePrincipalParts R P A t q m) :
@@ -199,14 +182,6 @@ def relativeLogarithmicPrincipalPartMap (q : ℕ) :
   map_smul' r x :=
     Subtype.ext ((relativePrincipalPartMap R S P A PS AS hcomm q).map_smul r x)
 
-/-- The logarithmic map retains the actual ambient principal-part class. -/
-@[simp]
-theorem relativeLogarithmicPrincipalPartMap_coe (q : ℕ)
-    (x : logarithmicPrincipalParts R P A t q) :
-    (relativeLogarithmicPrincipalPartMap R S P A PS AS hcomm t q x :
-      LocalizedPrincipalParts S PS AS q) =
-      relativePrincipalPartMap R S P A PS AS hcomm q x.1 := rfl
-
 variable [Algebra.IsPushout R S P PS] [Algebra.IsPushout R S A AS]
 
 /-- The actual scalar-extension square for the geometric logarithmic generator map. -/
@@ -241,17 +216,6 @@ theorem map_logarithmicPrincipalParts_baseChange (q : ℕ) :
       (formsBaseChangeEquiv R S P PS q)
       (principalPartsBaseChangeEquiv R S P A PS AS hcomm (q + 1))
       (principalPartsBaseChangeEquiv_logarithmicMap R S P A PS AS hcomm t q)
-
-/-- The actual quotient equivalence detects the extended geometric logarithmic image. -/
-theorem principalPartsBaseChangeEquiv_mem_logarithmic_iff (q : ℕ)
-    (x : S ⊗[R] LocalizedPrincipalParts R P A q) :
-    principalPartsBaseChangeEquiv R S P A PS AS hcomm q x ∈
-        logarithmicPrincipalParts S PS AS (algebraMap P PS t) q ↔
-      x ∈ ((logarithmicPrincipalParts R P A t q).restrictScalars R).baseChange S := by
-  change principalPartsBaseChangeEquiv R S P A PS AS hcomm q x ∈
-      (logarithmicPrincipalParts S PS AS (algebraMap P PS t) q).restrictScalars S ↔ _
-  rw [← map_logarithmicPrincipalParts_baseChange R S P A PS AS hcomm t q]
-  simp only [Submodule.mem_map_equiv, LinearEquiv.symm_apply_apply]
 
 variable [Module.Flat R S]
 
@@ -309,15 +273,6 @@ theorem relativeBoundedPrincipalPartMap_differential (q m : ℕ)
         (relativeBoundedPrincipalPartMap R S P A PS AS hcomm t q m x) :=
   Subtype.ext (relativePrincipalPartMap_differential R S P A PS AS hcomm f g fS gS q x.1)
 
-/-- The direct geometric logarithmic comparison intertwines its actual differential. -/
-theorem relativeLogarithmicPrincipalPartMap_differential (q : ℕ)
-    (x : logarithmicPrincipalParts R P A t q) :
-    relativeLogarithmicPrincipalPartMap R S P A PS AS hcomm t (q + 1)
-        (logarithmicDifferential R P A t f g q x) =
-      logarithmicDifferential S PS AS (algebraMap P PS t) fS gS q
-        (relativeLogarithmicPrincipalPartMap R S P A PS AS hcomm t q x) :=
-  Subtype.ext (relativePrincipalPartMap_differential R S P A PS AS hcomm f g fS gS q x.1)
-
 variable [Algebra.IsPushout R S P PS] [Algebra.IsPushout R S A AS] [Module.Flat R S]
 
 /-- Finite scalar extension intertwines the actual bounded differential, including degree zero. -/
@@ -332,20 +287,6 @@ theorem finitePrincipalPartsBaseChangeEquiv_differential (q m : ℕ)
     rw [LinearMap.baseChange_tmul, finitePrincipalPartsBaseChangeEquiv_tmul,
       finitePrincipalPartsBaseChangeEquiv_tmul, map_smul,
       relativeBoundedPrincipalPartMap_differential R S P A PS AS hcomm t f g fS gS]
-  | add x y hx hy => simp only [map_add, hx, hy]
-
-/-- The geometric logarithmic subcomplex comparison preserves its actual differential. -/
-theorem logarithmicPrincipalPartsBaseChangeEquiv_differential (q : ℕ)
-    (x : S ⊗[R] logarithmicPrincipalParts R P A t q) :
-    logarithmicPrincipalPartsBaseChangeEquiv R S P A PS AS hcomm t (q + 1)
-        ((logarithmicDifferential R P A t f g q).baseChange S x) =
-      logarithmicDifferential S PS AS (algebraMap P PS t) fS gS q
-        (logarithmicPrincipalPartsBaseChangeEquiv R S P A PS AS hcomm t q x) := by
-  induction x using TensorProduct.inductionOn with
-  | tmul s w =>
-    rw [LinearMap.baseChange_tmul, logarithmicPrincipalPartsBaseChangeEquiv_tmul,
-      logarithmicPrincipalPartsBaseChangeEquiv_tmul, map_smul,
-      relativeLogarithmicPrincipalPartMap_differential R S P A PS AS hcomm t f g fS gS]
   | add x y hx hy => simp only [map_add, hx, hy]
 
 end Differential

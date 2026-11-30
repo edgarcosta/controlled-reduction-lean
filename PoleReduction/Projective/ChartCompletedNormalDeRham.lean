@@ -22,7 +22,10 @@ namespace Projective.Hypersurface
 
 universe u
 variable (R : Type u) [CommRing R] [IsDomain R] (n : ℕ)
-attribute [local instance] MvPolynomial.gradedAlgebra
+attribute [local instance] MvPolynomial.gradedAlgebra divisorChart_formallySmooth
+
+variable {d : ℕ} (f : Coordinates R n) (hf : f.IsHomogeneous d) (hf0 : f ≠ 0)
+  [Smooth (divisorToBase R n f hf)] (i : Fin (n + 1))
 attribute [local instance 100] DifferentialForms.formsScalarModule
   DifferentialForms.formsScalarTower DifferentialForms.formsTower
 attribute [local instance 2100] NormalJetExterior.formCoefficientTower
@@ -48,73 +51,38 @@ local instance chartOrderedPolynomialAwayOne (i : Fin (n + 1)) :
     (chartAlgEquivFin R n i).symm.bijective
 
 /-- The actual exterior differential on the completed original chart forms. -/
-abbrev chartCompletedExteriorDerivative {d : ℕ} (f : Coordinates R n)
-    (hf : f.IsHomogeneous d) (i : Fin (n + 1)) (q : ℕ) :
+abbrev chartCompletedExteriorDerivative (q : ℕ) :
     CompletedChartExterior R n f hf i q →ₗ[R]
       CompletedChartExterior R n f hf i (q + 1) :=
   DifferentialForms.completedExteriorDerivative R (ChartRing R n i)
     (1 : MvPolynomial (Fin n) R) (chartEquation R n f hf i) q
 
 /-- The completed original de Rham cochain complex of an actual projective chart. -/
-def chartCompletedDeRhamComplex {d : ℕ} (f : Coordinates R n)
-    (hf : f.IsHomogeneous d) (i : Fin (n + 1)) : CochainComplex (ModuleCat R) ℕ :=
+def chartCompletedDeRhamComplex : CochainComplex (ModuleCat R) ℕ :=
   DifferentialForms.completedDeRhamComplex R (ChartRing R n i)
     (1 : MvPolynomial (Fin n) R) (chartEquation R n f hf i)
 
 /-- The intrinsic normal differential with the actual divisor-chart coefficients. -/
-def chartCompletedNormalDifferential {d : ℕ} (f : Coordinates R n)
-    (hf : f.IsHomogeneous d) (hf0 : f ≠ 0) [Smooth (divisorToBase R n f hf)]
-    (i : Fin (n + 1)) (q : ℕ) :
+def chartCompletedNormalDifferential (q : ℕ) :
     CompletedChartNormalExterior R n f hf i q →ₗ[R]
-      CompletedChartNormalExterior R n f hf i (q + 1) := by
-  have := divisorChart_formallySmooth R n f hf i
-  exact NormalJetDeRham.completedDifferential R (ChartRing R n i)
+      CompletedChartNormalExterior R n f hf i (q + 1) :=
+  NormalJetDeRham.completedDifferential R (ChartRing R n i)
     (1 : MvPolynomial (Fin n) R) (chartEquation R n f hf i)
     (chartEquation_mul_injective R n f hf hf0 i) q
 
 /-- The actual chart normal-coordinate completed cochain complex. -/
-def chartCompletedNormalDeRhamComplex {d : ℕ} (f : Coordinates R n)
-    (hf : f.IsHomogeneous d) (hf0 : f ≠ 0) [Smooth (divisorToBase R n f hf)]
-    (i : Fin (n + 1)) : CochainComplex (ModuleCat R) ℕ := by
-  have := divisorChart_formallySmooth R n f hf i
-  exact NormalJetDeRham.completedComplex R (ChartRing R n i)
+def chartCompletedNormalDeRhamComplex : CochainComplex (ModuleCat R) ℕ :=
+  NormalJetDeRham.completedComplex R (ChartRing R n i)
     (1 : MvPolynomial (Fin n) R) (chartEquation R n f hf i)
     (chartEquation_mul_injective R n f hf hf0 i)
-
-/-- The selected completed chart coordinates commute with the actual full
-relative exterior differential. -/
-theorem chartCompletedNormalExteriorEquiv_derivative {d : ℕ} (f : Coordinates R n)
-    (hf : f.IsHomogeneous d) (hf0 : f ≠ 0) [Smooth (divisorToBase R n f hf)]
-    (i : Fin (n + 1)) (q : ℕ) (x : CompletedChartExterior R n f hf i q) :
-    chartCompletedNormalDifferential R n f hf hf0 i q
-        (chartCompletedNormalExteriorEquiv R n f hf hf0 i q x) =
-      chartCompletedNormalExteriorEquiv R n f hf hf0 i (q + 1)
-        (chartCompletedExteriorDerivative R n f hf i q x) := by
-  have := divisorChart_formallySmooth R n f hf i
-  exact NormalJetDeRham.completedDifferential_coordinate R (ChartRing R n i)
-    (1 : MvPolynomial (Fin n) R) (chartEquation R n f hf i)
-    (chartEquation_mul_injective R n f hf hf0 i) q x
 
 /-- The original chart completed complex is isomorphic to its actual normal
 form complex, without a degree or characteristic restriction. -/
-def chartCompletedNormalDeRhamIso {d : ℕ} (f : Coordinates R n)
-    (hf : f.IsHomogeneous d) (hf0 : f ≠ 0) [Smooth (divisorToBase R n f hf)]
-    (i : Fin (n + 1)) :
+def chartCompletedNormalDeRhamIso :
     chartCompletedDeRhamComplex R n f hf i ≅
-      chartCompletedNormalDeRhamComplex R n f hf hf0 i := by
-  have := divisorChart_formallySmooth R n f hf i
-  exact NormalJetDeRham.completedCoordinateIso R (ChartRing R n i)
+      chartCompletedNormalDeRhamComplex R n f hf hf0 i :=
+  NormalJetDeRham.completedCoordinateIso R (ChartRing R n i)
     (1 : MvPolynomial (Fin n) R) (chartEquation R n f hf i)
     (chartEquation_mul_injective R n f hf hf0 i)
-
-/-- The cochain comparison uses precisely the previously selected completed
-chart exterior coordinates in each degree. -/
-theorem chartCompletedNormalDeRhamIso_hom_f {d : ℕ} (f : Coordinates R n)
-    (hf : f.IsHomogeneous d) (hf0 : f ≠ 0) [Smooth (divisorToBase R n f hf)]
-    (i : Fin (n + 1)) (q : ℕ) :
-    (chartCompletedNormalDeRhamIso R n f hf hf0 i).hom.f q =
-      ModuleCat.ofHom (chartCompletedNormalExteriorEquiv R n f hf hf0 i q).toLinearMap := by
-  have := divisorChart_formallySmooth R n f hf i
-  rfl
 
 end Projective.Hypersurface

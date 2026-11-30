@@ -75,14 +75,6 @@ private theorem additiveMap_neg_one_pow
   | succ r ih =>
       rw [pow_succ, pow_succ, mul_neg_one, mul_neg_one, neg_smul, neg_smul, map_neg, ih]
 
-/-- The coefficient-field signs are the original integral signs after realization. -/
-theorem standardLaurentConstantToComplement_sign
-    (I : StandardIntersectionIndex (n + 1)) (q r : Nat) (w : Forms R L q) :
-    (-1 : K) ^ r • standardLaurentConstantToComplement R K (n + 1) f hf I q w =
-      standardLaurentConstantToComplement R K (n + 1) f hf I q ((-1 : R) ^ r • w) :=
-  additiveMap_neg_one_pow
-    (standardLaurentConstantToComplement R K (n + 1) f hf I q).toAddMonoidHom r w
-
 private theorem commonDelta_additiveRealization
     {S T ι M : Type*} [CommRing S] [CommRing T] [LinearOrder ι]
     [AddCommGroup M] [Module S M]

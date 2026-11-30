@@ -117,15 +117,6 @@ theorem wittJacobianMonomialBasis_apply
     wittJacobianMonomialBasis f hf h0 hD q u = wittJacobianMonomialClass f q u :=
   Basis.mk_apply _ _ _
 
-/-- In particular, no uniformizer torsion occurs in these homogeneous pieces. -/
-theorem wittJacobianPiece_free_of_smooth
-    (f : Hypersurface.Coordinates (WittVector p k) n) (hf : f.IsHomogeneous D) (h0 : f ≠ 0)
-    [AlgebraicGeometry.Smooth (Hypersurface.divisorToBase (WittVector p k) n f hf)]
-    (hD : ¬p ∣ D) (q : ℤ) :
-    Module.Free (WittVector p k)
-      (quotientPiece (Ideal.span (Set.range fun j => pderiv j f)) q) :=
-  Module.Free.of_basis (wittJacobianMonomialBasis f hf h0 hD q)
-
 /-- The same selected monomials give the actual basis on every field fiber. -/
 def wittJacobianFieldMonomialBasis
     (K : Type*) [Field K] [Algebra (WittVector p k) K]
@@ -174,45 +165,5 @@ theorem wittJacobianPieceBaseChangeEquiv_monomial
     (wittJacobianFieldMonomialBasis K f hf h0 hD q) (Equiv.refl _)
   simpa only [wittJacobianPieceBaseChangeEquiv, Basis.baseChange_apply,
     wittJacobianMonomialBasis_apply, wittJacobianFieldMonomialBasis_apply, Equiv.refl_apply] using h
-
-/-- The equivalence agrees with the actual quotient coefficient map on every
-integral class, rather than just on the chosen basis. -/
-theorem wittJacobianPieceBaseChangeEquiv_one_tmul
-    (K : Type*) [Field K] [Algebra (WittVector p k) K]
-    (f : Hypersurface.Coordinates (WittVector p k) n) (hf : f.IsHomogeneous D) (h0 : f ≠ 0)
-    [AlgebraicGeometry.Smooth (Hypersurface.divisorToBase (WittVector p k) n f hf)]
-    (hD : ¬p ∣ D) (q : ℤ)
-    (z : quotientPiece (Ideal.span (Set.range fun j => pderiv j f)) q) :
-    wittJacobianPieceBaseChangeEquiv K f hf h0 hD q (1 ⊗ₜ[WittVector p k] z) =
-      quotientPieceCoefficientExtension (S := K) (fun j => pderiv j f) q z := by
-  let M := quotientPiece (Ideal.span (Set.range fun j => pderiv j f)) q
-  let E := wittJacobianPieceBaseChangeEquiv K f hf h0 hD q
-  let F : M →ₗ[WittVector p k] _ :=
-    (E.toLinearMap.restrictScalars (WittVector p k)).comp
-      (TensorProduct.mk (WittVector p k) K M 1)
-  have he : F = quotientPieceCoefficientExtension (S := K) (fun j => pderiv j f) q := by
-    apply (wittJacobianMonomialBasis f hf h0 hD q).ext
-    intro u
-    change E (1 ⊗ₜ[WittVector p k] wittJacobianMonomialBasis f hf h0 hD q u) = _
-    rw [wittJacobianMonomialBasis_apply]
-    change E (1 ⊗ₜ[WittVector p k] wittJacobianMonomialClass f q u) =
-      quotientPieceCoefficientExtension (S := K) (fun j => pderiv j f) q
-        (quotientMonomial (WittVector p k) (Fin (n + 1)) _ q u.val)
-    rw [quotientPieceCoefficientExtension_monomial]
-    exact wittJacobianPieceBaseChangeEquiv_monomial K f hf h0 hD q u
-  exact LinearMap.congr_fun he z
-
-/-- Formula for the actual scalar-extension equivalence on pure tensors. -/
-theorem wittJacobianPieceBaseChangeEquiv_tmul
-    (K : Type*) [Field K] [Algebra (WittVector p k) K]
-    (f : Hypersurface.Coordinates (WittVector p k) n) (hf : f.IsHomogeneous D) (h0 : f ≠ 0)
-    [AlgebraicGeometry.Smooth (Hypersurface.divisorToBase (WittVector p k) n f hf)]
-    (hD : ¬p ∣ D) (q : ℤ) (a : K)
-    (z : quotientPiece (Ideal.span (Set.range fun j => pderiv j f)) q) :
-    wittJacobianPieceBaseChangeEquiv K f hf h0 hD q (a ⊗ₜ[WittVector p k] z) =
-      a • quotientPieceCoefficientExtension (S := K) (fun j => pderiv j f) q z := by
-  have ht : a ⊗ₜ[WittVector p k] z = a • (1 ⊗ₜ[WittVector p k] z) := by
-    simp only [TensorProduct.smul_tmul', smul_eq_mul, mul_one]
-  rw [ht, map_smul, wittJacobianPieceBaseChangeEquiv_one_tmul]
 
 end Projective.Koszul

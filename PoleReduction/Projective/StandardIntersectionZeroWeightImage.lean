@@ -97,7 +97,6 @@ def standardIntersectionZeroWeightPreimage (I : StandardIntersectionIndex n) (q 
           (fun k => hs (Finset.orderEmbOfFin_mem s.val s.property k))
     else 0
 
-
 /-- Off-anchor coefficients of an actual ratio wedge agree with its exterior basis vector. -/
 theorem standardIntersectionLogarithmicRatioWedge_coefficient
     (I : StandardIntersectionIndex n) (q : Nat)
@@ -162,7 +161,6 @@ theorem standardIntersectionZeroWeightPreimage_coefficient
   · intro h
     exact (h (Finset.mem_univ t)).elim
 
-
 /-- Every actual zero-weight supported Euler-horizontal Laurent form lifts on the intersection. -/
 theorem standardIntersectionZeroWeightPreimage_toLaurent
     (I : StandardIntersectionIndex n) (q : Nat)
@@ -187,23 +185,5 @@ theorem standardIntersectionZeroWeightPreimage_toLaurent
       · exact hw.2
       · intro t ht
         exact standardIntersectionZeroWeightPreimage_coefficient R n I (q + 1) w hw t ht
-
-/-- The zero-weight image characterization has no added descent or cohomology hypothesis. -/
-theorem mem_range_standardIntersectionFormWeight_zero_iff
-    (I : StandardIntersectionIndex n) (q : Nat)
-    (w : Forms R (CHK.LaurentRing (ι := Fin (n + 1)) R) q) :
-    (∃ v : Forms R (StandardIntersectionRing R n I.val) q,
-      v ∈ standardIntersectionFormWeight R n I q 0 ∧
-        standardIntersectionFormToLaurent R n I q v = w) ↔
-      w ∈ standardLaurentZeroHorizontalForms R n I.val q := by
-  constructor
-  · rintro ⟨v, hv, rfl⟩
-    exact standardIntersectionFormWeight_zero_image R n I q hv
-  · intro hw
-    refine ⟨standardIntersectionZeroWeightPreimage R n I q w, ?_,
-      standardIntersectionZeroWeightPreimage_toLaurent R n I q w hw⟩
-    change standardIntersectionFormToLaurent R n I q _ ∈ standardLaurentFormWeight R n q 0
-    rw [standardIntersectionZeroWeightPreimage_toLaurent R n I q w hw]
-    exact standardLaurentZeroHorizontalForms_weight R n I.val q hw
 
 end Projective.Hypersurface

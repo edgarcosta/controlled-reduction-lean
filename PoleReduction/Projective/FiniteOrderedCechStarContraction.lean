@@ -212,19 +212,6 @@ theorem commonDelta_starPrimitive_of_cocycle (j : ι) (a : Nat)
   · exact commonDelta_starPrimitive_of_mem K V j a x I hj
   · exact commonDelta_starPrimitive_of_notMem K V j a x hx I hj
 
-/-- A literal extension criterion on the chosen chart keeps the primitive in the given modules. -/
-theorem starPrimitive_mem (P : NonemptySet ι → Submodule K V) (j : ι) (a : Nat)
-    (hP : ∀ (I : Index ι a) (hj : j ∉ I.val.val), P (I.insert j hj).val ≤ P I.val)
-    (x : CommonCochains (ι := ι) V (a + 1))
-    (hx : ∀ I, x I ∈ P I.val) :
-    ∀ I, starPrimitive K V j a x I ∈ P I.val := by
-  intro I
-  by_cases hj : j ∈ I.val.val
-  · rw [starPrimitive_of_mem K V j a x I hj]
-    exact (P I.val).zero_mem
-  · rw [starPrimitive_of_notMem K V j a x I hj]
-    exact (P I.val).smul_mem _ (hP I hj (hx (I.insert j hj)))
-
 section EmbeddedCoefficients
 
 variable (M : NonemptySet ι → Type*)

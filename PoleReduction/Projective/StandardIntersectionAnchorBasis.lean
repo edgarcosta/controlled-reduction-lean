@@ -112,13 +112,6 @@ def anchorExteriorRatio (q : Nat) (i : Fin (n + 1))
       CHK.LaurentRing (ι := Fin (n + 1)) R) *
       (↑(CHK.laurentCoordinateUnit R i)⁻¹ : CHK.LaurentRing (ι := Fin (n + 1)) R)
 
-/-- The ratio factor of each actual exterior basis vector is a Laurent unit. -/
-theorem anchorExteriorRatio_isUnit (q : Nat) (i : Fin (n + 1))
-    (s : Set.powersetCard (Fin n) q) : IsUnit (anchorExteriorRatio R n q i s) := by
-  rw [anchorExteriorRatio, IsUnit.prod_iff]
-  intro k _
-  exact (CHK.laurentCoordinateUnit R _).isUnit.mul ((CHK.laurentCoordinateUnit R i)⁻¹).isUnit
-
 /-- A coordinate wedge pulls back to its ratio times a logarithmic difference wedge. -/
 theorem standardIntersectionAnchorExterior_toLaurent
     (I : StandardIntersectionIndex n) (i : Fin (n + 1)) (hi : i ∈ I.val)

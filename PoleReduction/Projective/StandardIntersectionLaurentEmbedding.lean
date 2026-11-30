@@ -112,13 +112,6 @@ theorem standardIntersectionToLaurent_mk (I : Finset (Fin (n + 1)))
   exact h.trans (by rw [map_mul, map_pow, intersectionConeToLaurent_base,
     intersectionConeToLaurent_invSelf])
 
-/-- The product-unit identity retains the actual face denominator. -/
-theorem intersectionLaurentUnit_sdiff {I J : Finset (Fin (n + 1))} (hIJ : I ⊆ J) :
-    intersectionLaurentUnit R n J =
-      intersectionLaurentUnit R n I * intersectionLaurentUnit R n (J \ I) := by
-  simpa [intersectionLaurentUnit, mul_comm] using
-    (Finset.prod_sdiff (f := fun i : Fin (n + 1) => CHK.laurentCoordinateUnit R i) hIJ).symm
-
 /-- Restrictions of the original intersection rings agree in the common Laurent algebra. -/
 theorem standardIntersectionToLaurent_restriction {I J : Finset (Fin (n + 1))}
     (hIJ : I ⊆ J) (x : StandardIntersectionRing R n I) :

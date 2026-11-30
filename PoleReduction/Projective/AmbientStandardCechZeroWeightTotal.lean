@@ -33,29 +33,11 @@ def ambientStandardCechTotalHorizontalDelta (a q : Nat) :
       (ambientStandardCechTotalHorizontalDelta (a + 1) q)
 
 @[simp]
-theorem ambientStandardCechTotalHorizontalDelta_zero (a : Nat)
-    (x : AmbientStandardCechForms R (n + 1) a 0) :
-    ambientStandardCechTotalHorizontalDelta R n a 0 x =
-      ambientStandardCechDelta R (n + 1) a 0 x := rfl
-
-@[simp]
 theorem ambientStandardCechTotalHorizontalDelta_succ (a q : Nat)
     (x : AmbientStandardCechTotalForms R (n + 1) a (q + 1)) :
     ambientStandardCechTotalHorizontalDelta R n a (q + 1) x =
       (ambientStandardCechDelta R (n + 1) a (q + 1) x.1,
         ambientStandardCechTotalHorizontalDelta R n (a + 1) q x.2) := rfl
-
-/-- The actual horizontal differential retains zero weight in every component. -/
-theorem ambientStandardCechTotalHorizontalDelta_mem (a q : Nat)
-    (x : AmbientStandardCechTotalForms R (n + 1) a q)
-    (hx : AmbientStandardCechTotalWeightZero R n a q x) :
-    AmbientStandardCechTotalWeightZero R n (a + 1) q
-      (ambientStandardCechTotalHorizontalDelta R n a q x) := by
-  induction q generalizing a with
-  | zero => exact ambientStandardCechZeroWeight_delta R n a 0 x hx
-  | succ q ih =>
-      exact ⟨ambientStandardCechZeroWeight_delta R n a (q + 1) x.1 hx.1,
-        ih (a + 1) x.2 hx.2⟩
 
 /-- On actual zero-weight cochains the total differential is the signed convention with d=0. -/
 theorem ambientStandardCechTotalDifferential_of_weight_zero (a q : Nat)
@@ -126,8 +108,8 @@ theorem ambientStandardCechZeroWeightTotal_boundary_saturated
         ambientStandardCechTotalDifferential R (n + 1) a q v = z := by
   have hzH := ambientStandardCechTotalHorizontalDelta_eq_zero_of_closed R n a (q + 1) z hz hzc
   rw [ambientStandardCechTotalDifferential_of_weight_zero R n a q y hy] at hyz
-  have hzhead : z.1 = 0 := ambientStandardCechZeroWeight_smul_eq_zero R n a (q + 1) c hc
-    z.1 hz.1 (congrArg Prod.fst hyz).symm
+  have hzhead : z.1 = 0 := ambientStandardCech_smul_eq_zero R n a (q + 1) c hc
+    z.1 (congrArg Prod.fst hyz).symm
   obtain ⟨v, hv, hvz⟩ := ambientStandardCechTotalHorizontalDelta_saturated R n a q
     z.2 hz.2 (congrArg Prod.snd hzH) c hc y hy (congrArg Prod.snd hyz)
   refine ⟨v, hv, ?_⟩

@@ -85,18 +85,4 @@ theorem integralStandardCechFormsBaseChangeEquiv_delta (a q : Nat)
         integralStandardCechToGeneric_delta]
   | add x y hx hy => simp only [map_add, hx, hy]
 
-/-- Exterior differentiation agrees under actual form-module base change. -/
-theorem integralStandardCechFormsBaseChangeEquiv_derivative (a q : Nat)
-    (x : K ⊗[R] IntegralStandardCechForms R n f hf a q) :
-    integralStandardCechFormsBaseChangeEquiv R K n f hf a (q + 1)
-        ((integralStandardCechExteriorDerivative R n f hf a q).baseChange K x) =
-      standardCechExteriorDerivative R K n f hf a q
-        (integralStandardCechFormsBaseChangeEquiv R K n f hf a q x) := by
-  induction x using TensorProduct.inductionOn with
-  | tmul c x =>
-      rw [LinearMap.baseChange_tmul, integralStandardCechFormsBaseChangeEquiv_tmul_cochain,
-        integralStandardCechFormsBaseChangeEquiv_tmul_cochain, map_smul,
-        integralStandardCechToGeneric_derivative]
-  | add x y hx hy => simp only [map_add, hx, hy]
-
 end Projective.Hypersurface
