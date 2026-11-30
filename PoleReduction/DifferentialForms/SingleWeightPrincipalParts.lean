@@ -96,14 +96,6 @@ theorem correctionPositive_inclusion_coordinates (q m : ℕ) (i : Fin m) {n : �
     correctionPositive_coordinates, PolarStageInclusions.includePositiveLE_apply,
     PolarStageInclusions.extendLE_single, map_zero]
 
-/-- The selected residue of a positive-degree correction is zero. -/
-theorem residue_correctionPositive (q m : ℕ) (i : Fin m)
-    (x : polePrincipalParts R P A t (q + 2) (m + 1)) :
-    NormalPolarPrincipalPartCoordinates.residueCandidate R P t ht A q i.val (hinj (q + 1))
-      (correctionPositive R P A t ht hinj q m i x) = 0 := by
-  rw [NormalPolarPrincipalPartCoordinates.residueCandidate_apply, correctionPositive_coordinates]
-  rfl
-
 /-- The integral own-pole correction in every positive input degree,
 including functions as output. -/
 def correction (q m : ℕ) (i : Fin m) :

@@ -34,12 +34,6 @@ theorem finiteEquiv_mk_tmul (q m : ℕ) (p : B[X]) (w : BaseForms R B q) (i : Fi
     finiteEquiv R B q m (Submodule.Quotient.mk (p ⊗ₜ[B] w)) i = p.coeff i.val • w :=
   PolynomialModuleCoordinates.tensorJetEquiv_tmul B (BaseForms R B q) m p w i
 
-/-- Finite coefficient reconstruction is the actual finite tensor sum. -/
-theorem finiteEquiv_symm_apply (q m : ℕ) (c : Fin m → BaseForms R B q) :
-    (finiteEquiv R B q m).symm c =
-      Submodule.Quotient.mk (∑ i : Fin m, (X ^ i.val : B[X]) ⊗ₜ[B] c i) :=
-  PolynomialModuleCoordinates.tensorJetEquiv_symm_apply B (BaseForms R B q) m c
-
 theorem finiteEquiv_truncate (q : ℕ) {m n : ℕ} (h : m ≤ n)
     (x : PolynomialCoefficientExterior.CoefficientJet R B q n) (i : Fin m) :
     finiteEquiv R B q m
