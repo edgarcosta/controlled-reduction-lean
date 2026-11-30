@@ -1,9 +1,9 @@
-import Projective.CommonResidue.Theorem
-import Projective.CommonResidue.StandardTheorem
-import Projective.CommonResidue.TheoremLogCharts
-import Projective.CommonResidue.LogEmbedding
-import Projective.CommonResidue.LogFiniteJet
-import Projective.CommonResidue.LogResidueOne
+import PoleReduction.DifferentialForms.CommonResidue.Theorem
+import PoleReduction.Projective.StandardCommonResidue
+import PoleReduction.DifferentialForms.CommonResidue.TheoremLogCharts
+import PoleReduction.DifferentialForms.CommonResidue.LogEmbedding
+import PoleReduction.DifferentialForms.CommonResidue.LogFiniteJet
+import PoleReduction.DifferentialForms.CommonResidue.LogResidueOne
 
 /-!
 # The common residue theorem: what is proved so far
@@ -13,14 +13,20 @@ lemmas. Those lemmas are proved for ordinary forms on the standard cover of proj
 forms logarithmic along a boundary, they are proved on any chart that is a principal open of affine
 space over `R` with the boundary equations among its coordinates.
 
+The theorem, adapted covers, and logarithmic forms are in
+`PoleReduction/DifferentialForms/CommonResidue`. The standard projective cover is in
+`PoleReduction/Projective/StandardAdaptedCover.lean` and
+`PoleReduction/Projective/StandardCommonResidue.lean`.
+
 * `Projective.CommonResidue.AdaptedCover.commonResidue`: Theorem 2.3 for an adapted cover, assuming
   Lemma 2.1 (`AdaptedCover.MixedDenominatorReduction`) and Lemma 2.2
   (`AdaptedCover.TerminalRegularity`). The denominator records are kept for the representative
   whose residues are cleared, and on a chart missing the divisor the primitive is zero.
 * `Projective.CommonResidue.standardCover_commonResidue`: the theorem with empty boundary on the
   standard cover of the complement of a smooth hypersurface in projective space.
-* `Projective.CommonResidue.log_mixed_reduction` and `Projective.CommonResidue.log_terminal_regularity`:
-  Lemmas 2.1 and 2.2 for logarithmic forms on one such chart.
+* `Projective.CommonResidue.log_mixed_reduction` and
+  `Projective.CommonResidue.log_terminal_regularity`: Lemmas 2.1 and 2.2 for logarithmic forms on
+  one such chart.
 * `Projective.CommonResidue.AdaptedCover.commonResidue_of_logChartModels`: Theorem 2.3 for an
   adapted cover given a `LogChartModel` on every intersection meeting the divisor, that is, an
   identification of the cover's forms, pole filtration, logarithmic forms, and residue there with

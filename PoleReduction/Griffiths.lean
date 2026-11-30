@@ -1,4 +1,4 @@
-import Projective.GriffithsCohomologyBasis
+import PoleReduction.Projective.GriffithsCohomologyBasis
 
 /-!
 # Coordinates in a Griffiths basis

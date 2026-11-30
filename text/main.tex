@@ -955,12 +955,12 @@ Its type requires a positive degree, a nonzero homogeneous equation,
 and the actual smooth divisor morphism. It assumes no residue,
 ambient-correction, or gluing conclusion.
 The all-pole inclusions and least-exponent corollaries are in
-\code{Projective/GeometricPoleBounds.lean} and
-\code{Projective/InitialNumeratorPoleBound.lean}.
+\code{PoleReduction/Projective/GeometricPoleBounds.lean} and
+\code{PoleReduction/Projective/InitialNumeratorPoleBound.lean}.
 
 \item[Local calculation.]
 \code{Projective.ActualMixedDenominatorResidue.exists_mixedForm_reduction_with_residue}
-in \code{Projective/ActualMixedDenominatorResidue.lean}
+in \code{PoleReduction/Projective/ActualMixedDenominatorResidue.lean}
 handles actual ordinary forms along one divisor and mixed incoming
 denominators. The coefficient-level machinery is generic in a
 graded tangential coefficient module.
@@ -995,20 +995,20 @@ These identifications, \code{LogChartModel}, are hypotheses.
 
 \item[Local and support results.]
 The files
-\code{Projective/ToricLogarithmicDifferential.lean} and
-\code{Projective/ToricAmbientCoefficient.lean}
+\code{PoleReduction/Toric/ToricLogarithmicDifferential.lean} and
+\code{PoleReduction/Toric/ToricAmbientCoefficient.lean}
 connect actual logarithmic cofactor derivatives with evaluation of
 regular coefficients on a principal fixed neighborhood.
 Their local restriction and coefficient hypotheses are explicit.
-\code{Projective/ToricSupport.lean} and
-\code{Projective/ToricSmallPole.lean} treat real convex-hull Newton
+\code{PoleReduction/Toric/ToricSupport.lean} and
+\code{PoleReduction/Toric/ToricSmallPole.lean} treat real convex-hull Newton
 support and the range $m\leq n$.
 The latter's public endpoint
 \code{Projective.Toric.smallPole_poleExponent_boundedRepresentative}
 contains the literal fraction-field scalar $p^{e_n(m)}$.
-\code{Projective/ToricLineExample.lean} proves
+\code{PoleReduction/Toric/ToricLineExample.lean} proves
 Example~\ref{ex:line} for all positive pole orders.
-\code{Projective/PoleExponentFactorial.lean} proves
+\code{PoleReduction/Arithmetic/PoleExponentFactorial.lean} proves
 Proposition~\ref{prop:factorial}.
 The README of the repository maps each statement of this manuscript
 to its Lean declaration.
