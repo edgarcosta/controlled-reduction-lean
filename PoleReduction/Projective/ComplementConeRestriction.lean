@@ -91,11 +91,7 @@ theorem complementHomogeneousChartNormalize_eq (f : Coordinates R (n + 1))
     (hf : f.IsHomogeneous d) (i : Fin (n + 2)) :
     complementHomogeneousChartNormalize R f hf i =
       (complementChartHomogeneousEquiv R (n + 1) f hf i).symm.toAlgHom := by
-  apply AlgHom.ext
-  intro z
-  suffices h : (complementHomogeneousChartNormalize R f hf i).toRingHom =
-      (complementChartHomogeneousEquiv R (n + 1) f hf i).symm.toRingHom from
-    RingHom.congr_fun h z
+  apply AlgHom.coe_ringHom_injective
   apply IsLocalization.ringHom_ext (Submonoid.powers (chartEquation R (n + 1) f hf i))
   apply RingHom.ext
   intro a
