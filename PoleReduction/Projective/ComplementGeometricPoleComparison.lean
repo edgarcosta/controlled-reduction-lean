@@ -58,7 +58,7 @@ def complementGeometricPoleCohomology (hd : 0 < d) (m : ℕ) :
 /-- Geometric pole classes increase with their allowed pole order. -/
 theorem complementGeometricPoleCohomology_mono (hd : 0 < d) :
     Monotone (complementGeometricPoleCohomology R f hf hd) :=
-  fun m k hmk => Submodule.map_mono (complementGeometricPoleForms_mono R f hf (n + 1) hmk)
+  fun _ _ hmk => Submodule.map_mono (complementGeometricPoleForms_mono R f hf (n + 1) hmk)
 
 /-- Every top cohomology class has a finite geometric pole representative. -/
 theorem exists_mem_complementGeometricPoleCohomology (hd : 0 < d)
@@ -105,7 +105,7 @@ theorem complementNumeratorPoleSubmodule_le_geometric (hd : 0 < d) (m : ℕ) :
 /-- Coefficient extension preserves the increasing geometric pole filtration. -/
 theorem complementGeometricPoleSubmodule_mono (hd : 0 < d) :
     Monotone (complementGeometricPoleSubmodule R f hf S hd) :=
-  fun m k hmk => Submodule.map_mono (complementGeometricPoleCohomology_mono R f hf hd hmk)
+  fun _ _ hmk => Submodule.map_mono (complementGeometricPoleCohomology_mono R f hf hd hmk)
 
 /-- Every class in the integral coefficient-extension image has a finite geometric pole bound. -/
 theorem exists_mem_complementGeometricPoleSubmodule (hd : 0 < d)
