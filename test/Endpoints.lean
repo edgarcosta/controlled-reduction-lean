@@ -1,3 +1,4 @@
+import PoleReduction.Toric.FanConstruction.SignRefinement
 import PoleReduction.Toric.FanConstruction.GlobalDescent
 import PoleReduction.Toric.FanConstruction.WeightDescent
 import PoleReduction
@@ -13,6 +14,9 @@ open Lean Elab Command
 
 run_cmd do
   let endpoints := #[
+    ``Projective.ToricChart.FanConstruction.coherent_refinement,
+    ``Projective.ToricChart.FanConstruction.finite_sign_refinement,
+    ``Projective.ToricChart.FanConstruction.common_minimizer,
     ``Projective.ToricChart.FanConstruction.maximal_pair_exists,
     ``Projective.ToricChart.FanConstruction.star_cost_decreases,
     ``Projective.ToricChart.FanConstruction.improving_refinement,
@@ -280,3 +284,11 @@ run_cmd do
 #print axioms Projective.ToricChart.FanConstruction.star_cost_decreases
 #check Projective.ToricChart.FanConstruction.improving_refinement
 #print axioms Projective.ToricChart.FanConstruction.improving_refinement
+
+#check Projective.ToricChart.FanConstruction.coherent_refinement
+#check Projective.ToricChart.FanConstruction.finite_sign_refinement
+#check Projective.ToricChart.FanConstruction.common_minimizer
+
+#print axioms Projective.ToricChart.FanConstruction.coherent_refinement
+#print axioms Projective.ToricChart.FanConstruction.finite_sign_refinement
+#print axioms Projective.ToricChart.FanConstruction.common_minimizer
