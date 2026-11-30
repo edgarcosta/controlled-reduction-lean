@@ -1,3 +1,4 @@
+import PoleReduction.Toric.FanConstruction.WeightDescent
 import PoleReduction
 import PoleReduction.Toric.FanConstruction.Basic
 import Lean.Util.CollectAxioms
@@ -218,7 +219,9 @@ run_cmd do
     ``Projective.ThesisPrecisionTables.table13_middle,
     ``Projective.ThesisPrecisionTables.table13_23_to_41,
     ``Projective.ThesisPrecisionTables.table13_large,
-    ``Projective.ThesisPrecisionTables.table13_p3_arithmetic]
+    ``Projective.ThesisPrecisionTables.table13_p3_arithmetic,
+    ``Projective.ToricChart.FanConstruction.score_decreases,
+    ``Projective.ToricChart.FanConstruction.two_powers_lt]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   for name in endpoints do
     let axioms ← collectAxioms name
@@ -234,3 +237,9 @@ run_cmd do
 #print axioms Projective.ToricChart.FanConstruction.orthants_exist
 #print axioms Projective.ToricChart.FanConstruction.refines_trans
 #print axioms Projective.ToricChart.FanConstruction.adapted_of_refines
+
+#check Projective.ToricChart.FanConstruction.score_decreases
+#check Projective.ToricChart.FanConstruction.two_powers_lt
+
+#print axioms Projective.ToricChart.FanConstruction.score_decreases
+#print axioms Projective.ToricChart.FanConstruction.two_powers_lt

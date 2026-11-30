@@ -1,3 +1,4 @@
+import PoleReduction.Toric.FanConstruction.WeightDescent
 import PoleReduction.Arithmetic
 import PoleReduction.Toric.FanConstruction.Basic
 
@@ -121,3 +122,16 @@ example : (orthantFan (Fin 0)).cones.card = 1 := by
 example (w : Fin 0 -> Int) :
     exists b, Membership.mem (orthantFan (Fin 0)).cones b /\ InCone b w :=
   (orthantFan (Fin 0)).complete w
+
+example :
+    (width (Function.update (![2, 2, -2, -2] : Fin 4 -> Int) 0 0) =
+      width (![2, 2, -2, -2] : Fin 4 -> Int) /\
+    width (Function.update (![2, 2, -2, -2] : Fin 4 -> Int) 2 0) =
+      width (![2, 2, -2, -2] : Fin 4 -> Int)) /\
+    (score (Function.update (![2, 2, -2, -2] : Fin 4 -> Int) 0 0) <
+      score (![2, 2, -2, -2] : Fin 4 -> Int) /\
+    score (Function.update (![2, 2, -2, -2] : Fin 4 -> Int) 2 0) <
+      score (![2, 2, -2, -2] : Fin 4 -> Int)) := by
+  refine And.intro (by decide) ?_
+  apply score_decreases (Fin 4) _ 0 2
+  all_goals decide
