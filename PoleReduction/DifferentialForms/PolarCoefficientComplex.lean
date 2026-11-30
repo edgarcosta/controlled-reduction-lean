@@ -176,15 +176,10 @@ theorem positive_reverseNumerator (m q : ℕ) (a : Fin m → G (q + 1)) (b : Fin
         (Fin.snoc (fun j : Fin m => -((m - j.val) • a j)) 0 : Fin (m + 1) → G (q + 1)) i.rev -
         (Fin.cons (0 : G (q + 1)) (fun j => d q (b j)) : Fin (m + 1) → G (q + 1)) i.rev)) =
       positive R G d m q ((fun i => a i.rev), (fun i => b i.rev)) := by
-  apply Prod.ext
-  · exact reverse_cons R (G (q + 2)) m (fun j => d (q + 1) (a j))
-  · change
-      (fun i : Fin (m + 1) =>
-        (Fin.snoc (fun j : Fin m => -((m - j.val) • a j)) 0 : Fin (m + 1) → G (q + 1)) i.rev) -
-      (fun i : Fin (m + 1) =>
-        (Fin.cons (0 : G (q + 1)) (fun j => d q (b j)) : Fin (m + 1) → G (q + 1)) i.rev) = _
-    rw [reverse_weightedNumerator R (G (q + 1)), reverse_cons R (G (q + 1))]
-    rfl
+  simp only [positive_apply, tangential_apply, ← Pi.sub_def]
+  rw [reverse_cons R (G (q + 2)), reverse_weightedNumerator R (G (q + 1)),
+    reverse_cons R (G (q + 1))]
+  rfl
 
 /-- Increase the ordinary pole bound for positive-degree polar coefficients. -/
 def includePositive (m q : ℕ) : ((Fin m → G (q + 1)) × (Fin m → G q)) →ₗ[R]
