@@ -50,6 +50,8 @@ For nondegenerate Laurent equations the same conclusion holds with
 numerator support in $n\Delta$ on the torus complement. The toric argument
 requires an integral ambient-class correction, obtained by evaluating
 logarithmic top-form coefficients at a fixed section.
+In the projective case the bound also gives sufficient $p$-adic
+precisions for the Frobenius matrix used to compute zeta functions.
 
 \smallskip
 \noindent\textbf{Formal status.}
@@ -67,6 +69,9 @@ Full Lean formalizations of both theorems remain open.
 The other formal results concern local differential evaluation,
 Newton support, the range $m\leq n$, the all-pole example $f=1-x$,
 and the arithmetic comparison with the factorial bound.
+The precision results for the Frobenius matrix are formalized with the
+Frobenius expansion, the integral reduction maps, the Weil bounds and
+the functional equation as hypotheses.
 Section~\ref{sec:formal-status} separates these
 claims and identifies the missing statements. The repository's
 continuous integration builds the library and checks the axioms of
@@ -938,6 +943,356 @@ requires a separate argument. The earlier logarithmic precision
 estimates of \cite[\S3.4]{AKR} provide context; they are not used
 as an unproved integral-gluing step here.
 
+\section{Precision of the Frobenius matrix}
+\label{sec:frobenius-precision}
+The algorithm of \cite[Chapter~1]{CostaThesis} computes the zeta function
+of a smooth projective hypersurface from the matrix of Frobenius on the
+Griffiths basis, and it must decide how many $p$-adic digits to keep.
+Its precision conditions are stated in terms of the least clearing
+exponent $\varphi$ of \cite[Definition~1.6]{CostaThesis}, which the
+algorithm does not compute; the thesis bounds it by
+\cite[Lemma~1.7 and Proposition~1.8]{CostaThesis}.
+We use the exponent $e_n$ instead. It bounds $\varphi$
+by Corollary~\ref{cor:projective-coordinates}, it is explicit and
+nondecreasing, and multiplying the pole order by $p$ shifts it by an
+explicit amount, so every precision condition below is a finite check.
+This section carries that bound through the truncated Frobenius
+expansion, the final factorial division, the product of Frobenius
+conjugates, and the recovery of the zeta function.
+The Frobenius expansion, the integral reduction maps, the Weil bounds and
+the functional equation are cited, and enter as hypotheses.
+
+Throughout this section $D\subseteq\PP^n_R$ is the smooth hypersurface of
+degree $d$ of Section~\ref{sec:projective}, with $p\nmid d$.
+Let $B$ be the basis of $H^n_{\dR}(U/K)$ of
+Corollary~\ref{cor:projective-coordinates}, of classes $g\Omega/f^k$
+with $1\leq k\leq n$; the proof that it is a basis uses $p\nmid d$ but not
+$p>n$. Let $L$ be the $R$-span of $B$. For $t\geq1$, let $\mathcal P_t$ be the
+$R$-module of classes $[g\Omega/f^t]$ in $H^n_{\dR}(U/K)$ with $g\in R[x_0,\ldots,x_n]$
+homogeneous of degree $td-n-1$. Define $\varphi(t)$ as the least $e\geq0$
+with $p^e\mathcal P_t\subseteq L$, that is, such that $p^e$ times every class in
+$\mathcal P_t$ has all its coordinates in $B$ in $R$.
+This is \cite[Definition~1.6]{CostaThesis}, with ``positive'' read as
+``nonnegative'', since $\varphi(1)=0$.
+Since $g\Omega/f^t=fg\Omega/f^{t+1}$, $\mathcal P_t\subseteq\mathcal P_{t+1}$,
+so $\varphi$ is nondecreasing.
+
+\begin{proposition}[The precision function]
+\label{prop:phi}
+The exponent $\varphi(t)$ exists for every $t\geq1$.
+If $p\geq n$, then $\varphi(t)\leq e_n(t)$ for every $t\geq1$.
+Consequently $\varphi(t)=0$ for $t\leq p$;
+for $t>p$, writing $t-1=bp^h+c$ with $1\leq b<p$ and $0\leq c<p^h$,
+\[
+ \varphi(t)\leq(h-1)(n-1)+\min\{n-1,b\};
+\]
+and $\varphi(t)\leq\sum_{i=1}^{n}\lfloor\log_p\max\{1,t-i\}\rfloor$,
+which is the bound of \cite[Proposition~3.4.6]{AKR} and
+\cite[Proposition~1.8]{CostaThesis}.
+\end{proposition}
+\begin{proof}
+The module $\mathcal P_t$ is finitely generated over $R$ and $B$ is a $K$-basis,
+so one common denominator clears the coordinates of a finite generating
+set; it is a power of $p$ times a unit of $R$.
+For the bound, Theorem~\ref{thm:projective} writes $p^{e_n(t)}\omega$ as an
+integral form of pole order at most $n$ plus an exact form. Reducing that
+form to the basis, as in the proof of
+Corollary~\ref{cor:projective-coordinates}, divides only by $k-1$ with
+$2\leq k\leq n$. These are units when $p\geq n$.
+
+The remaining statements are arithmetic. If $t\leq p$, every term of
+$e_n(t)$ vanishes. If $t>p$, then $h\geq1$, the terms with $j>h$ vanish,
+the term $j=h$ is $\min\{n-1,b\}$, and for $1\leq j<h$ the term
+is capped, since $\lfloor(t-1)/p^j\rfloor\geq p\geq n$.
+Finally, counting for each $j\geq1$ the indices $i$ with $p^j\leq t-i$
+gives
+\[
+ \sum_{i=1}^{n}\lfloor\log_p\max\{1,t-i\}\rfloor
+   =\sum_{j\geq1}\min\{n,\max\{0,t-p^j\}\},
+\]
+and each summand dominates the corresponding summand of $e_n(t)$:
+if $t-1=ap^j+c$ with $a\geq1$ and $0\leq c<p^j$, then
+$t-p^j\geq a$.
+\end{proof}
+
+The expansion of Frobenius below has a term of pole order $p(m+i)$ for
+each $i\geq0$, divisible by $p^{m-1+i}$. The next lemma says that this
+divisibility pays for the denominators of the reduction of that term,
+with a margin that grows with $i$.
+
+\begin{lemma}[Frobenius pole orders]
+\label{lem:frobenius-gap}
+Let $p>1$ and $t\geq1$. Then
+\[
+ e_n(pt)=\min\{n-1,t-1\}+e_n(t).
+\]
+Suppose moreover that $p$ is a prime with $p>n$, and put
+$\gamma(t)=t-1-e_n(pt)$. Then $\gamma(1)=0$,
+$\gamma(t+1)-\gamma(t)\in\{0,1\}$, and $\gamma(t)\geq r$ whenever
+$t\geq p^r$. In particular $e_n(pt)\leq t-1$.
+\end{lemma}
+\begin{proof}
+For $j\geq0$, $\lfloor(pt-1)/p^{j+1}\rfloor=\lfloor(t-1)/p^j\rfloor$.
+Shifting the index of the sum defining $e_n(pt)$ by one therefore gives
+$e_n(t)$, plus the term $j=0$, which is $\min\{n-1,t-1\}$.
+
+Now let $p>n$ be prime. The identity gives
+\[
+ e_n(p(t+1))-e_n(pt)
+   =\bigl(\min\{n-1,t\}-\min\{n-1,t-1\}\bigr)
+     +\bigl(e_n(t+1)-e_n(t)\bigr).
+\]
+The first bracket is $1$ if $t<n$ and $0$ otherwise. The second counts
+the $j\geq1$ with $p^j\mid t$ and $t/p^j\leq n-1$. Such a $j$ has
+$t/p^j<p$, so $j=v_p(t)$; and there is none when $t<n$, since then
+$t<p$. Hence the difference is $0$ or $1$, which is the claim on
+$\gamma(t+1)-\gamma(t)$. Also $\gamma(1)=-e_n(p)=0$.
+For the last claim, $\lfloor(p^{r+1}-1)/p^j\rfloor=p^{r+1-j}-1$ for
+$1\leq j\leq r+1$, so $e_n(p^{r+1})\leq r(n-1)\leq r(p-2)$ and
+\[
+ \gamma(p^r)\geq p^r-1-r(p-2)\geq r,
+\]
+using $p^r\geq1+r(p-1)$. Since $\gamma$ is nondecreasing, $\gamma(t)\geq r$
+for $t\geq p^r$.
+\end{proof}
+
+The cutoff $t\geq p^r$ only shows that $\gamma$ tends to infinity.
+In practice one computes $\gamma$ directly; it is not meant to compete
+with \cite[(1.9)]{CostaThesis}.
+
+We now fix a basis element $\omega=x^\beta\Omega/f^m$ in $B$, with
+$1\leq m\leq n$, and the lift $\sigma$ of the $p$-th power Frobenius of
+\cite[(1.6)]{CostaThesis}, following \cite{AKR}. The column of
+$\omega$ in the matrix of $p^{-1}\sigma$ is
+$p^{-1}\sigma(\omega)=p^{n-m}x$, where $x=p^{m-n-1}\sigma(\omega)$.
+The expansion \cite[(1.7)]{CostaThesis} writes
+\[
+ x=\sum_{i\geq0}\omega_i,\qquad
+ \omega_i=p^{m-1}\binom{-m}{i}
+   \frac{x^{p(\beta+1)}\Omega}{x^{\mathbf 1}f^{pm}}
+   \left(\frac{\sigma(f)-f^p}{f^p}\right)^{i},
+\]
+where $x^{\mathbf 1}=x_0\cdots x_n$. Since $p$ divides $\sigma(f)-f^p$,
+$\omega_i$ lies in $p^{m-1+i}\mathcal P_{p(m+i)}$. We use the expansion only
+through the following hypothesis.
+
+\smallskip
+\noindent\textbf{Expansion hypothesis.}
+For every $i\geq0$, $\omega_i\in p^{m-1+i}\mathcal P_{p(m+i)}$; and for all
+$r,J\geq0$ there is $I\geq J$ with
+$x-\sum_{i<I}\omega_i\in p^rL$.
+\smallskip
+
+The reduction maps of \cite[Lemma~1.7, Propositions~1.15
+and~1.18]{CostaThesis} enter through one more hypothesis.
+
+\smallskip
+\noindent\textbf{Integral reduction hypothesis.}
+For each index $e$ that occurs, there is an $R$-linear map $\rho_e$ on
+$H^n_{\dR}(U/K)$ with $\rho_e(\mathcal P_{pe})\subseteq\mathcal P_n$ and
+$(n-1)!\,\rho_e(z)=(pe-1)!\,z$ for $z\in\mathcal P_{pe}$.
+\smallskip
+
+\begin{theorem}[One Frobenius column]
+\label{thm:frobenius-column}
+Assume $p>n$ is prime, $1\leq m\leq n$, and the expansion hypothesis.
+\begin{enumerate}
+\item[(a)] Each $\omega_i$ lies in $p^{\gamma(m+i)}L$. Hence $x\in L$, and
+  the column $p^{-1}\sigma(\omega)$ lies in $p^{n-m}L$.
+\item[(b)] Let $N,r\geq0$ with $r\leq\gamma(m+N)$. Then
+  $m-1+i-e_n(p(m+i))\geq r$ for every $i\geq N$, and
+  $x-\sum_{i<N}\omega_i\in p^rL$.
+\item[(c)] In (b), put $s=N+m-1$. Replacing each $\omega_i$, $i<N$, by
+  any $\omega_i'$ with $\omega_i-\omega_i'\in p^s\mathcal P_{p(m+i)}$ changes the
+  truncated sum by an element of $p^rL$.
+\item[(d)] In (b), suppose that $\sum_{i<N}\omega_i=p^{m-1}\sum_{i<N}a_i$
+  with $a_i\in\mathcal P_{p(m+i)}$, and assume the integral reduction hypothesis
+  for $e=m+i$, $i<N$. Let $b_i$ satisfy
+  $b_i-a_i\in p^M\mathcal P_{p(m+i)}$ for $i<N$, and let $C$ satisfy
+  $C-(ps-1)!\sum_{i<N}b_i\in p^ML$. If
+  \[
+    M\geq r+v_p((ps-1)!)-m+1,
+  \]
+  then
+  \[
+    p^{-1}\sigma(\omega)-\frac{p^{n-1}}{(ps-1)!}\,C\in p^{n-m+r}L .
+  \]
+\end{enumerate}
+\end{theorem}
+
+In (d), the $a_i$ are the numerators of the sparse rewriting
+\cite[Lemma~1.10]{CostaThesis}, the $b_i$ are their computed values,
+and $C$ is the pole-$n$ class reached by Step~V of
+\cite[\S1.5.5]{CostaThesis} before the final normalization
+$p^{n-1}/(ps-1)!$. The bound on $M$ is the working precision of
+\cite[\S1.5.1]{CostaThesis}; taking the maximum over $m$ gives one
+precision for all columns, with $s=s_m$ and $r=r_m$ depending on $m$.
+Part~(a) deduces the integrality of $x$ from the expansion and
+Proposition~\ref{prop:phi}; \cite{CostaThesis} deduces it from Mazur's
+inequality \cite{Mazur}.
+
+\begin{proof}
+(a) By Proposition~\ref{prop:phi},
+$p^{e_n(p(m+i))}\mathcal P_{p(m+i)}\subseteq L$. Since
+$m-1+i=\gamma(m+i)+e_n(p(m+i))$, this gives
+$p^{m-1+i}\mathcal P_{p(m+i)}\subseteq p^{\gamma(m+i)}L$, and
+$\gamma(m+i)\geq0$ by Lemma~\ref{lem:frobenius-gap}.
+Every partial sum therefore lies in $L$, and the expansion hypothesis
+with $r=0$ puts $x$ in $L$.
+
+(b) The first claim holds because $\gamma$ is nondecreasing. It is
+\cite[(1.8)]{CostaThesis} with $e_n$ in place of $\varphi$, and implies
+(1.8) itself by Proposition~\ref{prop:phi}.
+For the second, choose $I\geq N$ with $x-\sum_{i<I}\omega_i\in p^rL$.
+The omitted terms $N\leq i<I$ lie in $p^{\gamma(m+i)}L\subseteq p^rL$
+by (a).
+
+(c) For $i<N$, monotonicity of $e_n$ and the hypothesis of (b) give
+\[
+ r+e_n(p(m+i))\leq r+e_n(p(m+N))\leq s.
+\]
+So $p^s\mathcal P_{p(m+i)}\subseteq p^{s-e_n(p(m+i))}L\subseteq p^rL$.
+This is the estimate in the proof of \cite[Lemma~1.10]{CostaThesis},
+with $e_n$ in place of $\varphi$.
+
+(d) For $i<N$, $(p(m+i)-1)!$ divides $(ps-1)!$. Let
+$z\in\mathcal P_{p(m+i)}$. By the integral reduction hypothesis,
+$(p(m+i)-1)!\,z=(n-1)!\,\rho_{m+i}(z)$ with
+$\rho_{m+i}(z)\in\mathcal P_n$, and $\mathcal P_n\subseteq L$ is the case
+$t=n\leq p$ of Proposition~\ref{prop:phi}. So $(ps-1)!\,z\in L$. Hence $C-(ps-1)!\sum_{i<N}a_i\in p^ML$.
+Write $(ps-1)!=p^vu$ with $u\in R^\times$. Multiplying by $p^{n-1}/(ps-1)!$
+gives
+\[
+ p^{n-m}\cdot p^{m-1}\sum_{i<N}a_i-\frac{p^{n-1}}{(ps-1)!}\,C
+   \in p^{M+n-1-v}L\subseteq p^{n-m+r}L.
+\]
+By (b), $p^{n-m}x-p^{n-m}\cdot p^{m-1}\sum_{i<N}a_i\in p^{n-m+r}L$.
+Adding the two and using $p^{-1}\sigma(\omega)=p^{n-m}x$ proves (d).
+\end{proof}
+
+We now pass from columns to the zeta function. Index $B$ by a finite set,
+let $m_j$ be the pole order of the $j$-th basis element, and put
+$w_j=n-m_j$. Let $F$ be the matrix of $p^{-1}\sigma$ in $B$, and let
+$\widetilde F$ be a computed matrix whose $j$-th column agrees with that of
+$F$ modulo $p^{w_j+r_j}$. By Theorem~\ref{thm:frobenius-column}, every
+entry of the $j$-th column of $F$ is divisible by $p^{w_j}$, and the
+computed columns of part~(d) satisfy this congruence with $r_j=r_{m_j}$.
+Let $q=p^a$ and
+\[
+ F'=F\,F^{\sigma}\cdots F^{\sigma^{a-1}},
+\]
+and define $\widetilde F'$ in the same way. Since
+$(p^{-1}\sigma)^a=q^{-1}\sigma^a$, the matrix $F'$ represents
+$q^{-1}\operatorname{Frob}_q$. Thus the polynomial
+$Q(t)=\det(1-tq^{-1}\operatorname{Frob}_q\mid H^n_{\mathrm{rig}}(U))$
+of the proof of \cite[Theorem~1.1]{CostaThesis} is $\det(1-tF')$; the
+factor $q^{-1}$ there accompanies the unnormalized matrix of $\sigma$.
+
+\begin{theorem}[From columns to the zeta function]
+\label{thm:frobenius-polynomial}
+Let $\kappa\geq0$ with $\kappa\leq w_j+r_j$ for every $j$.
+\begin{enumerate}
+\item[(a)] Let $i\geq0$ and $s_i\geq0$. Suppose that for every set $S$ of
+  $i$ basis indices and every $j\in S$,
+  \[
+   s_i\leq\sum_{l\in S}w_l+\rho_j,\qquad
+   \rho_j=\begin{cases} r_j,&a=1,\\ \min\{r_j,\kappa\},&a\geq2.\end{cases}
+  \]
+  Then the coefficients of $t^i$ in $\det(1-tF')$ and
+  $\det(1-t\widetilde F')$ agree modulo $p^{s_i}$.
+\item[(b)] Suppose that $Q(t)=\det(1-tF')$ lies in $\ZZ[t]$ and has
+  degree at most $k$. Let $h\geq0$ with $k\leq2h+1$, and suppose (a)
+  applies for every $i\leq h$. Let $c_i$ be integers with
+  $|Q_i|\leq c_i$ and $2c_i<p^{s_i}$ for $i\leq h$, and let
+  $\lambda_i\neq0$ and $\mu_i$ be integers with
+  $\lambda_iQ_{k-i}=\mu_iQ_i$ for $i\leq k$. Then every
+  $\widetilde Q\in\ZZ[t]$ of degree at most $k$ that satisfies the same
+  bounds and relations, and whose coefficients of $t^i$, $i\leq h$, are
+  congruent modulo $p^{s_i}$ to those of $\det(1-t\widetilde F')$,
+  equals $Q$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) For $a\geq2$, write $F'-\widetilde F'$ as a sum of products in which
+one factor is a difference of conjugates of $F$ and $\widetilde F$.
+If that factor is the last one, the $j$-th column of the product is
+divisible by $p^{w_j+r_j}$. Otherwise the last factor is
+$F^{\sigma^{a-1}}$, whose $j$-th column is divisible by $p^{w_j}$, and the
+difference factor is divisible by $p^\kappa$. Either way the $j$-th column of
+$F'-\widetilde F'$ is divisible by $p^{w_j+\rho_j}$, and the $j$-th column
+of $F'$ by $p^{w_j}$. For $a=1$ this is the hypothesis on $\widetilde F$.
+The coefficient of $t^i$ in $\det(1-tF')$ is $(-1)^i$ times the sum of
+the principal $i\times i$ minors. In each minor on a set $S$, write the
+difference of the two determinants as a sum over $j\in S$ of determinants
+in which column $j$ is a difference and the other columns are columns
+of $F'$ or $\widetilde F'$. That term is divisible by
+$p^{w_j+\rho_j+\sum_{l\in S,\,l\neq j}w_l}$, which is
+$p^{\rho_j+\sum_{l\in S}w_l}$.
+
+(b) By (a), $Q_i$ and $\widetilde Q_i$ are both congruent modulo
+$p^{s_i}$ in $R$ to the coefficient of $t^i$ in $\det(1-t\widetilde F')$,
+for $i\leq h$. Since $R=W(\FF_q)$ is unramified, an integer divisible by
+$p^{s_i}$ in $R$ is divisible by $p^{s_i}$ in $\ZZ$. So $Q_i-\widetilde Q_i$
+is a multiple of $p^{s_i}$ of absolute value at most $2c_i<p^{s_i}$,
+hence zero. For $h<i\leq k$, $k-i\leq h$ because $k\leq2h+1$, and the
+relation $\lambda_{k-i}Q_i=\mu_{k-i}Q_{k-i}$ with $\lambda_{k-i}\neq0$
+determines $Q_i$ from $Q_{k-i}$; the same holds for $\widetilde Q$.
+\end{proof}
+
+The hypotheses of (b) on $Q$ are geometric. By
+\cite[(1.3)--(1.4)]{CostaThesis}, $Q$ determines the zeta function of the
+hypersurface over $\FF_q$. The eigenvalues of
+$q^{-1}\operatorname{Frob}_q$ on $H^n_{\mathrm{rig}}(U)$ have absolute
+value $q^{(n-1)/2}$, since this space is the primitive part of
+$H^{n-1}$ of the hypersurface, Tate twisted. With $k=\deg Q$, the Weil
+conjectures therefore give $|Q_i|\leq\binom kiq^{(n-1)i/2}$, and a
+functional equation relating $Q_i$ and $Q_{k-i}$.
+The proof of \cite[Theorem~1.1]{CostaThesis} uses the coarser uniform
+bound $\binom k{\lceil k/2\rceil}q^{n\lceil k/2\rceil/2}$ for
+$i\leq\lceil k/2\rceil$.
+The functional equation must include its sign: purity alone does not
+fix it. For $n=3$ the polynomials $1-q^2t^2$ and $1+q^2t^2$ both have
+reciprocal roots of absolute value $q$, and they agree in the
+coefficients of $t^0$ and $t^1$.
+
+Choosing the relative precisions $r_m$ so that the hypotheses of
+Theorem~\ref{thm:frobenius-polynomial} hold is a separate question.
+\cite[\S1.6]{CostaThesis} chooses them by combining Newton identities
+with Mazur's inequality \cite{Mazur}; we do not reprove that choice.
+Given the $r_m$, the remaining parameters are arithmetic, and we check
+them against the published tables.
+
+\begin{proposition}[The tables of \cite{CostaThesis}]
+\label{prop:thesis-tables}
+Each row of \cite[Tables~1.2 and~1.3]{CostaThesis} lists, for a
+range of primes $p$, relative precisions $r_m$, truncation indices $N_m$
+and a working precision $M$, for quartic plane curves ($n=2$) or quartic
+surfaces ($n=3$). Table~1.1 lists $r_m$, $N_m$ and $s_m$ for quartic
+surfaces with $p>41$; it agrees with the last row of Table~1.3. For every row with $p>n$, and every prime $p$ in its
+range,
+\[
+ \gamma(m+N_m)=r_m\quad(1\leq m\leq n),\qquad
+ M=\max_{1\leq m\leq n}\bigl(r_m+v_p((ps_m-1)!)-m+1\bigr),
+\]
+with $s_m=N_m+m-1$. Rows whose range has several primes hold for every
+prime at least the least prime listed. The row $p=3$ of Table~1.3 also
+satisfies both equalities, but lies outside the hypothesis $p>n$ of
+Theorem~\ref{thm:frobenius-column}.
+\end{proposition}
+\begin{proof}
+For a single prime this is a finite computation, using Legendre's formula
+for $v_p$. For a range of primes, $m+N_m\leq p$ for every prime in the
+range, so Lemma~\ref{lem:frobenius-gap} gives
+$e_n(p(m+N_m))=\min\{n-1,m+N_m-1\}$, which does not depend on $p$.
+Likewise $v_p((ps_m-1)!)=s_m-1$, since $s_m\leq p$.
+\end{proof}
+
+So for the rows with $p>n$, Theorem~\ref{thm:frobenius-column} justifies the printed
+$N_m$ and $M$ with no information about $\varphi$ beyond
+Proposition~\ref{prop:phi}. The tables also assert that their $r_m$
+suffice to recover the zeta function; that assertion rests on
+\cite[\S1.6]{CostaThesis} and is not checked here.
+
 \section{Formal theorem map and precise remaining gaps}
 \label{sec:formal-status}
 The Lean files use \code{Forms R A i} for actual exterior powers
@@ -1013,6 +1368,42 @@ Proposition~\ref{prop:factorial}.
 The README of the repository maps each statement of this manuscript
 to its Lean declaration.
 
+\item[Frobenius precision.]
+Proposition~\ref{prop:phi} is
+\code{Projective.DifferentialForms.griffithsPhi_le_poleExponent}, with
+\code{griffithsPhi_eq_zero_of_le}, \code{griffithsPhi_le_log} and
+\code{griffithsPhi_le_log_sum}, in
+\code{PoleReduction/Projective/GriffithsPrecision.lean}.
+There \code{griffithsPhi} is defined by integrality of the coordinates,
+and \code{griffithsPhi_eq_leastClearingExponent} identifies it with the
+least clearing exponent of the numerator filtration.
+Lemma~\ref{lem:frobenius-gap} is \code{Projective.poleExponent_prime_mul},
+\code{poleExponent_prime_mul_le}, \code{frobeniusGap_monotone} and
+\code{frobeniusGap_ge_of_pow_le}, in
+\code{PoleReduction/Arithmetic/PoleExponentFrobenius.lean}.
+Theorem~\ref{thm:frobenius-column} is proved for an abstract filtration
+and lattice in
+\code{PoleReduction/DifferentialForms/FrobeniusColumnPrecision.lean}.
+Parts (a) to (d) are \code{Projective.FrobeniusColumn.normalizedColumn_divisible},
+\code{truncation}, \code{coefficient_truncation} and
+\code{working_precision_of_reduction}; \code{column_precision} combines
+them with the working precision maximized over the pole orders.
+\code{Projective.DifferentialForms.witt_column_precision} specializes it
+to the Griffiths lattice, where Proposition~\ref{prop:phi} discharges the
+clearing hypotheses. The expansion hypothesis (\code{Expansion}), the
+integral reduction hypothesis (\code{IntegralReduction}) and the
+regrouping identity of part (d) remain hypotheses; Frobenius itself is
+not constructed.
+Theorem~\ref{thm:frobenius-polynomial} is
+\code{Projective.FrobeniusSummary.end_to_end_precision}, built from
+\code{Projective.FrobeniusPrecision.frobeniusProduct_column_precision} and
+\code{charpolyRev_coeff_congr_weighted}. The identification
+$Q=\det(1-tF')$, the integrality of $Q$, the Weil bounds, the functional
+equation with its sign, and the descent of divisibility from $R$ to $\ZZ$
+are hypotheses.
+Proposition~\ref{prop:thesis-tables} is
+\code{PoleReduction/Arithmetic/ThesisPrecisionTables.lean}.
+
 \item[Existing CHK step.]
 \code{Projective.DifferentialForms.torus_dividedNumerator_reduction}
 is an actual one-step cohomological reduction under a specified
@@ -1083,6 +1474,19 @@ D. A. Cox, J. B. Little, and H. K. Schenck,
 Graduate Studies in Mathematics \textbf{124},
 American Mathematical Society, 2011.
 \url{https://doi.org/10.1090/gsm/124}.
+
+\bibitem{CostaThesis}
+E. Costa,
+\emph{Effective computations of Hasse--Weil zeta functions},
+Ph.D. thesis, Courant Institute of Mathematical Sciences,
+New York University, 2015.
+\url{https://math.mit.edu/~edgarc/files/EdgarCosta-PhDthesis.pdf}.
+
+\bibitem{Mazur}
+B. Mazur,
+\emph{Frobenius and the Hodge filtration (estimates)},
+Annals of Mathematics \textbf{98} (1973), no. 1, 58--95.
+\url{https://doi.org/10.2307/1970906}.
 
 \bibitem{Mustata}
 M. Musta\c{t}\u{a},
