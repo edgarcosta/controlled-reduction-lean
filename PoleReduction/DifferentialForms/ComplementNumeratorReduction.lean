@@ -135,4 +135,20 @@ theorem complementNumeratorClass_jacobian_one_eq_zero
     simpa only [ha0, Pi.zero_apply, zero_mul, Finset.sum_const_zero] using hsum.symm
   rw [hb0, map_zero]
 
+/-- A specified homogeneous monomial remainder is retained by the integral pole step. -/
+theorem complementNumeratorClass_remainder_reduction (k : ℕ)
+    (b r : complementNumeratorSpace R n d (k + 1))
+    (a : Fin (n + 2) → Coordinates R (n + 1))
+    (ha : ∀ i, (a i).IsWeightedHomogeneous (1 : Fin (n + 2) → ℤ)
+      ((k : ℤ) * (d : ℤ) - (n + 1 : ℕ)))
+    (hsum : r.val + ∑ i, a i * pderiv i f = b.val) :
+    k • complementNumeratorClass R S f hf hd (k + 1) b =
+      k • complementNumeratorClass R S f hf hd (k + 1) r +
+        complementNumeratorClass R S f hf hd k (complementNumeratorDivergence R k a ha) := by
+  have he : ∑ i, a i * pderiv i f = (b - r).val := by
+    exact (eq_sub_iff_add_eq).mpr ((add_comm _ _).trans hsum)
+  have h := complementNumeratorClass_jacobian_reduction R S f hf hd k (b - r) a ha he
+  rw [map_sub, nsmul_sub] at h
+  exact ((sub_eq_iff_eq_add).mp h).trans (add_comm _ _)
+
 end Projective.DifferentialForms
