@@ -1,7 +1,13 @@
 import PoleReduction.Projective.GriffithsPrecision
+import PoleReduction.DifferentialForms.KoszulResidueDimensions
+import PoleReduction.DifferentialForms.RecursiveNondegenerateReduction
 import PoleReduction.DifferentialForms.FrobeniusColumnPrecision
 import PoleReduction.Projective.FrobeniusColumnWitt
+import PoleReduction.Projective.DworkFrobeniusSeries
+import PoleReduction.DifferentialForms.ControlledProjectiveReduction
 import PoleReduction.DifferentialForms.FrobeniusPrecisionSummary
+import PoleReduction.Projective.FrobeniusSummaryWitt
+import PoleReduction.Projective.ThesisPublicEndpoints
 
 /-!
 # Coordinates in a Griffiths basis
@@ -20,8 +26,12 @@ integral numerator class of pole order at most `m` in the selected Griffiths bas
 * `Projective.FrobeniusColumn.column_precision`: normalized Frobenius column precision,
   conditional on the cited expansion and integral scaled reduction maps.
 * `Projective.DifferentialForms.witt_column_precision`: the actual Witt specialization.
+* `Projective.DifferentialForms.witt_controlled_reduction`: controlled reduction,
+  assuming the mixed-degree Macaulay cutoff; the smooth case needs no cutoff hypothesis.
 * `Projective.DifferentialForms.mem_powerLattice_wittGriffithsNumeratorLattice_iff_coordinates`:
   lattice precision is coordinate divisibility in the Witt ring.
 * `Projective.FrobeniusSummary.end_to_end_precision`: column and product precision,
   followed by conditional recovery of the integral Frobenius polynomial.
+* `Projective.DifferentialForms.witt_end_to_end_precision`: the same over the Witt vectors,
+  where descent of divisibility to the integers is proved.
 -/

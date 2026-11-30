@@ -52,10 +52,10 @@ theorem lift_ideal_membership_mod_scalar [Finite ι]
   exact (sub_eq_iff_eq_add.mp hq).trans (add_comm _ _)
 
 /-- Vanishing of one residue homogeneous piece lifts by Nakayama. -/
-theorem homogeneous_mem_ideal_of_residue [Finite σ] [Finite ι]
+theorem homogeneous_mem_ideal_of_residue_mixed [Finite σ] [Finite ι]
     (φ : R →+* S) (hφ : Function.Surjective φ) (π : R)
     (hker : ∀ r : R, φ r = 0 ↔ π ∣ r) (hπ : π ∈ Ideal.jacobson (⊥ : Ideal R))
-    (g : ι → MvPolynomial σ R) (d : ℕ) (hg : ∀ i, (g i).IsHomogeneous d)
+    (g : ι → MvPolynomial σ R) (d : ι → ℕ) (hg : ∀ i, (g i).IsHomogeneous (d i))
     (m : ℕ)
     (hres : ∀ p : MvPolynomial σ R, p.IsHomogeneous m →
       map φ p ∈ Ideal.span (Set.range fun i => map φ (g i)))
@@ -72,7 +72,7 @@ theorem homogeneous_mem_ideal_of_residue [Finite σ] [Finite ι]
     have hproj : q.val = proj b + π • proj c := by
       have h := congrArg proj he
       simpa only [proj, map_add, map_smul, q.property.weightedHomogeneousComponent_same] using h
-    have hb' : proj b ∈ I := weightedComponent_mem_ideal g d hg hb (m : ℤ)
+    have hb' : proj b ∈ I := weightedComponent_mem_ideal_mixed g d hg hb (m : ℤ)
     let w : M := ⟨I.mkQ (proj c),
       ⟨⟨proj c, weightedHomogeneousComponent_isWeightedHomogeneous _ _⟩, rfl⟩⟩
     refine ⟨w, Subtype.ext ?_⟩
@@ -94,6 +94,18 @@ theorem homogeneous_mem_ideal_of_residue [Finite σ] [Finite ι]
   have hz : z = 0 := (Submodule.mem_bot R).mp (heq ▸ (Submodule.mem_top : z ∈ (⊤ : Submodule R M)))
   have hv := congrArg Subtype.val hz
   exact (Submodule.Quotient.mk_eq_zero I).mp hv
+
+/-- Vanishing of one residue homogeneous piece lifts for generators of one degree. -/
+theorem homogeneous_mem_ideal_of_residue [Finite σ] [Finite ι]
+    (φ : R →+* S) (hφ : Function.Surjective φ) (π : R)
+    (hker : ∀ r : R, φ r = 0 ↔ π ∣ r) (hπ : π ∈ Ideal.jacobson (⊥ : Ideal R))
+    (g : ι → MvPolynomial σ R) (d : ℕ) (hg : ∀ i, (g i).IsHomogeneous d)
+    (m : ℕ)
+    (hres : ∀ p : MvPolynomial σ R, p.IsHomogeneous m →
+      map φ p ∈ Ideal.span (Set.range fun i => map φ (g i)))
+    (p : MvPolynomial σ R) (hp : p.IsHomogeneous m) :
+    p ∈ Ideal.span (Set.range g) :=
+  homogeneous_mem_ideal_of_residue_mixed φ hφ π hker hπ g (fun _ => d) hg m hres p hp
 
 variable {K : Type*} [Field K] {n : ℕ}
 
