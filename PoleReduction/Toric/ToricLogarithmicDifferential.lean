@@ -96,11 +96,8 @@ theorem exteriorDerivative_sum_logarithmicSlotPrimitive (a : Fin (n + 1) -> A) :
         (Finset.univ.sum (fun i => logarithmicSlotPrimitive R A x i (a i))) =
       HSMul.hSMul (Finset.univ.sum (fun i => logarithmicPartial R A f i (a i)))
         (logarithmicVolumeForm R A x) := by
-  rw [map_sum]
-  simp_rw [exteriorDerivative_logarithmicSlotPrimitive R A f x hx]
-  exact (Finset.sum_smul (s := Finset.univ)
-    (f := fun i => logarithmicPartial R A f i (a i))
-    (x := logarithmicVolumeForm R A x)).symm
+  simp only [map_sum, exteriorDerivative_logarithmicSlotPrimitive R A f x hx,
+    ← Finset.sum_smul]
 
 include f in
 /-- The actual logarithmic volume has unique scalar coefficients. -/
@@ -111,11 +108,8 @@ theorem logarithmicVolumeForm_smul_injective :
       b * logarithmicVolumeCoefficient A x :=
     volumeForm_smul_injective R A f (by
       simpa only [logarithmicVolumeForm, smul_smul] using h)
-  have hu : IsUnit (logarithmicVolumeCoefficient A x) := by
-    refine Exists.intro (Finset.univ.prod (fun i => Inv.inv (x i))) ?_
-    change (Units.coeHom A) (Finset.univ.prod (fun i => Inv.inv (x i))) = _
-    rw [map_prod]
-    rfl
+  have hu : IsUnit (logarithmicVolumeCoefficient A x) :=
+    IsUnit.prod_univ_iff.mpr fun i => ((x i)⁻¹).isUnit
   exact hu.mul_right_cancel hc
 
 end Top
