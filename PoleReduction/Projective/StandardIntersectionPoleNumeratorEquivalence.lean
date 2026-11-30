@@ -101,25 +101,4 @@ theorem standardIntersectionPoleNumeratorEquiv_restriction [IsDomain R] (hf0 : f
     standardIntersectionEquationUnit, Units.inv_pow_eq_pow_inv, pow_mul,
     ambientStandardCechRestriction]
 
-set_option maxHeartbeats 1000000 in
--- Keep the original submodule coefficient actions through the two numerator equivalences.
-/-- Recovering the regular numerator commutes with the actual fixed-pole restriction. -/
-theorem standardIntersectionPoleNumeratorEquiv_symm_restriction [IsDomain R] (hf0 : f ≠ 0)
-    (q m : Nat) {I J : StandardIntersectionIndex n} (hIJ : I.val ⊆ J.val)
-    (w : localizedPoleForms R (StandardIntersectionRing R n I.val)
-      (StandardComplementIntersectionRing R n f hf I)
-      (standardIntersectionEquation R n f hf I) q m) :
-    (standardIntersectionPoleNumeratorEquiv R n f hf hf0 J q m).symm
-        (standardIntersectionPoleRestriction R n f hf q m hIJ w) =
-      standardIntersectionTwistedFormRestriction R n (d * m) q hIJ
-        ((standardIntersectionPoleNumeratorEquiv R n f hf hf0 I q m).symm w) := by
-  let eI := standardIntersectionPoleNumeratorEquiv R n f hf hf0 I q m
-  let eJ := standardIntersectionPoleNumeratorEquiv R n f hf hf0 J q m
-  let r := standardIntersectionPoleRestriction R n f hf q m hIJ
-  let s := standardIntersectionTwistedFormRestriction R n (d * m) q hIJ
-  have h : r w = eJ (s (eI.symm w)) :=
-    (congrArg r (eI.apply_symm_apply w)).symm.trans
-      (standardIntersectionPoleNumeratorEquiv_restriction R n f hf hf0 q m hIJ (eI.symm w))
-  exact (congrArg eJ.symm h).trans (eJ.symm_apply_apply (s (eI.symm w)))
-
 end Projective.Hypersurface

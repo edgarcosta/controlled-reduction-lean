@@ -172,17 +172,4 @@ theorem tensorStandardIntersectionLogarithmicRestriction_comp
   exact LinearMap.congr_fun
     (tensorStandardIntersectionPrincipalPartRestriction_comp R K n f hf hIJ hJL (q + 1)) x
 
-set_option maxHeartbeats 1000000 in
--- Four actual quotient modules retain their coefficient actions through the coface diamond.
-/-- Either coface route gives the same restriction of actual tensor logarithmic principal parts. -/
-theorem tensorStandardIntersectionLogarithmicRestriction_coface
-    {J' : StandardIntersectionIndex n} (hIJ : I.val ⊆ J.val) (hJL : J.val ⊆ L.val)
-    (hIJ' : I.val ⊆ J'.val) (hJ'L : J'.val ⊆ L.val) (q : Nat) :
-    (tensorStandardIntersectionLogarithmicRestriction R K n f hf hJL q).comp
-        (tensorStandardIntersectionLogarithmicRestriction R K n f hf hIJ q) =
-      (tensorStandardIntersectionLogarithmicRestriction R K n f hf hJ'L q).comp
-        (tensorStandardIntersectionLogarithmicRestriction R K n f hf hIJ' q) :=
-  (tensorStandardIntersectionLogarithmicRestriction_comp R K n f hf hIJ hJL q).trans
-    (tensorStandardIntersectionLogarithmicRestriction_comp R K n f hf hIJ' hJ'L q).symm
-
 end Projective.Hypersurface

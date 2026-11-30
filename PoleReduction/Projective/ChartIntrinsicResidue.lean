@@ -5,11 +5,10 @@ import PoleReduction.Projective.OverlapPoleRestriction
 /-!
 # Intrinsic residue on the original projective charts and overlaps
 
-For a nonzero homogeneous equation over a domain, actual smoothness of its
-projective divisor supplies the residue equivalences on the original charts
-and overlaps. Left overlap restriction commutes with actual divisor form
-restriction. Right logarithmic generators have the same intrinsic residue
-after the integral unit change to the left overlap equation.
+For a nonzero homogeneous equation over a domain, smoothness of its
+projective divisor supplies the residue equivalences on the original
+charts and overlaps. Overlap restriction uses the common left equation;
+unit change identifies the two logarithmic quotients.
 
 No characteristic or degree-invertibility condition is imposed.
 -/
@@ -112,14 +111,6 @@ def chartIntrinsicResidue (q : ℕ) :
   exact residueEquiv R Pi Ai ti (chartEquation_mul_injective R n f hf hf0 i)
     (chartRegularFormMap_injective R n f hf hf0 i) q
 
-/-- The chart residue has the actual divisor-restriction generator formula. -/
-theorem chartIntrinsicResidue_generator (q : ℕ) (w : Forms R Pi q) :
-    chartIntrinsicResidue R n f hf i hf0 q (logarithmicGenerator R Pi Ai ti q w) =
-      formMap R Pi (DivisorChartRing R n f hf i) q w := by
-  have := divisorChart_formallySmooth R n f hf i
-  exact residueEquiv_generator R Pi Ai ti (chartEquation_mul_injective R n f hf hf0 i)
-    (chartRegularFormMap_injective R n f hf hf0 i) q w
-
 /-- Intrinsic residue on the original overlap with its actual left divisor equation. -/
 def overlapIntrinsicResidue (q : ℕ) :
     overlapLogarithmicPrincipalParts R n f hf i j (q + 1) ≃ₗ[R]
@@ -135,37 +126,5 @@ theorem overlapIntrinsicResidue_generator (q : ℕ) (w : Forms R O q) :
   have := overlapDivisor_formallySmooth R n f hf i j
   exact residueEquiv_generator R O C tL (overlapEquation_mul_injective R n f hf hf0 i j)
     (overlapRegularFormMap_injective R n f hf hf0 i j) q w
-
-set_option maxHeartbeats 1000000 in
--- The actual restriction square retains the original chart and overlap scalar actions.
-/-- Left original overlap restriction commutes with intrinsic residue and divisor pullback. -/
-theorem overlapIntrinsicResidue_left (q : ℕ)
-    (x : chartLogarithmicPrincipalParts R n f hf i (q + 1)) :
-    overlapIntrinsicResidue R n f hf i j hf0 q
-        (overlapLogarithmicPrincipalPartsLeft R n f hf i j q x) =
-      formMapOfHom R (DivisorChartRing R n f hf i) (OverlapDivisorRing R n f hf i j)
-        (overlapDivisorLeft R n f hf i j) q (chartIntrinsicResidue R n f hf i hf0 q x) := by
-  have := divisorChart_formallySmooth R n f hf i
-  have : Algebra.FormallySmooth R (O ⧸ Ideal.span {LP ti}) := by
-    change Algebra.FormallySmooth R (OverlapDivisorRing R n f hf i j)
-    exact overlapDivisor_formallySmooth R n f hf i j
-  exact IntrinsicResidueNaturality.residue_restriction R Pi Ai O C LP L
-    (complementOverlapLeft_map R n f hf i j) ti
-    (chartEquation_mul_injective R n f hf hf0 i)
-    (overlapEquation_mul_injective R n f hf hf0 i j)
-    (chartRegularFormMap_injective R n f hf hf0 i)
-    (overlapRegularFormMap_injective R n f hf hf0 i j) q x
-
-set_option maxHeartbeats 1000000 in
--- The composite retains the original chart, overlap, and divisor scalar actions.
-/-- Right original logarithmic generators have the same intrinsic overlap residue. -/
-theorem overlapIntrinsicResidue_right_generator (q : ℕ) (w : Forms R Pj q) :
-    overlapIntrinsicResidue R n f hf i j hf0 q
-        (overlapLogarithmicPrincipalPartsRight R n f hf i j q
-          (logarithmicGenerator R Pj Aj tj q w)) =
-      formMap R O (OverlapDivisorRing R n f hf i j) q (formMapOfHom R Pj O RP q w) :=
-  (congrArg (overlapIntrinsicResidue R n f hf i j hf0 q)
-    (overlapLogarithmicPrincipalPartsRight_generator R n f hf i j q w)).trans
-      (overlapIntrinsicResidue_generator R n f hf i j hf0 q (formMapOfHom R Pj O RP q w))
 
 end Projective.Hypersurface

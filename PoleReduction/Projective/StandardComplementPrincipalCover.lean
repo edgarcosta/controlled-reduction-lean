@@ -135,19 +135,9 @@ theorem standardComplementRestrictionDenominator_dvd_chartElement_power
   have hdiv' : u ∣ s ^ I.val.card * t ^ I.val.card := by
     rw [← mul_pow, hpow]
     exact dvd_pow hdiv hd.ne'
-  obtain ⟨z, hz⟩ := hdiv'
   have ht : IsUnit (t ^ I.val.card) :=
     (IsLocalization.Away.algebraMap_isUnit
       (S := A) (standardIntersectionEquation R n f hf I)).pow I.val.card
-  let v : Aˣ := ht.unit
-  have hv : (v : A) = t ^ I.val.card := ht.unit_spec
-  have hv0 : (v : A) * (v⁻¹ : Aˣ) = 1 := v.val_inv
-  refine ⟨z * (v⁻¹ : Aˣ), ?_⟩
-  change s ^ I.val.card = u * (z * (v⁻¹ : Aˣ))
-  calc
-    s ^ I.val.card = (s ^ I.val.card * t ^ I.val.card) * (v⁻¹ : Aˣ) := by
-      rw [← hv, mul_assoc, hv0, mul_one]
-    _ = (u * z) * (v⁻¹ : Aˣ) := by rw [hz]
-    _ = u * (z * (v⁻¹ : Aˣ)) := mul_assoc _ _ _
+  exact ht.dvd_mul_right.mp hdiv'
 
 end Projective.Hypersurface

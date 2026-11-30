@@ -139,26 +139,12 @@ theorem integralStandardCechTotalDifferential_sq_apply (a q : Nat)
       · rw [map_add, ih (a + 1) x.2, add_zero]
         exact total_mixed_cancel R n f hf a (q + 1) x.1
 
-/-- Square-zero as an equality of the actual total linear maps. -/
-theorem integralStandardCechTotalDifferential_comp (a q : Nat) :
-    (integralStandardCechTotalDifferential R n f hf a (q + 1)).comp
-      (integralStandardCechTotalDifferential R n f hf a q) = 0 :=
-  LinearMap.ext (integralStandardCechTotalDifferential_sq_apply R n f hf a q)
-
 /-- The actual finite diagonals, bundled as an ordinary cochain complex. -/
 def integralStandardCechTotalComplex (a : Nat) : CochainComplex (ModuleCat R) Nat :=
   DifferentialForms.linearCochainComplex R
     (fun q => IntegralStandardCechTotalForms R n f hf a q)
     (fun q => integralStandardCechTotalDifferential R n f hf a q)
     (fun q x => integralStandardCechTotalDifferential_sq_apply R n f hf a q x)
-
-theorem integralStandardCechTotalComplex_d (a q : Nat) :
-    (integralStandardCechTotalComplex R n f hf a).d q (q + 1) =
-      ModuleCat.ofHom (integralStandardCechTotalDifferential R n f hf a q) :=
-  DifferentialForms.linearCochainComplex_d R
-    (fun q => IntegralStandardCechTotalForms R n f hf a q)
-    (fun q => integralStandardCechTotalDifferential R n f hf a q)
-    (fun q x => integralStandardCechTotalDifferential_sq_apply R n f hf a q x) q
 
 /-- A primitive for a diagonal of exterior length zero has no components. -/
 def IntegralStandardCechPrimitiveForms (a q : Nat) : Type u :=
