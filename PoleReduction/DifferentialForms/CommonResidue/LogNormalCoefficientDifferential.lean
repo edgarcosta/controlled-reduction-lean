@@ -2,6 +2,7 @@ import PoleReduction.DifferentialForms.CommonResidue.LogPolynomialZeroCoordinate
 import PoleReduction.DifferentialForms.CommonResidue.LogCoefficientDifferential
 import PoleReduction.DifferentialForms.CommonResidue.LogNormalNumeratorDifferential
 import PoleReduction.DifferentialForms.CommonResidue.LogPolynomialSplitDifferential
+import PoleReduction.DifferentialForms.CommonResidue.LogPolynomialResidue
 
 /-! # Corrected normal differentials in logarithmic coefficient forms
 
@@ -58,22 +59,6 @@ theorem normalJetD_normal (q m : ℕ) (b : Coeff R C yC q) :
     (dC_generator R P y f e hy t hyS ht q) (Djet (q + 1) m)
     (normalJetD_generator R P y f e hy t hyS ht (q + 1) m) b
 
-omit [Finite I] [Algebra (MvPolynomial I R) P] [IsScalarTower R (MvPolynomial I R) P]
-  [Algebra.FormallySmooth (MvPolynomial I R) (P ⧸ Ideal.span {t})] in
-private theorem wedge_self (q : ℕ) (v : LogCotangent R (Polynomial C) yPoly)
-    (w : LogForms R (Polynomial C) yPoly q) :
-    logWedgeLeft R (Polynomial C) yPoly (q + 1) v
-      (logWedgeLeft R (Polynomial C) yPoly q v w) = 0 := by
-  have h : (logWedgeLeft R (Polynomial C) yPoly (q + 1) v).comp
-      (logWedgeLeft R (Polynomial C) yPoly q v) = 0 := by
-    apply exteriorPower.linearMap_ext
-    apply AlternatingMap.ext
-    intro z
-    simp only [LinearMap.compAlternatingMap_apply, LinearMap.comp_apply,
-      logWedgeLeft_ιMulti, LinearMap.zero_compAlternatingMap, AlternatingMap.zero_apply]
-    exact ExteriorCons.iotaMulti_cons_cons_self (Polynomial C) q v z
-  exact LinearMap.congr_fun h w
-
 set_option maxHeartbeats 1000000 in
 -- The quotient rule and tensor scalar actions use different coefficient rings.
 /-- The corrected differential of a tangential coefficient form. -/
@@ -100,7 +85,7 @@ theorem normalNumeratorD_normal (q s : ℕ) (b : Coeff R C yC q) :
   simp only [normalNumeratorD_polynomial, normalJetD_normal]
   have hzero : logWedgeLeft R (Polynomial C) yPoly (q + 1)
       (LogCotangent.d R (Polynomial C) yPoly Polynomial.X) (normal R C yC q b) = 0 :=
-    wedge_self R P y t q _ _
+    logWedgeLeft_self R (Polynomial C) yPoly q _ _
   simp only [hzero, Submodule.Quotient.mk_zero, smul_zero, sub_zero]
   simp only [map_smul, Submodule.Quotient.mk_neg, Submodule.Quotient.mk_smul, smul_neg]
 
@@ -122,21 +107,8 @@ theorem normalNumeratorD_split (q s : ℕ)
   refine (congrArg (fun z => D (q + 1) s (Submodule.Quotient.mk z)) hw).trans ?_
   simp only [Submodule.Quotient.mk_add, map_add, normalNumeratorD_tangential,
     normalNumeratorD_normal]
-  let a := (split R C yC q w).1
-  let b := (split R C yC q w).2
-  let u := (Polynomial.X : Polynomial C) • dc (q + 1) a
-  let c := (Polynomial.X : Polynomial C) • dx (q + 1) a - s • a
-  let z := (Polynomial.X : Polynomial C) • dc q b
-  change Submodule.Quotient.mk (tangential R C yC (q + 2) u + normal R C yC (q + 1) c) +
-      Submodule.Quotient.mk (-normal R C yC (q + 1) z) =
-    Submodule.Quotient.mk (tangential R C yC (q + 2) u + normal R C yC (q + 1) (c - z))
-  refine (Submodule.Quotient.mk_add _).symm.trans ?_
-  apply congrArg Submodule.Quotient.mk
-  exact (show tangential R C yC (q + 2) u + normal R C yC (q + 1) c +
-      -normal R C yC (q + 1) z =
-      tangential R C yC (q + 2) u + (normal R C yC (q + 1) c - normal R C yC (q + 1) z)
-      from by abel).trans
-    (congrArg (tangential R C yC (q + 2) u + ·) (map_sub (normal R C yC (q + 1)) c z).symm)
+  simp only [map_sub, Submodule.Quotient.mk_sub, Submodule.Quotient.mk_neg]
+  abel
 
 
 /-- Degree zero has a tangential coefficient form and no preceding normal summand. -/
