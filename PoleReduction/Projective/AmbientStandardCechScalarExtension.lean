@@ -82,8 +82,9 @@ theorem ambientStandardCechToGeneric_smul (a q : Nat) (r : R)
     (x : AmbientStandardCechForms R n a q) :
     ambientStandardCechToGeneric R K n a q (r • x) =
       algebraMap R K r • ambientStandardCechToGeneric R K n a q x := by
-  exact funext fun I => relativeFormMap_coefficient_smul R K (StandardIntersectionRing R n I.val.val)
-    (TensorStandardIntersectionRing R K n I.val) q r (x I)
+  exact funext fun I =>
+    relativeFormMap_coefficient_smul R K (StandardIntersectionRing R n I.val.val)
+      (TensorStandardIntersectionRing R K n I.val) q r (x I)
 
 set_option maxHeartbeats 1000000 in
 -- Normalize the actual coefficient actions and dependent restriction maps on every face.
@@ -157,9 +158,10 @@ theorem ambientStandardCechTotalToGeneric_head (a q : Nat)
         (ambientStandardCechTotalHead R n a q x) =
       tensorAmbientStandardCechTotalHead R K n a q
         (ambientStandardCechToGeneric R K n a q x) := by
-  cases q <;> simp only [ambientStandardCechTotalToGeneric_zero, ambientStandardCechTotalToGeneric_succ,
-    ambientStandardCechTotalHead_zero, ambientStandardCechTotalHead_succ,
-    tensorAmbientStandardCechTotalHead_zero, tensorAmbientStandardCechTotalHead_succ, map_zero]
+  cases q <;> simp only [ambientStandardCechTotalToGeneric_zero,
+    ambientStandardCechTotalToGeneric_succ, ambientStandardCechTotalHead_zero,
+    ambientStandardCechTotalHead_succ, tensorAmbientStandardCechTotalHead_zero,
+    tensorAmbientStandardCechTotalHead_succ, map_zero]
 
 /-- The actual integral and generic total differentials commute with coefficient extension. -/
 theorem ambientStandardCechTotalToGeneric_differential (a q : Nat)
@@ -170,13 +172,17 @@ theorem ambientStandardCechTotalToGeneric_differential (a q : Nat)
         (ambientStandardCechTotalToGeneric R K n a q x) := by
   induction q generalizing a with
   | zero =>
-      simp only [ambientStandardCechTotalDifferential_zero, ambientStandardCechTotalToGeneric_succ,
-        ambientStandardCechTotalToGeneric_zero, tensorAmbientStandardCechTotalDifferential_zero, ambientStandardCechToGeneric_smul,
-        ambientStandardCechToGeneric_derivative, ambientStandardCechToGeneric_delta, map_pow, map_neg, map_one]
+      simp only [ambientStandardCechTotalDifferential_zero,
+        ambientStandardCechTotalToGeneric_succ, ambientStandardCechTotalToGeneric_zero,
+        tensorAmbientStandardCechTotalDifferential_zero, ambientStandardCechToGeneric_smul,
+        ambientStandardCechToGeneric_derivative, ambientStandardCechToGeneric_delta, map_pow,
+        map_neg, map_one]
   | succ q ih =>
-      simp only [ambientStandardCechTotalDifferential_succ, ambientStandardCechTotalToGeneric_succ,
-        tensorAmbientStandardCechTotalDifferential_succ, map_add, ambientStandardCechToGeneric_smul, ambientStandardCechTotalHead_succ,
-        tensorAmbientStandardCechTotalHead_succ,
-        map_zero, ambientStandardCechToGeneric_derivative, ambientStandardCechToGeneric_delta, ih, map_pow, map_neg, map_one]
+      simp only [ambientStandardCechTotalDifferential_succ,
+        ambientStandardCechTotalToGeneric_succ, tensorAmbientStandardCechTotalDifferential_succ,
+        map_add, ambientStandardCechToGeneric_smul, ambientStandardCechTotalHead_succ,
+        tensorAmbientStandardCechTotalHead_succ, map_zero,
+        ambientStandardCechToGeneric_derivative, ambientStandardCechToGeneric_delta, ih, map_pow,
+        map_neg, map_one]
 
 end Projective.Hypersurface

@@ -132,9 +132,10 @@ theorem ambientStandardCechTotalToComplement_head (a q : Nat)
         (ambientStandardCechTotalHead R n a q x) =
       integralStandardCechTotalHead R n f hf a q
         (ambientStandardCechToComplement R n f hf a q x) := by
-  cases q <;> simp only [ambientStandardCechTotalToComplement_zero, ambientStandardCechTotalToComplement_succ,
-    ambientStandardCechTotalHead_zero, ambientStandardCechTotalHead_succ,
-    integralStandardCechTotalHead_zero, integralStandardCechTotalHead_succ, map_zero]
+  cases q <;> simp only [ambientStandardCechTotalToComplement_zero,
+    ambientStandardCechTotalToComplement_succ, ambientStandardCechTotalHead_zero,
+    ambientStandardCechTotalHead_succ, integralStandardCechTotalHead_zero,
+    integralStandardCechTotalHead_succ, map_zero]
 
 /-- The actual integral ambient inclusion commutes with the total differential. -/
 theorem ambientStandardCechTotalToComplement_differential (a q : Nat)
@@ -145,14 +146,16 @@ theorem ambientStandardCechTotalToComplement_differential (a q : Nat)
         (ambientStandardCechTotalToComplement R n f hf a q x) := by
   induction q generalizing a with
   | zero =>
-      simp only [ambientStandardCechTotalDifferential_zero, ambientStandardCechTotalToComplement_succ,
-        ambientStandardCechTotalToComplement_zero, integralStandardCechTotalDifferential_zero, map_smul,
+      simp only [ambientStandardCechTotalDifferential_zero,
+        ambientStandardCechTotalToComplement_succ, ambientStandardCechTotalToComplement_zero,
+        integralStandardCechTotalDifferential_zero, map_smul,
         ambientStandardCechToComplement_derivative, ambientStandardCechToComplement_delta]
   | succ q ih =>
-      simp only [ambientStandardCechTotalDifferential_succ, ambientStandardCechTotalToComplement_succ,
-        integralStandardCechTotalDifferential_succ, map_add, map_smul, ambientStandardCechTotalHead_succ,
-        integralStandardCechTotalHead_succ,
-        map_zero, ambientStandardCechToComplement_derivative, ambientStandardCechToComplement_delta, ih]
+      simp only [ambientStandardCechTotalDifferential_succ,
+        ambientStandardCechTotalToComplement_succ, integralStandardCechTotalDifferential_succ,
+        map_add, map_smul, ambientStandardCechTotalHead_succ, integralStandardCechTotalHead_succ,
+        map_zero, ambientStandardCechToComplement_derivative,
+        ambientStandardCechToComplement_delta, ih]
 
 /-- Regularity on every component of the actual integral total diagonal. -/
 def IntegralStandardCechTotalRegular (a q : Nat) :

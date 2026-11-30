@@ -157,9 +157,10 @@ theorem tensorAmbientStandardCechTotalToComplement_head (a q : Nat)
         (tensorAmbientStandardCechTotalHead R K n a q x) =
       standardCechTotalHead R K n f hf a q
         (tensorAmbientStandardCechToComplement R K n f hf a q x) := by
-  cases q <;> simp only [tensorAmbientStandardCechTotalToComplement_zero, tensorAmbientStandardCechTotalToComplement_succ,
-    tensorAmbientStandardCechTotalHead_zero, tensorAmbientStandardCechTotalHead_succ,
-    standardCechTotalHead_zero, standardCechTotalHead_succ, map_zero]
+  cases q <;> simp only [tensorAmbientStandardCechTotalToComplement_zero,
+    tensorAmbientStandardCechTotalToComplement_succ, tensorAmbientStandardCechTotalHead_zero,
+    tensorAmbientStandardCechTotalHead_succ, standardCechTotalHead_zero,
+    standardCechTotalHead_succ, map_zero]
 
 /-- The actual integral ambient inclusion commutes with the total differential. -/
 theorem tensorAmbientStandardCechTotalToComplement_differential (a q : Nat)
