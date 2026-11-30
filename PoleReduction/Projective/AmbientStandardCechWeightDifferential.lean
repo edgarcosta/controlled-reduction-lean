@@ -82,12 +82,4 @@ theorem ambientStandardCechFormWeightProjection_derivative (a q : Nat)
         (ambientStandardCechExteriorDerivative R (n + 1) a q x) := by
   exact funext fun I => standardIntersectionFormWeightProjection_derivative R n I.val q alpha (x I)
 
-/-- The original zero-weight projection has zero exterior derivative in every Cech degree. -/
-theorem ambientStandardCechFormWeightProjection_zero_closed (a q : Nat)
-    (x : AmbientStandardCechForms R (n + 1) a q) :
-    ambientStandardCechExteriorDerivative R (n + 1) a q
-        (ambientStandardCechFormWeightProjection R n a q 0 x) = 0 := by
-  exact funext fun I => standardIntersectionFormWeight_zero_closed R n I.val q
-    (standardIntersectionFormWeightProjection_mem R n I.val q 0 (x I))
-
 end Projective.Hypersurface

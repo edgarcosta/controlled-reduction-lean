@@ -53,17 +53,6 @@ theorem ambientStandardCechToLaurent_delta (a q : Nat)
     (fun I => standardIntersectionFormToLaurent R (n + 1) I q)
     (fun hIJ w => (standardIntersectionFormToLaurent_restriction R (n + 1) hIJ q w).symm) a) x
 
-/-- Zero projection has actual zero-weight values on all original intersections. -/
-theorem ambientStandardCechFormWeightProjection_mem_zero (a q : Nat)
-    (x : AmbientStandardCechForms R (n + 1) a q) (I : StandardCechIndex (n + 1) a) :
-    ambientStandardCechFormWeightProjection R n a q 0 x I ∈
-      standardIntersectionFormWeight R (n + 1) I.val q 0 := by
-  change standardIntersectionFormToLaurent R (n + 1) I.val q
-    (standardIntersectionFormWeightProjection R n I.val q 0 (x I)) ∈
-      standardLaurentFormWeight R (n + 1) q 0
-  rw [standardIntersectionFormWeightProjection_toLaurent]
-  exact ⟨standardIntersectionFormToLaurent R (n + 1) I.val q (x I), rfl⟩
-
 /-- Every actual zero-weight cochain has zero exterior derivative integrally. -/
 theorem ambientStandardCechZeroWeight_derivative (a q : Nat)
     (x : AmbientStandardCechForms R (n + 1) a q)
