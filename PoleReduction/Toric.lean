@@ -22,6 +22,7 @@ import PoleReduction.Toric.ToricFormRows
 import PoleReduction.Toric.ToricAmbientLift
 import PoleReduction.Toric.ToricLogRepresentative
 import PoleReduction.Toric.ToricPoleBound
+import PoleReduction.Toric.ToricTheorem
 import PoleReduction.DifferentialForms.FiniteCechCoverComparison
 
 /-!

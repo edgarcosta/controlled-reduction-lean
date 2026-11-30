@@ -15,6 +15,11 @@ open Lean Elab Command
 
 run_cmd do
   let endpoints := #[
+    ``Projective.Toric.effective_global_primitive,
+    ``Projective.Toric.toric_boundedRepresentative_of_smoothFan,
+    ``Projective.Toric.toric_coordinates_of_smoothFan,
+    ``Projective.Toric.toric_boundedRepresentative,
+    ``Projective.Toric.toric_coordinates,
     ``Projective.ToricChart.SmoothFan.effectiveCover_isAdapted,
     ``Projective.ToricChart.SmoothFan.effectiveLogChartModel,
     ``Projective.ToricChart.SmoothFan.effectiveToGeneric_differential,
@@ -331,3 +336,9 @@ run_cmd do
 #print axioms Projective.ToricChart.FanConstruction.smoothFan_exists
 #print axioms Projective.ToricChart.FanConstruction.smoothFan_fullDimensional
 #print axioms Projective.ToricChart.FanConstruction.newton_minimum_on_real_cone
+
+#print axioms Projective.Toric.effective_global_primitive
+#print axioms Projective.Toric.toric_boundedRepresentative_of_smoothFan
+#print axioms Projective.Toric.toric_coordinates_of_smoothFan
+#print axioms Projective.Toric.toric_boundedRepresentative
+#print axioms Projective.Toric.toric_coordinates
