@@ -80,8 +80,8 @@ theorem integralLaurentEvaluation_baseChange
     (f g : AddMonoidAlgebra R (Fin (n + 1) -> Int)) :
     CHK.evalAlgHom K (LaurentComplementPresentation R K f)
         (CHK.torusCoordinateUnit K (presentationEquation R K f))
-        (laurentBaseChange R K g) = integralLaurentEvaluation R K f g := by
-  exact AddMonoidAlgebra.lift_mapRingHom_algebraMap _ g
+        (laurentBaseChange R K g) = integralLaurentEvaluation R K f g :=
+  AddMonoidAlgebra.lift_mapRingHom_algebraMap _ g
 
 /-- The inverse of the original Laurent equation, rather than the cleared equation. -/
 def laurentEquationInverse (f : AddMonoidAlgebra R (Fin (n + 1) -> Int)) :

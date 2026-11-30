@@ -116,14 +116,10 @@ private theorem total_mixed_cancel (a q : Nat)
       integralStandardCechTotalDifferential R n f hf (a + 1) q
         (integralStandardCechTotalHead R n f hf (a + 1) q
           (integralStandardCechDelta R n f hf a q x)) = 0 := by
-  rw [integralStandardCechTotalDifferential_head]
-  rw [integralStandardCechTotalHead_succ]
-  apply Prod.ext
-  · exact integralStandardCechTotal_mixed_terms R n f hf a q x
-  · change 0 + integralStandardCechTotalHead R n f hf (a + 2) q
-      (integralStandardCechDelta R n f hf (a + 1) q
-        (integralStandardCechDelta R n f hf a q x)) = 0
-    rw [integralStandardCechDelta_sq, map_zero, add_zero]
+  rw [integralStandardCechTotalDifferential_head, integralStandardCechTotalHead_succ]
+  refine Prod.ext (integralStandardCechTotal_mixed_terms R n f hf a q x) ?_
+  simp only [integralStandardCechDelta_sq, map_zero]
+  exact zero_add _
 
 /-- The actual total differential squares to zero in every degree. -/
 theorem integralStandardCechTotalDifferential_sq_apply (a q : Nat)
@@ -135,12 +131,7 @@ theorem integralStandardCechTotalDifferential_sq_apply (a q : Nat)
       rw [integralStandardCechTotalDifferential_zero, integralStandardCechTotalDifferential_succ]
       apply Prod.ext
       · simp [integralStandardCechExteriorDerivative_sq_apply]
-      · change integralStandardCechTotalHead R n f hf (a + 1) 1
-            (integralStandardCechDelta R n f hf a 1
-              ((-1 : R) ^ a • integralStandardCechExteriorDerivative R n f hf a 0 x)) +
-          integralStandardCechTotalDifferential R n f hf (a + 1) 0
-            (integralStandardCechDelta R n f hf a 0 x) = 0
-        simpa only [integralStandardCechTotalHead_zero] using total_mixed_cancel R n f hf a 0 x
+      · exact total_mixed_cancel R n f hf a 0 x
   | succ q ih =>
       rw [integralStandardCechTotalDifferential_succ, integralStandardCechTotalDifferential_succ]
       apply Prod.ext
@@ -151,9 +142,8 @@ theorem integralStandardCechTotalDifferential_sq_apply (a q : Nat)
 /-- Square-zero as an equality of the actual total linear maps. -/
 theorem integralStandardCechTotalDifferential_comp (a q : Nat) :
     (integralStandardCechTotalDifferential R n f hf a (q + 1)).comp
-      (integralStandardCechTotalDifferential R n f hf a q) = 0 := by
-  ext x
-  exact integralStandardCechTotalDifferential_sq_apply R n f hf a q x
+      (integralStandardCechTotalDifferential R n f hf a q) = 0 :=
+  LinearMap.ext (integralStandardCechTotalDifferential_sq_apply R n f hf a q)
 
 /-- The actual finite diagonals, bundled as an ordinary cochain complex. -/
 def integralStandardCechTotalComplex (a : Nat) : CochainComplex (ModuleCat R) Nat :=
@@ -209,9 +199,7 @@ theorem integralStandardCechTotalDifferential_primitive (a q : Nat)
     integralStandardCechTotalDifferential R n f hf a q
       (integralStandardCechPrimitiveDifferential R n f hf a q x) = 0 := by
   cases q with
-  | zero =>
-      change integralStandardCechTotalDifferential R n f hf a 0 0 = 0
-      exact map_zero _
+  | zero => exact map_zero (integralStandardCechTotalDifferential R n f hf a 0)
   | succ q => exact integralStandardCechTotalDifferential_sq_apply R n f hf a q x
 
 end Projective.Hypersurface

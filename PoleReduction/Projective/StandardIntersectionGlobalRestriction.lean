@@ -74,10 +74,8 @@ theorem complementGlobalToStandardIntersection_natural
       complementGlobalToStandardIntersection R n f hf J := by
   rw [complementGlobalToStandardIntersection_eq_chart R n f hf hd J
     I.anchor (hIJ I.anchor_mem)]
-  change (standardComplementIntersectionMap R n f hf hIJ).comp
-      ((complementChartToStandardIntersection R n f hf I I.anchor I.anchor_mem).comp
-        (complementRestriction R n f hf I.anchor)) = _
-  rw [← AlgHom.comp_assoc, standardComplementIntersectionMap_chartTo]
+  simp only [complementGlobalToStandardIntersection, ← AlgHom.comp_assoc,
+    standardComplementIntersectionMap_chartTo]
 
 /-- Restriction of actual global forms to any standard intersection. -/
 def standardGlobalFormRestriction (I : StandardIntersectionIndex n) (q : Nat) :

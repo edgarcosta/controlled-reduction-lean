@@ -34,8 +34,8 @@ local notation "BS" => PS ⧸ Ideal.span (Singleton.singleton (parameter R S P t
 the extension of its restriction to the actual integral divisor. -/
 theorem divisor_formMap_scalarExtension (q : ℕ) (w : Forms R P q) :
     formMap S PS BS q (relativeFormMap R S P PS q w) =
-      relativeFormMap R S B BS q (formMap R P B q w) := by
-  exact relativeFormMap_naturality R S P PS B BS
+      relativeFormMap R S B BS q (formMap R P B q w) :=
+  relativeFormMap_naturality R S P PS B BS
     (IsScalarTower.toAlgHom R P B) (IsScalarTower.toAlgHom S PS BS)
     (divisor_commutes R S P t) q w
 

@@ -47,9 +47,7 @@ theorem integralStandardCechHorizontalClosed_tail (a q : Nat)
     (x : IntegralStandardCechTotalForms R n f hf a (q + 1))
     (hx : IntegralStandardCechHorizontalClosed R n f hf a (q + 1) x) :
     IntegralStandardCechHorizontalClosed R n f hf (a + 1) q x.2 := by
-  have h := congrArg Prod.snd hx
-  change 0 + (integralStandardCechTotalDifferential R n f hf (a + 1) q x.2).2 = 0 at h
-  exact (zero_add _).symm.trans h
+  exact (zero_add _).symm.trans (congrArg Prod.snd hx)
 
 /-- A representative supported in one Cech degree is compatible when its higher equations hold. -/
 theorem integralStandardCechHorizontalClosed_head_of_boundary (a q : Nat)
@@ -102,7 +100,6 @@ theorem integralStandardCechBoundedElimination_of_row_exact
   induction q generalizing a with
   | zero =>
       refine ⟨x, PUnit.unit, hx, hclosed, trivial, ?_⟩
-      change x = x + 0
       exact (add_zero x).symm
   | succ q ih =>
       obtain ⟨etaTail, nuTail, hEtaTail, hDeltaTail, hNuTail, hTail⟩ :=
@@ -114,10 +111,7 @@ theorem integralStandardCechBoundedElimination_of_row_exact
           integralStandardCechPrimitiveDifferential R n f hf a (q + 1) nu := by
         rw [integralStandardCechTotalHead_succ, integralStandardCechPrimitiveDifferential_cons]
         apply Prod.ext
-        · change x.1 = (x.1 - (-1 : R) ^ a •
-            integralStandardCechExteriorDerivative R n f hf a q y) +
-              (-1 : R) ^ a • integralStandardCechExteriorDerivative R n f hf a q y
-          exact (sub_add_cancel _ _).symm
+        · exact (sub_add_cancel _ _).symm
         · change x.2 = 0 + (integralStandardCechTotalHead R n f hf (a + 1) q
             (integralStandardCechDelta R n f hf a q y) +
               integralStandardCechPrimitiveDifferential R n f hf (a + 1) q nuTail)
