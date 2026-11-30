@@ -1,3 +1,4 @@
+import PoleReduction.Toric.FanConstruction.GlobalDescent
 import PoleReduction.Toric.FanConstruction.WeightDescent
 import PoleReduction.Arithmetic
 import PoleReduction.Toric.FanConstruction.Basic
@@ -257,3 +258,91 @@ example :
   refine And.intro (by decide) ?_
   apply score_decreases (Fin 4) _ 0 2
   all_goals decide
+
+namespace GlobalDescentBoundary
+
+private noncomputable abbrev b : LatticeBasis (Fin 4) := orthantBasis (fun _ => true)
+private abbrev u : Fin 4 -> Int := ![2, 2, -2, -2]
+
+private theorem orthant_pairing (v : Fin 4 -> Int) (s : Fin 4 -> Bool) (k : Fin 4) :
+    dotProduct v (orthantBasis s k) = if s k then v k else -v k := by
+  cases h : s k <;>
+    simp [orthantBasis, Module.Basis.unitsSMul_apply, Pi.basisFun_apply,
+      Units.smul_def, h, dotProduct_single]
+
+private theorem selected_pair : MaximalPair (orthantFan (Fin 4)) u (b 0) (b 2) := by
+  classical
+  have hmem : Membership.mem (orthantFan (Fin 4)).cones b :=
+    Finset.mem_image.mpr (Exists.intro (fun _ => true) (And.intro (Finset.mem_univ _) rfl))
+  refine And.intro (Exists.intro b (And.intro hmem ?_)) (And.intro ?_ (And.intro ?_ ?_))
+  next =>
+    exact And.intro (Exists.intro 0 rfl) (And.intro (Exists.intro 2 rfl)
+      (b.injective.ne (by decide)))
+  next => simp only [b, orthant_pairing]; norm_num [u]
+  next => simp only [b, orthant_pairing]; norm_num [u]
+  next =>
+    intro c hc _
+    have hm := Finset.mem_image.mp hc
+    cases hm
+    rename_i s hs
+    rw [<- hs.2]
+    have hp : positivePeak (weights (orthantBasis s) u) <= 2 := by
+      apply Finset.sup_le
+      intro k _
+      simp only [weights, orthant_pairing]
+      fin_cases k <;> cases s _ <;> norm_num [u]
+    have hn : negativePeak (weights (orthantBasis s) u) <= 2 := by
+      apply Finset.sup_le
+      intro k _
+      simp only [weights, orthant_pairing]
+      fin_cases k <;> cases s _ <;> norm_num [u]
+    have hr : dotProduct u (b 0) = 2 := by
+      simp only [b, orthant_pairing]
+      norm_num [u]
+    have hs : dotProduct u (b 2) = -2 := by
+      simp only [b, orthant_pairing]
+      norm_num [u]
+    rw [hr, hs]
+    change positivePeak (weights (orthantBasis s) u) +
+      negativePeak (weights (orthantBasis s) u) <= 4
+    omega
+
+example : width (weights (addRay b 0 2) u) = width (weights b u) /\
+    (starCones (orthantFan (Fin 4)) (b 0) (b 2)).sum
+      (fun c => 3 ^ score (weights c u)) < cost (orthantFan (Fin 4)) u := by
+  constructor
+  next =>
+    have hw : weights (addRay b 0 2) u = ![0, 2, -2, -2] := by
+      funext k
+      rw [weights, (addRay_coordinates (Fin 4) b 0 2 (by decide)).1]
+      split_ifs <;> simp only [dotProduct_add, b, orthant_pairing] <;>
+        fin_cases k <;> norm_num [u] at *
+    have hb : weights b u = ![2, 2, -2, -2] := by
+      funext k
+      simp only [weights, b, orthant_pairing]
+      simp [u]
+    rw [hw, hb]
+    decide
+  next => exact star_cost_decreases (Fin 4) _ _ _ _ selected_pair
+
+example : exists G : Fan (Fin 4), Refines G (orthantFan (Fin 4)) /\
+    cost G u < cost (orthantFan (Fin 4)) u := by
+  classical
+  apply improving_refinement (Fin 4)
+  refine Exists.intro b (And.intro ?_ ?_)
+  next =>
+    exact Finset.mem_image.mpr (Exists.intro (fun _ => true)
+      (And.intro (Finset.mem_univ _) rfl))
+  next =>
+    intro h
+    rcases h with h | h
+    next =>
+      have := h 2
+      simp only [b, orthant_pairing] at this
+      norm_num [u] at this
+    next =>
+      have := h 0
+      simp only [b, orthant_pairing] at this
+      norm_num [u] at this
+
+end GlobalDescentBoundary
