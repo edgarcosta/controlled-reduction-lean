@@ -1,5 +1,6 @@
 import PoleReduction.Arithmetic
 import PoleReduction.Toric.FanConstruction.Basic
+import PoleReduction.Toric.FanConstruction.LocalStar
 
 /-! # Boundary cases, the quartic example, and Frobenius precision -/
 
@@ -121,3 +122,58 @@ example : (orthantFan (Fin 0)).cones.card = 1 := by
 example (w : Fin 0 -> Int) :
     exists b, Membership.mem (orthantFan (Fin 0)).cones b /\ InCone b w :=
   (orthantFan (Fin 0)).complete w
+
+namespace LocalStarBoundary
+
+private noncomputable abbrev coordinateBasis : LatticeBasis (Fin 3) := Pi.basisFun Int (Fin 3)
+
+example : InCone (addRay coordinateBasis 0 1) ![2, 5, 7] /\
+    Not (InCone (addRay coordinateBasis 1 0) ![2, 5, 7]) := by
+  constructor
+  next =>
+    intro k
+    rw [(addRay_coordinates (Fin 3) coordinateBasis 0 1 (by decide)).2]
+    fin_cases k <;> norm_num [coordinateBasis]
+  next =>
+    intro h
+    have h0 := h 0
+    rw [(addRay_coordinates (Fin 3) coordinateBasis 1 0 (by decide)).2] at h0
+    norm_num [coordinateBasis] at h0
+
+example : InCone (addRay coordinateBasis 1 0) ![5, 2, 7] /\
+    Not (InCone (addRay coordinateBasis 0 1) ![5, 2, 7]) := by
+  constructor
+  next =>
+    intro k
+    rw [(addRay_coordinates (Fin 3) coordinateBasis 1 0 (by decide)).2]
+    fin_cases k <;> norm_num [coordinateBasis]
+  next =>
+    intro h
+    have h1 := h 1
+    rw [(addRay_coordinates (Fin 3) coordinateBasis 0 1 (by decide)).2] at h1
+    norm_num [coordinateBasis] at h1
+
+example : InCone (addRay coordinateBasis 0 1) ![3, 3, 7] /\
+    InCone (addRay coordinateBasis 1 0) ![3, 3, 7] := by
+  constructor <;> intro k
+  next =>
+    rw [(addRay_coordinates (Fin 3) coordinateBasis 0 1 (by decide)).2]
+    fin_cases k <;> norm_num [coordinateBasis]
+  next =>
+    rw [(addRay_coordinates (Fin 3) coordinateBasis 1 0 (by decide)).2]
+    fin_cases k <;> norm_num [coordinateBasis]
+
+example : (addRay coordinateBasis 0 1).repr ![2, 5, -1] 2 = -1 /\
+    Not (InCone (addRay coordinateBasis 0 1) ![2, 5, -1]) /\
+    Not (InCone (addRay coordinateBasis 1 0) ![2, 5, -1]) := by
+  have hcover := local_star_cover (Fin 3) coordinateBasis 0 1 (by decide) ![2, 5, -1]
+  have hout : Not (InCone coordinateBasis ![2, 5, -1]) := by
+    intro h
+    have h2 := h 2
+    norm_num [coordinateBasis] at h2
+  refine And.intro ?_ (And.intro (fun h => hout (hcover.mpr (Or.inl h)))
+    (fun h => hout (hcover.mpr (Or.inr h))))
+  rw [(addRay_coordinates (Fin 3) coordinateBasis 0 1 (by decide)).2]
+  norm_num [coordinateBasis]
+
+end LocalStarBoundary
