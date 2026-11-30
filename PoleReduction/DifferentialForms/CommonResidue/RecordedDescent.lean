@@ -53,7 +53,6 @@ theorem exists_reduction {σ : NonemptySet ι} {c : R} {m depth q : ℕ}
       rw [RecordedForm.value_correction]
       rfl
 
-
 end RecordedForm
 
 namespace AdaptedCover

@@ -142,7 +142,6 @@ theorem logFormsEmbedding_exteriorDerivative (q : ℕ) (w : LogForms R A y q) :
     simpa only [show ∀ j, b j = logDifferentialGenerator R A y (v j) from hv] using
       exteriorDerivative_logGenerator_wedge R A y B g q
         (fun j => v (Set.powersetCard.ofFinEmbEquiv.symm s j))
-
   conv_lhs => rw [← bs.sum_repr w]
   conv_rhs => rw [← bs.sum_repr w]
   simp only [map_sum]
