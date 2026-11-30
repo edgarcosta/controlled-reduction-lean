@@ -45,8 +45,7 @@ theorem formMap_wedgeLeft (q : ℕ) (v : Ω[P⁄R]) (w : Forms R P q) :
       ((wedgeLeft R A q (KaehlerDifferential.map R R P A v)).restrictScalars P).comp
         (formMapAlgebraLinear R P A q) := by
     apply exteriorPower.linearMap_ext
-    apply AlternatingMap.ext
-    intro z
+    refine AlternatingMap.ext fun z => ?_
     simp only [LinearMap.compAlternatingMap_apply, LinearMap.comp_apply,
       LinearMap.restrictScalars_apply, formMapAlgebraLinear_apply,
       wedgeLeft_ιMulti, formMap_ιMulti]
@@ -110,9 +109,7 @@ def principalPartDeRhamComplex : CochainComplex (ModuleCat R) ℕ :=
     (fun q => ModuleCat.ofHom (principalPartDifferential R P A f g q))
     (fun q => by
       apply ModuleCat.hom_ext
-      apply LinearMap.ext
-      intro w
-      exact principalPartDifferential_sq R P A f g q w)
+      exact LinearMap.ext (principalPartDifferential_sq R P A f g q))
 
 theorem principalPartDeRhamComplex_d (q : ℕ) :
     (principalPartDeRhamComplex R P A f g).d q (q + 1) =
@@ -126,10 +123,7 @@ def principalPartDeRhamQuotient :
     (fun q => ModuleCat.ofHom ((regularLocalizedForms R P A q).mkQ.restrictScalars R))
     (fun q => by
       rw [localizedDeRhamComplex_d, principalPartDeRhamComplex_d]
-      apply ModuleCat.hom_ext
-      apply LinearMap.ext
-      intro w
-      exact (principalPartDifferential_mk R P A f g q w).symm)
+      rfl)
 
 variable (t : P) [IsLocalization.Away t A]
 
@@ -208,7 +202,6 @@ theorem boundedPrincipalPartDifferential_inclusion (q : ℕ) {m n : ℕ} (h : m 
         (polePrincipalPartsInclusion R P A t q h w) =
       polePrincipalPartsInclusion R P A t (q + 1) (Nat.add_le_add_right h 1)
         (boundedPrincipalPartDifferential R P A f g t q m w) := by
-  apply Subtype.ext
   rfl
 
 /-- The numerator differential also commutes with numerator multiplication for

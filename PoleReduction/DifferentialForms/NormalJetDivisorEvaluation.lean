@@ -33,8 +33,8 @@ variable (R B : Type*) [CommRing R] [CommRing B] [Algebra R B]
 
 /-- Evaluation at zero extracts the actual polynomial constant coefficient. -/
 theorem evaluationHom_eq_coeff_zero (p : B[X]) :
-    evaluationHom R B p = p.coeff 0 := by
-  exact Polynomial.eval₂_at_zero _
+    evaluationHom R B p = p.coeff 0 :=
+  Polynomial.eval₂_at_zero _
 
 /-- The order-zero coefficient map on the actual coefficient tensor module. -/
 def coefficientEvaluation (q : ℕ) : CoefficientForms R B q →ₗ[R] Forms R B q :=
@@ -135,18 +135,12 @@ theorem normalCoordinateLift_evaluation (m : ℕ) (a : P) (p : B[X])
     (hp : NormalJets.normalCoordinateEquiv R t ht m (Ideal.Quotient.mk _ p) =
       Ideal.Quotient.mk _ a) :
     evaluationHom R B p = Ideal.Quotient.mk _ a := by
-  calc
-    evaluationHom R B p = p.coeff 0 := evaluationHom_eq_coeff_zero R B p
-    _ = NormalJets.reduction R (Ideal.span {t}) m
-        (NormalCoordinates.evaluation (NormalJets.sections R (Ideal.span {t}) m)
-          (NormalJets.normalParameter t m) p) :=
-      (NormalCoordinates.reduction_evaluation _ _
-        (NormalJets.reduction_comp_sections R (Ideal.span {t}) m) _
-        (NormalJets.reduction_normalParameter t m) p).symm
-    _ = NormalJets.reduction R (Ideal.span {t}) m
-        (NormalJets.normalCoordinateEquiv R t ht m (Ideal.Quotient.mk _ p)) := by
-      rw [NormalJets.normalCoordinateEquiv_mk]
-    _ = Ideal.Quotient.mk _ a := congrArg (NormalJets.reduction R (Ideal.span {t}) m) hp
+  rw [evaluationHom_eq_coeff_zero]
+  have h := congrArg (NormalJets.reduction R (Ideal.span {t}) m) hp
+  rw [NormalJets.normalCoordinateEquiv_mk, NormalCoordinates.reduction_evaluation _ _
+    (NormalJets.reduction_comp_sections R (Ideal.span {t}) m) _
+    (NormalJets.reduction_normalParameter t m)] at h
+  exact h
 
 /-- Actual normal-coordinate form evaluation recovers actual divisor restriction. -/
 theorem normalExterior_evaluation (q : ℕ) (w : Forms R P q) :
