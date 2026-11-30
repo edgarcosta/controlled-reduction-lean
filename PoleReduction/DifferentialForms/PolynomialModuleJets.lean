@@ -162,32 +162,14 @@ theorem jetEquiv_truncate {m n : ℕ} (h : m ≤ n) (x : Jet B M n) (i : Fin m) 
   obtain ⟨p, rfl⟩ := Submodule.Quotient.mk_surjective _ x
   rfl
 
-theorem jet_eq_zero_iff_coefficients (m : ℕ) (x : Jet B M m) :
-    x = 0 ↔ ∀ i : Fin m, jetEquiv B M m x i = 0 := by
-  rw [← (jetEquiv B M m).map_eq_zero_iff]
-  exact funext_iff
-
 /-- Finite tensor-product jets, with the original tensor product retained. -/
 abbrev TensorJet (m : ℕ) := PolynomialCotangent.Jet B (B[X] ⊗[B] M) m
 
 /-- Reduction of the standard polynomial tensor-product equivalence. -/
-def tensorJetToPolynomial (m : ℕ) : TensorJet B M m ≃ₗ[B] Jet B M m := by
-  let e := PolynomialModule.polynomialTensorProductLEquivPolynomialModule B M
-  let f := e.toLinearMap.reduceModIdeal ((parameterIdeal B) ^ m)
-  let g := e.symm.toLinearMap.reduceModIdeal ((parameterIdeal B) ^ m)
-  exact
-    { __ := f.restrictScalars B
-      invFun := g
-      left_inv := by
-        intro x
-        obtain ⟨w, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-        change Submodule.Quotient.mk (e.symm (e w)) = _
-        rw [LinearEquiv.symm_apply_apply]
-      right_inv := by
-        intro x
-        obtain ⟨w, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-        change Submodule.Quotient.mk (e (e.symm w)) = _
-        rw [LinearEquiv.apply_symm_apply] }
+def tensorJetToPolynomial (m : ℕ) : TensorJet B M m ≃ₗ[B] Jet B M m :=
+  (Submodule.Quotient.equiv _ _
+    (PolynomialModule.polynomialTensorProductLEquivPolynomialModule B M)
+    (by simp [Submodule.map_smul''])).restrictScalars B
 
 @[simp]
 theorem tensorJetToPolynomial_mk (m : ℕ) (p : B[X] ⊗[B] M) :
