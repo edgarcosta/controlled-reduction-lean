@@ -7,6 +7,7 @@ import PoleReduction.Projective.DworkFrobeniusSeries
 import PoleReduction.DifferentialForms.ControlledProjectiveReduction
 import PoleReduction.DifferentialForms.FrobeniusPrecisionSummary
 import PoleReduction.Projective.FrobeniusSummaryWitt
+import PoleReduction.Projective.ThesisPublicEndpoints
 
 /-!
 # Coordinates in a Griffiths basis

@@ -145,7 +145,11 @@ run_cmd do
     ``Projective.DifferentialForms.witt_recursiveSplittings,
     ``Projective.DifferentialForms.factorial_mem_griffiths_lattice,
     ``Projective.DifferentialForms.griffithsPhi_le_factorial,
-    ``Projective.DifferentialForms.thesis_lemma_1_7]
+    ``Projective.DifferentialForms.thesis_lemma_1_7,
+    ``Projective.DifferentialForms.controlled_dwork_carried,
+    ``Projective.DifferentialForms.thesis_frobenius_column,
+    ``Projective.DifferentialForms.thesisColumnApproximation,
+    ``Projective.DifferentialForms.thesis_frobenius_polynomial]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   for name in endpoints do
     let axioms ← collectAxioms name
