@@ -1,3 +1,4 @@
+import PoleReduction.Toric.FanConstruction.GlobalDescent
 import PoleReduction.Toric.FanConstruction.WeightDescent
 import PoleReduction
 import PoleReduction.Toric.FanConstruction.Basic
@@ -12,6 +13,10 @@ open Lean Elab Command
 
 run_cmd do
   let endpoints := #[
+    ``Projective.ToricChart.FanConstruction.maximal_pair_exists,
+    ``Projective.ToricChart.FanConstruction.star_cost_decreases,
+    ``Projective.ToricChart.FanConstruction.improving_refinement,
+
     ``Projective.ToricChart.FanConstruction.sum_ray_not_old,
     ``Projective.ToricChart.FanConstruction.star_intersections,
     ``Projective.ToricChart.FanConstruction.star_cover,
@@ -268,3 +273,10 @@ run_cmd do
 
 #print axioms Projective.ToricChart.FanConstruction.score_decreases
 #print axioms Projective.ToricChart.FanConstruction.two_powers_lt
+
+#check Projective.ToricChart.FanConstruction.maximal_pair_exists
+#print axioms Projective.ToricChart.FanConstruction.maximal_pair_exists
+#check Projective.ToricChart.FanConstruction.star_cost_decreases
+#print axioms Projective.ToricChart.FanConstruction.star_cost_decreases
+#check Projective.ToricChart.FanConstruction.improving_refinement
+#print axioms Projective.ToricChart.FanConstruction.improving_refinement
