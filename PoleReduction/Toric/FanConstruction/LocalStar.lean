@@ -39,50 +39,32 @@ theorem local_star_cover (I : Type u) [Fintype I] [DecidableEq I] :
     forall (b : LatticeBasis I) (i j : I), Not (i = j) ->
       forall w, InCone b w <-> InCone (addRay b i j) w \/ InCone (addRay b j i) w := by
   intro b i j hij w
-  have hcoord := (addRay_coordinates I b i j hij).2
-  have hcoord' := (addRay_coordinates I b j i (Ne.symm hij)).2
   have hsub (i j : I) (hij : Not (i = j)) (hw : InCone (addRay b i j) w) : InCone b w := by
     have hc := (addRay_coordinates I b i j hij).2
     intro k
+    have hi := hw i
+    have hj := hw j
+    have hk := hw k
+    simp only [hc, ite_eq_right hij] at hi hj
     by_cases hkj : k = j
-    next =>
-      subst k
-      have hi := hw i
-      have hj := hw j
-      rw [hc] at hi hj
-      simp only [ite_eq_right hij] at hi
-      simp only [ite_true] at hj
+    · subst k
       omega
-    next =>
-      have hk := hw k
-      simpa only [hc, ite_eq_right hkj] using hk
+    · simpa only [hc, ite_eq_right hkj] using hk
   constructor
-  next =>
-    intro hw
-    by_cases hle : b.repr w i <= b.repr w j
-    next =>
-      left
+  · intro hw
+    by_cases hle : b.repr w i ≤ b.repr w j
+    · left
       intro k
-      rw [hcoord]
-      split
-      next =>
-        exact sub_nonneg.mpr hle
-      next =>
-        exact hw k
-    next =>
-      right
+      rw [(addRay_coordinates I b i j hij).2]
+      split_ifs
+      · exact sub_nonneg.mpr hle
+      · exact hw k
+    · right
       intro k
-      rw [hcoord']
-      split
-      next =>
-        exact sub_nonneg.mpr (le_of_lt (lt_of_not_ge hle))
-      next =>
-        exact hw k
-  next =>
-    rintro (hw | hw)
-    next =>
-      exact hsub i j hij hw
-    next =>
-      exact hsub j i (Ne.symm hij) hw
+      rw [(addRay_coordinates I b j i (Ne.symm hij)).2]
+      split_ifs
+      · exact sub_nonneg.mpr (le_of_not_ge hle)
+      · exact hw k
+  · exact fun h => h.elim (hsub i j hij) (hsub j i (Ne.symm hij))
 
 end Projective.ToricChart.FanConstruction

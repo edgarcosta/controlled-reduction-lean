@@ -82,39 +82,22 @@ theorem sum_ray_not_old (I : Type u) [Fintype I] [DecidableEq I] :
   forall (F : Fan I) (r s : Lattice I),
     (exists b, Membership.mem F.cones b /\ HasRays b r s) ->
     forall c, Membership.mem F.cones c -> Not (Membership.mem (Set.range c) (r + s)) := by
-  intro F r s h c hc hsum
-  cases h with
-  | intro b hb =>
-    cases hb.2.1 with
-    | intro i hi =>
-      cases hb.2.2.1 with
-      | intro j hj =>
-        subst r s
-        have hrs := hb.2.2.2
-        have hij : Not (i = j) := fun h => hrs (congrArg b h)
-        cases hsum with
-        | intro k hk =>
-          have hw : InCone c (b i + b j) := by
-            rw [<- hk]
-            exact inCone_basis c k
-          have hrays := rays_of_sum_in_cone F b c hb.1 hc i j hij hw
-          cases hrays.1 with
-          | intro l hl =>
-            cases hrays.2 with
-            | intro m hm =>
-              have hlm : Not (l = m) := fun h =>
-                hrs (hl.symm.trans ((congrArg c h).trans hm))
-              have he : c.repr (c k) = c.repr (c l + c m) := by
-                rw [hl, hm]
-                exact congrArg c.repr hk
-              have hel := congrArg (fun v => v l) he
-              have hem := congrArg (fun v => v m) he
-              simp only [map_add, Finsupp.add_apply, Module.Basis.repr_self_apply] at hel hem
-              have hkl : k = l := by
-                by_contra h
-                simp [h, Ne.symm hlm] at hel
-              subst k
-              simp [hlm] at hem
+  rintro F r s ⟨b, hb, ⟨i, rfl⟩, ⟨j, rfl⟩, hrs⟩ c hc ⟨k, hk⟩
+  have hij : i ≠ j := fun h => hrs (congrArg b h)
+  have hw : InCone c (b i + b j) := hk ▸ inCone_basis c k
+  obtain ⟨⟨l, hl⟩, m, hm⟩ := rays_of_sum_in_cone F b c hb hc i j hij hw
+  have hlm : l ≠ m := fun h => hrs (hl.symm.trans ((congrArg c h).trans hm))
+  have he : c.repr (c k) = c.repr (c l + c m) := by
+    rw [hl, hm]
+    exact congrArg c.repr hk
+  have hel := congrArg (fun v => v l) he
+  have hem := congrArg (fun v => v m) he
+  simp only [map_add, Finsupp.add_apply, Module.Basis.repr_self_apply] at hel hem
+  have hkl : k = l := by
+    by_contra h
+    simp [h, Ne.symm hlm] at hel
+  subst k
+  simp [hlm] at hem
 
 omit [DecidableEq I] in
 private theorem compatible_symm (b c : LatticeBasis I) (hbc : Compatible b c) :
@@ -243,20 +226,13 @@ private theorem children_cases (b : LatticeBasis I) (r s : Lattice I)
         d = addRay b i j := by
   classical
   by_cases h : HasRays b r s
-  next =>
-    rw [children, ite_eq_left h] at hd
-    cases Finset.mem_biUnion.mp hd with
-    | intro ij hd =>
-      have hp := (Finset.mem_filter.mp hd.1).2
-      rcases Finset.mem_insert.mp hd.2 with hd | hd
-      next =>
-        exact Or.inr (Exists.intro ij.1 (Exists.intro ij.2
-          (And.intro hp.2.2 (And.intro (Or.inl (And.intro hp.1 hp.2.1)) hd))))
-      next =>
-        exact Or.inr (Exists.intro ij.2 (Exists.intro ij.1
-          (And.intro (Ne.symm hp.2.2) (And.intro (Or.inr (And.intro hp.2.1 hp.1))
-            (Finset.mem_singleton.mp hd)))))
-  next => exact Or.inl (And.intro (by simpa [children, h] using hd) h)
+  · rw [children, ite_eq_left h] at hd
+    obtain ⟨⟨i, j⟩, hij, hd⟩ := Finset.mem_biUnion.mp hd
+    obtain ⟨hi, hj, hne⟩ := (Finset.mem_filter.mp hij).2
+    rcases Finset.mem_insert.mp hd with hd | hd
+    · exact Or.inr ⟨i, j, hne, Or.inl ⟨hi, hj⟩, hd⟩
+    · exact Or.inr ⟨j, i, Ne.symm hne, Or.inr ⟨hj, hi⟩, Finset.mem_singleton.mp hd⟩
+  · exact Or.inl ⟨by simpa [children, h] using hd, h⟩
 
 omit [DecidableEq I] in
 private theorem hasRays_of_pair (b c : LatticeBasis I) (r s : Lattice I)
@@ -272,50 +248,29 @@ private theorem children_compatible (b c : LatticeBasis I) (hbc : Compatible b c
     (r s : Lattice I) (d e : LatticeBasis I)
     (hd : Membership.mem (children b r s) d) (he : Membership.mem (children c r s) e) :
     Compatible d e := by
-  rcases children_cases b r s d hd with hd | hd
-  next =>
-    rw [hd.1]
-    rcases children_cases c r s e he with he | he
-    next => simpa only [he.1] using hbc
-    next =>
-      cases he with
-      | intro l he =>
-        cases he with
-        | intro m he =>
-          rw [he.2.2]
-          apply compatible_symm
-          apply compatible_child_unchanged c b (compatible_symm b c hbc) l m he.1
-          exact fun h => hd.2 (hasRays_of_pair c b r s l m he.2.1 h)
-  next =>
-    cases hd with
-    | intro i hd =>
-      cases hd with
-      | intro j hd =>
-        rw [hd.2.2]
-        rcases children_cases c r s e he with he | he
-        next =>
-          rw [he.1]
-          apply compatible_child_unchanged b c hbc i j hd.1
-          exact fun h => he.2 (hasRays_of_pair b c r s i j hd.2.1 h)
-        next =>
-          cases he with
-          | intro l he =>
-            cases he with
-            | intro m he =>
-              rw [he.2.2]
-              rcases hd.2.1 with hp | hp <;> rcases he.2.1 with hq | hq
-              next =>
-                exact compatible_children_same b c hbc i j l m hd.1 he.1
-                  (hp.1.trans hq.1.symm) (hp.2.trans hq.2.symm)
-              next =>
-                exact compatible_children_opposite b c hbc i j l m hd.1 he.1
-                  (hp.1.trans hq.2.symm) (hp.2.trans hq.1.symm)
-              next =>
-                exact compatible_children_opposite b c hbc i j l m hd.1 he.1
-                  (hp.1.trans hq.2.symm) (hp.2.trans hq.1.symm)
-              next =>
-                exact compatible_children_same b c hbc i j l m hd.1 he.1
-                  (hp.1.trans hq.1.symm) (hp.2.trans hq.2.symm)
+  rcases children_cases b r s d hd with ⟨hd, hno⟩ | ⟨i, j, hij, hp, hd⟩
+  · rw [hd]
+    rcases children_cases c r s e he with ⟨he, _⟩ | ⟨l, m, hlm, hq, he⟩
+    · simpa only [he] using hbc
+    · rw [he]
+      apply compatible_symm
+      exact compatible_child_unchanged c b (compatible_symm b c hbc) l m hlm
+        (fun h => hno (hasRays_of_pair c b r s l m hq h))
+  · rw [hd]
+    rcases children_cases c r s e he with ⟨he, hno⟩ | ⟨l, m, hlm, hq, he⟩
+    · rw [he]
+      exact compatible_child_unchanged b c hbc i j hij
+        (fun h => hno (hasRays_of_pair b c r s i j hp h))
+    · rw [he]
+      rcases hp with hp | hp <;> rcases hq with hq | hq
+      · exact compatible_children_same b c hbc i j l m hij hlm
+          (hp.1.trans hq.1.symm) (hp.2.trans hq.2.symm)
+      · exact compatible_children_opposite b c hbc i j l m hij hlm
+          (hp.1.trans hq.2.symm) (hp.2.trans hq.1.symm)
+      · exact compatible_children_opposite b c hbc i j l m hij hlm
+          (hp.1.trans hq.2.symm) (hp.2.trans hq.1.symm)
+      · exact compatible_children_same b c hbc i j l m hij hlm
+          (hp.1.trans hq.1.symm) (hp.2.trans hq.2.symm)
 
 theorem star_intersections (I : Type u) [Fintype I] [DecidableEq I] :
   forall (F : Fan I) (r s : Lattice I),
@@ -324,10 +279,8 @@ theorem star_intersections (I : Type u) [Fintype I] [DecidableEq I] :
       forall c, Membership.mem (starCones F r s) c -> Compatible b c := by
   classical
   intro F r s _ b hb c hc
-  cases Finset.mem_biUnion.mp hb with
-  | intro d hd =>
-    cases Finset.mem_biUnion.mp hc with
-    | intro e he =>
-      exact children_compatible d e (F.inter d hd.1 e he.1) r s b c hd.2 he.2
+  obtain ⟨d, hd, hb⟩ := Finset.mem_biUnion.mp hb
+  obtain ⟨e, he, hc⟩ := Finset.mem_biUnion.mp hc
+  exact children_compatible d e (F.inter d hd e he) r s b c hb hc
 
 end Projective.ToricChart.FanConstruction

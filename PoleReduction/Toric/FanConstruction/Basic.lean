@@ -140,11 +140,9 @@ theorem orthants_exist (I : Type u) [Fintype I] [DecidableEq I] :
 theorem refines_trans (I : Type u) [Fintype I] [DecidableEq I] :
     forall (F G H : Fan I), Refines H G -> Refines G F -> Refines H F := by
   intro F G H hHG hGF b hb
-  cases hHG b hb with
-  | intro c hc =>
-    cases hGF c hc.1 with
-    | intro d hd =>
-      exact Exists.intro d (And.intro hd.1 (fun w hw => hd.2 w (hc.2 w hw)))
+  obtain ⟨c, hc, hbc⟩ := hHG b hb
+  obtain ⟨d, hd, hcd⟩ := hGF c hc
+  exact ⟨d, hd, fun w hw => hcd w (hbc w hw)⟩
 
 theorem inCone_basis (b : LatticeBasis I) (i : I) : InCone b (b i) := by
   intro j
@@ -176,8 +174,7 @@ theorem adapted_of_refines (I : Type u) [Fintype I] [DecidableEq I] :
     forall (F G : Fan I) (U : Finset (Lattice I)),
       Refines G F -> Adapted F U -> Adapted G U := by
   intro F G U hGF hFU b hb u hu
-  cases hGF b hb with
-  | intro c hc =>
-    exact coherent_of_cone_subset b c hc.2 u (hFU c hc.1 u hu)
+  obtain ⟨c, hc, hbc⟩ := hGF b hb
+  exact coherent_of_cone_subset b c hbc u (hFU c hc u hu)
 
 end Projective.ToricChart.FanConstruction

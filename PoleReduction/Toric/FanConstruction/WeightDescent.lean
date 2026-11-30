@@ -21,6 +21,15 @@ private theorem weight_bounds (a : I -> Int) (k : I) :
     Finset.le_sup (f := fun l => (-a l).toNat) (Finset.mem_univ k)
   omega
 
+theorem peaks_of_extremes (a : I → Int) (i j : I)
+    (h : ∀ k, a j ≤ a k ∧ a k ≤ a i) :
+    positivePeak a = (a i).toNat ∧ negativePeak a = (-a j).toNat := by
+  constructor
+  · exact le_antisymm (Finset.sup_le fun k _ => Int.toNat_le_toNat (h k).2)
+      (Finset.le_sup (f := fun k => (a k).toNat) (Finset.mem_univ i))
+  · exact le_antisymm (Finset.sup_le fun k _ => Int.toNat_le_toNat (neg_le_neg (h k).1))
+      (Finset.le_sup (f := fun k => (-a k).toNat) (Finset.mem_univ j))
+
 variable [DecidableEq I]
 
 private theorem score_update_lt (a : I -> Int) (k : I) (x : Int)
@@ -93,18 +102,7 @@ theorem score_decreases (I : Type u) [Fintype I] [DecidableEq I] :
       score (Function.update a i (a i + a j)) < score a /\
       score (Function.update a j (a i + a j)) < score a := by
   intro a i j hi hj hbounds
-  have hp : positivePeak a = (a i).toNat := by
-    refine le_antisymm ?_
-      (Finset.le_sup (f := fun k => (a k).toNat) (Finset.mem_univ i))
-    apply Finset.sup_le
-    intro k _
-    exact Int.toNat_le_toNat (hbounds k).2
-  have hn : negativePeak a = (-a j).toNat := by
-    refine le_antisymm ?_
-      (Finset.le_sup (f := fun k => (-a k).toNat) (Finset.mem_univ j))
-    apply Finset.sup_le
-    intro k _
-    exact Int.toNat_le_toNat (by have := (hbounds k).1; omega)
+  obtain ⟨hp, hn⟩ := peaks_of_extremes a i j hbounds
   have hpi : (positivePeak a : Int) = a i := by rw [hp]; omega
   have hnj : -(negativePeak a : Int) = a j := by rw [hn]; omega
   have hx : -(negativePeak a : Int) < a i + a j /\
