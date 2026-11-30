@@ -92,10 +92,10 @@ theorem quotientEquiv_apply (s : RemainderSplitting g d q)
   rfl
 end RemainderSplitting
 
-private def iqc_generatorMap {R : Type*} [CommRing R] {N : ℕ}
-    (g : Fin N → MvPolynomial (Fin N) R) (d : ℕ)
-    (hg : ∀ i, (g i).IsHomogeneous d) (q : ℤ) :
-    (Fin N → coefficientSpace R (Fin N) (q - (d : ℤ))) →ₗ[R]
+def homogeneousGeneratorMap {R : Type*} [CommRing R] {N : ℕ}
+    (g : Fin N → MvPolynomial (Fin N) R) (e : Fin N → ℕ)
+    (hg : ∀ i, (g i).IsHomogeneous (e i)) (q : ℤ) :
+    ((i : Fin N) → coefficientSpace R (Fin N) (q - (e i : ℤ))) →ₗ[R]
       coefficientSpace R (Fin N) q where
   toFun a := ⟨∑ i, (a i).val * g i, by
     apply (coefficientSpace R (Fin N) q).sum_mem
@@ -110,19 +110,19 @@ private def iqc_generatorMap {R : Type*} [CommRing R] {N : ℕ}
     apply Subtype.ext
     simp [Finset.smul_sum]
 
-private theorem iqc_generatorMap_surjects_ideal {R : Type*} [CommRing R] {N : ℕ}
-    (g : Fin N → MvPolynomial (Fin N) R) (d : ℕ)
-    (hg : ∀ i, (g i).IsHomogeneous d) (q : ℤ)
+theorem homogeneousGeneratorMap_surjects_ideal {R : Type*} [CommRing R] {N : ℕ}
+    (g : Fin N → MvPolynomial (Fin N) R) (e : Fin N → ℕ)
+    (hg : ∀ i, (g i).IsHomogeneous (e i)) (q : ℤ)
     (h : coefficientSpace R (Fin N) q) (hh : h.val ∈ Ideal.span (Set.range g)) :
-    ∃ a, iqc_generatorMap g d hg q a = h := by
+    ∃ a, homogeneousGeneratorMap g e hg q a = h := by
   by_cases hq : 0 ≤ q
   · have hcast : (q.toNat : ℤ) = q := Int.toNat_of_nonneg hq
     have hhom : h.val.IsHomogeneous q.toNat := homogeneous_nat_of_int (by
       have hh' : h.val.IsWeightedHomogeneous (1 : Fin N → ℤ) q := h.property
       simpa only [hcast] using hh')
-    obtain ⟨a, ha, he⟩ := homogeneous_ideal_decomposition g d hg h.val q.toNat hhom hh
+    obtain ⟨a, ha, he⟩ := homogeneous_ideal_decomposition_mixed g e hg h.val q.toNat hhom hh
     refine ⟨fun i => ⟨a i, ?_⟩, ?_⟩
-    · change (a i).IsWeightedHomogeneous (1 : Fin N → ℤ) (q - (d : ℤ))
+    · change (a i).IsWeightedHomogeneous (1 : Fin N → ℤ) (q - (e i : ℤ))
       simpa only [hcast] using ha i
     · exact Subtype.ext he
   · refine ⟨0, ?_⟩
@@ -212,7 +212,7 @@ theorem remainderSplitting_nonempty (g : Fin N → MvPolynomial (Fin N) W)
   let v : B → H := fun a => homogeneousMonomial W (Fin N) q a.val
   let L : Q →ₗ[W] H := b.constr W v
   let P : H →ₗ[W] Q := (quotientProjection I q).rangeRestrict
-  let D : A →ₗ[W] H := iqc_generatorMap g d hg q
+  let D : A →ₗ[W] H := homogeneousGeneratorMap g (fun _ => d) hg q
   have hPL : P.comp L = LinearMap.id := by
     apply b.ext
     intro a
@@ -243,7 +243,7 @@ theorem remainderSplitting_nonempty (g : Fin N → MvPolynomial (Fin N) W)
       have he := LinearMap.congr_fun hPL (P h)
       change P (L (P h)) = P h at he
       rw [he, sub_self]
-    obtain ⟨a, ha⟩ := iqc_generatorMap_surjects_ideal g d hg q
+    obtain ⟨a, ha⟩ := homogeneousGeneratorMap_surjects_ideal g (fun _ => d) hg q
       (h - L (P h)) ((hPzero _).mp hz)
     refine ⟨(P h, a), ?_⟩
     change L (P h) + D a = h

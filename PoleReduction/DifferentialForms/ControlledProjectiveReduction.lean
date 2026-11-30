@@ -1,4 +1,5 @@
 import PoleReduction.DifferentialForms.CoarseNumeratorClearing
+import PoleReduction.Projective.IntegralQuotientComplements
 
 /-!
 # Controlled reduction on the projective complement
@@ -397,25 +398,10 @@ theorem controlledSplitting_nonempty_of_residue (f : MvPolynomial (Fin (n + 2)) 
   let C := (i : Fin (n + 2)) →
     Koszul.coefficientSpace W (Fin (n + 2)) ((D : ℤ) - (e i : ℤ))
   let μ : C →ₗ[W] Koszul.coefficientSpace W (Fin (n + 2)) (D : ℤ) :=
-    { toFun := fun a => ⟨∑ i, (a i).val * controlledGenerator f T i, by
-        apply Submodule.sum_mem
-        intro i _
-        simpa only [Koszul.coefficientSpace, mem_weightedHomogeneousSubmodule,
-          sub_add_cancel] using (a i).property.mul (Koszul.homogeneous_int_of_nat (he i))⟩
-      map_add' := fun a b => by
-        apply Subtype.ext
-        change (∑ i, ((a i).val + (b i).val) * controlledGenerator f T i) = _
-        simp [add_mul, Finset.sum_add_distrib]
-      map_smul' := fun r a => by
-        apply Subtype.ext
-        change (∑ i, (r • (a i).val) * controlledGenerator f T i) = _
-        simp [Finset.smul_sum] }
-  have hsurj : Function.Surjective μ := by
-    intro b
-    obtain ⟨a, ha, hsum⟩ := Koszul.homogeneous_ideal_decomposition_mixed
-      (controlledGenerator f T) e he b.val D (Koszul.homogeneous_nat_of_int b.property)
+    Koszul.homogeneousGeneratorMap (controlledGenerator f T) e he D
+  have hsurj : Function.Surjective μ := fun b =>
+    Koszul.homogeneousGeneratorMap_surjects_ideal (controlledGenerator f T) e he D b
       (hmem b.val (Koszul.homogeneous_nat_of_int b.property))
-    exact ⟨fun i => ⟨a i, ha i⟩, Subtype.ext hsum⟩
   obtain ⟨s, hs⟩ := μ.exists_rightInverse_of_surjective (LinearMap.range_eq_top.mpr hsurj)
   refine ⟨{
     coeff := fun i =>
