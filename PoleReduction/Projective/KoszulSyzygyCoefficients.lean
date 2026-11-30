@@ -54,15 +54,6 @@ theorem includeOne_oneCoefficients (M : ModuleCat.{v} R) (n : ℕ)
   | succ n ih =>
     exact Prod.ext (ih z.1 hz.1) (includeZero_projectZero M n z.2 hz.2)
 
-@[simp]
-theorem oneCoefficients_zero (M : ModuleCat.{v} R) (n : ℕ) :
-    oneCoefficients M n 0 = 0 := by
-  induction n with
-  | zero => funext i; exact Fin.elim0 i
-  | succ n ih =>
-    funext i
-    exact Fin.cases (map_zero (projectZero M n)) (congrFun ih) i
-
 theorem oneCoefficients_add (M : ModuleCat.{v} R) (n : ℕ) (z z' : term M n) :
     oneCoefficients M n (z + z') = oneCoefficients M n z + oneCoefficients M n z' := by
   induction n with

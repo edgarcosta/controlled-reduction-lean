@@ -80,13 +80,4 @@ theorem standardIntersectionLogarithmicRatioWedge_toLaurent
     exact (CHK.laurentCoordinateUnit R i * (CHK.laurentCoordinateUnit R (v k))⁻¹).val_inv
   rw [hu, one_smul]
 
-/-- Actual integral ratio wedges are closed over the original coefficient ring. -/
-theorem standardIntersectionLogarithmicRatioWedge_closed
-    (I : StandardIntersectionIndex n) (i : Fin (n + 1)) (hi : i ∈ I.val) (q : Nat)
-    (v : Fin q → Fin (n + 1)) (hv : ∀ k, v k ∈ I.val) :
-    exteriorDerivative R (StandardIntersectionRing R n I.val)
-      (standardIntersectionPolynomial R n I) q
-      (standardIntersectionLogarithmicRatioWedge R n I i hi q v hv) = 0 :=
-  exteriorDerivative_unitLogarithmic_wedge R _ (standardIntersectionPolynomial R n I) q _
-
 end Projective.Hypersurface

@@ -59,22 +59,6 @@ theorem boundedSourceClass_coe (q m : ℕ) (eta : Forms R A q)
     (boundedSourceClass R P A t q m eta heta : LocalizedPrincipalParts R P A q) =
       (regularLocalizedForms R P A q).mkQ eta := rfl
 
-include hcomm in
-/-- The actual input sum has the chosen common ordinary pole bound. -/
-theorem mixedInputForm_mem_pole (q : ℕ) (m : J → ℕ) (M : ℕ)
-    (h : ∀ j, m j ≤ M) (c : J → R) (eta : J → Forms R A q)
-    (heta : ∀ j, eta j ∈ localizedPoleForms R P A t q (m j + 1)) :
-    mixedInputForm R K A AK q c eta ∈
-      localizedPoleForms K PK AK (algebraMap P PK t) q (M + 1) := by
-  unfold mixedInputForm
-  apply Submodule.sum_mem
-  intro j _
-  apply Submodule.smul_mem
-  obtain ⟨w, hw⟩ := heta j
-  rw [← hw, relativeFormMap_localizedPoleFormMap R K P A PK AK hcomm t q (m j + 1) w]
-  exact localizedPoleForms_mono K PK AK (algebraMap P PK t) q
-    (Nat.succ_le_succ (h j)) ⟨relativeFormMap R K P PK q w, rfl⟩
-
 variable [Algebra.IsPushout R K P PK] [Algebra.IsPushout R K A AK]
   [Module.Flat R K]
 
@@ -113,13 +97,6 @@ theorem mixedInputForm_mk (q : ℕ) (m : J → ℕ) (M : ℕ) (h : ∀ j, m j �
     (one_smul K (relativeFormMap R K A AK (q + 1) (eta j)))).symm
 
 variable [CharZero K]
-
-omit [Fintype J] [Module.Flat R K] in
-/-- Every displayed scalar-and-weight denominator is nonzero in the target field. -/
-theorem mixedDenominator_ne_zero (c : J → R) (hden : ∀ j, algebraMap R K (c j) ≠ 0)
-    (m : J → ℕ) (j : J) (i : Fin (m j)) :
-    algebraMap R K (c j) * ((i.val + 1 : ℕ) : K) ≠ 0 :=
-  mul_ne_zero (hden j) (Nat.cast_ne_zero.mpr (by omega))
 
 variable [Algebra.FormallySmooth R (P ⧸ Ideal.span {t})]
   (ht : Function.Injective (t * ·))
