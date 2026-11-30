@@ -95,7 +95,8 @@ theorem ambientStandardCechTotalZeroProjection_eq_self (a q : Nat)
     ambientStandardCechTotalZeroProjection R n a q x = x := by
   induction q generalizing a with
   | zero =>
-      exact funext fun I => standardIntersectionFormWeightProjection_eq_self R n I.val 0 0 (x I) (hx I)
+      funext I
+      exact standardIntersectionFormWeightProjection_eq_self R n I.val 0 0 (x I) (hx I)
   | succ q ih =>
       apply Prod.ext
       · funext I

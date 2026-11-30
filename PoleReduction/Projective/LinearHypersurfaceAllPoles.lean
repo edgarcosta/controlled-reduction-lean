@@ -136,6 +136,7 @@ include h0
 attribute [local instance] MvPolynomial.gradedAlgebra
 
 set_option maxHeartbeats 1200000 in
+-- Identify the coefficient self-map in the dependent global homology target.
 theorem globalNumeratorClass_eq_zero (m : ℕ) (b : complementNumeratorSpace K n 1 m) :
     complementGlobalTopClass K f hf (Nat.zero_lt_one)
       (complementGlobalNumeratorLinear K f hf (Nat.zero_lt_one) m b) = 0 := by
@@ -154,6 +155,7 @@ theorem globalNumeratorClass_eq_zero (m : ℕ) (b : complementNumeratorSpace K n
   exact ht f hf (by simp only [Algebra.algebraMap_self, map_id])
 
 set_option maxHeartbeats 1200000 in
+-- Numerator exhaustion identifies the entire actual global cohomology.
 /-- Every actual global top cohomology class of a hyperplane complement is zero. -/
 theorem globalCohomology_eq_zero
     (c : (complementGlobalDeRhamComplex K f hf (Nat.zero_lt_one)).homology (n + 1)) : c = 0 := by

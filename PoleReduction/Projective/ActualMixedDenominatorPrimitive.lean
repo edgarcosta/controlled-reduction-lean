@@ -81,6 +81,7 @@ def mixedCorrection (q : ℕ) (m : J → ℕ) (M : ℕ) (h : ∀ j, m j ≤ M) (
           SingleWeightPrincipalParts.correction R P A t ht hinj q (m j) i (x j)))
 
 set_option maxHeartbeats 1000000 in
+-- The finite sums compare the original quotient modules with their tensor-coordinate modules.
 /-- Transported coordinates of the actual total are exactly the finite mixed coefficient sum. -/
 theorem mixedTotal_coordinates (q : ℕ) (m : J → ℕ) (M : ℕ) (h : ∀ j, m j ≤ M)
     (c : J → R) (x : ∀ j, polePrincipalParts R P A t (q + 1) (m j + 1)) :
@@ -123,6 +124,7 @@ theorem correctionPositive_coordinates (q m : ℕ) (i : Fin m)
   simp
 
 set_option maxHeartbeats 1000000 in
+-- Function coordinates retain the nested actual scalar-extension and pole-module actions.
 /-- The actual function correction has the original mixed sparse coordinates. -/
 theorem mixedCorrection_degreeZero_coordinates (m : J → ℕ) (M : ℕ)
     (h : ∀ j, m j ≤ M) (c : J → R)
@@ -144,6 +146,7 @@ theorem mixedCorrection_degreeZero_coordinates (m : J → ℕ) (M : ℕ)
   rw [correctionDegreeOne_coordinates]
 
 set_option maxHeartbeats 1000000 in
+-- Both coordinate arrays are compared through the original finite tensor-module structures.
 /-- Higher actual corrections have the original mixed tangential sum and no normal component. -/
 theorem mixedCorrection_positive_coordinates (q : ℕ) (m : J → ℕ) (M : ℕ)
     (h : ∀ j, m j ≤ M) (c : J → R)
@@ -174,6 +177,7 @@ theorem mixedCorrection_positive_coordinates (q : ℕ) (m : J → ℕ) (M : ℕ)
   rfl
 
 set_option maxHeartbeats 1000000 in
+-- The actual function primitive is recognized through its transported finite equivalence.
 /-- The actual function primitive has exactly the original scalar and integer denominators. -/
 theorem primitiveDegreeOne_mixedTotal (m : J → ℕ) (M : ℕ) (h : ∀ j, m j ≤ M)
     (c : J → R) (x : ∀ j, polePrincipalParts R P A t 1 (m j + 1)) :
@@ -187,6 +191,7 @@ theorem primitiveDegreeOne_mixedTotal (m : J → ℕ) (M : ℕ) (h : ∀ j, m j 
     mixedCorrection_degreeZero_coordinates]
 
 set_option maxHeartbeats 1000000 in
+-- Higher actual primitive coordinates retain the same integral source arrays and pole stages.
 /-- Higher actual primitives retain every integral correction and its individual strict bound. -/
 theorem primitivePositive_mixedTotal (q : ℕ) (m : J → ℕ) (M : ℕ)
     (h : ∀ j, m j ≤ M) (c : J → R)
@@ -251,6 +256,7 @@ theorem mixedForm_mem_pole (q : ℕ) (m : J → ℕ) (M : ℕ) (h : ∀ j, m j �
     ((Nat.succ_le_of_lt i.isLt).trans (h j)) ⟨relativeFormMap R K P PK q w, rfl⟩
 
 set_option maxHeartbeats 1000000 in
+-- The literal form quotient and the included finite principal-part quotient retain their actions.
 /-- Any chosen integral representatives reconstruct the actual mixed principal-part correction. -/
 theorem mixedForm_mk (q : ℕ) (m : J → ℕ) (M : ℕ) (h : ∀ j, m j ≤ M)
     (c : J → R) (x : ∀ j, polePrincipalParts R P A t (q + 1) (m j + 1))

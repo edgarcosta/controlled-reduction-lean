@@ -191,6 +191,7 @@ theorem standardIntersectionAnchorExterior_laurentCoefficient
   split_ifs with h <;> simp_all
 
 set_option maxHeartbeats 400000 in
+-- Compare the two actual exterior bases and their coefficient scalar actions.
 /-- Actual chart coefficients are recovered from the off-anchor Laurent coefficients. -/
 theorem standardIntersectionAnchor_laurentCoefficient
     (I : StandardIntersectionIndex n) (i : Fin (n + 1)) (hi : i ∈ I.val)

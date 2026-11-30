@@ -74,7 +74,8 @@ theorem standardComplementNormalizedEquationWedge_restriction
       (tensorStandardComplementIntersectionMap R K n f hf hIJ).toMonoidHom
         (standardComplementChartEquationUnit R K n f hf I (v k))) =
         fun k => standardComplementChartEquationUnit R K n f hf J (v k) := by
-    exact funext fun k => standardComplementChartEquationUnit_restriction R K n f hf hIJ (v k) (hv k)
+    funext k
+    exact standardComplementChartEquationUnit_restriction R K n f hf hIJ (v k) (hv k)
   exact (formMapOfHom_normalizedUnitLogarithmicWedge K _ _
     (tensorStandardComplementIntersectionMap R K n f hf hIJ) (-((d : K)⁻¹)) q _).trans
       (congrArg (normalizedUnitLogarithmicWedge K _ (-((d : K)⁻¹)) q) hu)
@@ -158,8 +159,8 @@ theorem standardLaurentConstantToComplement_ratioWedge [CharZero K]
           TensorStandardComplementIntersectionRing R K n f hf I) •
             D K (TensorStandardComplementIntersectionRing R K n f hf I)
               (tensorStandardComplementCoordinateUnit R K n f hf I i (v k) hi (hv k) :
-                TensorStandardComplementIntersectionRing R K n f hf I)) :=
-  (congrArg (standardLaurentConstantToComplement R K n f hf I q)
+                TensorStandardComplementIntersectionRing R K n f hf I)) := by
+  exact (congrArg (standardLaurentConstantToComplement R K n f hf I q)
     (standardIntersectionLogarithmicRatioWedge_toLaurent R n I i hi q v hv)).trans
       ((standardLaurentConstantToComplement_sub_anchor R K n f hf I q i v).trans
         (congrArg (exteriorPower.ιMulti _ q) (funext fun k =>

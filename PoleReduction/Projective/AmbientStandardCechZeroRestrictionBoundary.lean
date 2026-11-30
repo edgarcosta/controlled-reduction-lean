@@ -144,7 +144,8 @@ theorem ambientStandardCechZeroWeight_restriction_rowBoundary (hd : 0 < d)
     refine ⟨standardLaurentCommonCechToComplement R K n f hf a q v,
       standardLaurentCommonCechToComplement_closed R K n f hf a q v, ?_⟩
     rw [standardLaurentCommonCechToComplement_delta R K n f hf a q v hv, hvx]
-    exact funext fun I => standardIntersectionZeroWeightToComplement_agrees R K n f hf hd I.val q (x I) (hm I)
+    exact funext fun I =>
+      standardIntersectionZeroWeightToComplement_agrees R K n f hf hd I.val q (x I) (hm I)
   · refine ⟨0, map_zero _, ?_⟩
     rw [ambientStandardCechForms_eq_zero_of_formDegree_lt R n (a + 1) q (by omega) x,
       map_zero, map_zero, map_zero]

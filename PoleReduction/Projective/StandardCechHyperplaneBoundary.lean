@@ -153,6 +153,7 @@ private theorem cancel_degree [CharZero K] {M : Type u} [AddCommGroup M] [Module
     inv_mul_cancel₀ (Nat.cast_ne_zero.mpr (Nat.ne_of_gt hd)), one_smul]
 
 set_option maxHeartbeats 1000000 in
+-- Compare the actual singleton and pair tensor-form module structures.
 /-- The alternating equation differential on a pair is the negative degree
 multiple of the original coordinate logarithmic differential. -/
 theorem standardCechEquationLogarithmicForms_delta_pair
@@ -209,6 +210,7 @@ def standardCechHyperplaneForms : StandardCechForms R K n f hf 1 1 :=
     (standardCechEquationLogarithmicForms R K n f hf)
 
 set_option maxHeartbeats 1000000 in
+-- Normalize the same actual module action through the field coefficient.
 /-- On every increasing pair the constructed form is exactly `dlog(x_j/x_i)`. -/
 theorem standardCechHyperplaneForms_pair [CharZero K] (hd : 0 < d)
     (i j : Fin (n + 1)) (hij : i < j) :
