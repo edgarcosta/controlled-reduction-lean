@@ -86,7 +86,9 @@ run_cmd do
     ``Projective.AugmentedCech.acyclic_of_insert_mem,
     ``Projective.AugmentedCech.acyclic_union,
     ``Projective.AugmentedCech.exists_primitive_of_acyclic,
-    ``Projective.AugmentedCech.exists_primitive_of_acyclic_graded]
+    ``Projective.AugmentedCech.exists_primitive_of_acyclic_graded,
+    ``Projective.ConvexNerve.isLowerSet_nerve,
+    ``Projective.ConvexNerve.acyclic_nerve]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   for name in endpoints do
     let axioms ← collectAxioms name
