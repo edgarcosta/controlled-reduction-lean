@@ -5,6 +5,8 @@ import PoleReduction.DifferentialForms.CommonResidue.LogEmbedding
 import PoleReduction.DifferentialForms.CommonResidue.LogFiniteJet
 import PoleReduction.DifferentialForms.CommonResidue.LogResidueOne
 import PoleReduction.DifferentialForms.CommonResidue.DivisorFlat
+import PoleReduction.DifferentialForms.CommonResidue.LogChartDivisor
+import PoleReduction.DifferentialForms.CommonResidue.LogChartHom
 
 /-!
 # The common residue theorem: what is proved so far
@@ -32,6 +34,10 @@ The theorem, adapted covers, and logarithmic forms are in
   adapted cover given a `LogChartModel` on every intersection meeting the divisor, that is, an
   identification of the cover's forms, pole filtration, logarithmic forms, and residue there with
   those of such a chart. No cover of a smooth proper pair is constructed with these models yet.
+* `Projective.CommonResidue.LogChartData.resK_dK` and
+  `Projective.CommonResidue.LogChartHom.resK_genMap`: the chart differential anticommutes
+  with residue. Restrictions commute with residue when the divisor equation changes
+  by a unit and boundary equations become units or unit multiples of boundary equations.
 * `Projective.CommonResidue.LogCotangent`: logarithmic differentials presented from Kaehler
   differentials, with `logFormsEmbedding_injective` (the comparison with forms with poles along
   the boundary, in every degree), `LogFiniteJet.equiv` and `LogFiniteJet.equiv_naturality` (finite
