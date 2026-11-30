@@ -2,6 +2,7 @@ import PoleReduction.Arithmetic
 import PoleReduction.Toric.FanConstruction.Basic
 import PoleReduction.Toric.FanConstruction.LocalStar
 import PoleReduction.Toric.FanConstruction.StarIntersections
+import PoleReduction.Toric.FanConstruction.StarCover
 
 /-! # Boundary cases, the quartic example, and Frobenius precision -/
 
@@ -240,3 +241,6 @@ example :
   next => exact (hchildren lower (Or.inr rfl)).2
 
 end StarIntersectionsBoundary
+example (r s w : Fin 0 -> Int) :
+    exists b, Membership.mem (starCones (orthantFan (Fin 0)) r s) b /\ InCone b w :=
+  star_cover (Fin 0) (orthantFan (Fin 0)) r s w
