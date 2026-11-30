@@ -471,6 +471,64 @@ theorem witt_controlledSplitting_nonempty (hmac : MacaulayCutoff k)
   exact hmac (n + 2) _ e he (fun i => by dsimp [e]; split_ifs <;> omega) hT
     q _ hq hcut
 
+/-- A linear equation that is `T`-smooth for nonempty `T` has `J_T = (1)`.
+If all partials on `T` vanished, evaluation at a coordinate of `T` would
+annihilate `J_T`, contradicting the coordinate-power condition. -/
+theorem controlledIdeal_eq_top_of_linear (f : MvPolynomial (Fin (n + 2)) k)
+    (hf : f.IsHomogeneous 1) (T : Finset (Fin (n + 2))) (hne : T.Nonempty)
+    (hT : IsControlledSmooth f T) :
+    Ideal.span (Set.range (controlledGenerator f T)) = ⊤ := by
+  classical
+  have hc (j : Fin (n + 2)) : pderiv j f = C ((pderiv j f).coeff 0) := by
+    have h := hf.pderiv (i := j)
+    change (pderiv j f).IsHomogeneous 0 at h
+    rw [← totalDegree_zero_iff_isHomogeneous] at h
+    exact totalDegree_eq_zero_iff_eq_C.mp h
+  have hex : ∃ j ∈ T, (pderiv j f).coeff 0 ≠ 0 := by
+    by_contra h
+    push Not at h
+    obtain ⟨i, hi⟩ := hne
+    let ev : MvPolynomial (Fin (n + 2)) k →+* k :=
+      eval₂Hom (RingHom.id k) (fun j => if j = i then 1 else 0)
+    have hker : Ideal.span (Set.range (controlledGenerator f T)) ≤ RingHom.ker ev := by
+      apply Ideal.span_le.mpr
+      rintro _ ⟨j, rfl⟩
+      change ev (controlledGenerator f T j) = 0
+      by_cases hj : j ∈ T
+      · rw [controlledGenerator, ite_eq_left hj, hc j, h j hj]
+        simp
+      · have hji : j ≠ i := fun he => hj (he ▸ hi)
+        simp [controlledGenerator, hj, ev, hji]
+    obtain ⟨t, ht⟩ := hT i
+    have hz := hker ht
+    change ev (X i ^ t) = 0 at hz
+    simp [ev] at hz
+  obtain ⟨j, hj, hnonzero⟩ := hex
+  have hunit : IsUnit (controlledGenerator f T j) := by
+    rw [controlledGenerator, ite_eq_left hj, hc j]
+    exact (isUnit_iff_ne_zero.mpr hnonzero).map (C : k →+* MvPolynomial (Fin (n + 2)) k)
+  exact Ideal.eq_top_of_isUnit_mem _ (Ideal.subset_span (Set.mem_range_self j)) hunit
+
+/-- Degree-one controlled splittings use a constant generator when `T` is
+nonempty, and Macaulay's degree-one cutoff when `T` is empty. -/
+theorem witt_controlledSplitting_linear_nonempty (hmac : MacaulayCutoff k)
+    (f : MvPolynomial (Fin (n + 2)) W) (hf : f.IsHomogeneous 1)
+    (T : Finset (Fin (n + 2)))
+    (hT : IsControlledSmooth (map (WittVector.constantCoeff : W →+* k) f) T) :
+    Nonempty (ControlledSplitting f 1 T (1 - T.card)) := by
+  classical
+  apply controlledSplitting_nonempty_of_residue f hf (by decide) T
+  intro q hq
+  by_cases hne : T.Nonempty
+  · rw [controlledIdeal_eq_top_of_linear _ (hf.map _) T hne hT]
+    trivial
+  · have hTempty : T = ∅ := Finset.not_nonempty_iff_eq_empty.mp hne
+    subst T
+    apply hmac (n + 2) _ (fun _ => 1) ?_ (by simp) hT q _ hq (by simp)
+    intro i
+    simpa [controlledGenerator] using
+      (isHomogeneous_X k i).mul (hf.map (WittVector.constantCoeff : W →+* k)).pderiv
+
 /-- For `T` equal to all coordinates (Remark 1.17), smoothness over `W` and `p` not
 dividing `d` give the splitting above the Jacobian cutoff, with no Macaulay hypothesis. -/
 theorem witt_controlledSplitting_univ_nonempty (f : MvPolynomial (Fin (n + 2)) W)
@@ -522,6 +580,35 @@ theorem witt_controlled_reduction (hmac : MacaulayCutoff k)
   obtain ⟨σ⟩ := witt_controlledSplitting_nonempty hmac f hf hd2 T hT
   apply controlled_reduction_affine W S f hf hd σ v hv
   omega
+
+/-- Mixed-degree controlled reduction for every positive degree, including hyperplanes. -/
+theorem witt_controlled_reduction_of_pos (hmac : MacaulayCutoff k)
+    (f : MvPolynomial (Fin (n + 2)) W) (hf : f.IsHomogeneous d) (hd : 0 < d)
+    (T : Finset (Fin (n + 2)))
+    (hT : IsControlledSmooth (map (WittVector.constantCoeff : W →+* k) f) T)
+    (v : Fin (n + 2) →₀ ℕ) (hv : v.degree + T.card = d) :
+    ∃ (A : Koszul.coefficientSpace W (Fin (n + 2)) (((n + 1) * (d - 1) : ℕ) : ℤ) →ₗ[W]
+        Koszul.coefficientSpace W (Fin (n + 2)) (((n + 1) * (d - 1) : ℕ) : ℤ))
+      (B : Fin (n + 2) →
+        Koszul.coefficientSpace W (Fin (n + 2)) (((n + 1) * (d - 1) : ℕ) : ℤ) →ₗ[W]
+          Koszul.coefficientSpace W (Fin (n + 2)) (((n + 1) * (d - 1) : ℕ) : ℤ)),
+      ∀ (u : Fin (n + 2) →₀ ℕ) (m : ℕ),
+        u.degree + v.degree + (n + 1) * (d - 1) + (n + 2) = (m + 1) * d →
+        ∀ (g : Koszul.coefficientSpace W (Fin (n + 2)) (((n + 1) * (d - 1) : ℕ) : ℤ))
+          (b : complementNumeratorSpace W n d (m + 1)),
+          b.val = monomial (u + v) 1 * g.val →
+          ∃ b' : complementNumeratorSpace W n d m,
+            b'.val * monomial (controlledShift T) 1 =
+                monomial u 1 * (A g + ∑ i, (u i : W) • B i g).val ∧
+              m • complementNumeratorClass W S f hf hd (m + 1) b =
+                complementNumeratorClass W S f hf hd m b' := by
+  by_cases hd1 : d = 1
+  · cases hd1
+    obtain ⟨σ⟩ := witt_controlledSplitting_linear_nonempty hmac f hf T hT
+    apply controlled_reduction_affine W S f hf hd σ v hv
+    simp only [Nat.sub_self, mul_zero, zero_add]
+    omega
+  · exact witt_controlled_reduction S hmac f hf hd (by omega) T hT v hv
 
 /-- Proposition 1.15 with Remark 1.17, unconditionally: the same conclusion for
 `T` equal to all coordinates, from smoothness over `W` and `p` not dividing `d`;

@@ -1,4 +1,5 @@
 import PoleReduction.Arithmetic
+import PoleReduction.DifferentialForms.FrobeniusColumnPrecision
 
 /-! # Boundary cases, the quartic example, and Frobenius precision -/
 
@@ -108,3 +109,19 @@ example {x y : ℤ} (hx : |x| ≤ 12) (hy : |y| ≤ 12)
 
 example : |(2 : ℤ)| ≤ 2 ∧ |(-2 : ℤ)| ≤ 2 ∧
     (4 : ℤ) ∣ 2 - (-2) ∧ (2 : ℤ) ≠ -2 := by decide
+
+open Projective.FrobeniusColumn
+open scoped BigOperators
+
+/-- An exact clearing exponent can admit a cutoff rejected by the pole-exponent bound. -/
+example {x : ℤ} {omega : ℕ → ℤ}
+    (hexp : Expansion (fun _ => (⊤ : Submodule ℤ ℤ)) ⊤ 5 2 x omega) (u v : ℕ → ℤ)
+    (hregroup : (∑ i ∈ Finset.range 1, u i) = ∑ i ∈ Finset.range 1, omega i)
+    (herr : ∀ i, i < 1 → u i - v i ∈ powerLattice (⊤ : Submodule ℤ ℤ) 5 2) :
+    (¬1 ≤ frobeniusGap 5 3 (2 + 1)) ∧
+      x - ∑ i ∈ Finset.range 1, v i ∈ powerLattice (⊤ : Submodule ℤ ℤ) 5 1 := by
+  constructor
+  · decide
+  · exact coefficient_truncation_of_tail (by decide) (by decide) (fun _ => 0)
+      (fun _ _ _ => le_rfl) (fun _ _ _ _ => Submodule.mem_top)
+      hexp (by intro i hi; omega) u v hregroup herr

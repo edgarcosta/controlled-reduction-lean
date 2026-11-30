@@ -68,10 +68,11 @@ geometric results. `hexp`, `hregroup`, and `red` retain the literature hypothese
 of `FrobeniusColumn.column_precision`; `hcoeff` and `hround` specify the executed
 computation modulo `workingPrecision`. The common factorial's unit decomposition
 is supplied by `witt_natCast_factorization`. No hypothesis `p ∤ d` is needed here. -/
-theorem witt_column_precision {m : ℕ} (hnp : n + 1 < p)
+theorem witt_column_precision_of_tail {m : ℕ} (hnp : n + 1 < p)
     (hm : 1 ≤ m) (hmn : m ≤ n + 1) (r cutoff : ℕ → ℕ)
     {x : H} {omega : ℕ → H} (hexp : Expansion P L p m x omega)
-    (hgap : r m ≤ frobeniusGap p (n + 1) (m + cutoff m))
+    (e : ℕ → ℕ) (he : ∀ t, 1 ≤ t → Clears P L p t (e t))
+    (htail : ∀ i, cutoff m ≤ i → r m + e (p * (m + i)) ≤ m - 1 + i)
     (red : ∀ i, i < cutoff m → IntegralReduction P p (m + i) (n + 1))
     {a b : ℕ → H} {carried : H}
     (hregroup : (p : W) ^ (m - 1) • (∑ i ∈ Finset.range (cutoff m), a i) =
@@ -94,13 +95,39 @@ theorem witt_column_precision {m : ℕ} (hnp : n + 1 < p)
       (p : F) ^ padicValNat p (p * (cutoff m + m - 1) - 1).factorial *
         algebraMap W F (u : W) := by
     simpa only [map_natCast, map_mul, map_pow] using congrArg (algebraMap W F) hu
-  exact column_precision (R := W) (K := F) (Fact.out : p.Prime) hnp
+  exact column_precision_of_tail (R := W) (K := F) (Fact.out : p.Prime) hnp
     (Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero) hm hmn r cutoff
     (fun t _ => complementNumeratorPoleSubmodule_poleExponent_clears_lattice
       F f hf hd h0 hnp.le t)
-    hexp hgap red
+    hexp e he htail red
     (complementNumeratorPoleSubmodule_projectiveDimension F f hf hd hnp).le
     u hD hregroup hcoeff hround
+
+include h0 hSmooth in
+/-- The Witt column theorem with the sufficient pole-exponent cutoff. -/
+theorem witt_column_precision {m : ℕ} (hnp : n + 1 < p)
+    (hm : 1 ≤ m) (hmn : m ≤ n + 1) (r cutoff : ℕ → ℕ)
+    {x : H} {omega : ℕ → H} (hexp : Expansion P L p m x omega)
+    (hgap : r m ≤ frobeniusGap p (n + 1) (m + cutoff m))
+    (red : ∀ i, i < cutoff m → IntegralReduction P p (m + i) (n + 1))
+    {a b : ℕ → H} {carried : H}
+    (hregroup : (p : W) ^ (m - 1) • (∑ i ∈ Finset.range (cutoff m), a i) =
+      ∑ i ∈ Finset.range (cutoff m), omega i)
+    (hcoeff : ∀ i, i < cutoff m → b i - a i ∈
+      powerLattice (P (p * (m + i))) p (workingPrecision p n r cutoff))
+    (hround : carried - (((p * (cutoff m + m - 1) - 1).factorial : ℕ) : W) •
+      (∑ i ∈ Finset.range (cutoff m), b i) ∈
+        powerLattice L p (workingPrecision p n r cutoff)) :
+    (p : W) ^ (n + 1 - m) • x ∈ powerLattice L p (n + 1 - m) ∧
+      (p : W) ^ (n + 1 - m) • x -
+          ((p : F) ^ n / (((p * (cutoff m + m - 1) - 1).factorial : ℕ) : F)) •
+            carried ∈ powerLattice L p (n + 1 - m + r m) :=
+  witt_column_precision_of_tail F f hf hd h0 hnp hm hmn r cutoff hexp
+    (poleExponent p (n + 1))
+    (fun t _ => complementNumeratorPoleSubmodule_poleExponent_clears_lattice
+      F f hf hd h0 hnp.le t)
+    (tail_bound_of_gap (Fact.out : p.Prime) hnp hm _ (fun _ => le_rfl) hgap)
+    red hregroup hcoeff hround
 
 include h0 hSmooth in
 /-- The scaled Griffiths--Dwork inclusion `((m - 1)! / n!) P m <= P (n + 1)`,
