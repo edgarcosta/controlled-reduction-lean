@@ -164,9 +164,8 @@ theorem standardIntersectionLogarithmicRestriction_generator (hIJ : I.val ⊆ J.
         (StandardComplementIntersectionRing R n f hf J)
         (standardIntersectionEquation R n f hf J) q
         (formMapOfHom R (StandardIntersectionRing R n I.val)
-          (StandardIntersectionRing R n J.val) (standardIntersectionMap R n hIJ) q w) := by
-  apply Subtype.ext
-  exact standardIntersectionPrincipalPartRestriction_generator R n f hf hIJ q w
+          (StandardIntersectionRing R n J.val) (standardIntersectionMap R n hIJ) q w) :=
+  Subtype.ext (standardIntersectionPrincipalPartRestriction_generator R n f hf hIJ q w)
 
 /-- Divisor form restriction is induced by the original ambient form restriction. -/
 theorem standardDivisorIntersectionMap_formMap (hIJ : I.val ⊆ J.val)
