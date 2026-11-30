@@ -2,15 +2,7 @@ import PoleReduction.DifferentialForms.Koszul
 import Mathlib.RingTheory.MvPolynomial.Ideal
 import Mathlib.Algebra.MvPolynomial.PDeriv
 
-/-!
-# Koszul exactness from coordinate powers
-
-Powers of distinct variables form a weakly regular sequence over any commutative
-coefficient ring. Consequently, a list of n polynomials in n variables whose
-ideal contains a power of each variable has an exact Koszul complex in every
-positive exterior degree. No regularity assumption on the polynomial list is
-needed in the final theorem.
--/
+/-! # Coordinate powers and positive Koszul exactness -/
 
 noncomputable section
 open MvPolynomial
@@ -77,53 +69,10 @@ theorem coordinate_powers_isWeaklyRegular (l : List σ) (hl : l.Nodup) (e : σ �
   exact cancel_variable_pow_mod_other_powers _ l[k] hnot e (e l[k]) f
     (by simpa only [List.getElem_map, smul_eq_mul] using hf)
 
-/-- The chain maps are exact if the ideal contains powers of as many distinct
-coordinates as there are generators. -/
-theorem complex_exact_positive_of_coordinate_powers
-    (xs : List (MvPolynomial σ R)) (l : List σ) (hl : l.Nodup) (e : σ → ℕ)
-    (hmem : ∀ i ∈ l, X i ^ e i ∈ Ideal.ofList xs) (hlen : l.length = xs.length)
-    (k : ℤ) (hk : 0 < k) :
-    Function.Exact (((complex (ModuleCat.of _ (MvPolynomial σ R)) xs).d (k + 1) k).hom)
-      (((complex (ModuleCat.of _ (MvPolynomial σ R)) xs).d k (k - 1)).hom) := by
-  apply complex_exact_above_of_regular_in_ideal _ xs (l.map fun i => X i ^ e i)
-    (coordinate_powers_isWeaklyRegular l hl e)
-  · rintro a ha
-    obtain ⟨i, hi, rfl⟩ := List.mem_map.mp ha
-    exact hmem i hi
-  · simpa [hlen] using hk
-
 theorem ofList_ofFn_eq_span_range {S : Type*} [CommRing S] {n : ℕ} (g : Fin n → S) :
     Ideal.ofList (List.ofFn g) = Ideal.span (Set.range g) := by
   apply congrArg Ideal.span
   ext a
   exact List.mem_ofFn
-
-/-- A concrete positive-degree Koszul exactness theorem for n polynomials in n
-variables. The exponents are existential and need not be uniform. -/
-theorem complex_exact_positive_of_coordinate_powers_fin {n : ℕ}
-    (g : Fin n → MvPolynomial (Fin n) R)
-    (hpowers : ∀ i, ∃ e : ℕ, X i ^ e ∈ Ideal.span (Set.range g))
-    (k : ℤ) (hk : 0 < k) :
-    Function.Exact
-      (((complex (ModuleCat.of _ (MvPolynomial (Fin n) R)) (List.ofFn g)).d (k + 1) k).hom)
-      (((complex (ModuleCat.of _ (MvPolynomial (Fin n) R)) (List.ofFn g)).d k (k - 1)).hom) := by
-  classical
-  choose e he using hpowers
-  exact complex_exact_positive_of_coordinate_powers (List.ofFn g) (List.finRange n)
-    (List.nodup_finRange n) e (fun i _ => by
-      simpa only [ofList_ofFn_eq_span_range] using he i) (by simp) k hk
-
-/-- Apply coordinate-power containment directly to the homogeneous Jacobian
-generators. The geometric smoothness-to-containment theorem is a separate input. -/
-theorem jacobian_complex_exact_positive_of_coordinate_powers {n : ℕ}
-    (f : MvPolynomial (Fin n) R)
-    (hpowers : ∀ i, ∃ e : ℕ, X i ^ e ∈ Ideal.span (Set.range fun j => pderiv j f))
-    (k : ℤ) (hk : 0 < k) :
-    Function.Exact
-      (((complex (ModuleCat.of _ (MvPolynomial (Fin n) R))
-        (List.ofFn fun j => pderiv j f)).d (k + 1) k).hom)
-      (((complex (ModuleCat.of _ (MvPolynomial (Fin n) R))
-        (List.ofFn fun j => pderiv j f)).d k (k - 1)).hom) :=
-  complex_exact_positive_of_coordinate_powers_fin (fun j => pderiv j f) hpowers k hk
 
 end Projective.Koszul

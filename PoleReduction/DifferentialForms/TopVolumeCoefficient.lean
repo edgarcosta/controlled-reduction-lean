@@ -108,15 +108,4 @@ theorem volumeForm_smul_injective :
   apply (localizedTopVolumeEquiv R A f).injective
   simpa only [localizedTopVolumeEquiv_apply] using h
 
-include f in
-/-- Every actual localized top form has a unique coefficient in its ordered coordinate volume. -/
-theorem existsUnique_volumeForm_coefficient (w : Forms R A (n + 1)) :
-    ∃! a : A, a • volumeForm R A = w := by
-  refine ⟨(localizedTopVolumeEquiv R A f).symm w, ?_, ?_⟩
-  · change (localizedTopVolumeEquiv R A f).symm w • volumeForm R A = w
-    rw [← localizedTopVolumeEquiv_apply R A f, LinearEquiv.apply_symm_apply]
-  · intro a ha
-    apply (localizedTopVolumeEquiv R A f).injective
-    rw [localizedTopVolumeEquiv_apply R A f, ha, LinearEquiv.apply_symm_apply]
-
 end Projective.DifferentialForms

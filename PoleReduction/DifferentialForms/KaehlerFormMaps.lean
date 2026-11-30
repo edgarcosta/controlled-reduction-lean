@@ -77,19 +77,14 @@ theorem formMap_smul (q : ℕ) (a : A) (w : Forms R A q) :
 theorem formMap_exact {n : ℕ} {w : Forms R A (n + 1)}
     (hw : w ∈ exactDifferentialSpan R A n) :
     formMap R A B (n + 1) w ∈ exactDifferentialSpan R B n := by
-  induction hw using Submodule.span_induction with
-  | mem w hw =>
-    obtain ⟨t, rfl⟩ := hw
-    rw [formMap_ιMulti]
-    simp only [KaehlerDifferential.map_D]
-    exact Submodule.subset_span ⟨fun i => algebraMap A B (t i), rfl⟩
-  | zero => simpa only [map_zero] using (exactDifferentialSpan R B n).zero_mem
-  | add _ _ _ _ ha hb =>
-    rw [map_add]
-    exact (exactDifferentialSpan R B n).add_mem ha hb
-  | smul a _ _ h =>
-    rw [map_smul]
-    exact (exactDifferentialSpan R B n).smul_mem a h
+  apply (show exactDifferentialSpan R A n ≤
+      (exactDifferentialSpan R B n).comap (formMap R A B (n + 1)) from ?_) hw
+  apply Submodule.span_le.mpr
+  rintro _ ⟨t, rfl⟩
+  change formMap R A B (n + 1) _ ∈ exactDifferentialSpan R B n
+  rw [formMap_ιMulti]
+  simp only [KaehlerDifferential.map_D]
+  exact Submodule.subset_span ⟨fun i => algebraMap A B (t i), rfl⟩
 
 /-- The induced map on positive-degree form classes modulo exact wedges. -/
 def exactQuotientMap (n : ℕ) : ExactQuotient R A n →ₗ[R] ExactQuotient R B n :=

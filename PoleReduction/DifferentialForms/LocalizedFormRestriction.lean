@@ -120,16 +120,6 @@ theorem poleRestriction_coe (q m : ℕ) (w : localizedPoleForms R P A t q m) :
     (poleRestriction R P A Q B hP hA hcomm t q m w : Forms R B q) =
       formMapOfHom R A B hA q w.1 := rfl
 
-/-- The fixed-pole map is compatible with every inclusion into a larger pole stage. -/
-theorem poleRestriction_inclusion (q : ℕ) {m n : ℕ} (h : m ≤ n)
-    (w : localizedPoleForms R P A t q m) :
-    poleRestriction R P A Q B hP hA hcomm t q n
-        (Submodule.inclusion (localizedPoleForms_mono R P A t q h) w) =
-      Submodule.inclusion (localizedPoleForms_mono R Q B (hP t) q h)
-        (poleRestriction R P A Q B hP hA hcomm t q m w) := by
-  apply Subtype.ext
-  rfl
-
 /-- The actual logarithmic generator restricts to the corresponding actual generator. -/
 theorem formMapOfHom_logarithmicFormMap (q : ℕ) (w : Forms R P q) :
     formMapOfHom R A B hA (q + 1) (logarithmicFormMap R P A t q w) =

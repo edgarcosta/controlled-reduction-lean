@@ -38,11 +38,6 @@ theorem extendLE_castLE {m n : ℕ} (h : m ≤ n) (a : Fin m → M) (i : Fin m) 
     extendLE R M h a (Fin.castLE h i) = a i := by
   simp [extendLE]
 
-/-- Every coefficient outside the original support is zero. -/
-theorem extendLE_eq_zero {m n : ℕ} (h : m ≤ n) (a : Fin m → M) (j : Fin n)
-    (hj : m ≤ j.val) : extendLE R M h a j = 0 := by
-  simp [extendLE, Nat.not_lt.mpr hj]
-
 @[simp]
 theorem extendLE_refl (m : ℕ) (a : Fin m → M) :
     extendLE R M (le_refl m) a = a := by
@@ -160,22 +155,6 @@ theorem finiteZeroPrincipalPartCoordinates_inclusion_le {m n : ℕ} (h : m ≤ n
       LinearMap.comp_apply,
       NormalPolarPrincipalPartCoordinates.finiteZeroPrincipalPartCoordinates_inclusion, ih,
       extend_extendLE]
-
-/-- A normal coefficient of weight at least the original bound vanishes after inclusion. -/
-theorem normal_inclusion_eq_zero (q : ℕ) {m n : ℕ} (h : m ≤ n)
-    (hinj : Function.Injective (formMapAlgebraLinear R P A (q + 1)))
-    (x : polePrincipalParts R P A t (q + 1) m) (j : Fin n) (hj : m ≤ j.val) :
-    (coord q n hinj (polePrincipalPartsInclusion R P A t (q + 1) h x)).2 j = 0 := by
-  rw [finitePrincipalPartCoordinates_inclusion_le]
-  exact extendLE_eq_zero R (BaseForms R B q) h _ j hj
-
-/-- Tangential index `j` has weight `j+1`, so its excluded weights are strictly above `m`. -/
-theorem tangent_inclusion_eq_zero (q : ℕ) {m n : ℕ} (h : m ≤ n)
-    (hinj : Function.Injective (formMapAlgebraLinear R P A (q + 1)))
-    (x : polePrincipalParts R P A t (q + 1) m) (j : Fin n) (hj : m < j.val + 1) :
-    (coord q n hinj (polePrincipalPartsInclusion R P A t (q + 1) h x)).1 j = 0 := by
-  rw [finitePrincipalPartCoordinates_inclusion_le]
-  exact extendLE_eq_zero R (BaseForms R B (q + 1)) h _ j (by omega)
 
 end Actual
 
