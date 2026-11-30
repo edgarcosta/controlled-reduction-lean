@@ -153,7 +153,6 @@ theorem complementNumeratorClass_remainder_reduction (k : ℕ)
       k • complementNumeratorClass R S f hf hd (k + 1) r +
         complementNumeratorClass R S f hf hd k (complementNumeratorDivergence R k a ha) := by
   have he : ∑ i, a i * pderiv i f = (b - r).val := by
-    change ∑ i, a i * pderiv i f = b.val - r.val
     exact (eq_sub_iff_add_eq).mpr ((add_comm _ _).trans hsum)
   have h := complementNumeratorClass_jacobian_reduction R S f hf hd k (b - r) a ha he
   rw [map_sub, nsmul_sub] at h
