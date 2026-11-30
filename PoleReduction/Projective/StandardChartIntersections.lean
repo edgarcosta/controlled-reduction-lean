@@ -160,25 +160,6 @@ theorem standardIntersection_isLocalization (I : Finset (Fin (n + 1)))
     (intersectionMonomial_homogeneous R n (I.erase i))
     (intersectionMonomial_erase R n I i hi) (by decide : (1 : ℕ) ≠ 0)
 
-/-- Every two routes in an inclusion diamond have the same actual algebra map. -/
-theorem standardIntersectionMap_coface {I J J' K : Finset (Fin (n + 1))}
-    (hIJ : I ⊆ J) (hJK : J ⊆ K) (hIJ' : I ⊆ J') (hJ'K : J' ⊆ K) :
-    (standardIntersectionMap R n hJK).comp (standardIntersectionMap R n hIJ) =
-      (standardIntersectionMap R n hJ'K).comp (standardIntersectionMap R n hIJ') := by
-  rw [standardIntersectionMap_comp, standardIntersectionMap_comp]
-
-/-- Deleting two ordered vertices in either order gives equal actual coface maps. -/
-theorem standardIntersectionMap_erase_coface (I : Finset (Fin (n + 1)))
-    (i j : Fin (n + 1)) :
-    (standardIntersectionMap R n (Finset.erase_subset i I)).comp
-        (standardIntersectionMap R n (Finset.erase_subset j (I.erase i))) =
-      (standardIntersectionMap R n (Finset.erase_subset j I)).comp
-        (standardIntersectionMap R n
-          (show (I.erase i).erase j ⊆ I.erase j from fun _k hk =>
-            Finset.mem_erase.mpr ⟨(Finset.mem_erase.mp hk).1,
-              (Finset.mem_erase.mp (Finset.mem_erase.mp hk).2).2⟩)) := by
-  exact standardIntersectionMap_coface R n _ _ _ _
-
 private theorem intersectionMonomial_pair (I : Finset (Fin (n + 1)))
     (i j : Fin (n + 1)) (hi : i ∈ I) (hj : j ∈ I) (hij : i ≠ j) :
     intersectionMonomial R n I =
@@ -242,21 +223,6 @@ theorem overlapToStandardIntersection_right_apply (I : Finset (Fin (n + 1)))
       chartToStandardIntersection R n I j hj a :=
   DFunLike.congr_fun (overlapToStandardIntersection_right R n I i j hi hj hij) a
 
-/-- An original pair restriction is compatible with every further intersection restriction. -/
-theorem standardIntersectionMap_overlapTo {I J : Finset (Fin (n + 1))} (hIJ : I ⊆ J)
-    (i j : Fin (n + 1)) (hi : i ∈ I) (hj : j ∈ I) (hij : i ≠ j) :
-    (standardIntersectionMap R n hIJ).comp
-        (overlapToStandardIntersection R n I i j hi hj hij) =
-      overlapToStandardIntersection R n J i j (hIJ hi) (hIJ hj) hij := by
-  apply IsLocalization.algHom_ext (Submonoid.powers (chartCoordinate R n i j))
-  change ((standardIntersectionMap R n hIJ).comp
-      (overlapToStandardIntersection R n I i j hi hj hij)).comp
-        (overlapLeftAlgHom R n i j) =
-    (overlapToStandardIntersection R n J i j (hIJ hi) (hIJ hj) hij).comp
-      (overlapLeftAlgHom R n i j)
-  rw [AlgHom.comp_assoc, overlapToStandardIntersection_left,
-    overlapToStandardIntersection_left, standardIntersectionMap_chartTo]
-
 /-- The actual coordinate ratio on an intersection, using any chart belonging to it. -/
 def intersectionRatio (I : Finset (Fin (n + 1))) (i : Fin (n + 1)) (hi : i ∈ I)
     (j : Fin (n + 1)) : StandardIntersectionRing R n I :=
@@ -317,31 +283,5 @@ theorem standardIntersectionMap_ratio {I J : Finset (Fin (n + 1))} (hIJ : I ⊆ 
 /-- The actual triple intersection, in the same uniform construction as every higher one. -/
 abbrev StandardTripleRing (i j k : Fin (n + 1)) :=
   StandardIntersectionRing R n ({i, j, k} : Finset (Fin (n + 1)))
-
-/-- The two incident original pair maps have the same chart-to-triple composite. -/
-theorem triple_chart_composition (i j k : Fin (n + 1)) (hij : i ≠ j) (hik : i ≠ k) :
-    (overlapToStandardIntersection R n {i, j, k} i j (by simp) (by simp) hij).comp
-        (overlapLeftAlgHom R n i j) =
-      (overlapToStandardIntersection R n {i, j, k} i k (by simp) (by simp) hik).comp
-        (overlapLeftAlgHom R n i k) := by
-  rw [overlapToStandardIntersection_left, overlapToStandardIntersection_left]
-
-/-- The middle chart has equal composites through the two original adjacent pairs. -/
-theorem triple_chart_middle_composition (i j k : Fin (n + 1))
-    (hij : i ≠ j) (hjk : j ≠ k) :
-    (overlapToStandardIntersection R n {i, j, k} i j (by simp) (by simp) hij).comp
-        (overlapRightAlgHom R n i j) =
-      (overlapToStandardIntersection R n {i, j, k} j k (by simp) (by simp) hjk).comp
-        (overlapLeftAlgHom R n j k) := by
-  rw [overlapToStandardIntersection_right, overlapToStandardIntersection_left]
-
-/-- The last chart has equal composites through the two original pairs containing it. -/
-theorem triple_chart_right_composition (i j k : Fin (n + 1))
-    (hik : i ≠ k) (hjk : j ≠ k) :
-    (overlapToStandardIntersection R n {i, j, k} i k (by simp) (by simp) hik).comp
-        (overlapRightAlgHom R n i k) =
-      (overlapToStandardIntersection R n {i, j, k} j k (by simp) (by simp) hjk).comp
-        (overlapRightAlgHom R n j k) := by
-  rw [overlapToStandardIntersection_right, overlapToStandardIntersection_right]
 
 end Projective.Hypersurface

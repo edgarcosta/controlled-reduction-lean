@@ -55,18 +55,4 @@ theorem chartNormalCoordinateEquiv_mk (s : ℕ) (P : Polynomial (DivisorChartRin
   NormalJets.normalCoordinateEquiv_mk R (chartEquation R n f hf i)
     (chartEquation_mul_injective R n f hf hf0 i) s P
 
-/-- The coordinate variable maps to the original chart equation. -/
-@[simp]
-theorem chartNormalCoordinateEquiv_X (s : ℕ) :
-    chartNormalCoordinateEquiv R n f hf hf0 i s (Ideal.Quotient.mk _ Polynomial.X) =
-      Ideal.Quotient.mk _ (chartEquation R n f hf i) := by
-  rw [chartNormalCoordinateEquiv_mk, NormalCoordinates.evaluation_X]
-
-/-- Constant coefficients map by the previously constructed chart section. -/
-@[simp]
-theorem chartNormalCoordinateEquiv_C (s : ℕ) (b : DivisorChartRing R n f hf i) :
-    chartNormalCoordinateEquiv R n f hf hf0 i s (Ideal.Quotient.mk _ (Polynomial.C b)) =
-      chartJetSection R n f hf i s b := by
-  rw [chartNormalCoordinateEquiv_mk, NormalCoordinates.evaluation_C]
-
 end Projective.Hypersurface

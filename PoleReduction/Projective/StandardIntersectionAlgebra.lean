@@ -43,12 +43,6 @@ def standardIntersectionEquationUnit (d : Nat) {I J : StandardIntersectionIndex 
   standardIntersectionCoordinateUnit R n J I.anchor J.anchor
     (hIJ I.anchor_mem) J.anchor_mem ^ d
 
-@[simp]
-theorem standardIntersectionEquationUnit_coe (d : Nat)
-    {I J : StandardIntersectionIndex n} (hIJ : I.val ⊆ J.val) :
-    (standardIntersectionEquationUnit R n d hIJ : StandardIntersectionRing R n J.val) =
-      intersectionRatio R n J.val I.anchor (hIJ I.anchor_mem) J.anchor ^ d := rfl
-
 /-- The actual ambient transition units satisfy the coordinate cocycle. -/
 theorem standardIntersectionCoordinateUnit_cocycle (I : StandardIntersectionIndex n)
     (i j k : Fin (n + 1)) (hi : i ∈ I.val) (hj : j ∈ I.val) (hk : k ∈ I.val) :
@@ -176,12 +170,6 @@ def standardDivisorIntersectionMap (hIJ : I.val ⊆ J.val) :
     rw [Set.mem_singleton_iff.mp ha, standardIntersectionMap_equation]
     exact Ideal.mul_mem_left _ _ (Ideal.subset_span (Set.mem_singleton _)))
 
-@[simp]
-theorem standardDivisorIntersectionMap_mk (hIJ : I.val ⊆ J.val)
-    (a : StandardIntersectionRing R n I.val) :
-    standardDivisorIntersectionMap R n f hf hIJ (Ideal.Quotient.mk _ a) =
-      Ideal.Quotient.mk _ (standardIntersectionMap R n hIJ a) := rfl
-
 /-- The induced maps of the actual divisor quotients compose. -/
 theorem standardDivisorIntersectionMap_comp (hIJ : I.val ⊆ J.val) (hJK : J.val ⊆ K.val) :
     (standardDivisorIntersectionMap R n f hf hJK).comp
@@ -191,36 +179,6 @@ theorem standardDivisorIntersectionMap_comp (hIJ : I.val ⊆ J.val) (hJK : J.val
   ext a
   exact congrArg (Ideal.Quotient.mk _)
     (AlgHom.congr_fun (standardIntersectionMap_comp R n hIJ hJK) a)
-
-/-- Identity restriction on the actual divisor quotient. -/
-theorem standardDivisorIntersectionMap_refl (I : StandardIntersectionIndex n) :
-    standardDivisorIntersectionMap R n f hf (show I.val ⊆ I.val from fun _ h => h) =
-      AlgHom.id R (StandardDivisorIntersectionRing R n f hf I) := by
-  apply Ideal.Quotient.algHom_ext
-  ext a
-  change Ideal.Quotient.mk _ (standardIntersectionMap R n (show I.val ⊆ I.val from fun _ h => h) a) =
-    Ideal.Quotient.mk _ a
-  rw [standardIntersectionMap_refl, AlgHom.id_apply]
-
-/-- Two routes through an intermediate face give the same complement restriction. -/
-theorem standardComplementIntersectionMap_coface {J' : StandardIntersectionIndex n}
-    (hIJ : I.val ⊆ J.val) (hJK : J.val ⊆ K.val)
-    (hIJ' : I.val ⊆ J'.val) (hJ'K : J'.val ⊆ K.val) :
-    (standardComplementIntersectionMap R n f hf hJK).comp
-        (standardComplementIntersectionMap R n f hf hIJ) =
-      (standardComplementIntersectionMap R n f hf hJ'K).comp
-        (standardComplementIntersectionMap R n f hf hIJ') := by
-  rw [standardComplementIntersectionMap_comp, standardComplementIntersectionMap_comp]
-
-/-- The same coface identity holds on the actual divisor quotients. -/
-theorem standardDivisorIntersectionMap_coface {J' : StandardIntersectionIndex n}
-    (hIJ : I.val ⊆ J.val) (hJK : J.val ⊆ K.val)
-    (hIJ' : I.val ⊆ J'.val) (hJ'K : J'.val ⊆ K.val) :
-    (standardDivisorIntersectionMap R n f hf hJK).comp
-        (standardDivisorIntersectionMap R n f hf hIJ) =
-      (standardDivisorIntersectionMap R n f hf hJ'K).comp
-        (standardDivisorIntersectionMap R n f hf hIJ') := by
-  rw [standardDivisorIntersectionMap_comp, standardDivisorIntersectionMap_comp]
 
 omit f hf in
 /-- Ambient form restriction has the same actual composition identities. -/
@@ -276,6 +234,5 @@ theorem standardComplementIntersectionMap_exteriorDerivative (hIJ : I.val ⊆ J.
           (StandardComplementIntersectionRing R n f hf J)
           (standardComplementIntersectionMap R n f hf hIJ) q w) :=
   formMapOfHom_exteriorDerivative R _ _ _ _ _ q w
-
 
 end Projective.Hypersurface

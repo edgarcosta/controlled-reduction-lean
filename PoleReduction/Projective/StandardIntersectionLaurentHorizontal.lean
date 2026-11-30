@@ -38,16 +38,6 @@ theorem standardLaurentEulerFunctional_logarithmic (i : Fin (n + 1)) :
   rw [hc, eulerFunctional_D_coordinate, ← hc]
   exact Units.inv_mul _
 
-/-- In the actual logarithmic basis the Euler functional is the sum of coefficients. -/
-theorem standardLaurentEulerFunctional_eq_sum
-    (v : KaehlerDifferential R (CHK.LaurentRing (ι := Fin (n + 1)) R)) :
-    eulerFunctional R (CHK.LaurentRing (ι := Fin (n + 1)) R)
-        (intersectionMonomial R n Finset.univ) v =
-      ∑ i, (standardLaurentLogarithmicBasis R n).repr v i := by
-  conv_lhs => rw [← (standardLaurentLogarithmicBasis R n).sum_repr v]
-  simp only [map_sum, map_smul, standardLaurentEulerFunctional_logarithmic,
-    smul_eq_mul, mul_one]
-
 /-- Euler differentiation kills every original intersection function in Laurent coordinates. -/
 theorem standardLaurentEulerFunctional_D_intersection (I : Finset (Fin (n + 1)))
     (x : StandardIntersectionRing R n I) :

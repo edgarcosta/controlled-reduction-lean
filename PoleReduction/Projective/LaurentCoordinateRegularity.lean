@@ -49,25 +49,6 @@ theorem polynomialToLaurent_homogeneous (b : MvPolynomial ι R) (q : ℤ)
   rw [← he]
   exact hh
 
-/-- Polynomial images are regular in every homogeneous coordinate chart. -/
-theorem polynomialToLaurent_chartRegular (b : MvPolynomial ι R) (i : ι) :
-    LaurentChartRegular R (CHK.polynomialToLaurent R b) i :=
-  fun v hv j _ => polynomialToLaurent_nonnegative R b v hv j
-
-/-- A homogeneous polynomial image is characterized by homogeneous degree
-and simultaneous regularity in the coordinate charts. -/
-theorem exists_homogeneous_polynomial_iff_chart_regular [Nontrivial ι]
-    (h : CHK.LaurentRing (ι := ι) R) (q : ℤ) :
-    (∃ b : MvPolynomial ι R,
-      b.IsWeightedHomogeneous (1 : ι → ℤ) q ∧ CHK.polynomialToLaurent R b = h) ↔
-      LaurentHomogeneous R h q ∧ ∀ i, LaurentChartRegular R h i := by
-  constructor
-  · rintro ⟨b, hb, rfl⟩
-    exact ⟨polynomialToLaurent_homogeneous R b q hb,
-      polynomialToLaurent_chartRegular R b⟩
-  · rintro ⟨hhom, hreg⟩
-    exact (existsUnique_homogeneous_polynomial_of_chart_regular R h q hhom hreg).exists
-
 /-- A coordinate power maps to its literal Laurent monomial. -/
 theorem polynomialToLaurent_coordinate_pow (i : ι) (m : ℕ) :
     CHK.polynomialToLaurent R ((X i : MvPolynomial ι R) ^ m) =
@@ -178,22 +159,6 @@ theorem mem_range_coordinateLocalizationToLaurent_iff
         coordinateLocalizationToLaurent R i z =
       AddMonoidAlgebra.single (Pi.single i (m : ℤ)) 1 * h
     exact (mul_comm _ _).trans (hz.trans hb.symm)
-
-/-- The intersection of all coordinate localizations inside Laurent functions
-is the ordinary polynomial ring; at least two coordinates are necessary. -/
-theorem mem_all_coordinate_localizations_iff_polynomial [Nontrivial ι]
-    (h : CHK.LaurentRing (ι := ι) R) :
-    (∀ i, h ∈ Set.range (coordinateLocalizationToLaurent R i)) ↔
-      h ∈ Set.range (CHK.polynomialToLaurent R) := by
-  constructor
-  · intro hr
-    have hp := laurent_nonnegative_of_chart_regular R h
-      (fun i => (mem_range_coordinateLocalizationToLaurent_iff R h i).mp (hr i))
-    exact ⟨CHK.clearedPolynomial R h,
-      polynomialToLaurent_clearedPolynomial_of_nonnegative R h hp⟩
-  · rintro ⟨b, rfl⟩ i
-    exact ⟨algebraMap (MvPolynomial ι R) (Localization.Away (X i : MvPolynomial ι R)) b,
-      coordinateLocalizationToLaurent_base R i b⟩
 
 /-- The projective Laurent reconstruction uses actual coordinate-localization images. -/
 theorem existsUnique_homogeneous_polynomial_of_coordinate_localizations [Nontrivial ι]
