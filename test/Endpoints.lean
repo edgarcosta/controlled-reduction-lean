@@ -74,7 +74,11 @@ run_cmd do
     ``Projective.ThesisPrecisionTables.table13_middle,
     ``Projective.ThesisPrecisionTables.table13_23_to_41,
     ``Projective.ThesisPrecisionTables.table13_large,
-    ``Projective.ThesisPrecisionTables.table13_p3_arithmetic]
+    ``Projective.ThesisPrecisionTables.table13_p3_arithmetic,
+    ``Projective.FrobeniusPrecision.nat_pow_dvd_of_cast_dvd,
+    ``Projective.FrobeniusPrecision.int_pow_dvd_of_cast_dvd,
+    ``Projective.DifferentialForms.witt_int_pow_dvd_of_cast_dvd,
+    ``Projective.DifferentialForms.witt_end_to_end_precision]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   for name in endpoints do
     let axioms ← collectAxioms name
