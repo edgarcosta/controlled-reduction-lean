@@ -336,13 +336,13 @@ variable {R : Type u} [CommRing R] [hR : IsDomain R]
 
 include hR
 
-private abbrev comparisonFractionCharacter : Multiplicative (σ → ℤ) →*
+abbrev comparisonFractionCharacter : Multiplicative (σ → ℤ) →*
     RationalFunctions (R := R) (σ := σ) :=
   (algebraMap (AddMonoidAlgebra R (σ → ℤ))
     (RationalFunctions (R := R) (σ := σ))).toMonoidHom.comp
       (AddMonoidAlgebra.of R (σ → ℤ))
 
-@[simp] private lemma comparison_chartToFraction_algebraMap (c : F.Cone)
+@[simp] lemma comparison_chartToFraction_algebraMap (c : F.Cone)
     (g : MvPolynomial σ R) (hg : g ≠ 0) (p : MvPolynomial σ R) :
     F.chartToFraction c g hg (algebraMap (MvPolynomial σ R) (Localization.Away g) p) =
       algebraMap (AddMonoidAlgebra R (σ → ℤ))
@@ -383,7 +383,7 @@ private lemma comparison_transition_fraction (c d : F.Cone) (i : σ) :
       c d (fun j => AddMonoidAlgebra.single (F.dualCharacter c j) 1)
       (fun j _ => (CHK.latticeUnit R (F.dualCharacter c j)).isUnit) i).symm
 
-private lemma comparison_chartToFraction_transition (c d : F.Cone)
+lemma comparison_chartToFraction_transition (c d : F.Cone)
     (h : MvPolynomial σ R) (hh : h ≠ 0)
     (hx : ∀ i ∉ F.commonRays d c, IsUnit
       (algebraMap (MvPolynomial σ R) (Localization.Away h) (X i)))
@@ -409,7 +409,7 @@ private lemma comparison_chartToFraction_transition (c d : F.Cone)
     (IsScalarTower.toAlgHom R (AddMonoidAlgebra R (σ → ℤ))
       (RationalFunctions (R := R) (σ := σ))) p
 
-private lemma comparison_chartToFraction_character (c d : F.Cone)
+lemma comparison_chartToFraction_character (c d : F.Cone)
     (h : MvPolynomial σ R) (hh : h ≠ 0)
     (hx : ∀ i ∉ F.commonRays d c, IsUnit
       (algebraMap (MvPolynomial σ R) (Localization.Away h) (X i))) :
@@ -435,8 +435,34 @@ private lemma comparison_chartToFraction_character (c d : F.Cone)
     have hz := F.dotProduct_vertex_sub_common d c i j hj
     omega
 
+lemma comparison_chartToFraction_inverse_character (c d : F.Cone)
+    (h : MvPolynomial σ R) (hh : h ≠ 0)
+    (hx : ∀ i ∉ F.commonRays d c, IsUnit
+      (algebraMap (MvPolynomial σ R) (Localization.Away h) (X i))) :
+    F.chartToFraction d h hh
+      (Ring.inverse (F.equationCharacter d c
+        (fun i => algebraMap (MvPolynomial σ R) (Localization.Away h) (X i)))) =
+      comparisonFractionCharacter (R := R) (σ := σ)
+        (Multiplicative.ofAdd (F.vertex c - F.vertex d)) := by
+  let q := F.equationCharacter d c
+    (fun i => algebraMap (MvPolynomial σ R) (Localization.Away h) (X i))
+  have hq : IsUnit q := F.isUnit_equationCharacter d c _ hx
+  have hmul := congrArg (F.chartToFraction d h hh) (Ring.inverse_mul_cancel q hq)
+  simp only [map_mul, map_one] at hmul
+  have heq := eq_inv_of_mul_eq_one_left hmul
+  rw [show F.chartToFraction d h hh q =
+    comparisonFractionCharacter (R := R) (σ := σ)
+      (Multiplicative.ofAdd (F.vertex d - F.vertex c)) from
+    F.comparison_chartToFraction_character c d h hh hx] at heq
+  rw [heq, ← map_inv]
+  congr 1
+  change Multiplicative.ofAdd (-(F.vertex d - F.vertex c)) =
+    Multiplicative.ofAdd (F.vertex c - F.vertex d)
+  congr 1
+  abel
+
 omit [LinearOrder σ] in
-private lemma comparison_twist_character (m : ℕ) (c d : F.Cone) :
+lemma comparison_twist_character (m : ℕ) (c d : F.Cone) :
     algebraMap (AddMonoidAlgebra R (σ → ℤ))
       (RationalFunctions (R := R) (σ := σ))
       (AddMonoidAlgebra.single (fun i => (m : ℤ) * F.vertex d i) 1) *
@@ -456,6 +482,26 @@ private lemma comparison_twist_character (m : ℕ) (c d : F.Cone) :
     Multiplicative.ofAdd (F.vertex c)
   congr 1
   abel
+
+lemma comparison_fraction_numerator (m : ℕ) (c d : F.Cone)
+    (g h : MvPolynomial σ R) (hg : g ≠ 0) (hh : h ≠ 0)
+    (hx : ∀ i ∉ F.commonRays d c, IsUnit
+      (algebraMap (MvPolynomial σ R) (Localization.Away h) (X i)))
+    (φ : Localization.Away g →ₐ[R] Localization.Away h)
+    (hφ : (F.chartToFraction d h hh).comp φ = F.chartToFraction c g hg)
+    (a : Localization.Away g) :
+    algebraMap (AddMonoidAlgebra R (σ → ℤ)) (RationalFunctions (R := R) (σ := σ))
+      (AddMonoidAlgebra.single (fun i => (m : ℤ) * F.vertex d i) 1) *
+        F.chartToFraction d h hh
+          ((Ring.inverse (F.equationCharacter d c
+            (fun i => algebraMap (MvPolynomial σ R) (Localization.Away h) (X i)))) ^ m * φ a) =
+    algebraMap (AddMonoidAlgebra R (σ → ℤ)) (RationalFunctions (R := R) (σ := σ))
+      (AddMonoidAlgebra.single (fun i => (m : ℤ) * F.vertex c i) 1) *
+        F.chartToFraction c g hg a := by
+  rw [map_mul, map_pow, F.comparison_chartToFraction_inverse_character c d h hh hx,
+    ← mul_assoc, F.comparison_twist_character m c d]
+  congr 1
+  exact AlgHom.congr_fun hφ a
 
 private lemma comparison_fractionSections_le (m : ℕ) (c d : F.Cone)
     (g h : MvPolynomial σ R) (hg : g ≠ 0) (hh : h ≠ 0)
@@ -480,31 +526,11 @@ private lemma comparison_fractionSections_le (m : ℕ) (c d : F.Cone)
     rw [comparison_chartToFraction_algebraMap]
     exact F.comparison_chartToFraction_transition c d h hh hx p
   let q : Localization.Away h := F.equationCharacter d c x
-  have hq : IsUnit q := F.isUnit_equationCharacter d c x hx
-  have hqi : F.chartToFraction d h hh (Ring.inverse q) =
-      comparisonFractionCharacter (R := R) (σ := σ)
-        (Multiplicative.ofAdd (F.vertex c - F.vertex d)) := by
-    have hmul := congrArg (F.chartToFraction d h hh) (Ring.inverse_mul_cancel q hq)
-    simp only [map_mul, map_one] at hmul
-    have heq := eq_inv_of_mul_eq_one_left hmul
-    rw [show F.chartToFraction d h hh q =
-      comparisonFractionCharacter (R := R) (σ := σ)
-        (Multiplicative.ofAdd (F.vertex d - F.vertex c)) from
-      F.comparison_chartToFraction_character c d h hh hx] at heq
-    rw [heq, ← map_inv]
-    congr 1
-    change Multiplicative.ofAdd (-(F.vertex d - F.vertex c)) =
-      Multiplicative.ofAdd (F.vertex c - F.vertex d)
-    congr 1
-    abel
   intro z hz
   obtain ⟨b, rfl⟩ := hz
   refine ⟨(Ring.inverse q) ^ m * φ b, ?_⟩
   simp only [LinearMap.comp_apply, LinearMap.mulLeft_apply, AlgHom.toLinearMap_apply]
-  rw [map_mul, map_pow, hqi]
-  have hb : F.chartToFraction d h hh (φ b) = F.chartToFraction c g hg b :=
-    AlgHom.congr_fun hφ b
-  rw [hb, ← mul_assoc, F.comparison_twist_character m c d]
+  exact F.comparison_fraction_numerator m c d g h hg hh hx φ hφ b
 
 end Projective.ToricChart.SmoothFan
 

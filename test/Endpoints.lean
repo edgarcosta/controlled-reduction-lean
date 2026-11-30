@@ -7,6 +7,24 @@ open Lean Elab Command
 
 run_cmd do
   let endpoints := #[
+    ``Projective.ToricChart.SmoothFan.effectiveData,
+    ``Projective.ToricChart.SmoothFan.effectiveInt,
+    ``Projective.ToricChart.SmoothFan.effectiveRes,
+    ``Projective.ToricChart.SmoothFan.effectiveD,
+    ``Projective.ToricChart.SmoothFan.effectivePole,
+    ``Projective.ToricChart.SmoothFan.effectiveLog,
+    ``Projective.ToricChart.SmoothFan.effectiveFrame,
+    ``Projective.ToricChart.SmoothFan.effectiveDivide,
+    ``Projective.ToricChart.SmoothFan.effectivePoleEquiv,
+    ``Projective.ToricChart.SmoothFan.effectivePoleEquiv_divide,
+    ``Projective.ToricChart.SmoothFan.effectiveRes_comp,
+    ``Projective.ToricChart.SmoothFan.effectiveD_res,
+    ``Projective.ToricChart.SmoothFan.effectiveD_sq,
+    ``Projective.ToricChart.SmoothFan.effectiveD_pole,
+    ``Projective.ToricChart.SmoothFan.effectiveLog_le_bounded,
+    ``Projective.ToricChart.SmoothFan.effective_form_rows_exact,
+    ``Projective.ToricChart.SmoothFan.effective_form_global_sections,
+
     ``Projective.ToricChart.SmoothFan.RationalFunctions,
     ``Projective.ToricChart.SmoothFan.EffectivePiece,
     ``Projective.ToricChart.SmoothFan.effectivePieceFintype,
