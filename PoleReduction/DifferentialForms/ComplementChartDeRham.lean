@@ -212,10 +212,7 @@ theorem witt_splitting_reduces_original_charts {m : ℕ}
   obtain ⟨s, hs, _⟩ := witt_splitting_reduces_all_charts_of_smooth f hf h0 hd hcut
   refine ⟨s, hs, ?_⟩
   intro i b k hm
-  have hdpos : 1 ≤ d := by
-    by_contra h
-    have : d = 0 := by omega
-    exact hd (by simp [this])
+  have hdpos : 1 ≤ d := Nat.pos_of_ne_zero (by rintro rfl; exact hd (dvd_zero p))
   exact complementChart_splitting_reduction (WittVector p K) f hdpos hf s i b k hm
 
 end Projective.DifferentialForms
