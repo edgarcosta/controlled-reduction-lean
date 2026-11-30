@@ -103,9 +103,7 @@ theorem complementCone_exactWedge_homogeneous (q : ℕ)
       have h := coneHomogeneousForms_generator R f 0 0 1 h1 (fun i => Fin.elim0 i)
       have ht : localizedCoordinateBasis R (Localization.Away f) f ∘
           (fun i : Fin 0 => Fin.elim0 i) =
-          (fun i => D R (Localization.Away f) (complementConeInclusion R f (t i))) := by
-        funext i
-        exact Fin.elim0 i
+          (fun i => D R (Localization.Away f) (complementConeInclusion R f (t i))) := Subsingleton.elim _ _
       simpa only [Nat.cast_zero, neg_zero, one_smul, ht] using h
   | succ q ih =>
       have hv : ∀ i,
@@ -119,9 +117,8 @@ theorem complementCone_exactWedge_homogeneous (q : ℕ)
       have ht : Fin.cons
           (D R (Localization.Away f) (complementConeInclusion R f (t 0)))
           (fun i => D R (Localization.Away f) (complementConeInclusion R f (t i.succ))) =
-            (fun i => D R (Localization.Away f) (complementConeInclusion R f (t i))) := by
-        funext i
-        exact Fin.cases rfl (fun _ => rfl) i
+            (fun i => D R (Localization.Away f) (complementConeInclusion R f (t i))) :=
+        funext (Fin.cases rfl (fun _ => rfl))
       rw [ht] at h
       simpa only [Nat.cast_add, Nat.cast_one, neg_add_rev] using h
 
@@ -181,8 +178,7 @@ theorem complementConeEulerLift_homogeneous (c : R) (q : ℕ)
   have h := coneHomogeneousForms_smul R f hf (q + 1)
     (z := (d : ℤ) - 1 + -(q : ℤ)) (t := -(d : ℤ)) ha hvw
   have hz : -(d : ℤ) + ((d : ℤ) - 1 + -(q : ℤ)) = -((q + 1 : ℕ) : ℤ) := by omega
-  have hmem := (congrArg (fun z : ℤ => coneHomogeneousForms R (d := d) f (q + 1) z) hz).le h
-  exact hmem
+  exact hz ▸ h
 
 /-- Taking any actual exterior-basis coefficient preserves the homogeneous weight. -/
 theorem coneHomogeneousForms_coefficient (q : ℕ) (z : ℤ)
