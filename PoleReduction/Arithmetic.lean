@@ -5,6 +5,7 @@ import PoleReduction.Arithmetic.PoleExponentFrobenius
 import PoleReduction.Arithmetic.FrobeniusProductPrecision
 import PoleReduction.Arithmetic.FrobeniusWorkingPrecision
 import PoleReduction.Arithmetic.ThesisPrecisionTables
+import PoleReduction.Arithmetic.DivisibilityDescent
 
 /-!
 # The pole exponent
@@ -30,6 +31,8 @@ For a prime `p`, an ambient dimension `N` and a pole order `m`, the exponent is
 * `Projective.FrobeniusPrecision.frobeniusProduct_recovers_integer_polynomial`: combine the steps.
 * `Projective.FrobeniusColumn.workingPrecision`: the common modulus for the column computation.
 * `Projective.ThesisPrecisionTables`: arithmetic certificates for Costa's Tables 1.1-1.3.
+* `Projective.FrobeniusPrecision.int_pow_dvd_of_cast_dvd`: divisibility of an integer by `p ^ s`
+  descends to `ℤ` from a domain where `p` is a nonzero nonunit and integers prime to `p` are units.
 
 This module imports only Mathlib.
 -/

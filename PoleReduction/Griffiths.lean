@@ -2,6 +2,7 @@ import PoleReduction.Projective.GriffithsPrecision
 import PoleReduction.DifferentialForms.FrobeniusColumnPrecision
 import PoleReduction.Projective.FrobeniusColumnWitt
 import PoleReduction.DifferentialForms.FrobeniusPrecisionSummary
+import PoleReduction.Projective.FrobeniusSummaryWitt
 
 /-!
 # Coordinates in a Griffiths basis
@@ -24,4 +25,6 @@ integral numerator class of pole order at most `m` in the selected Griffiths bas
   lattice precision is coordinate divisibility in the Witt ring.
 * `Projective.FrobeniusSummary.end_to_end_precision`: column and product precision,
   followed by conditional recovery of the integral Frobenius polynomial.
+* `Projective.DifferentialForms.witt_end_to_end_precision`: the same over the Witt vectors,
+  where descent of divisibility to the integers is proved.
 -/
