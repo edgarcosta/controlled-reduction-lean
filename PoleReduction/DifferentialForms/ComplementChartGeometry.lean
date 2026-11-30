@@ -101,14 +101,4 @@ def complementAffineOpenCover {d : ℕ} (f : Coordinates R n)
   covers x := (TopologicalSpace.Opens.mem_iSup.mp
     ((complementCharts_cover R n f hf hd).ge (Set.mem_univ x))).choose_spec
 
-/-- The chart structure morphism is the specified R-algebra map. -/
-theorem complementChartMap_toBase {d : ℕ} (f : Coordinates R n)
-    (hf : f.IsHomogeneous d) (hd : 0 < d) (i : Fin (n + 1)) :
-    complementChartMap R n f hf hd i ≫ complementToBase R n f =
-      Spec.map (CommRingCat.ofHom (algebraMap R (ComplementChartRing R n f hf i))) := by
-  rw [complementToBase, ← Category.assoc, complementChartMap_ι]
-  simp only [complementChartι, toBase, Category.assoc, Proj.awayι_toSpecZero_assoc,
-    ← Spec.map_comp, ← CommRingCat.ofHom_comp]
-  rfl
-
 end Projective.Hypersurface

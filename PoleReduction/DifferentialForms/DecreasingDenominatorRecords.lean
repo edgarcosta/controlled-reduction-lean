@@ -121,13 +121,6 @@ theorem length_extend {source current : ℕ} (r : Path source current)
     (i : Fin (current - 1)) : (r.extend i).weights.length = r.weights.length + 1 := by
   simp
 
-/-- An extension has a positive own pole bound strictly below the previous own bound. -/
-theorem extend_bounds {source current : ℕ} (r : Path source current)
-    (i : Fin (current - 1)) :
-    1 ≤ i.val + 1 ∧ i.val + 1 < current ∧ i.val + 1 < source := by
-  have hi : i.val + 1 < current := by have := i.isLt; omega
-  exact ⟨by omega, hi, hi.trans_le r.current_le_source⟩
-
 end Path
 
 /-- A retained original scalar and its actual strict-weight history. -/
@@ -186,14 +179,6 @@ theorem denominator_ne_zero {R K : Type*} [CommRing R] [Field K] [CharZero K]
     algebraMap R K r.denominator ≠ 0 := by
   rw [map_denominator]
   exact mul_ne_zero hc (Nat.cast_ne_zero.mpr (Nat.ne_of_gt r.path.product_pos))
-
-/-- The next field denominator is the exact old product followed by one new integer. -/
-theorem map_denominator_extend {R K : Type*} [CommRing R] [CommRing K] [Algebra R K]
-    {source current : ℕ} (r : Record R source current) (i : Fin (current - 1)) :
-    algebraMap R K (r.extend i).denominator =
-      algebraMap R K r.originalScalar * (r.path.weights.prod : K) *
-        ((i.val + 1 : ℕ) : K) := by
-  rw [denominator_extend, map_mul, map_denominator, map_natCast]
 
 end Record
 

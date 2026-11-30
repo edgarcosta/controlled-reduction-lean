@@ -76,14 +76,6 @@ theorem normalDerivative_coeff (p : PolynomialModule B M) (n : ℕ) :
         rfl
       · simp
 
-omit [Algebra R B] [IsScalarTower R B M] [IsScalarTower R B N] in
-/-- Coefficientwise `R`-linear operations commute with normal differentiation. -/
-theorem coefficientMap_normalDerivative (d : M →ₗ[R] N) (p : PolynomialModule B M) :
-    coefficientMap R B M N d (normalDerivative B M p) =
-      normalDerivative B N (coefficientMap R B M N d p) := by
-  ext n
-  simp only [coefficientMap_coeff, normalDerivative_coeff, map_nsmul]
-
 /-- A monomial tensor is the polynomial module with the displayed coefficient. -/
 theorem tensorEquiv_X_pow_tmul (n : ℕ) (u : M) :
     PolynomialModule.polynomialTensorProductLEquivPolynomialModule B M
@@ -144,12 +136,6 @@ theorem monomial_mul_nat_tmul (k n : ℕ) (b : B) (u : M) :
       n • ((X ^ k : B[X]) ⊗ₜ[B] (b • u)) := by
   rw [monomial_tmul, mul_comm b, mul_smul, Nat.cast_smul_eq_nsmul,
     TensorProduct.tmul_smul]
-
-/-- The coefficient derivative differentiates the full coefficient `b • u`. -/
-theorem tensorCoefficientMap_monomial_tmul (d : M →ₗ[R] N) (n : ℕ) (b : B) (u : M) :
-    tensorCoefficientMap R B M N d ((monomial n b : B[X]) ⊗ₜ[B] u) =
-      (X ^ n : B[X]) ⊗ₜ[B] d (b • u) := by
-  rw [monomial_tmul, tensorCoefficientMap_X_pow_tmul]
 
 omit [Module R M] [IsScalarTower R B M] in
 /-- Powers of the variable tensored with arbitrary module coefficients span

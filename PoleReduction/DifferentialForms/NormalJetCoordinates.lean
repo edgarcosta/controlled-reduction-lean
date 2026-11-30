@@ -187,17 +187,6 @@ theorem finiteNormalCoordinateEquiv_C (t : A) (ht : Function.Injective (t * ·))
       (Ideal.Quotient.mk _ (Polynomial.C b)) = sigma b := by
   simp
 
-/-- Equality of normal expansions is exactly equality of the retained coefficients. -/
-theorem normal_evaluation_eq_iff_coeff (t : A) (ht : Function.Injective (t * ·))
-    (s : ℕ) (sigma : A ⧸ Ideal.span {t} →ₐ[R] Jet A (Ideal.span {t}) s)
-    (hsigma : (reduction R (Ideal.span {t}) s).comp sigma = AlgHom.id R _)
-    (P Q : Polynomial (A ⧸ Ideal.span {t})) :
-    evaluation sigma (normalParameter t s) P = evaluation sigma (normalParameter t s) Q ↔
-      ∀ j < s + 1, P.coeff j = Q.coeff j := by
-  rw [← sub_eq_zero, ← map_sub, normal_evaluation_eq_zero_iff t ht s sigma hsigma,
-    Polynomial.X_pow_dvd_iff]
-  simp only [Polynomial.coeff_sub, sub_eq_zero]
-
 variable (R)
 
 /-- Formal smoothness chooses finite normal coordinates at every order. -/

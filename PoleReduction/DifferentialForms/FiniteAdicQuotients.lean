@@ -39,25 +39,4 @@ theorem adicCompletionQuotientEquiv_mk_of (hI : I.FG) (m : ℕ) (x : M) :
         (AdicCompletion.of I M x)) =
       (I ^ m • (⊤ : Submodule R M)).mkQ x := rfl
 
-/-- A completed element has an algebraic representative modulo each fixed
-ideal power, before any scalar denominator is introduced. -/
-theorem exists_algebraic_lift_mod_idealPower (hI : I.FG) (m : ℕ)
-    (x : AdicCompletion I M) :
-    ∃ w : M, x - AdicCompletion.of I M w ∈
-      I ^ m • (⊤ : Submodule R (AdicCompletion I M)) := by
-  obtain ⟨w, hw⟩ := (I ^ m • (⊤ : Submodule R M)).mkQ_surjective
-    (AdicCompletion.eval I M m x)
-  refine ⟨w, ?_⟩
-  rw [AdicCompletion.pow_smul_top_eq_ker_eval hI, LinearMap.mem_ker,
-    map_sub, AdicCompletion.eval_of, hw, sub_self]
-
-/-- Completion detects congruence of original elements modulo a fixed ideal power. -/
-theorem completion_congruent_iff (hI : I.FG) (m : ℕ) (w z : M) :
-    AdicCompletion.of I M w - AdicCompletion.of I M z ∈
-        I ^ m • (⊤ : Submodule R (AdicCompletion I M)) ↔
-      w - z ∈ I ^ m • (⊤ : Submodule R M) := by
-  rw [AdicCompletion.pow_smul_top_eq_ker_eval hI, LinearMap.mem_ker,
-    map_sub, AdicCompletion.eval_of, AdicCompletion.eval_of, ← map_sub]
-  exact Submodule.Quotient.mk_eq_zero _
-
 end Projective
