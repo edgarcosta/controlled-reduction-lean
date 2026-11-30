@@ -1,4 +1,5 @@
 import PoleReduction.Arithmetic
+import PoleReduction.Toric.FanConstruction.Basic
 
 /-! # Boundary cases, the quartic example, and Frobenius precision -/
 
@@ -108,3 +109,15 @@ example {x y : ℤ} (hx : |x| ≤ 12) (hy : |y| ≤ 12)
 
 example : |(2 : ℤ)| ≤ 2 ∧ |(-2 : ℤ)| ≤ 2 ∧
     (4 : ℤ) ∣ 2 - (-2) ∧ (2 : ℤ) ≠ -2 := by decide
+
+open Projective.ToricChart.FanConstruction
+
+example : Nonempty (Fan (Fin 0)) := orthants_exist (Fin 0)
+
+example : (orthantFan (Fin 0)).cones.card = 1 := by
+  classical
+  simp [orthantFan, Finset.univ_unique]
+
+example (w : Fin 0 -> Int) :
+    exists b, Membership.mem (orthantFan (Fin 0)).cones b /\ InCone b w :=
+  (orthantFan (Fin 0)).complete w

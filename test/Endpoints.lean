@@ -1,4 +1,5 @@
 import PoleReduction
+import PoleReduction.Toric.FanConstruction.Basic
 import Lean.Util.CollectAxioms
 
 /-! # Trust check for the public precision theorems -/
@@ -7,6 +8,9 @@ open Lean Elab Command
 
 run_cmd do
   let endpoints := #[
+    ``Projective.ToricChart.FanConstruction.orthants_exist,
+    ``Projective.ToricChart.FanConstruction.refines_trans,
+    ``Projective.ToricChart.FanConstruction.adapted_of_refines,
     ``Projective.ToricChart.SmoothFan.RationalFunctions,
     ``Projective.ToricChart.SmoothFan.EffectivePiece,
     ``Projective.ToricChart.SmoothFan.effectivePieceFintype,
@@ -222,3 +226,11 @@ run_cmd do
       unless allowed.contains ax do
         throwError "{name} depends on unexpected axiom {ax}"
     logInfo m!"{name}: {axioms}"
+
+#check Projective.ToricChart.FanConstruction.orthants_exist
+#check Projective.ToricChart.FanConstruction.refines_trans
+#check Projective.ToricChart.FanConstruction.adapted_of_refines
+
+#print axioms Projective.ToricChart.FanConstruction.orthants_exist
+#print axioms Projective.ToricChart.FanConstruction.refines_trans
+#print axioms Projective.ToricChart.FanConstruction.adapted_of_refines
