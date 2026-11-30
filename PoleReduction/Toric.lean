@@ -1,3 +1,4 @@
+import PoleReduction.Toric.ToricChartTransversality
 import PoleReduction.Toric.ToricFixedPointEvaluation
 import PoleReduction.Toric.TorusControlledPrecision
 import PoleReduction.Toric.ToricLogarithmicDifferential
@@ -11,6 +12,17 @@ import PoleReduction.Toric.ToricLineExample
 
 The general toric all-pole theorem is not formalized yet. This module collects what is.
 
+* `Projective.ToricChart.constantCoeff_chartPolynomial` and
+  `Projective.ToricChart.aeval_chartPolynomial_units`: a minimizing lattice point gives
+  the fixed-section coefficient and the torus evaluation of a smooth cone chart equation.
+* `Projective.ToricChart.chartTransverse_of_faceNondegenerate`: for a lattice basis and
+  a support point minimizing every ray, face nondegeneracy gives a transverse chart equation.
+* `Projective.ToricChart.span_coverElement_eq_top`: a transverse equation gives a
+  principal-open refinement of the chart.
+* `Projective.ToricChart.formallySmooth_quotient_of_isUnit_pderiv` and
+  `Projective.ToricChart.coverLogChartData`: a unit non-boundary partial derivative gives
+  formal smoothness over the boundary polynomial ring. Over a domain, a nonzero equation
+  also gives logarithmic chart data.
 * `Projective.DifferentialForms.torus_dividedNumerator_reduction`: one controlled reduction step
   in the sense of Costa, Harvey and Kedlaya (CHK) on the open torus complement.
 * `Projective.ToricFixedPoint.atOrigin_eq_of_logarithmic_boundary` and

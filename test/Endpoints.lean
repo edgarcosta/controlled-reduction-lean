@@ -7,6 +7,13 @@ open Lean Elab Command
 
 run_cmd do
   let endpoints := #[
+    ``Projective.ToricChart.constantCoeff_chartPolynomial,
+    ``Projective.ToricChart.aeval_chartPolynomial_units,
+    ``Projective.ToricChart.chartTransverse_of_faceNondegenerate,
+    ``Projective.ToricChart.span_coverElement_eq_top,
+    ``Projective.ToricChart.formallySmooth_quotient_of_isUnit_pderiv,
+    ``Projective.ToricChart.toricLogChartData,
+    ``Projective.ToricChart.coverLogChartData,
     ``Projective.ToricFixedPoint.atOrigin_sum_coordinate_mul,
     ``Projective.DifferentialForms.torus_dividedNumerator_reduction,
     ``Projective.Hypersurface.wittAllPoleBoundedRepresentative,
