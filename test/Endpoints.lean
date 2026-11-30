@@ -7,6 +7,22 @@ open Lean Elab Command
 
 run_cmd do
   let endpoints := #[
+    ``Projective.ToricChart.SmoothFan.dualCharacter,
+    ``Projective.ToricChart.SmoothFan.chartToLaurent,
+    ``Projective.ToricChart.SmoothFan.chartToLaurent_injective,
+    ``Projective.ToricChart.SmoothFan.chartToLaurent_equation,
+    ``Projective.ToricChart.SmoothFan.maximalInterElement,
+    ``Projective.ToricChart.SmoothFan.isUnit_chartToLaurent_inter,
+    ``Projective.ToricChart.SmoothFan.maximalInterToLaurent,
+    ``Projective.ToricChart.SmoothFan.maximalInterToLaurent_injective,
+    ``Projective.ToricChart.SmoothFan.twistedInterMap,
+    ``Projective.ToricChart.SmoothFan.mem_twistedInter_range_iff,
+    ``Projective.ToricChart.SmoothFan.exists_maximalRestriction,
+    ``Projective.ToricChart.SmoothFan.local_pole_generator,
+    ``Projective.ToricChart.SmoothFan.maximalNumeratorSections,
+    ``Projective.ToricChart.SmoothFan.maximalNumeratorSections_restricts,
+    ``Projective.ToricChart.SmoothFan.maximalNumeratorSections_exact,
+    ``Projective.ToricChart.SmoothFan.global_numerator_sections_iff,
     ``Projective.ToricChart.formallySmooth_quotient_of_isUnit,
     ``Projective.ToricChart.SmoothFan.isUnit_aeval_pieceElement_iff,
     ``Projective.ToricChart.SmoothFan.formallySmooth_inter,

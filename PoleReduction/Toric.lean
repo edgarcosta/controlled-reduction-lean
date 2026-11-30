@@ -14,6 +14,7 @@ import PoleReduction.Toric.AugmentedCech
 import PoleReduction.Toric.ConvexNerve
 import PoleReduction.Toric.ToricCechVanishing
 import PoleReduction.Toric.ToricWeightPolytope
+import PoleReduction.Toric.ToricChartSections
 import PoleReduction.DifferentialForms.FiniteCechCoverComparison
 
 /-!
