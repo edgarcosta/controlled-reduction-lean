@@ -1,4 +1,4 @@
-import PoleReduction.Toric.SmoothFanExistence
+import PoleReduction.Toric.NewtonVertices
 import PoleReduction.Toric.FanConstruction.SignRefinement
 import PoleReduction.Toric.FanConstruction.GlobalDescent
 import PoleReduction.Toric.FanConstruction.WeightDescent
@@ -402,6 +402,23 @@ example :
   exact common_minimizer (Fin 2) S (by simp [S]) b (hG.2 b hb)
 
 end SignRefinementBoundary
+
+namespace NewtonVertexBoundary
+
+open Projective.Toric Projective.ToricChart
+
+example {I : Type} [Fintype I] [DecidableEq I] (v : I -> Int) :
+    let f : AddMonoidAlgebra Int (I -> Int) := AddMonoidAlgebra.single v 1
+    forall u, Membership.mem f.coeff.support u ->
+      Membership.mem ((newtonPolytope f).extremePoints Real) (exponentPoint u) ->
+      IsUnit (f.coeff u) := by
+  classical
+  intro f u hu _
+  have huv : u = v := by simpa [f] using hu
+  subst u
+  simp [f]
+
+end NewtonVertexBoundary
 
 namespace SmoothFanExistenceBoundary
 

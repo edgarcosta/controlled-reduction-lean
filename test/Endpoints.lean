@@ -47,6 +47,7 @@ run_cmd do
     ``Projective.ToricChart.SmoothFan.effective_form_rows_exact,
     ``Projective.ToricChart.SmoothFan.effective_form_global_sections,
 
+    ``Projective.ToricChart.SmoothFan.vertex_mem_extremePoints,
     ``Projective.ToricChart.FanConstruction.smoothFan_exists,
     ``Projective.ToricChart.FanConstruction.smoothFan_fullDimensional,
     ``Projective.ToricChart.FanConstruction.newton_minimum_on_real_cone,
@@ -329,10 +330,14 @@ run_cmd do
 #print axioms Projective.ToricChart.FanConstruction.finite_sign_refinement
 #print axioms Projective.ToricChart.FanConstruction.common_minimizer
 
+#check Projective.ToricChart.SmoothFan.vertex_mem_extremePoints
+#check Projective.Toric.toric_boundedRepresentative
+#check Projective.Toric.toric_coordinates
 #check Projective.ToricChart.FanConstruction.smoothFan_exists
 #check Projective.ToricChart.FanConstruction.smoothFan_fullDimensional
 #check Projective.ToricChart.FanConstruction.newton_minimum_on_real_cone
 
+#print axioms Projective.ToricChart.SmoothFan.vertex_mem_extremePoints
 #print axioms Projective.ToricChart.FanConstruction.smoothFan_exists
 #print axioms Projective.ToricChart.FanConstruction.smoothFan_fullDimensional
 #print axioms Projective.ToricChart.FanConstruction.newton_minimum_on_real_cone
