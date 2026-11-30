@@ -120,7 +120,29 @@ run_cmd do
     ``Projective.DifferentialForms.witt_controlledSplitting_nonempty,
     ``Projective.DifferentialForms.witt_controlledSplitting_univ_nonempty,
     ``Projective.DifferentialForms.witt_controlled_reduction,
-    ``Projective.DifferentialForms.witt_controlled_reduction_smooth]
+    ``Projective.DifferentialForms.witt_controlled_reduction_smooth,
+    ``Projective.DifferentialForms.RecursivePiece,
+    ``Projective.DifferentialForms.logJacobianGenerator,
+    ``Projective.DifferentialForms.RecursiveSplittings,
+    ``Projective.DifferentialForms.recursiveLowerPolynomial,
+    ``Projective.DifferentialForms.recursiveLowerPolynomial_homogeneous,
+    ``Projective.DifferentialForms.recursiveLower,
+    ``Projective.DifferentialForms.recursiveBlock,
+    ``Projective.DifferentialForms.recursiveBlock_diagonal,
+    ``Projective.DifferentialForms.recursiveBlock_above,
+    ``Projective.DifferentialForms.recursiveBlock_step,
+    ``Projective.DifferentialForms.recursiveBlock_polynomial,
+    ``Projective.DifferentialForms.recursiveShift,
+    ``Projective.DifferentialForms.recursiveShift_val,
+    ``Projective.DifferentialForms.RecursiveComplement,
+    ``Projective.DifferentialForms.recursiveReduction,
+    ``Projective.DifferentialForms.recursiveReduction_apply,
+    ``Projective.DifferentialForms.recursiveReduction_block_polynomial,
+    ``Projective.DifferentialForms.recursiveReduction_matrix,
+    ``Projective.DifferentialForms.recursiveNumerator,
+    ``Projective.DifferentialForms.recursive_reduction_identity,
+    ``Projective.DifferentialForms.recursiveReduction_class,
+    ``Projective.DifferentialForms.witt_recursiveSplittings]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   for name in endpoints do
     let axioms ← collectAxioms name

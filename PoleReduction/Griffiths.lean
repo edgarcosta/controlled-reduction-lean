@@ -1,5 +1,6 @@
 import PoleReduction.Projective.GriffithsPrecision
 import PoleReduction.DifferentialForms.KoszulResidueDimensions
+import PoleReduction.DifferentialForms.RecursiveNondegenerateReduction
 import PoleReduction.DifferentialForms.FrobeniusColumnPrecision
 import PoleReduction.Projective.FrobeniusColumnWitt
 import PoleReduction.Projective.DworkFrobeniusSeries
