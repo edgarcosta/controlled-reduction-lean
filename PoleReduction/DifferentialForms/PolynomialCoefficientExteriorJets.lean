@@ -112,26 +112,6 @@ theorem jetEquiv_symm_mk (q m : ℕ)
     (Submodule.Quotient.mk a, Submodule.Quotient.mk b) = _
   rw [jetFromCoordinates_mk, equiv_symm_apply]
 
-/-- Finite coordinates of a polynomial-weighted coefficient exact wedge. -/
-theorem jetEquiv_mk_weighted_coefficient_exact_wedge (q m : ℕ) (p : B[X])
-    (b : Fin (q + 1) → B) :
-    jetEquiv R B q m (Submodule.Quotient.mk
-      (p • exteriorPower.ιMulti B[X] (q + 1) (fun i => D R B[X] (C (b i))))) =
-      (Submodule.Quotient.mk
-        (p ⊗ₜ[B] exteriorPower.ιMulti B (q + 1) (fun i => D R B (b i))), 0) := by
-  rw [jetEquiv_mk, equiv_weighted_coefficient_exact_wedge]
-  rfl
-
-/-- Finite coordinates of a polynomial-weighted normal-first exact wedge. -/
-theorem jetEquiv_mk_weighted_normal_exact_wedge (q m : ℕ) (p : B[X]) (b : Fin q → B) :
-    jetEquiv R B q m (Submodule.Quotient.mk
-      (p • exteriorPower.ιMulti B[X] (q + 1)
-        (Fin.cons (D R B[X] X) (fun i => D R B[X] (C (b i)))))) =
-      (0, Submodule.Quotient.mk
-        (p ⊗ₜ[B] exteriorPower.ιMulti B q (fun i => D R B (b i)))) := by
-  rw [jetEquiv_mk, equiv_weighted_normal_exact_wedge]
-  rfl
-
 /-- Every further truncation retains the same two coefficient coordinates. -/
 theorem jetEquiv_compatible (q : ℕ) {m n : ℕ} (h : m ≤ n)
     (x : FormJet R B (q + 1) n) :
@@ -252,26 +232,6 @@ theorem completedEquiv_symm_of (q : ℕ)
       AdicCompletion.of I (PolynomialForms R B (q + 1)) (normalInclusion R B q b) = _
   rw [map_add]
 
-/-- Completed coordinates of a polynomial-weighted coefficient exact wedge. -/
-theorem completedEquiv_of_weighted_coefficient_exact_wedge (q : ℕ) (p : B[X])
-    (b : Fin (q + 1) → B) :
-    completedEquiv R B q (AdicCompletion.of I (PolynomialForms R B (q + 1))
-      (p • exteriorPower.ιMulti B[X] (q + 1) (fun i => D R B[X] (C (b i))))) =
-      (AdicCompletion.of I (CoefficientForms R B (q + 1))
-        (p ⊗ₜ[B] exteriorPower.ιMulti B (q + 1) (fun i => D R B (b i))), 0) := by
-  rw [completedEquiv_of, equiv_weighted_coefficient_exact_wedge]
-  simp only [map_zero]
-
-/-- Completed coordinates of a polynomial-weighted normal-first exact wedge. -/
-theorem completedEquiv_of_weighted_normal_exact_wedge (q : ℕ) (p : B[X]) (b : Fin q → B) :
-    completedEquiv R B q (AdicCompletion.of I (PolynomialForms R B (q + 1))
-      (p • exteriorPower.ιMulti B[X] (q + 1)
-        (Fin.cons (D R B[X] X) (fun i => D R B[X] (C (b i)))))) =
-      (0, AdicCompletion.of I (CoefficientForms R B q)
-        (p ⊗ₜ[B] exteriorPower.ιMulti B q (fun i => D R B (b i)))) := by
-  rw [completedEquiv_of, equiv_weighted_normal_exact_wedge]
-  simp only [map_zero]
-
 private theorem linearEquiv_mem_idealPower_iff
     {S M N : Type*} [CommRing S] [AddCommGroup M] [Module S M]
     [AddCommGroup N] [Module S N] (J : Ideal S) (e : M ≃ₗ[S] N) (m : ℕ) (x : M) :
@@ -280,13 +240,6 @@ private theorem linearEquiv_mem_idealPower_iff
       J ^ m • (⊤ : Submodule S N) := by
     rw [Submodule.map_smul'', Submodule.map_top, LinearEquiv.range]
   rw [← hmap, Submodule.mem_map_equiv, e.symm_apply_apply]
-
-/-- Finite coordinates preserve and reflect every further original ideal-power stage. -/
-theorem jetEquiv_mem_idealPower_iff (q m k : ℕ) (x : FormJet R B (q + 1) m) :
-    jetEquiv R B q m x ∈ I ^ k •
-        (⊤ : Submodule B[X] (CoefficientJet R B (q + 1) m × CoefficientJet R B q m)) ↔
-      x ∈ I ^ k • (⊤ : Submodule B[X] (FormJet R B (q + 1) m)) :=
-  linearEquiv_mem_idealPower_iff I ((jetEquiv R B q m).restrictScalars B[X]) k x
 
 /-- Completed coordinates preserve and reflect every original ideal-power stage. -/
 theorem completedEquiv_mem_idealPower_iff (q m : ℕ) (x : CompletedForms R B (q + 1)) :
@@ -328,29 +281,11 @@ theorem jetDegreeZeroEquiv_mk_ιMulti (m : ℕ) (v : Fin 0 → Ω[B[X]⁄R]) :
       Submodule.Quotient.mk (1 : B[X]) := by
   rw [jetDegreeZeroEquiv_mk, degreeZeroEquiv_ιMulti]
 
-/-- The scalar target in degree zero can be displayed as the actual ring quotient. -/
-def jetDegreeZeroRingEquiv (m : ℕ) :
-    FormJet R B 0 m ≃ₗ[B[X]] B[X] ⧸ I ^ m :=
-  ((jetDegreeZeroEquiv R B m).restrictScalars B[X]).trans
-    (PolynomialCotangent.scalarJetEquiv B m)
-
-theorem jetDegreeZeroEquiv_compatible {m n : ℕ} (h : m ≤ n) (x : FormJet R B 0 n) :
-    AdicCompletion.transitionMap I B[X] h (jetDegreeZeroEquiv R B n x) =
-      jetDegreeZeroEquiv R B m
-        (AdicCompletion.transitionMap I (PolynomialForms R B 0) h x) := by
-  obtain ⟨w, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-  rfl
-
 /-- Degree zero on actual completions is the completed polynomial scalar module. -/
 def completedDegreeZeroEquiv :
     CompletedForms R B 0 ≃ₗ[PolynomialCotangent.CompletedPolynomial B]
       PolynomialCotangent.CompletedPolynomial B :=
   AdicCompletion.congr I (degreeZeroEquiv R B)
-
-theorem completedDegreeZeroEquiv_eval (m : ℕ) (x : CompletedForms R B 0) :
-    AdicCompletion.eval I B[X] m (completedDegreeZeroEquiv R B x) =
-      jetDegreeZeroEquiv R B m
-        (AdicCompletion.eval I (PolynomialForms R B 0) m x) := rfl
 
 @[simp]
 theorem completedDegreeZeroEquiv_of (w : PolynomialForms R B 0) :
@@ -363,12 +298,5 @@ theorem completedDegreeZeroEquiv_of_ιMulti (v : Fin 0 → Ω[B[X]⁄R]) :
         (AdicCompletion.of I (PolynomialForms R B 0) (exteriorPower.ιMulti B[X] 0 v)) =
       AdicCompletion.of I B[X] 1 := by
   rw [completedDegreeZeroEquiv_of, degreeZeroEquiv_ιMulti]
-
-/-- The degree-zero completed equivalence also preserves and reflects every stage. -/
-theorem completedDegreeZeroEquiv_mem_idealPower_iff (m : ℕ) (x : CompletedForms R B 0) :
-    completedDegreeZeroEquiv R B x ∈ I ^ m •
-        (⊤ : Submodule B[X] (PolynomialCotangent.CompletedPolynomial B)) ↔
-      x ∈ I ^ m • (⊤ : Submodule B[X] (CompletedForms R B 0)) :=
-  linearEquiv_mem_idealPower_iff I ((completedDegreeZeroEquiv R B).restrictScalars B[X]) m x
 
 end Projective.PolynomialCoefficientExterior

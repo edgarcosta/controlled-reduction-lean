@@ -2,15 +2,7 @@ import PoleReduction.DifferentialForms.ProjectiveJacobian
 import Mathlib.RingTheory.Nullstellensatz
 import Mathlib.RingTheory.IntegralClosure.IsIntegralClosure.Basic
 
-/-!
-# The Jacobian ideal on a field fiber
-
-Geometric smoothness and an invertible degree imply that every coordinate has
-a positive power in the Jacobian ideal over the original field, by the
-Nullstellensatz over an algebraically closed extension. The quotient is finite
-over that field. Regularity of the partials and the Hilbert series are separate
-steps; neither follows here merely from the finite-dimensional conclusion.
--/
+/-! # Coordinate powers in the Jacobian ideal of a smooth fiber -/
 
 noncomputable section
 open MvPolynomial AlgebraicGeometry
@@ -51,34 +43,5 @@ theorem coordinate_powers_mem_jacobian_of_smooth [IsDomain R] {d : ℕ}
   refine ⟨N + 1, Nat.zero_lt_succ N, ?_⟩
   rw [pow_succ']
   exact Ideal.mul_mem_left _ _ hN
-
-theorem finite_quotient_of_coordinate_powers (J : Ideal (Coordinates R n))
-    (h : ∀ i : Fin (n + 1), ∃ N : ℕ, 0 < N ∧ (X i) ^ N ∈ J) :
-    Module.Finite R (Coordinates R n ⧸ J) := by
-  have hX (i : Fin (n + 1)) : IsIntegral R (Ideal.Quotient.mk J (X i)) := by
-    obtain ⟨N, _, hN⟩ := h i
-    refine ⟨Polynomial.X ^ N, Polynomial.monic_X.pow N, ?_⟩
-    change Polynomial.aeval (Ideal.Quotient.mk J (X i)) (Polynomial.X ^ N) = 0
-    simp only [map_pow, Polynomial.aeval_X]
-    rw [← map_pow, Ideal.Quotient.eq_zero_iff_mem]
-    exact hN
-  have : Algebra.IsIntegral R (Coordinates R n ⧸ J) := by
-    constructor
-    intro x
-    obtain ⟨g, rfl⟩ := Ideal.Quotient.mk_surjective x
-    induction g using MvPolynomial.induction_on with
-    | C a => exact isIntegral_algebraMap
-    | add g h hg hh => simpa only [map_add] using hg.add hh
-    | mul_X g i hg => simpa only [map_mul] using hg.mul (hX i)
-  exact Algebra.IsIntegral.finite
-
-theorem finite_jacobian_quotient_of_smooth [IsDomain R] {d : ℕ}
-    (f : Coordinates R n) (hf : f.IsHomogeneous d) (h0 : f ≠ 0)
-    [Smooth (divisorToBase R n f hf)]
-    {K : Type v} {L : Type w} [Field K] [Field L] [Algebra K L] [IsAlgClosed L]
-    (c : R →+* K) (hd : (d : L) ≠ 0) :
-    Module.Finite K (Coordinates K n ⧸ jacobianIdeal K n (MvPolynomial.map c f)) :=
-  finite_quotient_of_coordinate_powers K n _
-    (coordinate_powers_mem_jacobian_of_smooth R n f hf h0 c hd)
 
 end Projective.Hypersurface

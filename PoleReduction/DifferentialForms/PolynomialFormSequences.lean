@@ -1,14 +1,6 @@
 import PoleReduction.DifferentialForms.PolynomialCoefficientSequences
 
-/-!
-# Sequence coordinates for the actual completed polynomial exterior forms
-
-In positive degree the actual completion is a pair of sequences of
-coefficient forms in adjacent degrees, with the normal differential on
-the left.  Degree zero is a single sequence of degree-zero coefficient
-forms.  These are coordinates on the original completed form modules,
-and every finite evaluation and every actual adic stage is retained.
--/
+/-! # Finite and completed coefficient sequences for polynomial forms -/
 
 noncomputable section
 
@@ -130,49 +122,9 @@ def finiteZeroToCoefficients (m : ℕ) :
     FormJet R B 0 m ≃ₗ[B[X] ⧸ I ^ m] CoefficientJet R B 0 m :=
   reduceEquiv (I ^ m) (degreeZeroToCoefficients R B)
 
-/-- The actual degree-zero completed module as the completed coefficient module. -/
-def completedZeroToCoefficients :
-    CompletedForms R B 0 ≃ₗ[PolynomialCotangent.CompletedPolynomial B]
-      CompletedCoefficientForms R B 0 :=
-  AdicCompletion.congr I (degreeZeroToCoefficients R B)
-
 /-- Degree-zero finite sequence coordinates, retaining the actual degree-zero exterior power. -/
 def finiteZeroEquiv (m : ℕ) : FormJet R B 0 m ≃ₗ[B] (Fin m → BaseForms R B 0) :=
   (((finiteZeroToCoefficients R B m).restrictScalars B[X]).restrictScalars B).trans
     (PolynomialCoefficientSequences.finiteEquiv R B 0 m)
-
-/-- Degree-zero completed sequence coordinates in the actual degree-zero coefficient forms. -/
-def completedZeroEquiv : CompletedForms R B 0 ≃ₗ[B] (ℕ → BaseForms R B 0) :=
-  (((completedZeroToCoefficients R B).restrictScalars B[X]).restrictScalars B).trans
-    (PolynomialCoefficientSequences.completedEquiv R B 0)
-
-theorem completedZeroEquiv_eval (m : ℕ) (x : CompletedForms R B 0) :
-    finiteZeroEquiv R B m (AdicCompletion.eval I (PolynomialForms R B 0) m x) =
-      fun i => completedZeroEquiv R B x i.val :=
-  PolynomialCoefficientSequences.completedEquiv_eval R B 0 m
-    (completedZeroToCoefficients R B x)
-
-theorem completedZeroEquiv_symm_eval (m : ℕ) (c : ℕ → BaseForms R B 0) :
-    AdicCompletion.eval I (PolynomialForms R B 0) m ((completedZeroEquiv R B).symm c) =
-      (finiteZeroEquiv R B m).symm (fun i => c i.val) := by
-  apply (finiteZeroEquiv R B m).injective
-  rw [completedZeroEquiv_eval, LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
-
-theorem finiteZeroEquiv_truncate {m n : ℕ} (h : m ≤ n) (x : FormJet R B 0 n) :
-    finiteZeroEquiv R B m
-        (AdicCompletion.transitionMap I (PolynomialForms R B 0) h x) =
-      fun i => finiteZeroEquiv R B n x ⟨i.val, lt_of_lt_of_le i.isLt h⟩ := by
-  obtain ⟨w, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-  rfl
-
-/-- Initial-coefficient vanishing describes the true adic stage also in degree zero. -/
-theorem mem_zero_idealPower_iff (m : ℕ) (x : CompletedForms R B 0) :
-    x ∈ I ^ m • (⊤ : Submodule B[X] (CompletedForms R B 0)) ↔
-      ∀ n < m, completedZeroEquiv R B x n = 0 := by
-  rw [AdicCompletion.pow_smul_top_eq_ker_eval («I» := I)
-    (M := PolynomialForms R B 0) (n := m)
-    (Submodule.fg_span_singleton (X : B[X])), LinearMap.mem_ker,
-    ← (finiteZeroEquiv R B m).map_eq_zero_iff, completedZeroEquiv_eval]
-  simp only [funext_iff, Pi.zero_apply, Fin.forall_iff]
 
 end Projective.PolynomialFormSequences

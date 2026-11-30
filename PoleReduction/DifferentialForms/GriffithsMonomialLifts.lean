@@ -43,15 +43,6 @@ def liftedResidueClass (φ : R →+* K) (g : ι → MvPolynomial σ R) (q : ℤ)
     (u : residueMonomialIndex φ g q) : quotientPiece (Ideal.span (Set.range g)) q :=
   quotientMonomial R σ (Ideal.span (Set.range g)) q u.val
 
-/-- The chosen lifts reduce to exactly the chosen residue-field basis vectors. -/
-theorem liftedResidueMonomial_reduces (φ : R →+* K) (g : ι → MvPolynomial σ R) (q : ℤ)
-    (u : residueMonomialIndex φ g q) :
-    (Ideal.span (Set.range fun i => map φ (g i))).mkQ
-        (map φ (liftedResidueMonomial φ g q u).val) =
-      (quotientMonomialBasis K σ (Ideal.span (Set.range fun i => map φ (g i))) q u).val := by
-  rw [quotientMonomialBasis_val]
-  simp only [liftedResidueMonomial, homogeneousMonomial_val, map_monomial, map_one]
-
 /-- Residue monomial bases lift to integral generators in every integer degree. -/
 theorem liftedResidueClass_span [Finite σ] [Finite ι]
     (φ : R →+* K) (hφ : Function.Surjective φ) (π : R)
@@ -152,13 +143,6 @@ abbrev wittJacobianMonomialClass (f : MvPolynomial (Fin n) (WittVector p k)) (q 
     (u : wittJacobianMonomialIndex f q) :=
   liftedResidueClass WittVector.constantCoeff (fun i => pderiv i f) q u
 
-omit [CharP k p] [PerfectRing k p] in
-/-- Coefficient reduction of partials is the actual residue Jacobian ideal. -/
-theorem wittJacobian_residueIdeal (f : MvPolynomial (Fin n) (WittVector p k)) :
-    Ideal.span (Set.range fun i => map WittVector.constantCoeff (pderiv i f)) =
-      Ideal.span (Set.range fun i => pderiv i (map WittVector.constantCoeff f)) := by
-  simp only [pderiv_map]
-
 /-- The chosen residue monomials generate every integral homogeneous Jacobian piece. -/
 theorem wittJacobianMonomialClass_span
     (f : MvPolynomial (Fin n) (WittVector p k)) (hf : f.IsHomogeneous D) (q : ℤ) :
@@ -178,13 +162,6 @@ theorem wittJacobianMonomialIndex_card
   have h := jacobianMonomialBasisIndex_card k (map WittVector.constantCoeff f)
     (hf.map WittVector.constantCoeff) hpowers q
   simpa only [wittJacobianMonomialIndex, residueMonomialIndex, pderiv_map] using h
-
-omit [CharP k p] [PerfectRing k p] in
-/-- Negative degrees have no selected Witt monomials. -/
-theorem wittJacobianMonomialIndex_isEmpty
-    (f : MvPolynomial (Fin n) (WittVector p k)) {q : ℤ} (hq : q < 0) :
-    IsEmpty (wittJacobianMonomialIndex f q) :=
-  quotientMonomialBasisIndex_isEmpty k (Fin n) _ hq
 
 omit [PerfectRing k p] in
 /-- Actual divisor smoothness supplies the count for the selected integral generators. -/

@@ -94,12 +94,6 @@ theorem gradedPiece_eq_bot_of_gt (s : ℕ) (k q : ℤ) (hk : (s : ℤ) < k) :
   intro z hz
   exact (Submodule.mem_bot _).mpr (eq_zero_of_degree_gt _ s k z hz.1 hk)
 
-theorem gradedPiece_eq_bot_of_coefficient_neg (s : ℕ) (k q : ℤ) (hq : q < 0) :
-    gradedPiece (R := R) (σ := σ) s k q = ⊥ := by
-  apply eq_bot_iff.mpr
-  intro z hz
-  exact (Submodule.mem_bot _).mpr (coefficientsHomogeneous_eq_zero_of_neg s q hq z hz.2)
-
 instance coefficientSpace_finite [Finite σ] (q : ℤ) : Module.Finite R (coefficientSpace R σ q) := by
   rw [coefficientSpace, weightedHomogeneousSubmodule_eq_finsupp_supported]
   have hs : {m : σ →₀ ℕ | Finsupp.weight (1 : σ → ℤ) m = q}.Finite := by

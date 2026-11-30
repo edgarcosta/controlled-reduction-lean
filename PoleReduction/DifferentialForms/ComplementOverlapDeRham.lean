@@ -2,11 +2,7 @@ import PoleReduction.DifferentialForms.ComplementOverlapAlgebra
 import PoleReduction.DifferentialForms.ComplementChartDeRham
 import PoleReduction.DifferentialForms.EulerFormTransition
 
-/-! # De Rham restrictions and rational forms on original chart overlaps
-
-Both restriction maps are maps of actual cochain complexes. The oriented pole
-forms agree as forms on the common overlap when their total weight is zero.
--/
+/-! # Oriented pole forms on overlaps of complement charts -/
 
 set_option backward.isDefEq.respectTransparency false
 
@@ -18,30 +14,6 @@ namespace Projective.DifferentialForms
 open Hypersurface
 variable (R : Type*) [CommRing R] {n d : ℕ}
 attribute [local instance] MvPolynomial.gradedAlgebra
-
-/-- The de Rham complex on the original complement overlap ring. -/
-abbrev complementOverlapDeRhamComplex (f : Coordinates R (n + 1))
-    (hf : f.IsHomogeneous d) (i j : Fin (n + 2)) : CochainComplex (ModuleCat R) ℕ :=
-  localizedDeRhamComplex R (ComplementOverlapRing R (n + 1) f hf i j)
-    (complementOverlapPolynomial R (n + 1) f hf i j)
-
-/-- Restriction from the left chart is a cochain map, in every degree. -/
-def complementOverlapDeRhamLeft (f : Coordinates R (n + 1))
-    (hf : f.IsHomogeneous d) (i j : Fin (n + 2)) :
-    complementChartDeRhamComplex R f hf i ⟶ complementOverlapDeRhamComplex R f hf i j :=
-  localizedDeRhamMapOfHom R (ComplementChartRing R (n + 1) f hf i)
-    (ComplementOverlapRing R (n + 1) f hf i j)
-    (dehomogenize R i f) (complementOverlapPolynomial R (n + 1) f hf i j)
-    (complementOverlapLeft R (n + 1) f hf i j)
-
-/-- Restriction from the right chart uses the same target differential. -/
-def complementOverlapDeRhamRight (f : Coordinates R (n + 1))
-    (hf : f.IsHomogeneous d) (i j : Fin (n + 2)) :
-    complementChartDeRhamComplex R f hf j ⟶ complementOverlapDeRhamComplex R f hf i j :=
-  localizedDeRhamMapOfHom R (ComplementChartRing R (n + 1) f hf j)
-    (ComplementOverlapRing R (n + 1) f hf i j)
-    (dehomogenize R j f) (complementOverlapPolynomial R (n + 1) f hf i j)
-    (complementOverlapRight R (n + 1) f hf i j)
 
 /-- The Euler expression in the original ratios is the oriented affine volume. -/
 theorem complementChart_coordinateEulerForm (f : Coordinates R (n + 1))

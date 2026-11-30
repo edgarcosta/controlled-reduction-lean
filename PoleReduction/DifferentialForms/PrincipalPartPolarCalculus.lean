@@ -318,20 +318,6 @@ theorem unit_primitivePositive (q m : ℕ) (u : Fin (m + 1) → Rˣ)
   exact (scaled_primitivePositive R P A f g t ht hinj q m 1 _ hc x hx hr).trans
     (one_smul R x)
 
-/-- The selected actual logarithmic projection commutes with the independently
-constructed bounded principal-part differential. -/
-theorem boundedDifferential_logarithmicPart (q m : ℕ)
-    (x : polePrincipalParts R P A t (q + 1) (m + 1)) :
-    boundedPrincipalPartDifferential R P A f g t (q + 1) (m + 1)
-        (logarithmicPart R P A t ht hinj q m x) =
-      logarithmicPart R P A t ht hinj (q + 1) (m + 1)
-        (boundedPrincipalPartDifferential R P A f g t (q + 1) (m + 1) x) := by
-  apply (coord (q + 1) (m + 2) (hinj (q + 2))).injective
-  rw [boundedDifferential_coordinates, logarithmicPart_coordinates,
-    logarithmicPart_coordinates, boundedDifferential_coordinates]
-  exact FinitePolarLogReduction.positive_logarithmicPart R G dB m q
-    (coord q (m + 1) (hinj (q + 1)) x)
-
 /-- Logarithmic differentiation of an actual principal part is detected by
 the finite positive-weight criterion in its selected normal coordinates. -/
 theorem boundedDifferential_eq_logarithmicPart_iff (q m : ℕ)

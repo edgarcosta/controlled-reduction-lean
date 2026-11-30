@@ -2,15 +2,7 @@ import PoleReduction.DifferentialForms.JacobianIdeal
 import PoleReduction.DifferentialForms.WittChartReduction
 import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
-/-!
-# Integral chart reduction from projective smoothness
-
-This module connects the scheme-theoretic smoothness results in the original
-project to the integral Koszul and chart-reduction continuation. The residue
-Jacobian hypothesis is proved from smoothness when the degree is prime to p.
-The resulting identities remain in the explicitly defined exact-wedge quotient;
-no global de Rham comparison or sharp denominator bound is asserted here.
--/
+/-! # Integral homogeneous splittings from projective smoothness -/
 
 noncomputable section
 open MvPolynomial AlgebraicGeometry
@@ -46,74 +38,3 @@ theorem witt_homogeneousSplitting_of_smooth
   exact ⟨e, he⟩
 
 end Projective.Hypersurface
-
-namespace Projective.DifferentialForms
-
-variable {p : ℕ} [Fact p.Prime] {K : Type*} [Field K] [CharP K p] [PerfectRing K p]
-  {n d m : ℕ}
-
-set_option maxHeartbeats 1600000 in
--- Elaborating the concrete localizations and their scalar towers exceeds the default limit.
-/-- One integral splitting works for every numerator and every actual
-dehomogenized localization. The pole-index factor need not be a unit. -/
-theorem witt_splitting_reduces_all_charts_of_smooth
-    (f : Hypersurface.Coordinates (WittVector p K) (n + 1))
-    (hf : f.IsHomogeneous d) (h0 : f ≠ 0)
-    [Smooth (Hypersurface.divisorToBase (WittVector p K) (n + 1) f hf)]
-    (hd : ¬p ∣ d) (hcut : (n + 2) * (d - 2) < m) :
-    ∃ s : Koszul.HomogeneousSplitting
-        (fun j => pderiv j f) (d - 1) (fun _ => hf.pderiv) m,
-      (∀ b : Koszul.coefficientSpace (WittVector p K) (Fin (n + 2)) (m : ℤ),
-        (s.reductionOperator b).IsWeightedHomogeneous (1 : Fin (n + 2) → ℤ)
-          ((m : ℤ) - (d : ℤ))) ∧
-      ∀ (i : Fin (n + 2))
-        (b : Koszul.coefficientSpace (WittVector p K) (Fin (n + 2)) (m : ℤ))
-        (l : ℕ), m + (n + 2) = (l + 1) * d →
-        let A := Localization.Away (dehomogenize (WittVector p K) i f)
-        let u := IsLocalization.Away.invSelf (S := A) (dehomogenize (WittVector p K) i f)
-        l • (exactDifferentialSpan (WittVector p K) A n).mkQ
-            (poleForm (WittVector p K) A u (dehomogenize (WittVector p K) i b.val) (l + 1)) =
-          (exactDifferentialSpan (WittVector p K) A n).mkQ
-            (poleForm (WittVector p K) A u
-              (dehomogenize (WittVector p K) i (s.reductionOperator b)) l) := by
-  have hdpos : 1 ≤ d := Nat.pos_of_ne_zero (by rintro rfl; exact hd (dvd_zero p))
-  obtain ⟨s⟩ := Hypersurface.witt_homogeneousSplitting_of_smooth f hf h0 hd m hcut
-  refine ⟨s, ?_, ?_⟩
-  · intro b
-    have h := s.reductionOperator_homogeneous b
-    convert h using 1
-    omega
-  · intro i b l hm
-    exact dehomogenized_splitting_pole_reduction (WittVector p K)
-      (Localization.Away (dehomogenize (WittVector p K) i f))
-      i f hdpos hf s b l hm _
-      (by rw [mul_comm]; exact IsLocalization.Away.mul_invSelf _)
-
-/-- Projective smoothness and a prime-to-p degree yield an integral lower-pole
-numerator on any receiving chart algebra where the chart equation is a unit. -/
-theorem witt_dehomogenized_reduction_of_smooth
-    (A : Type*) [CommRing A] [Algebra (WittVector p K) A]
-    [Algebra (MvPolynomial (Fin (n + 1)) (WittVector p K)) A]
-    [IsScalarTower (WittVector p K) (MvPolynomial (Fin (n + 1)) (WittVector p K)) A]
-    (i : Fin (n + 2)) (f : Hypersurface.Coordinates (WittVector p K) (n + 1))
-    (hf : f.IsHomogeneous d) (h0 : f ≠ 0)
-    [Smooth (Hypersurface.divisorToBase (WittVector p K) (n + 1) f hf)]
-    (hd : ¬p ∣ d)
-    (b : MvPolynomial (Fin (n + 2)) (WittVector p K)) (hb : b.IsHomogeneous m)
-    (hcut : (n + 2) * (d - 2) < m)
-    (l : ℕ) (hm : m + (n + 2) = (l + 1) * d)
-    (u : A) (hu : u * algebraMap (MvPolynomial (Fin (n + 1)) (WittVector p K)) A
-      (dehomogenize (WittVector p K) i f) = 1) :
-    ∃ b' : MvPolynomial (Fin (n + 2)) (WittVector p K),
-      b'.IsWeightedHomogeneous (1 : Fin (n + 2) → ℤ) ((m : ℤ) - (d : ℤ)) ∧
-      l • (exactDifferentialSpan (WittVector p K) A n).mkQ
-          (poleForm (WittVector p K) A u (dehomogenize (WittVector p K) i b) (l + 1)) =
-        (exactDifferentialSpan (WittVector p K) A n).mkQ
-          (poleForm (WittVector p K) A u (dehomogenize (WittVector p K) i b') l) := by
-  have hdpos : 1 ≤ d := Nat.pos_of_ne_zero (by rintro rfl; exact hd (dvd_zero p))
-  apply witt_dehomogenized_reduction A i f hdpos hf _ b hb hcut l hm u hu
-  intro j
-  obtain ⟨e, _, he⟩ := Hypersurface.witt_coordinate_powers_of_smooth f hf h0 hd j
-  exact ⟨e, he⟩
-
-end Projective.DifferentialForms

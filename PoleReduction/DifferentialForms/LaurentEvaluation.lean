@@ -29,9 +29,6 @@ theorem monomial_eq_prod (x : ι → Aˣ) (v : ι → ℤ) :
     monomial A x v = ∏ i, ((x i ^ v i : Aˣ) : A) :=
   map_prod (Units.coeHom A) _ _
 
-theorem monomial_isUnit (x : ι → Aˣ) (v : ι → ℤ) : IsUnit (monomial A x v) :=
-  (monomialUnit A x v).isUnit
-
 @[simp] theorem monomial_single [DecidableEq ι] (x : ι → Aˣ) (i : ι) (z : ℤ) :
     monomial A x (Pi.single i z) = ((x i ^ z : Aˣ) : A) := by
   classical
@@ -62,21 +59,6 @@ theorem eval_eq_evalAlgHom (x : ι → Aˣ) (g : (ι → ℤ) →₀ R) :
 @[simp] theorem eval_single (x : ι → Aˣ) (v : ι → ℤ) (c : R) :
     eval R A x (Finsupp.single v c) = c • monomial A x v :=
   Finsupp.linearCombination_single _ _ _
-
-/-- Evaluation respects the actual convolution product of Laurent polynomials. -/
-theorem eval_mul (x : ι → Aˣ) (g h : (ι → ℤ) →₀ R) :
-    eval R A x ((AddMonoidAlgebra.ofCoeff g * AddMonoidAlgebra.ofCoeff h).coeff) =
-      eval R A x g * eval R A x h := by
-  simp only [eval_eq_evalAlgHom, AddMonoidAlgebra.ofCoeff_coeff, map_mul]
-
-theorem eval_laurent (x : ι → Aˣ) {s : Finset (ι → ℤ)} (g : s → R) :
-    eval R A x (laurent g) = ∑ v : s, g v • monomial A x v := by
-  classical
-  rw [eval, laurent, Finsupp.linearCombination_onFinset]
-  rw [← Finset.sum_attach]
-  apply Finset.sum_congr rfl
-  intro v _
-  simp only [v.property, dite_true]
 
 /-- Support containment makes the stored shift exactly multiplication by its Laurent monomial. -/
 theorem laurent_shiftInto (s t : Finset (ι → ℤ)) (ν : ι → ℤ)

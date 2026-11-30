@@ -178,24 +178,10 @@ instance complementOverlap_isLocalization {d : ℕ} (f : Coordinates R n)
   · intro a
     rfl
 
-theorem complementOverlapPolynomial_eq {d : ℕ} (f : Coordinates R (n + 1))
-    (hf : f.IsHomogeneous d) (i j : Fin (n + 2)) :
-    complementOverlapPolynomial R (n + 1) f hf i j =
-      DifferentialForms.dehomogenize R i (X j) * DifferentialForms.dehomogenize R i f := by
-  rw [complementOverlapPolynomial, map_mul, chartAlgEquivFin_equation]
-  congr 1
-  rw [← chartAlgEquivFin_specialization]
-  simp [chartSpecialization]
-
 /-- The transition unit X_j/X_i in the common complement overlap. -/
 def complementOverlapScale {d : ℕ} (f : Coordinates R n) (hf : f.IsHomogeneous d)
     (i j : Fin (n + 1)) : ComplementOverlapRing R n f hf i j :=
   algebraMap (OverlapRing R n i j) _ (overlapLeft R n i j (chartCoordinate R n i j))
-
-theorem complementOverlapScale_isUnit {d : ℕ} (f : Coordinates R n)
-    (hf : f.IsHomogeneous d) (i j : Fin (n + 1)) :
-    IsUnit (complementOverlapScale R n f hf i j) :=
-  (overlap_coordinate_isUnit R n i j).map (algebraMap (OverlapRing R n i j) _)
 
 /-- The transition formula for the actual ratios after restricting the complement charts. -/
 theorem complementOverlap_coordinate {d : ℕ} (f : Coordinates R n)

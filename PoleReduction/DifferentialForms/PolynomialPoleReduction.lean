@@ -131,42 +131,5 @@ theorem pderiv_weighted_homogeneous {σ : Type*} {p : MvPolynomial σ R} {q : �
   rw [Koszul.weight_one_int]
   omega
 
-omit [Algebra (MvPolynomial (Fin (n + 1)) R) A]
-    [IsScalarTower R (MvPolynomial (Fin (n + 1)) R) A] in
-theorem numeratorDivergence_homogeneous
-    (a : Fin (n + 1) → MvPolynomial (Fin (n + 1)) R) (q : ℤ)
-    (ha : ∀ i, (a i).IsWeightedHomogeneous (1 : Fin (n + 1) → ℤ) q) :
-    (numeratorDivergence R a).IsWeightedHomogeneous (1 : Fin (n + 1) → ℤ) (q - 1) := by
-  apply Submodule.sum_mem (weightedHomogeneousSubmodule R (1 : Fin (n + 1) → ℤ) (q - 1))
-  intro i _
-  exact pderiv_weighted_homogeneous R (ha i) i
-
-end Projective.DifferentialForms
-
-namespace Projective.DifferentialForms
-
-variable {K A : Type*} [Field K] [CommRing A] [Algebra K A] {n D : ℕ}
-  [Algebra (MvPolynomial (Fin (n + 1)) K) A]
-  [IsScalarTower K (MvPolynomial (Fin (n + 1)) K) A]
-
-/-- Above the Jacobian cutoff, reduction lowers both numerator degree and pole
-order, as an identity in exterior powers modulo exact wedges. -/
-theorem homogeneous_localized_reduction
-    (f : MvPolynomial (Fin (n + 1)) K) [IsLocalization.Away f A]
-    (hD : 1 ≤ D) (hf : f.IsHomogeneous D)
-    (hpowers : ∀ i, ∃ e : ℕ, X i ^ e ∈ Ideal.span (Set.range fun j => pderiv j f))
-    (p : MvPolynomial (Fin (n + 1)) K) (m : ℕ) (hp : p.IsHomogeneous m)
-    (hm : (n + 1) * (D - 2) < m) (k : ℕ) :
-    ∃ p' : MvPolynomial (Fin (n + 1)) K,
-      p'.IsWeightedHomogeneous (1 : Fin (n + 1) → ℤ) ((m : ℤ) - (D : ℤ)) ∧
-      k • (exactDifferentialSpan K A n).mkQ
-          (poleForm K A (IsLocalization.Away.invSelf (S := A) f) p (k + 1)) =
-        (exactDifferentialSpan K A n).mkQ
-          (poleForm K A (IsLocalization.Away.invSelf (S := A) f) p' k) := by
-  obtain ⟨a, ha, hsum⟩ := Koszul.homogeneous_jacobian_decomposition_above f hf hpowers p m hp hm
-  refine ⟨numeratorDivergence K a, ?_, localized_polynomial_pole_reduction K A f p a hsum k⟩
-  have h := numeratorDivergence_homogeneous K a ((m : ℤ) - ((D - 1 : ℕ) : ℤ)) ha
-  convert h using 1
-  omega
 
 end Projective.DifferentialForms

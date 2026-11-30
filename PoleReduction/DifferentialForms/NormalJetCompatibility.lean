@@ -1,15 +1,7 @@
 import PoleReduction.DifferentialForms.NormalJetDifferentials
 import Mathlib.Algebra.Module.Torsion.Basic
 
-/-!
-# Compatible cotangent normal coordinates
-
-The selected finite normal-coordinate maps preserve multiplication by lifted
-coefficients and commute with every cotangent truncation. Function jets at
-index `m` have modulus `t^(m+1)`, whereas the cotangent jet has modulus `t^m`.
-All statements include `m = 0`. The construction uses the original selected
-sections; it asserts no compatibility between independently chosen charts.
--/
+/-! # Scalar actions in cotangent normal coordinates -/
 
 noncomputable section
 
@@ -91,20 +83,6 @@ theorem cotangentTruncate_mk (t : A) {m n : Nat} (h : m ≤ n)
     cotangentTruncate R A t h (Submodule.Quotient.mk w) =
       Submodule.Quotient.mk w := rfl
 
-/-- Weighted exact differentials also detect maps out of cotangent jets. -/
-theorem cotangentLinearMap_ext (t : A) (m : Nat) {M : Type*}
-    [AddCommGroup M] [Module R M]
-    (F G : RegularJet R A t m →ₗ[R] M)
-    (h : ∀ a b : A, F (Submodule.Quotient.mk (a • KaehlerDifferential.D R A b)) =
-      G (Submodule.Quotient.mk (a • KaehlerDifferential.D R A b))) : F = G := by
-  let Q : KaehlerDifferential R A →ₗ[R] RegularJet R A t m :=
-    (t ^ m • (⊤ : Submodule A (KaehlerDifferential R A))).mkQ.restrictScalars R
-  have he : F.comp Q = G.comp Q := linearMap_ext R _ _ h
-  apply LinearMap.ext
-  intro x
-  obtain ⟨w, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-  exact LinearMap.congr_fun he w
-
 variable (t : A) [Algebra.FormallySmooth R (A ⧸ Ideal.span {t})]
   (ht : Function.Injective (t * ·))
 
@@ -133,88 +111,6 @@ theorem normalCotangentEquiv_smul_of_lift (m : Nat) (a : A)
     (NormalJets.normalCoordinateEquiv R t ht m).symm_apply_eq.mpr hu.symm
   simp only [normalCotangentEquiv, LinearEquiv.trans_apply, finiteComparison_smul,
     jetEquivOfAlgEquiv_smul, hu', finiteComparison_symm_smul]
-
-/-- Differentiating a polynomial lift at one extra function order gives the
-actual normal-coordinate image of an original differential. -/
-theorem normalCotangentEquiv_mk_D_of_lift (m : Nat) (a : A)
-    (u : Polynomial (A ⧸ Ideal.span {t}))
-    (hu : NormalJets.normalCoordinateEquiv R t ht m (Ideal.Quotient.mk _ u) =
-      Ideal.Quotient.mk _ a) :
-    normalCotangentEquiv R A t ht m
-        (Submodule.Quotient.mk (KaehlerDifferential.D R A a)) =
-      Submodule.Quotient.mk
-        (KaehlerDifferential.D R (Polynomial (A ⧸ Ideal.span {t})) u) := by
-  have hu' : (NormalJets.normalCoordinateEquiv R t ht m).symm (Ideal.Quotient.mk _ a) =
-      Ideal.Quotient.mk _ u :=
-    (NormalJets.normalCoordinateEquiv R t ht m).symm_apply_eq.mpr hu.symm
-  simp only [normalCotangentEquiv, LinearEquiv.trans_apply, finiteComparison_mk_D,
-    jetEquivOfAlgEquiv_mk_D, hu', finiteComparison_symm_mk_D]
-
-/-- Weighted exact forms have the expected normal-coordinate expression, with
-both coefficients lifted at the same higher function order. -/
-theorem normalCotangentEquiv_mk_smul_D_of_lifts (m : Nat) (a b : A)
-    (u v : Polynomial (A ⧸ Ideal.span {t}))
-    (hu : NormalJets.normalCoordinateEquiv R t ht m (Ideal.Quotient.mk _ u) =
-      Ideal.Quotient.mk _ a)
-    (hv : NormalJets.normalCoordinateEquiv R t ht m (Ideal.Quotient.mk _ v) =
-      Ideal.Quotient.mk _ b) :
-    normalCotangentEquiv R A t ht m
-        (Submodule.Quotient.mk (a • KaehlerDifferential.D R A b)) =
-      Submodule.Quotient.mk
-        (u • KaehlerDifferential.D R (Polynomial (A ⧸ Ideal.span {t})) v) := by
-  rw [Submodule.Quotient.mk_smul,
-    normalCotangentEquiv_smul_of_lift R A t ht m a u hu,
-    normalCotangentEquiv_mk_D_of_lift R A t ht m b v hv]
-  rfl
-
-/-- The selected normal cotangent equivalences commute with every truncation.
-No positive-order hypothesis is imposed. -/
-theorem normalCotangentEquiv_truncate {m n : Nat} (h : m ≤ n) :
-    (cotangentTruncate R (Polynomial (A ⧸ Ideal.span {t})) Polynomial.X h).comp
-        (normalCotangentEquiv R A t ht n).toLinearMap =
-      (normalCotangentEquiv R A t ht m).toLinearMap.comp
-        (cotangentTruncate R A t h) := by
-  apply cotangentLinearMap_ext R A t n
-  intro a b
-  obtain ⟨u, hu⟩ := Ideal.Quotient.mk_surjective
-    ((NormalJets.normalCoordinateEquiv R t ht n).symm (Ideal.Quotient.mk _ a))
-  obtain ⟨v, hv⟩ := Ideal.Quotient.mk_surjective
-    ((NormalJets.normalCoordinateEquiv R t ht n).symm (Ideal.Quotient.mk _ b))
-  have hu' : NormalJets.normalCoordinateEquiv R t ht n (Ideal.Quotient.mk _ u) =
-      Ideal.Quotient.mk _ a := by rw [hu, AlgEquiv.apply_symm_apply]
-  have hv' : NormalJets.normalCoordinateEquiv R t ht n (Ideal.Quotient.mk _ v) =
-      Ideal.Quotient.mk _ b := by rw [hv, AlgEquiv.apply_symm_apply]
-  have hum := normalCoordinateEquiv_lift_truncate R A t ht h a u hu'
-  have hvm := normalCoordinateEquiv_lift_truncate R A t ht h b v hv'
-  change cotangentTruncate R (Polynomial (A ⧸ Ideal.span {t})) Polynomial.X h
-      (normalCotangentEquiv R A t ht n
-        (Submodule.Quotient.mk (a • KaehlerDifferential.D R A b))) =
-    normalCotangentEquiv R A t ht m
-      (cotangentTruncate R A t h
-        (Submodule.Quotient.mk (a • KaehlerDifferential.D R A b)))
-  simp only [normalCotangentEquiv_mk_smul_D_of_lifts R A t ht n a b u v hu' hv',
-    cotangentTruncate_mk,
-    normalCotangentEquiv_mk_smul_D_of_lifts R A t ht m a b u v hum hvm]
-
-/-- The same compatibility as an equality on individual finite cotangent classes. -/
-theorem normalCotangentEquiv_truncate_apply {m n : Nat} (h : m ≤ n)
-    (x : RegularJet R A t n) :
-    cotangentTruncate R (Polynomial (A ⧸ Ideal.span {t})) Polynomial.X h
-        (normalCotangentEquiv R A t ht n x) =
-      normalCotangentEquiv R A t ht m (cotangentTruncate R A t h x) :=
-  LinearMap.congr_fun (normalCotangentEquiv_truncate R A t ht h) x
-
-/-- The inverse normal cotangent equivalences also commute with every truncation. -/
-theorem normalCotangentEquiv_symm_truncate_apply {m n : Nat} (h : m ≤ n)
-    (x : RegularJet R (Polynomial (A ⧸ Ideal.span {t})) Polynomial.X n) :
-    cotangentTruncate R A t h ((normalCotangentEquiv R A t ht n).symm x) =
-      (normalCotangentEquiv R A t ht m).symm
-        (cotangentTruncate R (Polynomial (A ⧸ Ideal.span {t})) Polynomial.X h x) := by
-  apply (normalCotangentEquiv R A t ht m).injective
-  rw [LinearEquiv.apply_symm_apply]
-  simpa only [LinearEquiv.apply_symm_apply] using
-    (normalCotangentEquiv_truncate_apply R A t ht h
-      ((normalCotangentEquiv R A t ht n).symm x)).symm
 
 /-- The coefficient-ring equivalence at the cotangent exponent. At exponent
 zero both coefficient rings are zero; positive exponents use the already

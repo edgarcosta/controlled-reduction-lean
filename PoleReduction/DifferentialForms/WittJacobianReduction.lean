@@ -43,36 +43,3 @@ theorem witt_homogeneous_jacobian_decomposition {n D : ℕ}
     (witt_p_mem_jacobson (p := p) (k := k)) f hf hpowers b m hb hm
 
 end Projective.Koszul
-
-namespace Projective.DifferentialForms
-
-variable {p : ℕ} [Fact p.Prime] {k : Type*} [Field k] [CharP k p] [PerfectRing k p]
-  {A : Type*} [CommRing A] [Algebra (WittVector p k) A] {n D : ℕ}
-  [Algebra (MvPolynomial (Fin (n + 1)) (WittVector p k)) A]
-  [IsScalarTower (WittVector p k) (MvPolynomial (Fin (n + 1)) (WittVector p k)) A]
-
-/-- The localized one-step identity has an integral lower-pole numerator.
-Only the displayed pole-index factor remains; no denominator was used to
-construct the numerator coefficients. -/
-theorem witt_homogeneous_localized_reduction
-    (f : MvPolynomial (Fin (n + 1)) (WittVector p k)) [IsLocalization.Away f A]
-    (hD : 1 ≤ D) (hf : f.IsHomogeneous D)
-    (hpowers : ∀ i, ∃ e : ℕ, X i ^ e ∈ Ideal.span (Set.range fun j =>
-      pderiv j (map WittVector.constantCoeff f)))
-    (b : MvPolynomial (Fin (n + 1)) (WittVector p k)) (m : ℕ) (hb : b.IsHomogeneous m)
-    (hm : (n + 1) * (D - 2) < m) (l : ℕ) :
-    ∃ b' : MvPolynomial (Fin (n + 1)) (WittVector p k),
-      b'.IsWeightedHomogeneous (1 : Fin (n + 1) → ℤ) ((m : ℤ) - (D : ℤ)) ∧
-      l • (exactDifferentialSpan (WittVector p k) A n).mkQ
-          (poleForm (WittVector p k) A (IsLocalization.Away.invSelf (S := A) f) b (l + 1)) =
-        (exactDifferentialSpan (WittVector p k) A n).mkQ
-          (poleForm (WittVector p k) A (IsLocalization.Away.invSelf (S := A) f) b' l) := by
-  obtain ⟨a, ha, hsum⟩ := Koszul.witt_homogeneous_jacobian_decomposition f hf hpowers b m hb hm
-  refine ⟨numeratorDivergence (WittVector p k) a, ?_,
-    localized_polynomial_pole_reduction (WittVector p k) A f b a hsum l⟩
-  have h := numeratorDivergence_homogeneous (WittVector p k) a
-    ((m : ℤ) - ((D - 1 : ℕ) : ℤ)) ha
-  convert h using 1
-  omega
-
-end Projective.DifferentialForms

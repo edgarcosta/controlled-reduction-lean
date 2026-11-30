@@ -202,10 +202,4 @@ theorem equiv_symm_tmul (p : B[X]) (w : Ω[B⁄R]) (q : B[X]) :
       p • map R R B B[X] w + q • D R B[X] X :=
   fromCoordinates_tmul R B p w q
 
-/-- The original coefficient cotangent module embeds after polynomial base change. -/
-theorem mapBaseChange_injective : Function.Injective (mapBaseChange R B B[X]) := by
-  intro u v h
-  have h' := congrArg (fun w => (toCoordinates R B w).1) h
-  simpa only [toCoordinates_mapBaseChange] using h'
-
 end Projective.PolynomialCotangent
