@@ -1,5 +1,6 @@
 import PoleReduction.DifferentialForms.FrobeniusPrecisionSummary
 import PoleReduction.DifferentialForms.CoarseNumeratorClearing
+import PoleReduction.Projective.WittCharacteristicZero
 import PoleReduction.Arithmetic.DivisibilityDescent
 
 /-!
@@ -9,6 +10,7 @@ Over the Witt vectors `W(K)` of a field `K` of characteristic `p`, divisibility 
 integer by `p ^ s` descends from `W(K)` to `ℤ`: integers prime to `p` are units, `p` is
 nonzero, and `p` is not a unit. So `end_to_end_precision` holds over `W(K)` without its
 descent hypothesis. Perfectness of `K` is not needed here.
+
 -/
 
 namespace Projective.DifferentialForms
@@ -22,12 +24,8 @@ local notation "W" => WittVector p K
 /-- Divisibility of an integer by `p ^ s` in `W(K)` implies divisibility in `ℤ`. -/
 theorem witt_int_pow_dvd_of_cast_dvd {s : ℕ} {z : ℤ}
     (h : (p : W) ^ s ∣ (z : W)) : (p : ℤ) ^ s ∣ z := by
-  have hpunit : ¬IsUnit (p : W) := fun hu => by
-    have h0 := hu.map (WittVector.constantCoeff : W →+* K)
-    rw [map_natCast, CharP.cast_eq_zero] at h0
-    exact not_isUnit_zero h0
   exact int_pow_dvd_of_cast_dvd (Fact.out : p.Prime).one_lt
-    (WittVector.p_nonzero (p := p) (R := K)) hpunit
+    (WittVector.p_nonzero (p := p) (R := K)) (WittVector.irreducible p).not_isUnit
     (fun n hn => witt_natCast_isUnit_of_not_dvd (K := K) n hn) h
 
 /-- `end_to_end_precision` over `W(K)`, with the descent of divisibility to `ℤ` proved by

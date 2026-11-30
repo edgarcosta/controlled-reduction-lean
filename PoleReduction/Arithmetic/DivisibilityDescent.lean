@@ -21,25 +21,12 @@ theorem nat_pow_dvd_of_cast_dvd {p : ℕ} (hp : 1 < p) (hp0 : (p : R) ≠ 0)
   rcases eq_or_ne z 0 with rfl | hz
   · exact dvd_zero _
   have hfac := Nat.pow_padicValNat_mul_divMaxPow p z
-  by_cases hsv : s ≤ padicValNat p z
-  · rw [← hfac]
-    exact (Nat.pow_dvd_pow p hsv).mul_right _
-  · exfalso
-    obtain ⟨u, hu⟩ := hunit _ (Nat.not_dvd_divMaxPow hp hz)
-    obtain ⟨c, hc⟩ := h
-    have hcast : (z : R) = (p : R) ^ padicValNat p z * (z.divMaxPow p : R) := by
-      rw [← Nat.cast_pow, ← Nat.cast_mul, hfac]
-    have hsplit : (p : R) ^ s =
-        (p : R) ^ padicValNat p z * (p : R) ^ (s - padicValNat p z) := by
-      rw [← pow_add]
-      congr 1
-      omega
-    rw [hcast, hsplit, mul_assoc] at hc
-    have hcancel := mul_left_cancel₀ (pow_ne_zero _ hp0) hc
-    apply hpunit
-    apply isUnit_of_dvd_unit _ u.isUnit
-    rw [hu, hcancel]
-    exact (dvd_pow_self _ (by omega)).mul_right _
+  have hu := hunit _ (Nat.not_dvd_divMaxPow hp hz)
+  have hcast : (z : R) = (p : R) ^ padicValNat p z * (z.divMaxPow p : R) := by
+    rw [← Nat.cast_pow, ← Nat.cast_mul, hfac]
+  rw [hcast, hu.dvd_mul_right, pow_dvd_pow_iff hp0 hpunit] at h
+  rw [← hfac]
+  exact (Nat.pow_dvd_pow p h).mul_right _
 
 /-- If `p ^ s` divides the image of an integer `z` in `R`, it divides `z` in `ℤ`.
 Together with integrality, this is what recovering an integer from a residue in `R` needs. -/
