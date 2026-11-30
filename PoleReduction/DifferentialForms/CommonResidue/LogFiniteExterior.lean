@@ -82,16 +82,12 @@ private instance transitionAlgebra (r : ℕ) :
     (show r + 1 ≤ (r + 1) + 1 from Nat.le_succ _))).toRingHom.toAlgebra
 
 private instance transitionTowerA (r : ℕ) :
-    IsScalarTower A (LogFiniteJet.Thickening A t (r + 1)) (LogFiniteJet.Thickening A t r) := by
-  apply IsScalarTower.of_algebraMap_eq'
-  ext a
-  rfl
+    IsScalarTower A (LogFiniteJet.Thickening A t (r + 1)) (LogFiniteJet.Thickening A t r) :=
+  IsScalarTower.of_algebraMap_eq' (by ext a; rfl)
 
 private instance transitionTowerR (r : ℕ) :
-    IsScalarTower R (LogFiniteJet.Thickening A t (r + 1)) (LogFiniteJet.Thickening A t r) := by
-  apply IsScalarTower.of_algebraMap_eq'
-  ext a
-  rfl
+    IsScalarTower R (LogFiniteJet.Thickening A t (r + 1)) (LogFiniteJet.Thickening A t r) :=
+  IsScalarTower.of_algebraMap_eq' (by ext a; rfl)
 
 private def transitionCotangent (r : ℕ) :
     LogCotangent R (LogFiniteJet.Thickening A t (r + 1))
@@ -148,14 +144,9 @@ private theorem transitionForms_comp (q r : ℕ) :
   apply exteriorPower.linearMap_ext
   apply AlternatingMap.ext
   intro v
-  change DifferentialForms.localizedExteriorMap (LogFiniteJet.Thickening A t (r + 1))
-    (LogFiniteJet.Thickening A t r) _ q
-      (DifferentialForms.localizedExteriorMap A (LogFiniteJet.Thickening A t (r + 1)) _ q
-        (exteriorPower.ιMulti A q v)) =
-    DifferentialForms.localizedExteriorMap A (LogFiniteJet.Thickening A t r) _ q
-      (exteriorPower.ιMulti A q v)
-  rw [DifferentialForms.localizedExteriorMap_ιMulti,
-    DifferentialForms.localizedExteriorMap_ιMulti, DifferentialForms.localizedExteriorMap_ιMulti]
+  dsimp only [LinearMap.compAlternatingMap_apply, LinearMap.comp_apply,
+    transitionForms, LinearMap.restrictScalars_apply]
+  simp only [DifferentialForms.localizedExteriorMap_ιMulti]
   apply congrArg (exteriorPower.ιMulti (LogFiniteJet.Thickening A t r) q)
   funext i
   exact LinearMap.congr_fun (transitionCotangent_comp R A y t r) (v i)
@@ -210,10 +201,8 @@ attribute [local instance] LogFiniteJet.thickeningAlgebra
 
 private instance thickeningTowerA (r : ℕ) :
     IsScalarTower A (LogFiniteJet.Thickening A t r)
-      (LogFiniteJet.Thickening B (algebraMap A B t) r) := by
-  apply IsScalarTower.of_algebraMap_eq'
-  ext a
-  rfl
+      (LogFiniteJet.Thickening B (algebraMap A B t) r) :=
+  IsScalarTower.of_algebraMap_eq' (by ext a; rfl)
 
 private instance thickeningTowerR (r : ℕ) :
     IsScalarTower R (LogFiniteJet.Thickening A t r)
@@ -261,14 +250,9 @@ theorem thickeningRestriction_comp (q r : ℕ) :
   apply exteriorPower.linearMap_ext
   apply AlternatingMap.ext
   intro v
-  change DifferentialForms.localizedExteriorMap (LogFiniteJet.Thickening A t r)
-    (LogFiniteJet.Thickening B (algebraMap A B t) r) _ q
-      (DifferentialForms.localizedExteriorMap A (LogFiniteJet.Thickening A t r) _ q
-        (exteriorPower.ιMulti A q v)) =
-    DifferentialForms.localizedExteriorMap B (LogFiniteJet.Thickening B (algebraMap A B t) r) _ q
-      (DifferentialForms.localizedExteriorMap A B _ q (exteriorPower.ιMulti A q v))
-  rw [DifferentialForms.localizedExteriorMap_ιMulti, DifferentialForms.localizedExteriorMap_ιMulti,
-    DifferentialForms.localizedExteriorMap_ιMulti, DifferentialForms.localizedExteriorMap_ιMulti]
+  dsimp only [LinearMap.compAlternatingMap_apply, LinearMap.comp_apply,
+    thickeningRestriction, LinearMap.restrictScalars_apply]
+  simp only [DifferentialForms.localizedExteriorMap_ιMulti]
   apply congrArg (exteriorPower.ιMulti (LogFiniteJet.Thickening B (algebraMap A B t) r) q)
   funext i
   exact LinearMap.congr_fun (LogFiniteJet.thickeningRestriction_comp R A y B t r) (v i)
