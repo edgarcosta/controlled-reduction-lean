@@ -6,6 +6,8 @@ import PoleReduction.Arithmetic.FrobeniusProductPrecision
 import PoleReduction.Arithmetic.FrobeniusWorkingPrecision
 import PoleReduction.Arithmetic.ThesisPrecisionTables
 import PoleReduction.Arithmetic.DivisibilityDescent
+import PoleReduction.Arithmetic.FrobeniusNewtonPrecision
+import PoleReduction.Arithmetic.ThesisRecoveryTables
 
 /-!
 # The pole exponent
@@ -33,6 +35,12 @@ For a prime `p`, an ambient dimension `N` and a pole order `m`, the exponent is
 * `Projective.ThesisPrecisionTables`: arithmetic certificates for Costa's Tables 1.1-1.3.
 * `Projective.FrobeniusPrecision.int_pow_dvd_of_cast_dvd`: divisibility of an integer by `p ^ s`
   descends to `ℤ` from a domain where `p` is a nonzero nonunit and integers prime to `p` are units.
+* `Projective.FrobeniusPrecision.low_coeff_eq_of_powerSum_sq_le`: recover low coefficients from
+  residues by Newton identities and the Weil bound on power sums.
+* `Projective.FrobeniusPrecision.hodgeBudget_le`: the column precision of each coefficient from
+  the Hodge numbers.
+* `Projective.ThesisPrecisionTables.table12_recovery_middle` and the other `*_recovery_*`
+  theorems: the relative precisions of Costa's Tables 1.1-1.5 suffice to recover the polynomial.
 
 This module imports only Mathlib.
 -/

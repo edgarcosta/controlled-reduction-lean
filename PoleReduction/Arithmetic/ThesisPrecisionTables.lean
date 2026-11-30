@@ -20,7 +20,8 @@ The surface row at `p = 3` is also checked arithmetically, but it is outside the
 hypothesis `N < p` of `column_precision`; its endpoint checks alone do not justify
 applying that theorem. The tables' assertion that their relative precisions suffice
 to recover the zeta function uses Newton identities and Mazur's inequality in the
-thesis. That assertion is not an input to, or a consequence of, these certificates.
+thesis. That assertion is not an input to, or a consequence of, these certificates;
+it is checked in `ThesisRecoveryTables`.
 -/
 
 namespace Projective.ThesisPrecisionTables

@@ -35,4 +35,6 @@ integral numerator class of pole order at most `m` in the selected Griffiths bas
   followed by conditional recovery of the integral Frobenius polynomial.
 * `Projective.DifferentialForms.witt_end_to_end_precision`: the same over the Witt vectors,
   where descent of divisibility to the integers is proved.
+* `Projective.DifferentialForms.witt_end_to_end_precision_newton`: recovery with the precisions
+  chosen as in Costa's Section 1.6, by Newton identities and Hodge numbers.
 -/
