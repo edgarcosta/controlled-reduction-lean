@@ -167,28 +167,14 @@ theorem coordK_mixedPrimitiveClass (q : ℕ) (m : J → ℕ) (M : ℕ) (h : ∀ 
       (FinitePolarMixedDenominators.mixedCorrection R K (G (q + 1)) (H R K P y t (q + 1))
         (divToK R K P y t (q + 1)) m M h c b, (0 : Fin M → H R K P y t q)) := by
   classical
-  rw [mixedPrimitiveClass, map_sum]
-  change (∑ j, _) = _
-  have hterm (j : J) (k : Fin (m j)) : coordinatesK q M
-      ((algebraMap R K (c j) * ((k.val + 1 : ℕ) : K))⁻¹ •
-        incKLE R K P A y t (q + 1) ((Nat.succ_le_of_lt k.isLt).trans (h j))
-          (1 ⊗ₜ[R] primitiveClass R P A y t hyS ht f e hy (q + 1) (m j) (b j) k)) =
-      ((algebraMap R K (c j) * ((k.val + 1 : ℕ) : K))⁻¹ •
-        PolarStageInclusions.extendLE K (H R K P y t (q + 1))
-          ((Nat.succ_le_of_lt k.isLt).trans (h j))
-          (FinitePolarMixedDenominators.singleWeightImage R (G (q + 1)) (H R K P y t (q + 1))
-            (divToK R K P y t (q + 1)) (m j) k (b j)), 0) := by
-    rw [map_smul, coordK_incLE R K P A y t hyS ht f e hy, coordK_tmul]
-    simp only [primitiveClass, LinearEquiv.apply_symm_apply]
-    apply Prod.ext
-    · rfl
-    · ext i
-      simp [PolarStageInclusions.includePositiveLE_apply, coefficientTensorMap,
-        PolarStageInclusions.extendLE_apply, Pi.smul_apply]
-  simp only [map_sum, hterm]
+  simp only [mixedPrimitiveClass, map_sum, map_smul,
+    coordK_incLE R K P A y t hyS ht f e hy, coordK_tmul,
+    primitiveClass, LinearEquiv.apply_symm_apply]
   apply Prod.ext
   · simp only [Prod.fst_sum]
     rfl
-  · simp only [Prod.snd_sum, Finset.sum_const_zero]
+  · ext i
+    simp [Prod.snd_sum, PolarStageInclusions.includePositiveLE_apply,
+      coefficientTensorMap, PolarStageInclusions.extendLE_apply, Pi.smul_apply]
 
 end Projective.CommonResidue
