@@ -165,8 +165,8 @@ def restrictionLinear : LogCotangent R A y →ₗ[A]
       dlog R B (fun i => algebraMap A B (y i)) i := by
   simp [restrictionLinear]
 
-@[simp] theorem restrictionLinear_self : restrictionLinear R A y A = LinearMap.id := by
-  exact (lift_unique (d R A y) (dlog R A y) (relation R A y) LinearMap.id
+@[simp] theorem restrictionLinear_self : restrictionLinear R A y A = LinearMap.id :=
+  (lift_unique (d R A y) (dlog R A y) (relation R A y) LinearMap.id
     (fun _ => rfl) (fun _ => rfl)).symm
 
 variable (C : Type*) [CommRing C] [Algebra R C] [Algebra A C] [Algebra B C]
@@ -196,20 +196,16 @@ def unitChangeMap : LogCotangent R A y' →ₗ[A] LogCotangent R A y :=
   lift (d R A y) (fun i => dlog R A y i + (↑(u i)⁻¹ : A) • d R A y (u i)) (by
     intro i
     rw [hy i, Derivation.leibniz, smul_add, mul_smul, relation, smul_smul]
-    have hu : (u i : A) * y i * (↑(u i)⁻¹ : A) = y i := by
-      calc
-        _ = ((u i : A) * ↑(u i)⁻¹) * y i := by ring
-        _ = y i := by simp
-    rw [hu])
+    simp [mul_comm])
 
 @[simp] theorem unitChangeMap_d (a : A) :
-    unitChangeMap R A y u hy (d R A y' a) = d R A y a := by
-  exact lift_d _ _ _ _
+    unitChangeMap R A y u hy (d R A y' a) = d R A y a :=
+  lift_d _ _ _ _
 
 @[simp] theorem unitChangeMap_dlog (i : I) :
     unitChangeMap R A y u hy (dlog R A y' i) =
-      dlog R A y i + (↑(u i)⁻¹ : A) • d R A y (u i) := by
-  exact lift_dlog _ _ _ _
+      dlog R A y i + (↑(u i)⁻¹ : A) • d R A y (u i) :=
+  lift_dlog _ _ _ _
 
 include hy in
 private theorem inverse_boundary (i : I) : y i = (↑(u i)⁻¹ : A) * y' i := by
@@ -294,16 +290,8 @@ def exteriorEquiv {M N : Type*} [AddCommGroup M] [Module A M]
     (⋀[A]^q M) ≃ₗ[A] (⋀[A]^q N) :=
   LinearEquiv.ofLinearMap (exteriorPower.map q e.toLinearMap)
     (exteriorPower.map q e.symm.toLinearMap)
-    (by
-      rw [← exteriorPower.map_comp]
-      convert exteriorPower.map_id (R := A) (M := N) (n := q) using 1
-      ext w
-      simp)
-    (by
-      rw [← exteriorPower.map_comp]
-      convert exteriorPower.map_id (R := A) (M := M) (n := q) using 1
-      ext w
-      simp)
+    (by simp [← exteriorPower.map_comp])
+    (by simp [← exteriorPower.map_comp])
 
 /-- Exterior powers recover ordinary forms when the boundary is empty. -/
 def logFormsEmptyEquiv [IsEmpty I] (q : ℕ) :
