@@ -172,7 +172,29 @@ run_cmd do
     ``Projective.DifferentialForms.controlled_dwork_carried,
     ``Projective.DifferentialForms.thesis_frobenius_column,
     ``Projective.DifferentialForms.thesisColumnApproximation,
-    ``Projective.DifferentialForms.thesis_frobenius_polynomial]
+    ``Projective.DifferentialForms.thesis_frobenius_polynomial,
+    ``Projective.FrobeniusPrecision.powerSum_zero,
+    ``Projective.FrobeniusPrecision.sum_antidiagonal_coeff_mul_powerSum,
+    ``Projective.FrobeniusPrecision.powerSum_map,
+    ``Projective.FrobeniusPrecision.powerSum_prod_one_sub,
+    ``Projective.FrobeniusPrecision.powerSum_sq_le_of_roots,
+    ``Projective.FrobeniusPrecision.low_coeff_eq_of_powerSum_sq_le,
+    ``Projective.FrobeniusPrecision.hodgeBudget_le,
+    ``Projective.DifferentialForms.witt_end_to_end_precision_newton,
+    ``Projective.ThesisPrecisionTables.table12_recovery_middle,
+    ``Projective.ThesisPrecisionTables.table12_recovery_large,
+    ``Projective.ThesisPrecisionTables.table13_recovery_p3,
+    ``Projective.ThesisPrecisionTables.table13_recovery_p5,
+    ``Projective.ThesisPrecisionTables.table13_recovery_middle,
+    ``Projective.ThesisPrecisionTables.table13_recovery_23_to_41,
+    ``Projective.ThesisPrecisionTables.table13_recovery_large,
+    ``Projective.ThesisPrecisionTables.table14_recovery_p3,
+    ``Projective.ThesisPrecisionTables.table14_recovery_p5,
+    ``Projective.ThesisPrecisionTables.table14_recovery_middle,
+    ``Projective.ThesisPrecisionTables.table14_recovery_p23,
+    ``Projective.ThesisPrecisionTables.table14_recovery_large,
+    ``Projective.ThesisPrecisionTables.table15_recovery_p3,
+    ``Projective.ThesisPrecisionTables.table15_recovery_large]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   for name in endpoints do
     let axioms ← collectAxioms name
