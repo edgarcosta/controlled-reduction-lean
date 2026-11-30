@@ -7,6 +7,20 @@ open Lean Elab Command
 
 run_cmd do
   let endpoints := #[
+    ``Projective.OperationCount.tabulate_value,
+    ``Projective.OperationCount.tabulate_cost,
+    ``Projective.OperationCount.dot_value,
+    ``Projective.OperationCount.dot_cost,
+    ``Projective.OperationCount.matVec_value,
+    ``Projective.OperationCount.matVec_cost,
+    ``Projective.OperationCount.matVec_linearMap,
+    ``Projective.OperationCount.horner_value,
+    ``Projective.OperationCount.horner_cost,
+    ``Projective.OperationCount.polynomialStep_value,
+    ``Projective.OperationCount.polynomialStep_cost,
+    ``Projective.OperationCount.affineStep_value,
+    ``Projective.OperationCount.affineStep_cost,
+
     ``Projective.FrobeniusColumn.truncation_of_tail,
     ``Projective.FrobeniusColumn.tail_bound_of_gap,
     ``Projective.FrobeniusColumn.coefficient_bound_of_tail,
