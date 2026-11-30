@@ -155,9 +155,8 @@ theorem tensorStandardIntersectionLogarithmicRestriction_generator (hIJ : I.val 
     tensorStandardIntersectionLogarithmicRestriction R K n f hf hIJ q
         (IntrinsicLogarithmicResidue.logarithmicGenerator K PiK AiK tiK q w) =
       IntrinsicLogarithmicResidue.logarithmicGenerator K PjK AjK tjK q
-        (formMapOfHom K PiK PjK (tensorStandardIntersectionMap R K n hIJ) q w) := by
-  apply Subtype.ext
-  exact tensorStandardIntersectionPrincipalPartRestriction_generator R K n f hf hIJ q w
+        (formMapOfHom K PiK PjK (tensorStandardIntersectionMap R K n hIJ) q w) :=
+  Subtype.ext (tensorStandardIntersectionPrincipalPartRestriction_generator R K n f hf hIJ q w)
 
 set_option maxHeartbeats 1000000 in
 -- The composite compares inherited module structures on three actual logarithmic subtypes.
