@@ -94,16 +94,10 @@ def inc {q s : ℕ} : PP R P A y t q s →ₗ[P] PP R P A y t q (s + 1) :=
 
 /-- Pole zero contributes no principal part. -/
 theorem PP_zero (q : ℕ) : PP R P A y t q 0 = ⊥ := by
-  ext x
-  constructor
-  · rintro ⟨w, rfl⟩
-    change classOf R P A y q (divide R P A y t q 0 w) = 0
-    simp only [divide, classOf, pow_zero, one_smul, LinearMap.coe_mk, AddHom.coe_mk]
-    exact (Submodule.Quotient.mk_eq_zero _).mpr ⟨w, rfl⟩
-  · intro hx
-    rw [Submodule.mem_bot] at hx
-    subst x
-    exact ⟨0, map_zero _⟩
+  apply LinearMap.range_eq_bot.mpr
+  apply LinearMap.ext
+  intro w
+  exact (Submodule.Quotient.mk_eq_zero _).mpr ⟨w, by simp [divide]⟩
 
 /-- The exact kernel of the principal-part numerator map. -/
 theorem ker_classOf_divide (q s : ℕ) (hinj : Function.Injective (reg R P A y q)) :
