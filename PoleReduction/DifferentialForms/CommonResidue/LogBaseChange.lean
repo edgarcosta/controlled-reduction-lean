@@ -142,15 +142,6 @@ def logFormsEquivOfIsBaseChange
     simp only [logCotangentScalarMap_d, LogCotangent.restrictionLinear_d,
       logCotangentScalarMap_dlog, LogCotangent.restrictionLinear_dlog]
 
-/-- Localization commutes with the logarithmic cotangent presentation. -/
-def logLocalizationCotangentEquiv (a : U) [IsLocalization.Away a V] :
-    V ⊗[U] LogCotangent R U u ≃ₗ[V]
-      LogCotangent R V (fun i => algebraMap U V (u i)) := by
-  letI : Algebra.FormallyEtale U V :=
-    Algebra.FormallyEtale.of_isLocalization (Rₘ := V) (.powers a)
-  exact logCotangentEquivOfIsBaseChange R R U V u
-    (KaehlerDifferential.isBaseChange_of_formallyEtale R U V)
-
 /-- Localization commutes with logarithmic forms in every degree. -/
 def logLocalizationEquiv (a : U) [IsLocalization.Away a V] (q : ℕ) :
     V ⊗[U] LogForms R U u q ≃ₗ[V]
@@ -186,12 +177,6 @@ private theorem ordinary_isBaseChange : IsBaseChange V (KaehlerDifferential.map 
     ext a
     simp
   exact LinearMap.congr_fun h
-
-/-- Extension of the coefficient ring commutes with the logarithmic cotangent presentation. -/
-def logBaseChangeCotangentEquiv :
-    V ⊗[U] LogCotangent R U u ≃ₗ[V]
-      LogCotangent S V (fun i => algebraMap U V (u i)) :=
-  logCotangentEquivOfIsBaseChange R S U V u (ordinary_isBaseChange R S U V)
 
 /-- Extension of the coefficient ring commutes with logarithmic forms in every degree. -/
 def logBaseChangeEquiv (q : ℕ) : V ⊗[U] LogForms R U u q ≃ₗ[V]

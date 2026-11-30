@@ -6,7 +6,7 @@ import Mathlib.LinearAlgebra.Quotient.Basic
 
 Adjoining one symbol for each boundary equation and imposing
 `dy = y dlog y` gives the logarithmic cotangent module. Its universal
-property constructs restriction and changes of boundary equations.
+property constructs restriction and identifies equal boundary equations.
 -/
 
 noncomputable section
@@ -103,20 +103,6 @@ def lift (δ : Derivation R A M) (n : I → M) (h : ∀ i, y i • n i = δ (y i
     (h : ∀ i, y i • n i = δ (y i)) (i : I) : lift δ n h (dlog R A y i) = n i := by
   simp [lift]
 
-theorem lift_unique (δ : Derivation R A M) (n : I → M)
-    (h : ∀ i, y i • n i = δ (y i)) (f : LogCotangent R A y →ₗ[A] M)
-    (hd : ∀ a, f (d R A y a) = δ a) (hn : ∀ i, f (dlog R A y i) = n i) :
-    f = lift δ n h := by
-  apply linearMap_ext
-  · have he : f.comp (ofKaehler R A y) = δ.liftKaehlerDifferential := by
-      apply Derivation.liftKaehlerDifferential_unique
-      ext a
-      simpa using hd a
-    intro w
-    simpa [lift] using LinearMap.congr_fun he w
-  · intro i
-    simp [hn]
-
 /-- Linear maps are determined by ordinary derivatives and logarithmic symbols. -/
 theorem linearMap_ext_d (f g : LogCotangent R A y →ₗ[A] M)
     (hd : ∀ a, f (d R A y a) = g (d R A y a))
@@ -165,116 +151,10 @@ def restrictionLinear : LogCotangent R A y →ₗ[A]
       dlog R B (fun i => algebraMap A B (y i)) i := by
   simp [restrictionLinear]
 
-@[simp] theorem restrictionLinear_self : restrictionLinear R A y A = LinearMap.id :=
-  (lift_unique (d R A y) (dlog R A y) (relation R A y) LinearMap.id
-    (fun _ => rfl) (fun _ => rfl)).symm
-
-variable (C : Type*) [CommRing C] [Algebra R C] [Algebra A C] [Algebra B C]
-  [IsScalarTower R B C] [IsScalarTower A B C] [IsScalarTower R A C]
-
-theorem restrictionLinear_comp :
-    ((boundaryEquiv R C (fun i => algebraMap B C (algebraMap A B (y i)))
-      (funext fun i =>
-        (IsScalarTower.algebraMap_apply A B C (y i)).symm)).toLinearMap.restrictScalars A).comp
-      (((restrictionLinear R B (fun i => algebraMap A B (y i)) C).restrictScalars A).comp
-        (restrictionLinear R A y B)) = restrictionLinear R A y C := by
+@[simp] theorem restrictionLinear_self : restrictionLinear R A y A = LinearMap.id := by
   apply linearMap_ext_d
-  · intro a
-    simp only [LinearMap.comp_apply, LinearMap.restrictScalars_apply,
-      LinearEquiv.coe_coe, restrictionLinear_d, boundaryEquiv_d]
-    rw [← IsScalarTower.algebraMap_apply A B C a]
-  · intro i
-    simp only [LinearMap.comp_apply, LinearMap.restrictScalars_apply,
-      LinearEquiv.coe_coe, restrictionLinear_dlog, boundaryEquiv_dlog]
-
-section UnitChange
-
-variable {y' : I → A} (u : I → Aˣ) (hy : ∀ i, y' i = (u i : A) * y i)
-
-/-- Changing a boundary equation by a unit adds its logarithmic derivative. -/
-def unitChangeMap : LogCotangent R A y' →ₗ[A] LogCotangent R A y :=
-  lift (d R A y) (fun i => dlog R A y i + (↑(u i)⁻¹ : A) • d R A y (u i)) (by
-    intro i
-    rw [hy i, Derivation.leibniz, smul_add, mul_smul, relation, smul_smul]
-    simp [mul_comm])
-
-@[simp] theorem unitChangeMap_d (a : A) :
-    unitChangeMap R A y u hy (d R A y' a) = d R A y a :=
-  lift_d _ _ _ _
-
-@[simp] theorem unitChangeMap_dlog (i : I) :
-    unitChangeMap R A y u hy (dlog R A y' i) =
-      dlog R A y i + (↑(u i)⁻¹ : A) • d R A y (u i) :=
-  lift_dlog _ _ _ _
-
-private theorem inverse_derivative (i : I) :
-    (↑(u i)⁻¹ : A) • d R A y (u i) +
-      (u i : A) • d R A y (↑(u i)⁻¹ : A) = 0 := by
-  have h := (d R A y).leibniz (u i : A) (↑(u i)⁻¹ : A)
-  simpa only [Units.mul_inv, Derivation.map_one_eq_zero, add_comm] using h.symm
-
-/-- Unit multiples of boundary equations have equivalent logarithmic cotangent modules. -/
-def unitChangeEquiv : LogCotangent R A y' ≃ₗ[A] LogCotangent R A y := by
-  let f := unitChangeMap R A y u hy
-  let g := unitChangeMap R A y' (fun i => (u i)⁻¹)
-    (fun i => by rw [hy i, Units.inv_mul_cancel_left])
-  have hgf : g.comp f = LinearMap.id := by
-    apply linearMap_ext_d
-    · intro a
-      change g (f (d R A y' a)) = d R A y' a
-      simp only [f, g, unitChangeMap_d]
-    · intro i
-      change g (f (dlog R A y' i)) = dlog R A y' i
-      simp only [f, g, unitChangeMap_dlog, map_add, map_smul, unitChangeMap_d,
-        inv_inv]
-      have h := inverse_derivative R A y' u i
-      simpa only [add_assoc, add_comm, add_left_comm, add_zero, zero_add] using
-        congrArg (fun z => dlog R A y' i + z) h
-  have hfg : f.comp g = LinearMap.id := by
-    apply linearMap_ext_d
-    · intro a
-      change f (g (d R A y a)) = d R A y a
-      simp only [f, g, unitChangeMap_d]
-    · intro i
-      change f (g (dlog R A y i)) = dlog R A y i
-      simp only [f, g, unitChangeMap_dlog, map_add, map_smul, unitChangeMap_d,
-        inv_inv]
-      have h := inverse_derivative R A y u i
-      simpa only [add_assoc, add_comm, add_left_comm, add_zero, zero_add] using
-        congrArg (fun z => dlog R A y i + z) h
-  exact LinearEquiv.ofLinearMap f g hfg hgf
-
-@[simp] theorem unitChangeEquiv_d (a : A) :
-    unitChangeEquiv R A y u hy (d R A y' a) = d R A y a :=
-  unitChangeMap_d R A y u hy a
-
-@[simp] theorem unitChangeEquiv_dlog (i : I) :
-    unitChangeEquiv R A y u hy (dlog R A y' i) =
-      dlog R A y i + (↑(u i)⁻¹ : A) • d R A y (u i) :=
-  unitChangeMap_dlog R A y u hy i
-
-end UnitChange
-
-/-- With no boundary equations the presentation is the ordinary cotangent module. -/
-def emptyEquiv [IsEmpty I] : LogCotangent R A y ≃ₗ[A] Ω[A⁄R] := by
-  let f : LogCotangent R A y →ₗ[A] Ω[A⁄R] :=
-    liftLinear LinearMap.id (fun i => isEmptyElim i) (fun i => isEmptyElim i)
-  refine LinearEquiv.ofLinearMap f (ofKaehler R A y) ?_ ?_
-  · ext w
-    simp [f]
-  · apply linearMap_ext
-    · intro w
-      simp [f]
-    · intro i
-      exact isEmptyElim i
-
-@[simp] theorem emptyEquiv_ofKaehler [IsEmpty I] (w : Ω[A⁄R]) :
-    emptyEquiv R A y (ofKaehler R A y w) = w := by
-  simp [emptyEquiv]
-
-@[simp] theorem emptyEquiv_d [IsEmpty I] (a : A) :
-    emptyEquiv R A y (d R A y a) = D R A a := by
-  simp
+  · intro a; exact lift_d _ _ _ a
+  · intro i; exact lift_dlog _ _ _ i
 
 end LogCotangent
 
@@ -289,10 +169,5 @@ def exteriorEquiv {M N : Type*} [AddCommGroup M] [Module A M]
     (exteriorPower.map q e.symm.toLinearMap)
     (by simp [← exteriorPower.map_comp])
     (by simp [← exteriorPower.map_comp])
-
-/-- Exterior powers recover ordinary forms when the boundary is empty. -/
-def logFormsEmptyEquiv [IsEmpty I] (q : ℕ) :
-    LogForms R A y q ≃ₗ[A] DifferentialForms.Forms R A q :=
-  exteriorEquiv A (LogCotangent.emptyEquiv R A y) q
 
 end Projective.CommonResidue

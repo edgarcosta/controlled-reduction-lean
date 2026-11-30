@@ -5,13 +5,12 @@ import PoleReduction.DifferentialForms.CommonResidue.LogBaseChange
 
 Embedding into the boundary complement gives the generator formula
 without a choice of ambient ring in its statement. The formula implies
-square zero and compatibility with restriction and scalar extension.
+square zero and compatibility with restriction.
 -/
 
 noncomputable section
 
-open KaehlerDifferential
-open scoped BigOperators TensorProduct
+open scoped BigOperators
 
 namespace Projective.CommonResidue
 
@@ -37,36 +36,18 @@ theorem logExteriorDerivative_generator (q : ℕ) (a : A) (v : Fin q → Sum A I
   let : IsLocalization.Away (f * z) B := IsLocalization.Away.mul' A B f z
   exact logExteriorDerivative_generator_of_complement R A y B (f * z) f e hy q a v
 
-omit [Finite I] [Fintype σ] in
-/-- Every exterior basis vector is a wedge of ordinary and logarithmic generators. -/
-theorem logExteriorBasis_is_weightedLogWedge (q : ℕ) (s : Set.powersetCard σ q) :
-    ∃ v : Fin q → Sum A I,
-      (logCoordinateBasis R A y f e hy).exteriorPower q s = weightedLogWedge R A y q 1 v := by
-  choose v hv using logCoordinateBasis_is_generator R A y f e hy
-  refine ⟨fun j => v (Set.powersetCard.ofFinEmbEquiv.symm s j), ?_⟩
-  simp only [exteriorPower.basis_apply, exteriorPower.ιMulti_family,
-    weightedLogWedge, one_smul, Function.comp_def, hv]
-
 /-- Logarithmic exterior differentiation squares to zero in every degree. -/
 theorem logExteriorDerivative_sq (q : ℕ) (w : LogForms R A y q) :
     logExteriorDerivative R A y f e hy (q + 1)
       (logExteriorDerivative R A y f e hy q w) = 0 := by
-  classical
-  let b := (logCoordinateBasis R A y f e hy).exteriorPower q
-  rw [← b.sum_repr w, map_sum, map_sum]
-  apply Finset.sum_eq_zero
-  intro s _
-  obtain ⟨v, hv⟩ := logExteriorBasis_is_weightedLogWedge R A y f e hy q s
-  change logExteriorDerivative R A y f e hy (q + 1)
-    (logExteriorDerivative R A y f e hy q (b.repr w s • b s)) = 0
-  rw [show b s = _ from hv]
-  simp only [weightedLogWedge, one_smul]
-  change logExteriorDerivative R A y f e hy (q + 1)
-    (logExteriorDerivative R A y f e hy q (weightedLogWedge R A y q (b.repr w s) v)) = 0
-  rw [logExteriorDerivative_generator, logExteriorDerivative_generator,
-    weightedLogWedge, one_smul]
-  apply (exteriorPower.ιMulti A (q + 1 + 1)).map_coord_zero 0
-  exact (LogCotangent.d R A y).map_one_eq_zero
+  induction w using logForms_induction R A y q with
+  | hz => simp
+  | ha w z hw hz => simp only [map_add, hw, hz, add_zero]
+  | hv a v =>
+    rw [logExteriorDerivative_generator, logExteriorDerivative_generator,
+      weightedLogWedge, one_smul]
+    apply (exteriorPower.ιMulti A (q + 1 + 1)).map_coord_zero 0
+    exact (LogCotangent.d R A y).map_one_eq_zero
 
 /-- Exterior differentiation of logarithmic forms on the original chart. -/
 abbrev dP (q : ℕ) : LogForms R A y q →ₗ[R] LogForms R A y (q + 1) :=

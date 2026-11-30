@@ -38,23 +38,4 @@ theorem logFormMapOfHom_weightedLogWedge (h : A →ₐ[R] B) (q : ℕ) (a : A)
   let : IsScalarTower R A B := IsScalarTower.of_algebraMap_eq (fun r => (h.commutes r).symm)
   exact logFormMap_weightedLogWedge R A y B q a v
 
-variable {σ τ : Type*} [Finite I] [Fintype σ] [LinearOrder σ] [Fintype τ] [LinearOrder τ]
-  [Algebra (MvPolynomial σ R) A] [IsScalarTower R (MvPolynomial σ R) A]
-  [Algebra (MvPolynomial τ R) B] [IsScalarTower R (MvPolynomial τ R) B]
-  (f : MvPolynomial σ R) [IsLocalization.Away f A]
-  (g : MvPolynomial τ R) [IsLocalization.Away g B]
-  (e : I ↪ σ) (eB : I ↪ τ)
-  (hy : ∀ i, y i = algebraMap (MvPolynomial σ R) A (MvPolynomial.X (e i)))
-
-/-- Pullback commutes with the logarithmic exterior derivative on the transported boundary. -/
-theorem logFormMapOfHom_exteriorDerivative (h : A →ₐ[R] B)
-    (hyB : ∀ i, h (y i) = algebraMap (MvPolynomial τ R) B (MvPolynomial.X (eB i)))
-    (q : ℕ) (w : LogForms R A y q) :
-    logFormMapOfHom R A B y h (q + 1) (logExteriorDerivative R A y f e hy q w) =
-      logExteriorDerivative R B (fun i => h (y i)) g eB hyB q
-        (logFormMapOfHom R A B y h q w) := by
-  let : Algebra A B := h.toRingHom.toAlgebra
-  let : IsScalarTower R A B := IsScalarTower.of_algebraMap_eq (fun r => (h.commutes r).symm)
-  exact logFormMap_exteriorDerivative R A y f e hy B g eB hyB q w
-
 end Projective.CommonResidue
