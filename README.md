@@ -4,14 +4,16 @@ How many powers of $p$ clear the denominators when we reduce a differential form
 
 - Paper: [`text/main.tex`](text/main.tex). The PDF is built by CI and published at <https://edgarcosta.org/controlled-reduction-lean/>.
 - Lean: the library `PoleReduction`, pinned to Lean and mathlib 4.34.1.
+- Blueprint: <https://edgarcosta.org/controlled-reduction-lean/blueprint/>, built by CI from [`blueprint/src`](blueprint/src), with each statement of the paper, its Lean declarations, and the dependency graph; `test/BlueprintDecls.lean` checks every Lean name in it.
 
 ## Status
 
 - **Smooth projective hypersurfaces** (Theorem 4.3): proved in Lean for every $m\ge1$, with no restriction on $p$.
 - **Toric, pole order $m\le N$**: proved in Lean. The cutoff $m\le N$ is a hypothesis of the theorem, and the primitive is zero.
 - **Toric example $f=1-x$, $g=1$** (Example 8.2): proved in Lean for every $m\ge1$ over a field of characteristic zero, with primitive $\sum_{1\le j<m} 1/(j(1-x)^j)$.
-- **Toric, all pole orders** (Theorem 6.3): proved on paper, not formalized. Section 9 of the paper lists the missing formal statements.
+- **Toric, all pole orders** (Theorem 6.3): proved on paper, not formalized. Section 10 of the paper lists the missing formal statements.
 - **Common residue theorem** (Theorem 2.3): proved in Lean for any adapted cover on which its two local lemmas hold. The lemmas are proved for ordinary forms on the standard cover of projective space, so the theorem holds there with empty boundary. For forms logarithmic along a boundary, both lemmas are proved on a chart that is a principal open of affine space with the boundary equations among its coordinates. The theorem then holds on any adapted cover identified with such charts on the intersections meeting $D$. No such cover is constructed in Lean yet. A general smooth proper pair has no such charts; the toric application needs a principal-open refinement of the toric charts.
+- **Precision of the Frobenius matrix** (Section 9): for a prime $p>N$, the projective bound says how many $p$-adic digits suffice for each column of the Frobenius matrix in the algorithm of [Costa's thesis](https://math.mit.edu/~edgarc/files/EdgarCosta-PhDthesis.pdf), Chapter 1. The precision is then carried through the product of Frobenius conjugates to the zeta function. Proved in Lean with the Frobenius expansion and its regrouping, the integral reduction maps, the identification of $Q(t)$ with the characteristic polynomial of the Frobenius product, the Weil bounds, the functional equation, and the descent of divisibility from $W(\mathbf F_q)$ to $\mathbf Z$ as hypotheses. Every row of the thesis's Tables 1.1-1.3 with $p>N$ is checked.
 
 ## The projective theorem
 
@@ -29,7 +31,7 @@ $$
 
 The equality is between actual forms over $F$. The representative $\eta$ is integral. The theorem imposes no restriction on $p$ relative to $N$ or $d$. The Lean files write `n + 1` for $N$.
 
-If $d\ge2$, $p\nmid d$ and $p>N$, multiplying by this same power clears all coordinates in the selected Griffiths basis, for every $m$. Thus the least clearing exponent $\varphi(m)$ is at most $e_N(m)$. The geometric and homogeneous-numerator versions appear in [GeometricPoleBounds](PoleReduction/Projective/GeometricPoleBounds.lean) and [InitialNumeratorPoleBound](PoleReduction/Projective/InitialNumeratorPoleBound.lean). The identification with coordinates is in [GriffithsCohomologyBasis](PoleReduction/Projective/GriffithsCohomologyBasis.lean).
+If $p\nmid d$ and $p\ge N$, multiplying by this same power clears all coordinates in the selected Griffiths basis, for every $m$. Thus the least clearing exponent $\varphi(m)$ is at most $e_N(m)$. The geometric and homogeneous-numerator versions appear in [GeometricPoleBounds](PoleReduction/Projective/GeometricPoleBounds.lean) and [InitialNumeratorPoleBound](PoleReduction/Projective/InitialNumeratorPoleBound.lean). The identification with coordinates is in [GriffithsCohomologyBasis](PoleReduction/Projective/GriffithsCohomologyBasis.lean), and the bound on $\varphi$ in [GriffithsPrecision](PoleReduction/Projective/GriffithsPrecision.lean).
 
 For a quartic surface with $N=3$, $p=5$ and $m=16$, the bound gives $e_3(16)=2$ while $v_5(15!)=3$. The coordinate theorem gives two powers of 5 as a sufficient denominator allowance for that pole order. It does not assert that every quartic requires both.
 
@@ -57,7 +59,12 @@ Numbers refer to [`text/main.tex`](text/main.tex). Each Lean declaration below i
 | Toric coordinates | Corollary 7.2 | none | Paper only |
 | Factorial comparison | Proposition 8.1 | [`Projective.poleExponent_eq_factorial_iff`](PoleReduction/Arithmetic/PoleExponentFactorial.lean), [`Projective.poleExponent_first_improvement`](PoleReduction/Arithmetic/PoleExponentFactorial.lean) | Proved |
 | Example $f=1-x$, $g=1$ | Example 8.2 | [`Projective.DifferentialForms.toricLine_allPole_identity`](PoleReduction/Toric/ToricLineExample.lean) | Proved |
-| One controlled reduction step of [CHK] | Section 9 | [`Projective.DifferentialForms.torus_dividedNumerator_reduction`](PoleReduction/Toric/TorusControlledPrecision.lean) | Proved |
+| Precision function $\varphi(m)\le e_N(m)$ | Proposition 9.1 | [`Projective.DifferentialForms.griffithsPhi_le_poleExponent`](PoleReduction/Projective/GriffithsPrecision.lean), [`griffithsPhi_eq_zero_of_le`](PoleReduction/Projective/GriffithsPrecision.lean), [`griffithsPhi_le_log`](PoleReduction/Projective/GriffithsPrecision.lean), [`griffithsPhi_le_log_sum`](PoleReduction/Projective/GriffithsPrecision.lean) | Proved for $p\ge N$, assuming $p\nmid d$ |
+| Frobenius pole orders | Lemma 9.2 | [`Projective.poleExponent_prime_mul`](PoleReduction/Arithmetic/PoleExponentFrobenius.lean), [`poleExponent_prime_mul_le`](PoleReduction/Arithmetic/PoleExponentFrobenius.lean), [`frobeniusGap_succ`](PoleReduction/Arithmetic/PoleExponentFrobenius.lean), [`frobeniusGap_monotone`](PoleReduction/Arithmetic/PoleExponentFrobenius.lean), [`frobeniusGap_ge_of_pow_le`](PoleReduction/Arithmetic/PoleExponentFrobenius.lean) | Proved; all but the first need $p>N$ |
+| One Frobenius column | Theorem 9.3 | [`Projective.FrobeniusColumn.normalizedColumn_divisible`](PoleReduction/DifferentialForms/FrobeniusColumnPrecision.lean), [`truncation`](PoleReduction/DifferentialForms/FrobeniusColumnPrecision.lean), [`coefficient_truncation`](PoleReduction/DifferentialForms/FrobeniusColumnPrecision.lean), [`working_precision_of_reduction`](PoleReduction/DifferentialForms/FrobeniusColumnPrecision.lean), [`column_precision`](PoleReduction/DifferentialForms/FrobeniusColumnPrecision.lean), [`Projective.DifferentialForms.witt_column_precision`](PoleReduction/Projective/FrobeniusColumnWitt.lean) | Proved for $p>N$, assuming the Frobenius expansion, the integral reduction maps, and the regrouping identity |
+| From columns to the zeta function | Theorem 9.4 | [`Projective.FrobeniusSummary.end_to_end_precision`](PoleReduction/DifferentialForms/FrobeniusPrecisionSummary.lean), [`Projective.FrobeniusPrecision.frobeniusProduct_column_precision`](PoleReduction/Arithmetic/FrobeniusProductPrecision.lean), [`charpolyRev_coeff_congr_weighted`](PoleReduction/Arithmetic/FrobeniusProductPrecision.lean) | Proved, assuming $Q=\det(1-tF')$ in $\mathbf Z[t]$, the Weil bounds, the functional equation with its sign, and the descent of divisibility from $W(\mathbf F_q)$ to $\mathbf Z$ |
+| Thesis Tables 1.1-1.3 | Proposition 9.5 | [`Projective.ThesisPrecisionTables`](PoleReduction/Arithmetic/ThesisPrecisionTables.lean) | Proved for every row with $p>N$; the row $p=3$ of Table 1.3 is checked arithmetically only |
+| One controlled reduction step of [CHK] | Section 10 | [`Projective.DifferentialForms.torus_dividedNumerator_reduction`](PoleReduction/Toric/TorusControlledPrecision.lean) | Proved |
 
 [CHK] E. Costa, D. Harvey, and K. S. Kedlaya, *Zeta functions of nondegenerate hypersurfaces in toric varieties via controlled reduction in p-adic cohomology*, The Open Book Series 2 (2019), 221-238, <https://doi.org/10.2140/obs.2019.2.221>. The row above and [ControlledRow](PoleReduction/DifferentialForms/ControlledRow.lean) formalize parts of its controlled reduction.
 
@@ -86,7 +93,7 @@ flowchart TD
 
 ## Scope
 
-This is an upper bound. Optimality for each hypersurface and pole order is a different assertion. Proposition 8.1 compares $e_N(m)$ with $v_p((m-1)!)$: they agree exactly when $m\le Np$, and if $p>N$ they differ first at $m=Np+1$. The end-to-end Frobenius algorithm, its complexity, the precision of characteristic-polynomial recovery, and cyclic covers are outside this library.
+This is an upper bound. Optimality for each hypersurface and pole order is a different assertion. Proposition 8.1 compares $e_N(m)$ with $v_p((m-1)!)$: they agree exactly when $m\le Np$, and if $p>N$ they differ first at $m=Np+1$. Section 9 proves precision statements for the Frobenius matrix, with the Frobenius expansion and the geometric inputs as hypotheses. Constructing Frobenius, the algorithm's complexity, the choice of relative precisions by Newton identities and Mazur's inequality, and cyclic covers are outside this library.
 
 ## Build and check
 
@@ -99,7 +106,7 @@ lake env lean test/Endpoints.lean
 lake env lean test/BoundaryCases.lean
 ```
 
-`lake exe cache get` downloads mathlib's compiled files. The first `lake build` then compiles this library's 470 or so modules; on GitHub's standard runners that takes about 1 h 40 min. `test/Endpoints.lean` fails if any declaration in the theorem map depends on an axiom other than `propext`, `Classical.choice`, and `Quot.sound`. `test/BoundaryCases.lean` checks the cases $N=1$ and $m=1$ and the quartic example above.
+`lake exe cache get` downloads mathlib's compiled files. The first `lake build` then compiles this library's 475 or so modules; on GitHub's standard runners that takes about 1 h 40 min. `test/Endpoints.lean` fails if any declaration in the theorem map depends on an axiom other than `propext`, `Classical.choice`, and `Quot.sound`. `test/BoundaryCases.lean` checks the cases $N=1$ and $m=1$ and the quartic example above.
 
 To compile the paper, run `latexmk -pdf main.tex` in `text/`.
 
@@ -107,9 +114,9 @@ To compile the paper, run `latexmk -pdf main.tex` in `text/`.
 
 `import PoleReduction` imports everything. Each part can also be imported on its own:
 
-- `PoleReduction.Arithmetic`: the exponent $e_N(m)$ and the factorial comparison. It imports only mathlib.
+- `PoleReduction.Arithmetic`: the exponent $e_N(m)$, the factorial comparison, the precision arithmetic for the Frobenius matrix, and the thesis table checks. It imports only mathlib.
 - `PoleReduction.Projective`: the projective theorem and its inclusions.
-- `PoleReduction.Griffiths`: the Griffiths coordinate corollary.
+- `PoleReduction.Griffiths`: the Griffiths coordinate corollary and the precision of the Frobenius matrix.
 - `PoleReduction.Toric`: the toric results proved so far.
 - `PoleReduction.CommonResidue`: the common residue theorem from its local lemmas, its empty-boundary case, and its logarithmic case on charts that are principal opens of affine space.
 

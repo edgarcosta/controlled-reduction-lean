@@ -1,6 +1,10 @@
 import PoleReduction.Arithmetic.PoleDenominators
 import PoleReduction.Arithmetic.PoleExponentDigits
 import PoleReduction.Arithmetic.PoleExponentFactorial
+import PoleReduction.Arithmetic.PoleExponentFrobenius
+import PoleReduction.Arithmetic.FrobeniusProductPrecision
+import PoleReduction.Arithmetic.FrobeniusWorkingPrecision
+import PoleReduction.Arithmetic.ThesisPrecisionTables
 
 /-!
 # The pole exponent
@@ -14,6 +18,18 @@ For a prime `p`, an ambient dimension `N` and a pole order `m`, the exponent is
   `poleExponent p N m = v_p((m - 1)!)` exactly when `m ≤ N * p`.
 * `Projective.poleExponent_first_improvement`: if `1 ≤ N < p`, then at `m = N * p + 1` the
   exponent is `N - 1` while `v_p((N * p)!) = N`.
+* `Projective.poleExponent_prime_mul`: multiplication by `p` shifts the exponent sum.
+* `Projective.poleExponent_prime_mul_le`: if `N < p`, the Frobenius numerator pays for reduction.
+* `Projective.frobeniusGap_monotone`: the guaranteed remaining precision is monotone.
+* `Projective.frobeniusGap_ge_of_pow_le`: `t ≥ p ^ r` guarantees at least `r` remaining digits.
+* `Projective.frobeniusGap_tendsto`: the guaranteed remaining precision tends to infinity.
+* `Projective.frobenius_precision_tail`: one sufficient check controls the entire discarded tail.
+* `Projective.FrobeniusPrecision.frobeniusProduct_column_precision`: propagate column precisions.
+* `Projective.FrobeniusPrecision.charpolyRev_coeff_congr_weighted`: refine coefficient precisions.
+* `Projective.FrobeniusPrecision.polynomial_eq_of_common_residue`: recover integral coefficients.
+* `Projective.FrobeniusPrecision.frobeniusProduct_recovers_integer_polynomial`: combine the steps.
+* `Projective.FrobeniusColumn.workingPrecision`: the common modulus for the column computation.
+* `Projective.ThesisPrecisionTables`: arithmetic certificates for Costa's Tables 1.1-1.3.
 
 This module imports only Mathlib.
 -/

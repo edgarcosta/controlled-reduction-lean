@@ -115,13 +115,10 @@ variable (hf : f.IsHomogeneous d) (hd : 0 < d)
 /-- The actual all-pole numerator inclusion over the Witt fraction field,
 transported from the proved geometric inclusion through equality of filtrations. -/
 theorem complementNumeratorPoleSubmodule_all_poleExponent_clears (h0 : f ≠ 0)
-    [Smooth (divisorToBase W (n + 1) f hf)] (hpd : ¬p ∣ d) (hd2 : 2 ≤ d)
-    (m : Nat) (hm : 1 ≤ m) :
+    [Smooth (divisorToBase W (n + 1) f hf)] (m : Nat) (hm : 1 ≤ m) :
     Clears (complementNumeratorPoleSubmodule W F f hf hd)
       (complementNumeratorPoleSubmodule W F f hf hd (n + 1)) p m
       (poleExponent p (n + 1) m) := by
-  have _ := hpd
-  have _ := hd2
   intro x hx
   rw [complementNumeratorPoleSubmodule_eq_geometric W f hf h0 F hd m] at hx
   rw [complementNumeratorPoleSubmodule_eq_geometric W f hf h0 F hd (n + 1)]
@@ -130,14 +127,12 @@ theorem complementNumeratorPoleSubmodule_all_poleExponent_clears (h0 : f ≠ 0)
 /-- The specified Griffiths lattice has the all-pole least-clearing-exponent
 bound over the fraction field when the projective dimension is below p. -/
 theorem complementNumerator_leastClearingExponent_le_all_poleExponent (h0 : f ≠ 0)
-    [Smooth (divisorToBase W (n + 1) f hf)] (hpd : ¬p ∣ d) (hd2 : 2 ≤ d)
-    (hp : n + 1 < p) (m : Nat) (hm : 1 ≤ m) :
+    [Smooth (divisorToBase W (n + 1) f hf)] (hp : n + 1 < p) (m : Nat) (hm : 1 ≤ m) :
     ∃ h : ∃ t, Clears (complementNumeratorPoleSubmodule W F f hf hd)
       (wittGriffithsNumeratorLattice F f hf hd) p m t,
       leastClearingExponent (complementNumeratorPoleSubmodule W F f hf hd)
         (wittGriffithsNumeratorLattice F f hf hd) p m h ≤ poleExponent p (n + 1) m := by
-  have hclear := complementNumeratorPoleSubmodule_all_poleExponent_clears
-    F f hf hd h0 hpd hd2 m hm
+  have hclear := complementNumeratorPoleSubmodule_all_poleExponent_clears F f hf hd h0 m hm
   rw [complementNumeratorPoleSubmodule_projectiveDimension F f hf hd hp] at hclear
   let h : ∃ t, Clears (complementNumeratorPoleSubmodule W F f hf hd)
       (wittGriffithsNumeratorLattice F f hf hd) p m t :=

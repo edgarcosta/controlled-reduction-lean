@@ -1,0 +1,18 @@
+/* A vertical line to the left of statements and proofs. */
+div.theorem_thmcontent,
+div.proposition_thmcontent {
+	border-left: .15rem solid black;
+}
+
+div.lemma_thmcontent,
+div.corollary_thmcontent,
+div.example_thmcontent,
+div.auxlemma_thmcontent,
+div.auxtheorem_thmcontent,
+div.auxcorollary_thmcontent {
+	border-left: .1rem solid black;
+}
+
+div.proof_content {
+	border-left: .08rem solid grey;
+}
