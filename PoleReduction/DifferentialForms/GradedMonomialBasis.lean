@@ -90,6 +90,16 @@ theorem quotientMonomial_span (I : Ideal (MvPolynomial σ R)) (q : ℤ) :
   rw [← Set.range_comp, he] at h
   exact h
 
+/-- Every negative homogeneous quotient piece is zero. -/
+theorem quotientPiece_eq_bot_of_negative (I : Ideal (MvPolynomial σ R))
+    {q : ℤ} (hq : q < 0) : quotientPiece I q = ⊥ := by
+  apply eq_bot_iff.mpr
+  rintro z ⟨p, rfl⟩
+  have hp : p = 0 := Subtype.ext
+    (coefficientsHomogeneous_eq_zero_of_neg 0 q hq p.val p.property)
+  change quotientProjection I q p = 0
+  rw [hp, map_zero]
+
 variable (K : Type*) [Field K] (σ : Type*)
 
 /-- Choose exponent vectors whose actual quotient classes are a basis. -/
