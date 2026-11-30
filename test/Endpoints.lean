@@ -7,6 +7,25 @@ open Lean Elab Command
 
 run_cmd do
   let endpoints := #[
+    ``Projective.OperationCount.run_value,
+    ``Projective.OperationCount.run_linearMap,
+    ``Projective.OperationCount.run_cost,
+    ``Projective.OperationCount.run_polynomial_cost,
+    ``Projective.OperationCount.run_affine_cost,
+    ``Projective.OperationCount.run_factorial_class,
+    ``Projective.OperationCount.poleSteps_exact,
+    ``Projective.OperationCount.poleSteps_le,
+    ``Projective.OperationCount.expansionTerm_card_le,
+    ``Projective.OperationCount.expansionTerm_card_polynomial,
+    ``Projective.OperationCount.tabulateType_value,
+    ``Projective.OperationCount.tabulateType_cost,
+    ``Projective.OperationCount.reductionBatch_value,
+    ``Projective.OperationCount.reductionBatch_cost,
+    ``Projective.OperationCount.reductionBatch_bound,
+    ``Projective.OperationCount.nondegenerate_reduction_phase_bound,
+    ``Projective.OperationCount.controlled_reduction_phase_bound,
+    ``Projective.OperationCount.nondegenerate_batch_model,
+
     ``Projective.OperationCount.recursive_line_coefficients,
     ``Projective.OperationCount.counted_recursive_step,
     ``Projective.OperationCount.witt_counted_recursive_model,
