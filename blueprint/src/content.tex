@@ -1299,7 +1299,8 @@ at least the least prime listed. The row $p=3$ of Table~1.3 also satisfies
 both equalities, but lies outside the hypothesis $p>n$ of
 Theorem~\ref{thm:frobenius-column}.
 \leanstatus{That the $r_m$ of the tables suffice to recover the zeta
-function rests on \cite[Section~1.6]{CostaThesis} and is not checked.}
+function, as \cite[Section~1.6]{CostaThesis} asserts, is
+Theorem~\ref{thm:thesis-recovery}.}
 \end{proposition}
 
 \begin{proof}
@@ -1428,8 +1429,134 @@ the supplied integer polynomial.
 computation data; they do not construct the computation. Dwork's comparison,
 the zeta-polynomial identification, and Deligne's Weil bounds and functional
 equation remain cited inputs. The explicit precision-budget hypothesis is
-not Mazur's inequality. The thesis's choice of precisions is not formalized.}
+not Mazur's inequality. Theorem~\ref{thm:thesis-recovery} replaces it by the
+choice of precisions of \cite[Section~1.6]{CostaThesis}.}
 \end{auxtheorem}
+
+\begin{auxlemma}[Recovery by Newton identities]
+\label{lem:newton-recovery}
+\lean{Projective.FrobeniusPrecision.powerSum,
+  Projective.FrobeniusPrecision.powerSum_zero,
+  Projective.FrobeniusPrecision.sum_antidiagonal_coeff_mul_powerSum,
+  Projective.FrobeniusPrecision.powerSum_map,
+  Projective.FrobeniusPrecision.powerSum_prod_one_sub,
+  Projective.FrobeniusPrecision.powerSum_sq_le_of_roots,
+  Projective.FrobeniusPrecision.low_coeff_eq_of_powerSum_sq_le}
+\leanok
+For $P\in\ZZ[t]$ with $P(0)=1$, let $s_i(P)$ be the coefficient of $t^i$ in
+$-tP'(t)/P(t)$. If $P=\prod_\alpha(1-\alpha t)$, then
+$s_i(P)=\sum_\alpha\alpha^i$ for $i\geq1$, and Newton's identities read
+$\sum_{a+b=i}P_a\,s_b(P)=-iP_i$. If $P$ has $k$ reciprocal roots in
+$\mathbf C$, each with $|\alpha|^2\leq q^w$, then $s_i(P)^2\leq k^2q^{wi}$
+for $i\geq1$. Now let $P,\widetilde Q\in\ZZ[t]$ have constant term $1$, let
+$h\geq0$, and for $1\leq i\leq h$ let $V_i$ and $M_i$ be integers with
+\[
+ s_i(P)^2\leq V_i,\qquad s_i(\widetilde Q)^2\leq V_i,\qquad
+ 4V_i<(iM_i)^2,\qquad M_i\mid P_i-\widetilde Q_i.
+\]
+Then $P_i=\widetilde Q_i$ for every $i\leq h$.
+\end{auxlemma}
+
+\begin{proof}
+\leanok
+Newton's identities follow from multiplying $-tP'/P$ by $P$, and the bound
+on $s_i(P)$ is the triangle inequality. For the recovery, induct on $i$. If
+the coefficients and power sums of $P$ and $\widetilde Q$ agree below $i$,
+Newton's identities give $i(P_i-\widetilde Q_i)=s_i(\widetilde Q)-s_i(P)$.
+The left side is divisible by $iM_i$, and the square of the right side is at
+most $4V_i<(iM_i)^2$, so both vanish.
+\end{proof}
+
+\begin{auxlemma}[Column precision from Hodge numbers]
+\label{lem:hodge-budget}
+\lean{Projective.FrobeniusPrecision.weightCount,
+  Projective.FrobeniusPrecision.hodgeBudget,
+  Projective.FrobeniusPrecision.hodgeBudget_le}
+\leanok
+Suppose that $h_l$ basis elements have pole order $l$, for $1\leq l\leq n$,
+and let $W_v$ be the number of basis elements of weight $w_j\leq v$. For
+$i\geq1$, a pole order $l$, and integers $\rho_l\geq0$, put
+\[
+ \beta_i(l)=n-l+\rho_l+\sum_{0\leq v<n}
+ \max\bigl\{0,\ i-1-\bigl(W_v-[\,n-l\leq v\,]\bigr)\bigr\}.
+\]
+Then $\beta_i(m_j)\leq\sum_{l\in S}w_l+\rho_{m_j}$ for every set $S$ of $i$
+basis indices and every $j\in S$.
+\end{auxlemma}
+
+\begin{proof}
+\leanok
+Write $\sum_{l\in S\setminus\{j\}}w_l$ as $\sum_{0\leq v<n}\#\{l\in
+S\setminus\{j\}:w_l>v\}$. At most $W_v-[w_j\leq v]$ elements of
+$S\setminus\{j\}$ have weight at most $v$, so at least
+$i-1-(W_v-[w_j\leq v])$ of them have weight above $v$.
+\end{proof}
+
+\begin{auxtheorem}[Recovery with the precisions of Section~1.6]
+\label{thm:thesis-recovery}
+\lean{Projective.FrobeniusPrecision.RecoveryCertificate,
+  Projective.DifferentialForms.witt_end_to_end_precision_newton,
+  Projective.ThesisPrecisionTables.table12_recovery_middle,
+  Projective.ThesisPrecisionTables.table12_recovery_large,
+  Projective.ThesisPrecisionTables.table13_recovery_p3,
+  Projective.ThesisPrecisionTables.table13_recovery_p5,
+  Projective.ThesisPrecisionTables.table13_recovery_middle,
+  Projective.ThesisPrecisionTables.table13_recovery_23_to_41,
+  Projective.ThesisPrecisionTables.table13_recovery_large,
+  Projective.ThesisPrecisionTables.table14_recovery_p3,
+  Projective.ThesisPrecisionTables.table14_recovery_p5,
+  Projective.ThesisPrecisionTables.table14_recovery_middle,
+  Projective.ThesisPrecisionTables.table14_recovery_p23,
+  Projective.ThesisPrecisionTables.table14_recovery_large,
+  Projective.ThesisPrecisionTables.table15_recovery_p3,
+  Projective.ThesisPrecisionTables.table15_recovery_large}
+\leanok
+\uses{lem:newton-recovery, lem:hodge-budget, lem:divisibility-descent,
+  thm:frobenius-polynomial}
+Work over $R=W(K)$ with the notation of
+Theorem~\ref{thm:frobenius-polynomial}, where the relative precision $r_j$
+depends only on the pole order $m_j$. Let $h_l$ basis elements have pole
+order $l$, so that the rank is $k=\sum_lh_l$, and let $\rho_l\leq r_l$ if
+$a=1$ and $\rho_l\leq\min\{r_l,\kappa\}$ if $a\geq2$. Suppose that
+$\nu_1,\dots,\nu_h$ satisfy, for $1\leq i\leq h$,
+\[
+ \nu_i\leq\beta_i(l)\ \text{whenever }h_l\geq1,\qquad
+ 4k^2p^{a(n-1)i}<i^2p^{2\nu_i}.
+\]
+Suppose that $Q=\det(1-tF')$ lies in $\ZZ[t]$ and $k\leq2h+1$. Let
+$\widetilde Q\in\ZZ[t]$ have $\widetilde Q(0)=1$, and let $Q$ and
+$\widetilde Q$ have degree at most $k$, satisfy the relations
+$\lambda_iQ_{k-i}=\mu_iQ_i$ of Theorem~\ref{thm:frobenius-polynomial}, and
+satisfy $s_i^2\leq k^2q^{(n-1)i}$ for $1\leq i\leq h$. If the coefficient
+of $t^i$ in $\widetilde Q$ is congruent modulo $p^{\nu_i}$ to that of
+$\det(1-t\widetilde F')$ for $1\leq i\leq h$, then $\widetilde Q=Q$.
+
+Every row of \cite[Tables~1.1--1.5]{CostaThesis} satisfies this
+certificate with $a=1$, its relative precisions as $\rho$, and an explicit
+$\nu$, for every $p$ at least the least prime of the row. The families are
+quartic plane curves ($n=2$, $h_l=(3,3)$, $h=3$), quartic surfaces ($n=3$,
+$h_l=(1,19,1)$, $h=10$), quintic surfaces ($n=3$, $h_l=(4,44,4)$, $h=26$),
+and the factor $R(t)$ of quintic threefolds in the Dwork pencil ($n=4$,
+$h_l=(1,1,1,1)$, $h=2$).
+\leanstatus{The identification of $Q$, the bounds on power sums from the
+Weil bounds, and the relations from the functional equation with its sign
+are hypotheses. Mazur's inequality is not used. For the rows with $p\leq n$
+the certificate is arithmetic only: the column precisions it relies on come
+from Theorem~\ref{thm:frobenius-column}, which assumes $p>n$.}
+\end{auxtheorem}
+
+\begin{proof}
+\leanok
+\uses{lem:newton-recovery, lem:hodge-budget, lem:divisibility-descent}
+By Lemma~\ref{lem:hodge-budget} and the first inequality, $\nu_i$ meets the
+hypothesis of Theorem~\ref{thm:frobenius-polynomial}(a), and
+Lemma~\ref{lem:divisibility-descent} moves the congruences to $\ZZ$.
+Lemma~\ref{lem:newton-recovery} with $V_i=k^2q^{(n-1)i}$ and
+$M_i=p^{\nu_i}$ gives $Q_i=\widetilde Q_i$ for $i\leq h$, and the relations
+give the remaining coefficients. For the tables, each certificate is a
+finite computation at the least prime of its row. It persists for larger
+$p$ because $2\nu_i\geq a(n-1)i$.
+\end{proof}
 
 \chapter{Remaining formal statements}
 \label{chap:remaining}
@@ -1442,9 +1569,9 @@ respective covers; the toric pole theorem and coordinate corollary are proved.
 The thesis comparison inputs remain Dwork's comparison theorem, the
 identification of the zeta polynomial, Deligne's Weil bounds and functional
 equation, and Macaulay's theorem for mixed-degree controlled reduction.
-Mazur's inequality remains external; the explicit precision-budget
-hypothesis of Theorem~\ref{thm:thesis-endpoints} is not that inequality.
-The thesis's choice of precisions is not formalized.
+Mazur's inequality is not proved. The explicit precision-budget hypothesis
+of Theorem~\ref{thm:thesis-endpoints} is not that inequality, and the
+recovery of Theorem~\ref{thm:thesis-recovery} does not use it.
 Proposition~1.15 still lacks the case of a zero reducing exponent on the
 selected subset when the corresponding exponent parameter is zero.
 Lemma~1.10 has exact regrouping, precision with the thesis cutoff, and
