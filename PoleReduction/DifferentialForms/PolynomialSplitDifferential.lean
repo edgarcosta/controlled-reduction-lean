@@ -30,6 +30,19 @@ attribute [local instance 2100] NormalJetExterior.formCoefficientTower
 
 variable (R B : Type*) [CommRing R] [CommRing B] [Algebra R B]
 
+/-- Compare polynomial tensor form maps on monomials times exact coefficient wedges. -/
+theorem coefficientForms_linearMap_ext {M : Type*} [AddCommGroup M] [Module R M]
+    (q : ℕ) (F G : B[X] ⊗[B] Forms R B q →ₗ[R] M)
+    (h : ∀ (n : ℕ) (b : B) (v : Fin q → B),
+      F ((X ^ n : B[X]) ⊗ₜ[B] (b • exteriorPower.ιMulti B q (fun i => D R B (v i)))) =
+        G ((X ^ n : B[X]) ⊗ₜ[B] (b • exteriorPower.ιMulti B q (fun i => D R B (v i))))) :
+    F = G := by
+  apply PolynomialModuleDifferential.tensorLinearMap_ext R B (Forms R B q)
+  intro n w
+  let jn := ((TensorProduct.mk B B[X] (Forms R B q)) (X ^ n)).restrictScalars R
+  exact LinearMap.congr_fun
+    (forms_linearMap_ext_general R B q (F.comp jn) (G.comp jn) (h n)) w
+
 private def tangentialJet (q m : ℕ) : CoefficientForms R B q →ₗ[R] FormJet R B q m :=
   (((PolynomialCotangent.parameterIdeal B) ^ m •
     (⊤ : Submodule B[X] (PolynomialForms R B q))).mkQ.restrictScalars R).comp
@@ -70,30 +83,17 @@ theorem tangential
     (normalJet R B q m).comp
       ((tensorNormalDerivative B (Forms R B q)).restrictScalars R)
   have hFG : F = G := by
-    apply tensorLinearMap_ext R B (Forms R B q)
-    intro n u
-    let jn := ((TensorProduct.mk B B[X] (Forms R B q)) (X ^ n)).restrictScalars R
-    have hn : F.comp jn = G.comp jn := by
-      apply forms_linearMap_ext_general R B q
-      intro b w
-      change dP (Submodule.Quotient.mk (tangentialInclusion R B q
-          ((X ^ n : B[X]) ⊗ₜ[B] (b • exteriorPower.ιMulti B q
-            (fun i => D R B (w i)))))) =
-        Submodule.Quotient.mk (tangentialInclusion R B (q + 1)
-          (tensorCoefficientMap R B (Forms R B q) (Forms R B (q + 1)) dB
-            ((X ^ n : B[X]) ⊗ₜ[B] (b • exteriorPower.ιMulti B q
-              (fun i => D R B (w i)))))) +
-        Submodule.Quotient.mk (normalInclusion R B q
-          (tensorNormalDerivative B (Forms R B q)
-            ((X ^ n : B[X]) ⊗ₜ[B] (b • exteriorPower.ιMulti B q
-              (fun i => D R B (w i))))))
-      rw [tensorCoefficientMap_X_pow_tmul, hB, tensorNormalDerivative_X_pow_tmul,
-        ← monomial_tmul B (Forms R B q) n b,
-        tangentialInclusion_tmul_ιMulti R B q (monomial n b) (fun i => D R B (w i))]
-      simp only [map_D, Polynomial.algebraMap_eq]
-      rw [hP, PolynomialSplitRepresentatives.tangential_monomial_wedge R B q n b w,
-        Submodule.Quotient.mk_add, monomial_mul_nat_tmul]
-    exact LinearMap.congr_fun hn u
+    apply coefficientForms_linearMap_ext R B q
+    intro n b w
+    dsimp only [F, G, tangentialJet, normalJet, LinearMap.comp_apply,
+      LinearMap.add_apply, LinearMap.neg_apply, LinearMap.restrictScalars_apply,
+      Submodule.mkQ_apply]
+    rw [tensorCoefficientMap_X_pow_tmul, hB, tensorNormalDerivative_X_pow_tmul,
+      ← monomial_tmul B (Forms R B q) n b,
+      tangentialInclusion_tmul_ιMulti R B q (monomial n b) (fun i => D R B (w i))]
+    simp only [map_D, Polynomial.algebraMap_eq]
+    rw [hP, PolynomialSplitRepresentatives.tangential_monomial_wedge R B q n b w,
+      Submodule.Quotient.mk_add, monomial_mul_nat_tmul]
   exact (LinearMap.congr_fun hFG a).trans (Submodule.Quotient.mk_add _).symm
 
 /-- The weighted representative rules force the negative coefficient
@@ -114,33 +114,24 @@ theorem normal
   let G := -((normalJet R B (q + 1) m).comp
     (tensorCoefficientMap R B (Forms R B q) (Forms R B (q + 1)) dB))
   have hFG : F = G := by
-    apply tensorLinearMap_ext R B (Forms R B q)
-    intro n u
-    let jn := ((TensorProduct.mk B B[X] (Forms R B q)) (X ^ n)).restrictScalars R
-    have hn : F.comp jn = G.comp jn := by
-      apply forms_linearMap_ext_general R B q
-      intro a w
-      change dP (Submodule.Quotient.mk (normalInclusion R B q
-          ((X ^ n : B[X]) ⊗ₜ[B] (a • exteriorPower.ιMulti B q
-            (fun i => D R B (w i)))))) =
-        -Submodule.Quotient.mk (normalInclusion R B (q + 1)
-          (tensorCoefficientMap R B (Forms R B q) (Forms R B (q + 1)) dB
-            ((X ^ n : B[X]) ⊗ₜ[B] (a • exteriorPower.ιMulti B q
-              (fun i => D R B (w i))))))
-      rw [tensorCoefficientMap_X_pow_tmul, hB,
-        ← monomial_tmul B (Forms R B q) n a,
-        normalInclusion_tmul_ιMulti R B q (monomial n a) (fun i => D R B (w i))]
-      simp only [map_D, Polynomial.algebraMap_eq]
-      have hw :
-          (Fin.cons (D R B[X] X) (fun i => D R B[X] (C (w i))) :
-            Fin (q + 1) → Ω[B[X]⁄R]) =
-          (fun i => D R B[X] ((Fin.cons X (fun j => C (w j)) :
-            Fin (q + 1) → B[X]) i)) := by
-        funext i
-        refine Fin.cases ?_ (fun j => ?_) i <;> rfl
-      rw [hw, hP, ← hw, PolynomialSplitRepresentatives.normal_monomial_wedge R B q n a w,
-        Submodule.Quotient.mk_neg]
-    exact LinearMap.congr_fun hn u
+    apply coefficientForms_linearMap_ext R B q
+    intro n a w
+    dsimp only [F, G, tangentialJet, normalJet, LinearMap.comp_apply,
+      LinearMap.add_apply, LinearMap.neg_apply, LinearMap.restrictScalars_apply,
+      Submodule.mkQ_apply]
+    rw [tensorCoefficientMap_X_pow_tmul, hB,
+      ← monomial_tmul B (Forms R B q) n a,
+      normalInclusion_tmul_ιMulti R B q (monomial n a) (fun i => D R B (w i))]
+    simp only [map_D, Polynomial.algebraMap_eq]
+    have hw :
+        (Fin.cons (D R B[X] X) (fun i => D R B[X] (C (w i))) :
+          Fin (q + 1) → Ω[B[X]⁄R]) =
+        (fun i => D R B[X] ((Fin.cons X (fun j => C (w j)) :
+          Fin (q + 1) → B[X]) i)) := by
+      funext i
+      refine Fin.cases ?_ (fun j => ?_) i <;> rfl
+    rw [hw, hP, ← hw, PolynomialSplitRepresentatives.normal_monomial_wedge R B q n a w,
+      Submodule.Quotient.mk_neg]
   exact (LinearMap.congr_fun hFG b).trans (Submodule.Quotient.mk_neg _).symm
 
 set_option maxHeartbeats 1000000 in
