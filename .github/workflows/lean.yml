@@ -55,6 +55,7 @@ jobs:
           cp site/index.html _build/main.pdf _site/
           cp -r blueprint/web _site/blueprint
           cp -r blueprint/find _site/blueprint/find
+          python3 blueprint/lean_links.py _site/blueprint/find/decls.js
           python3 - <<'PY'
           import html.parser, pathlib, sys, urllib.parse
           class Links(html.parser.HTMLParser):
