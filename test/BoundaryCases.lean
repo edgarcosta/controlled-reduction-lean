@@ -1,3 +1,4 @@
+import PoleReduction.Toric.SmoothFanExistence
 import PoleReduction.Toric.FanConstruction.SignRefinement
 import PoleReduction.Toric.FanConstruction.GlobalDescent
 import PoleReduction.Toric.FanConstruction.WeightDescent
@@ -401,3 +402,71 @@ example :
   exact common_minimizer (Fin 2) S (by simp [S]) b (hG.2 b hb)
 
 end SignRefinementBoundary
+
+namespace SmoothFanExistenceBoundary
+
+open Projective.ToricChart
+open Projective.Toric
+
+example {I : Type} [Fintype I] [DecidableEq I] (v : I -> Int) :
+    exists F : SmoothFan (AddMonoidAlgebra.single v (2 : Int)),
+      Nonempty F.Cone /\ forall c, F.vertex c = v := by
+  classical
+  obtain hF := smoothFan_exists Int I (AddMonoidAlgebra.single v 2) (by simp)
+  cases hF
+  rename_i F
+  refine Exists.intro F (And.intro ?_ ?_)
+  next =>
+    obtain hc := F.complete 0
+    cases hc
+    rename_i c hc
+    exact Nonempty.intro c
+  next =>
+    intro c
+    simpa using F.vertex_mem c
+
+example : Nonempty (SmoothFan (1 : AddMonoidAlgebra Int (Fin 0 -> Int))) := by
+  apply smoothFan_fullDimensional Int (Fin 0)
+  apply (affineSpan_eq_top_iff_nonempty_of_subsingleton Real).mpr
+  apply (convexHull_nonempty_iff).mpr
+  refine Set.Nonempty.image exponentPoint ?_
+  exact Exists.intro 0 (by simp)
+
+example :
+    Not (affineSpan Real (newtonPolytope (0 : AddMonoidAlgebra Int (Fin 0 -> Int))) =
+      (Top.top : AffineSubspace Real (Fin 0 -> Real))) := by
+  simp [newtonPolytope, AffineSubspace.span_empty]
+
+private noncomputable def segmentPolynomial : AddMonoidAlgebra Int (Fin 1 -> Int) :=
+  AddMonoidAlgebra.single (fun _ => -2) 1 +
+    AddMonoidAlgebra.single (fun _ => 2) 1
+
+example (F : SmoothFan segmentPolynomial) (c : F.Cone) :
+    0 <= dotProduct ((0 : Fin 1 -> Real) - exponentPoint (F.vertex c))
+      (Finset.univ.sum (fun i =>
+        HSMul.hSMul (1 / 2 : Real) (exponentPoint (F.basis c i)))) := by
+  apply newton_minimum_on_real_cone Int (Fin 1) segmentPolynomial F c
+    (fun _ => 1 / 2) (by intro i; norm_num)
+  have hne : Not ((fun _ : Fin 1 => (2 : Int)) = (fun _ => -2)) := by decide
+  have hleft : Membership.mem segmentPolynomial.coeff.support (fun _ => -2) := by
+    simp [segmentPolynomial, Finsupp.mem_support_iff, AddMonoidAlgebra.coeff_add,
+      AddMonoidAlgebra.coeff_single, Ne.symm hne]
+  have hright : Membership.mem segmentPolynomial.coeff.support (fun _ => 2) := by
+    simp [segmentPolynomial, Finsupp.mem_support_iff, AddMonoidAlgebra.coeff_add,
+      AddMonoidAlgebra.coeff_single, hne]
+  have hmid := (convex_convexHull Real
+    (exponentPoint '' (segmentPolynomial.coeff.support : Set (Fin 1 -> Int))))
+      (subset_convexHull Real _ (Set.mem_image_of_mem exponentPoint hleft))
+      (subset_convexHull Real _ (Set.mem_image_of_mem exponentPoint hright))
+      (show (0 : Real) <= 1 / 2 by norm_num)
+      (show (0 : Real) <= 1 / 2 by norm_num)
+      (show (1 / 2 : Real) + 1 / 2 = 1 by norm_num)
+  have hmidpoint :
+      HSMul.hSMul (1 / 2 : Real) (exponentPoint (fun _ : Fin 1 => (-2 : Int))) +
+        HSMul.hSMul (1 / 2 : Real) (exponentPoint (fun _ : Fin 1 => (2 : Int))) = 0 := by
+    funext i
+    norm_num [exponentPoint, Pi.smul_apply, smul_eq_mul]
+  rw [hmidpoint] at hmid
+  exact hmid
+
+end SmoothFanExistenceBoundary

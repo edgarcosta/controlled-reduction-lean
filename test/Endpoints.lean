@@ -6,6 +6,7 @@ import PoleReduction.Toric.FanConstruction.Basic
 import PoleReduction.Toric.FanConstruction.LocalStar
 import PoleReduction.Toric.FanConstruction.StarIntersections
 import PoleReduction.Toric.FanConstruction.StarCover
+import PoleReduction.Toric.SmoothFanExistence
 import Lean.Util.CollectAxioms
 
 /-! # Trust check for the public precision theorems -/
@@ -14,6 +15,9 @@ open Lean Elab Command
 
 run_cmd do
   let endpoints := #[
+    ``Projective.ToricChart.FanConstruction.smoothFan_exists,
+    ``Projective.ToricChart.FanConstruction.smoothFan_fullDimensional,
+    ``Projective.ToricChart.FanConstruction.newton_minimum_on_real_cone,
     ``Projective.ToricChart.FanConstruction.coherent_refinement,
     ``Projective.ToricChart.FanConstruction.finite_sign_refinement,
     ``Projective.ToricChart.FanConstruction.common_minimizer,
@@ -292,3 +296,11 @@ run_cmd do
 #print axioms Projective.ToricChart.FanConstruction.coherent_refinement
 #print axioms Projective.ToricChart.FanConstruction.finite_sign_refinement
 #print axioms Projective.ToricChart.FanConstruction.common_minimizer
+
+#check Projective.ToricChart.FanConstruction.smoothFan_exists
+#check Projective.ToricChart.FanConstruction.smoothFan_fullDimensional
+#check Projective.ToricChart.FanConstruction.newton_minimum_on_real_cone
+
+#print axioms Projective.ToricChart.FanConstruction.smoothFan_exists
+#print axioms Projective.ToricChart.FanConstruction.smoothFan_fullDimensional
+#print axioms Projective.ToricChart.FanConstruction.newton_minimum_on_real_cone
