@@ -1,5 +1,4 @@
-import PoleReduction.DifferentialForms.ControlledExactCutoff
-import PoleReduction.DifferentialForms.ControlledMissingCoordinates
+import PoleReduction.DifferentialForms.ControlledRemark116
 import PoleReduction.Arithmetic
 import PoleReduction.DifferentialForms.FrobeniusColumnPrecision
 
@@ -171,3 +170,36 @@ example (R : Type*) [CommRing R] (f : Polynomial R 1)
   have hmem := rawMatrix_mem s q (by simp [baseDegree]) c (by simpa [hm] using And.intro h1 h2) g
   simpa [hm] using domain_dvd (⟨rawMatrix s q c g, hmem⟩ :
     Numerators R 1 2 Finset.univ (Finsupp.single 0 2))
+
+section Remark116Boundary
+
+universe uRemark
+variable (p : Nat) [Fact p.Prime] (k S : Type uRemark) [Field k] [CharP k p] [PerfectRing k p]
+  [CommRing S] [Algebra (WittVector p k) S]
+local notation "W" => WittVector p k
+
+example (hmac : MacaulayCutoff k) (f : Polynomial W 1) (hf : f.IsHomogeneous 2)
+    (hT : IsControlledSmooth (map (WittVector.constantCoeff : W →+* k) f) Finset.univ) :
+    ∃ (A : Module.End W (Numerators W 1 2 Finset.univ (Finsupp.single 0 2)))
+      (B : Vars 1 → Module.End W (Numerators W 1 2 Finset.univ (Finsupp.single 0 2))),
+      ∀ u : Exponent 1, u 1 = 0 → u 2 = 0 → ∀ m : Nat,
+      u.degree + 4 = (m + 1) * 2 →
+      ∀ (g : Numerators W 1 2 Finset.univ (Finsupp.single 0 2))
+        (b : complementNumeratorSpace W 1 2 (m + 1)),
+      b.val * monomial (controlledShift Finset.univ) 1 =
+        monomial (u + Finsupp.single 0 2) 1 * g.val →
+      ∃ b' : complementNumeratorSpace W 1 2 m,
+        b'.val * monomial (controlledShift Finset.univ) 1 =
+          monomial u 1 * (A g + ∑ i, (u i : W) • B i g).val ∧
+        m • complementNumeratorClass W S f hf (by decide) (m + 1) b =
+          complementNumeratorClass W S f hf (by decide) m b' := by
+  obtain ⟨A, B, h⟩ := witt_remark116 p k S 1 2 hmac f hf (by decide) Finset.univ hT
+    (Finsupp.single 0 2) (Finsupp.degree_single _ _) (by decide)
+  refine ⟨A, B, ?_⟩
+  intro u h1 h2 m hm g b hb
+  apply h u ?_ m ?_ g b hb
+  · intro i hi
+    fin_cases i <;> simp_all [missing]
+  · simpa [baseDegree, Nat.add_assoc] using hm
+
+end Remark116Boundary

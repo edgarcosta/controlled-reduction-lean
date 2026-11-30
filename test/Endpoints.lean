@@ -7,6 +7,9 @@ open Lean Elab Command
 
 run_cmd do
   let endpoints := #[
+    ``Projective.DifferentialForms.Remark116.controlled_polynomial_reduction,
+    ``Projective.DifferentialForms.Remark116.witt_controlled_polynomial_reduction,
+    ``Projective.DifferentialForms.Remark116.witt_remark116,
     ``Projective.DifferentialForms.Remark116.affine_domain_maps,
     ``Projective.DifferentialForms.Remark116.exact_degree_balance,
     ``Projective.DifferentialForms.Remark116.witt_exact_controlledSplitting,
@@ -209,3 +212,12 @@ run_cmd do
       unless allowed.contains ax do
         throwError "{name} depends on unexpected axiom {ax}"
     logInfo m!"{name}: {axioms}"
+
+#check Projective.DifferentialForms.Remark116.polynomial_domain_iff
+#check Projective.DifferentialForms.Remark116.missing_nonempty
+#check Projective.DifferentialForms.Remark116.polynomial_seed
+#check Projective.DifferentialForms.Remark116.linear_degree_domain_zero
+#check Projective.DifferentialForms.Remark116.exact_degree_balance
+#check Projective.DifferentialForms.Remark116.witt_exact_controlledSplitting
+#check Projective.DifferentialForms.Remark116.affine_domain_maps
+#check Projective.DifferentialForms.Remark116.witt_remark116

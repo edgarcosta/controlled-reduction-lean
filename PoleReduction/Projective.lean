@@ -1,5 +1,4 @@
-import PoleReduction.DifferentialForms.ControlledExactCutoff
-import PoleReduction.DifferentialForms.ControlledMissingCoordinates
+import PoleReduction.DifferentialForms.ControlledRemark116
 import PoleReduction.Projective.WittAllPolePrecision
 import PoleReduction.Projective.GeometricPoleBounds
 import PoleReduction.Projective.InitialNumeratorPoleBound
