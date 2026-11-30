@@ -1,4 +1,12 @@
+import PoleReduction.Toric.FanConstruction.SignRefinement
+import PoleReduction.Toric.FanConstruction.GlobalDescent
+import PoleReduction.Toric.FanConstruction.WeightDescent
 import PoleReduction
+import PoleReduction.Toric.FanConstruction.Basic
+import PoleReduction.Toric.FanConstruction.LocalStar
+import PoleReduction.Toric.FanConstruction.StarIntersections
+import PoleReduction.Toric.FanConstruction.StarCover
+import PoleReduction.Toric.SmoothFanExistence
 import Lean.Util.CollectAxioms
 
 /-! # Trust check for the public precision theorems -/
@@ -34,6 +42,25 @@ run_cmd do
     ``Projective.ToricChart.SmoothFan.effective_form_rows_exact,
     ``Projective.ToricChart.SmoothFan.effective_form_global_sections,
 
+    ``Projective.ToricChart.FanConstruction.smoothFan_exists,
+    ``Projective.ToricChart.FanConstruction.smoothFan_fullDimensional,
+    ``Projective.ToricChart.FanConstruction.newton_minimum_on_real_cone,
+    ``Projective.ToricChart.FanConstruction.coherent_refinement,
+    ``Projective.ToricChart.FanConstruction.finite_sign_refinement,
+    ``Projective.ToricChart.FanConstruction.common_minimizer,
+    ``Projective.ToricChart.FanConstruction.maximal_pair_exists,
+    ``Projective.ToricChart.FanConstruction.star_cost_decreases,
+    ``Projective.ToricChart.FanConstruction.improving_refinement,
+
+    ``Projective.ToricChart.FanConstruction.sum_ray_not_old,
+    ``Projective.ToricChart.FanConstruction.star_intersections,
+    ``Projective.ToricChart.FanConstruction.star_cover,
+    ``Projective.ToricChart.FanConstruction.star_refinement,
+    ``Projective.ToricChart.FanConstruction.addRay_coordinates,
+    ``Projective.ToricChart.FanConstruction.local_star_cover,
+    ``Projective.ToricChart.FanConstruction.orthants_exist,
+    ``Projective.ToricChart.FanConstruction.refines_trans,
+    ``Projective.ToricChart.FanConstruction.adapted_of_refines,
     ``Projective.ToricChart.SmoothFan.RationalFunctions,
     ``Projective.ToricChart.SmoothFan.EffectivePiece,
     ``Projective.ToricChart.SmoothFan.effectivePieceFintype,
@@ -241,7 +268,9 @@ run_cmd do
     ``Projective.ThesisPrecisionTables.table13_middle,
     ``Projective.ThesisPrecisionTables.table13_23_to_41,
     ``Projective.ThesisPrecisionTables.table13_large,
-    ``Projective.ThesisPrecisionTables.table13_p3_arithmetic]
+    ``Projective.ThesisPrecisionTables.table13_p3_arithmetic,
+    ``Projective.ToricChart.FanConstruction.score_decreases,
+    ``Projective.ToricChart.FanConstruction.two_powers_lt]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   for name in endpoints do
     let axioms ← collectAxioms name
@@ -249,3 +278,56 @@ run_cmd do
       unless allowed.contains ax do
         throwError "{name} depends on unexpected axiom {ax}"
     logInfo m!"{name}: {axioms}"
+
+#check Projective.ToricChart.FanConstruction.orthants_exist
+#check Projective.ToricChart.FanConstruction.refines_trans
+#check Projective.ToricChart.FanConstruction.adapted_of_refines
+
+#print axioms Projective.ToricChart.FanConstruction.orthants_exist
+#print axioms Projective.ToricChart.FanConstruction.refines_trans
+#print axioms Projective.ToricChart.FanConstruction.adapted_of_refines
+
+#check Projective.ToricChart.FanConstruction.addRay_coordinates
+#check Projective.ToricChart.FanConstruction.local_star_cover
+
+#print axioms Projective.ToricChart.FanConstruction.addRay_coordinates
+#print axioms Projective.ToricChart.FanConstruction.local_star_cover
+
+#check Projective.ToricChart.FanConstruction.sum_ray_not_old
+#check Projective.ToricChart.FanConstruction.star_intersections
+
+#print axioms Projective.ToricChart.FanConstruction.sum_ray_not_old
+#print axioms Projective.ToricChart.FanConstruction.star_intersections
+#check Projective.ToricChart.FanConstruction.star_cover
+#check Projective.ToricChart.FanConstruction.star_refinement
+
+#print axioms Projective.ToricChart.FanConstruction.star_cover
+#print axioms Projective.ToricChart.FanConstruction.star_refinement
+#check Projective.ToricChart.FanConstruction.score_decreases
+#check Projective.ToricChart.FanConstruction.two_powers_lt
+
+#print axioms Projective.ToricChart.FanConstruction.score_decreases
+#print axioms Projective.ToricChart.FanConstruction.two_powers_lt
+
+#check Projective.ToricChart.FanConstruction.maximal_pair_exists
+#print axioms Projective.ToricChart.FanConstruction.maximal_pair_exists
+#check Projective.ToricChart.FanConstruction.star_cost_decreases
+#print axioms Projective.ToricChart.FanConstruction.star_cost_decreases
+#check Projective.ToricChart.FanConstruction.improving_refinement
+#print axioms Projective.ToricChart.FanConstruction.improving_refinement
+
+#check Projective.ToricChart.FanConstruction.coherent_refinement
+#check Projective.ToricChart.FanConstruction.finite_sign_refinement
+#check Projective.ToricChart.FanConstruction.common_minimizer
+
+#print axioms Projective.ToricChart.FanConstruction.coherent_refinement
+#print axioms Projective.ToricChart.FanConstruction.finite_sign_refinement
+#print axioms Projective.ToricChart.FanConstruction.common_minimizer
+
+#check Projective.ToricChart.FanConstruction.smoothFan_exists
+#check Projective.ToricChart.FanConstruction.smoothFan_fullDimensional
+#check Projective.ToricChart.FanConstruction.newton_minimum_on_real_cone
+
+#print axioms Projective.ToricChart.FanConstruction.smoothFan_exists
+#print axioms Projective.ToricChart.FanConstruction.smoothFan_fullDimensional
+#print axioms Projective.ToricChart.FanConstruction.newton_minimum_on_real_cone

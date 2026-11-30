@@ -1,4 +1,5 @@
 import PoleReduction.Toric.ToricFan
+import PoleReduction.Toric.SmoothFanExistence
 import PoleReduction.Toric.ToricChartGluing
 import PoleReduction.Toric.ToricLogFrames
 import PoleReduction.Toric.ToricAdaptedCover
