@@ -81,8 +81,7 @@ theorem ambientStandardCechFormsBaseChangeEquiv_tmul_cochain (a q : Nat) (c : K)
     (x : AmbientStandardCechForms R n a q) :
     ambientStandardCechFormsBaseChangeEquiv R K n a q (c ⊗ₜ[R] x) =
       c • ambientStandardCechToGeneric R K n a q x := by
-  funext I
-  exact ambientStandardCechFormsBaseChangeEquiv_tmul R K n a q c x I
+  exact funext fun I => ambientStandardCechFormsBaseChangeEquiv_tmul R K n a q c x I
 
 /-- The entire finite diagonal extends the original coefficient map. -/
 theorem ambientStandardCechTotalBaseChangeEquiv_tmul (a q : Nat) (c : K)
