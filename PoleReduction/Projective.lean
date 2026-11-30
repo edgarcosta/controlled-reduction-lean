@@ -1,6 +1,7 @@
 import PoleReduction.Projective.WittAllPolePrecision
 import PoleReduction.Projective.GeometricPoleBounds
 import PoleReduction.Projective.InitialNumeratorPoleBound
+import PoleReduction.Projective.IntegralQuotientComplements
 
 /-!
 # Pole reduction on smooth projective hypersurfaces

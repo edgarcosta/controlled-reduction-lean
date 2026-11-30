@@ -7,6 +7,14 @@ open Lean Elab Command
 
 run_cmd do
   let endpoints := #[
+    ``Projective.Koszul.RemainderSplitting.idempotent,
+    ``Projective.Koszul.RemainderSplitting.remainder_eq_zero_iff,
+    ``Projective.Koszul.RemainderSplitting.quotientEquiv,
+    ``Projective.Koszul.RemainderSplitting.quotientEquiv_apply,
+    ``Projective.Koszul.liftedQuotientMonomial_basis,
+    ``Projective.Koszul.remainderSplitting_nonempty,
+    ``Projective.Koszul.witt_stride_quotient_free_finrank,
+    ``Projective.Koszul.remainder_eq_zero_above,
     ``Projective.Koszul.bounded_exponents_residue_card,
     ``Projective.Koszul.sum_stride_hilbertPolynomial_coeff,
     ``Projective.Koszul.sum_stride_hilbertFunction,
