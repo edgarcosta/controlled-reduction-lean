@@ -19,6 +19,7 @@ import PoleReduction.Toric.ToricChartSections
 import PoleReduction.Toric.ToricRefinementComparison
 import PoleReduction.Toric.ToricFormRows
 import PoleReduction.Toric.ToricAmbientLift
+import PoleReduction.Toric.ToricLogRepresentative
 import PoleReduction.DifferentialForms.FiniteCechCoverComparison
 
 /-!
