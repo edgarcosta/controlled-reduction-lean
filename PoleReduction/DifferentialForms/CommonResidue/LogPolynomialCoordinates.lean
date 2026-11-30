@@ -118,15 +118,10 @@ theorem tensorCoefficients_X_smul (q s : ℕ) (w : Coeff R C y q) :
     tensorCoefficients R C y q (s + 1) (Submodule.Quotient.mk ((X : C[X]) • w)) =
       Fin.cons 0 (tensorCoefficients R C y q s (Submodule.Quotient.mk w)) := by
   funext i
-  refine Fin.cases ?_ (fun j => ?_) i
-  · rw [tensorCoefficients_mk, map_smul]
-    simp only [Fin.cons_zero]
-    rw [← pow_one (X : C[X]), PolynomialModuleCoordinates.X_pow_smul_coeff]
-    simp
-  · rw [tensorCoefficients_mk, map_smul]
-    simp only [Fin.cons_succ, tensorCoefficients_mk]
-    rw [← pow_one (X : C[X]), PolynomialModuleCoordinates.X_pow_smul_coeff]
-    simp
+  refine Fin.cases ?_ (fun j => ?_) i <;>
+    rw [tensorCoefficients_mk, map_smul] <;>
+    simp only [Fin.cons_zero, Fin.cons_succ, tensorCoefficients_mk] <;>
+    rw [← pow_one (X : C[X]), PolynomialModuleCoordinates.X_pow_smul_coeff] <;> simp
 
 set_option maxHeartbeats 800000 in
 -- Comparing the scalar actions through the quotient requires additional normalization.
@@ -135,11 +130,7 @@ theorem finite_X_smul (q s : ℕ)
     finite R C y q (s + 1) (Submodule.Quotient.mk ((X : C[X]) • w)) =
       (Fin.cons 0 (finite R C y q s (Submodule.Quotient.mk w)).1,
         Fin.cons 0 (finite R C y q s (Submodule.Quotient.mk w)).2) := by
-  change (tensorCoefficients R C y (q + 1) (s + 1)
-      (Submodule.Quotient.mk (split R C y q ((X : C[X]) • w)).1),
-    tensorCoefficients R C y q (s + 1)
-      (Submodule.Quotient.mk (split R C y q ((X : C[X]) • w)).2)) = _
-  rw [(split R C y q).map_smul]
+  simp only [finite_mk, map_smul]
   exact Prod.ext (tensorCoefficients_X_smul R C y (q + 1) s _)
     (tensorCoefficients_X_smul R C y q s _)
 

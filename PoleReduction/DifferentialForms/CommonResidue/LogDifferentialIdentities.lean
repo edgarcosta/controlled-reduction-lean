@@ -33,8 +33,7 @@ theorem logFormMap_wedgeLeft (q : ℕ) (v : LogCotangent R A y)
     simp only [LinearMap.compAlternatingMap_apply, LinearMap.comp_apply,
       LinearMap.restrictScalars_apply, logWedgeLeft_ιMulti, logFormMap_ιMulti]
     congr 1
-    funext i
-    refine Fin.cases ?_ (fun _ => ?_) i <;> rfl
+    exact Fin.comp_cons _ _ _
   exact LinearMap.congr_fun h w
 
 variable {σ : Type*} [Finite I] [Fintype σ] [LinearOrder σ]
