@@ -30,7 +30,23 @@ run_cmd do
     ``Projective.DifferentialForms.toricLine_allPole_identity,
     ``Projective.poleExponent_eq_factorial_iff,
     ``Projective.poleExponent_first_improvement,
-    ``Projective.padicValNat_prod_le_poleExponent]
+    ``Projective.padicValNat_prod_le_poleExponent,
+    ``Projective.CommonResidue.AdaptedCover.commonResidue,
+    ``Projective.CommonResidue.standardCover_commonResidue,
+    ``Projective.CommonResidue.standardAdaptedCover_isAdapted,
+    ``Projective.CommonResidue.standardAdaptedCover_mixedDenominatorReduction,
+    ``Projective.CommonResidue.standardAdaptedCover_terminalRegularity,
+    ``Projective.CommonResidue.logFormsEmbedding_injective,
+    ``Projective.CommonResidue.LogFiniteJet.comparison_bijective,
+    ``Projective.CommonResidue.LogFiniteJet.equiv_naturality,
+    ``Projective.CommonResidue.LogResidueOne.ker_residue,
+    ``Projective.CommonResidue.LogResidueOne.inclusion_injective,
+    ``Projective.CommonResidue.log_mixed_reduction,
+    ``Projective.CommonResidue.log_terminal_regularity,
+    ``Projective.CommonResidue.AdaptedCover.mixedDenominatorReduction_of_missesDivisor,
+    ``Projective.CommonResidue.AdaptedCover.mixedDenominatorReduction_of_logChartModels,
+    ``Projective.CommonResidue.AdaptedCover.terminalRegularity_of_logChartModels,
+    ``Projective.CommonResidue.AdaptedCover.commonResidue_of_logChartModels]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   for name in endpoints do
     let axioms ← collectAxioms name

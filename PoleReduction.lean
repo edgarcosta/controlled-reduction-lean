@@ -2,6 +2,7 @@ import PoleReduction.Arithmetic
 import PoleReduction.Projective
 import PoleReduction.Griffiths
 import PoleReduction.Toric
+import PoleReduction.CommonResidue
 
 /-!
 # Pole reduction
@@ -12,6 +13,8 @@ Public import root of this library. Each import below can also be used on its ow
 * `PoleReduction.Projective`: the all-pole bound for smooth projective hypersurfaces.
 * `PoleReduction.Griffiths`: the corollary for coordinates in a Griffiths basis.
 * `PoleReduction.Toric`: the toric results proved so far.
+* `PoleReduction.CommonResidue`: the common residue theorem from its local lemmas, and the
+  local algebra of logarithmic forms proved so far.
 
 The modules under `Projective` and `CHK` keep their names, so existing imports still work.
 -/
