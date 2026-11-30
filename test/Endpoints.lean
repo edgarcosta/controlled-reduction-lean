@@ -1,6 +1,7 @@
 import PoleReduction
 import PoleReduction.Toric.FanConstruction.Basic
 import PoleReduction.Toric.FanConstruction.LocalStar
+import PoleReduction.Toric.FanConstruction.StarIntersections
 import Lean.Util.CollectAxioms
 
 /-! # Trust check for the public precision theorems -/
@@ -9,6 +10,8 @@ open Lean Elab Command
 
 run_cmd do
   let endpoints := #[
+    ``Projective.ToricChart.FanConstruction.sum_ray_not_old,
+    ``Projective.ToricChart.FanConstruction.star_intersections,
     ``Projective.ToricChart.FanConstruction.addRay_coordinates,
     ``Projective.ToricChart.FanConstruction.local_star_cover,
     ``Projective.ToricChart.FanConstruction.orthants_exist,
@@ -243,3 +246,9 @@ run_cmd do
 
 #print axioms Projective.ToricChart.FanConstruction.addRay_coordinates
 #print axioms Projective.ToricChart.FanConstruction.local_star_cover
+
+#check Projective.ToricChart.FanConstruction.sum_ray_not_old
+#check Projective.ToricChart.FanConstruction.star_intersections
+
+#print axioms Projective.ToricChart.FanConstruction.sum_ray_not_old
+#print axioms Projective.ToricChart.FanConstruction.star_intersections

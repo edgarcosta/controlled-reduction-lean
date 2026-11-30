@@ -1,6 +1,7 @@
 import PoleReduction.Arithmetic
 import PoleReduction.Toric.FanConstruction.Basic
 import PoleReduction.Toric.FanConstruction.LocalStar
+import PoleReduction.Toric.FanConstruction.StarIntersections
 
 /-! # Boundary cases, the quartic example, and Frobenius precision -/
 
@@ -177,3 +178,65 @@ example : (addRay coordinateBasis 0 1).repr ![2, 5, -1] 2 = -1 /\
   norm_num [coordinateBasis]
 
 end LocalStarBoundary
+
+namespace StarIntersectionsBoundary
+
+private noncomputable abbrev upper : LatticeBasis (Fin 3) :=
+  orthantBasis (fun _ => true)
+
+private noncomputable abbrev lower : LatticeBasis (Fin 3) :=
+  orthantBasis (fun k => decide (Not (k = 2)))
+
+example : Not (upper = lower) := by
+  intro h
+  have he := congrArg (fun b : LatticeBasis (Fin 3) => b 2 2) h
+  norm_num [upper, lower, orthantBasis, Module.Basis.unitsSMul_apply,
+    Units.smul_def] at he
+
+example :
+    let F := orthantFan (Fin 3)
+    let r := upper 0
+    let s := upper 1
+    (forall b, b = upper \/ b = lower ->
+      Membership.mem (starCones F r s) (addRay b 0 1) /\
+      Membership.mem (starCones F r s) (addRay b 1 0)) /\
+    Compatible (addRay upper 0 1) (addRay lower 1 0) := by
+  classical
+  dsimp
+  have h0 : lower 0 = upper 0 := by
+    simp [lower, upper, orthantBasis, Module.Basis.unitsSMul_apply]
+  have h1 : lower 1 = upper 1 := by
+    simp [lower, upper, orthantBasis, Module.Basis.unitsSMul_apply]
+  have hne : Not (upper 0 = upper 1) := upper.injective.ne (by decide)
+  have hmem (b : LatticeBasis (Fin 3)) (hb : b = upper \/ b = lower) :
+      Membership.mem (orthantFan (Fin 3)).cones b /\ b 0 = upper 0 /\ b 1 = upper 1 := by
+    rcases hb with rfl | rfl
+    next =>
+      exact And.intro (Finset.mem_image.mpr
+        (Exists.intro _ (And.intro (Finset.mem_univ _) rfl))) (And.intro rfl rfl)
+    next =>
+      exact And.intro (Finset.mem_image.mpr
+        (Exists.intro _ (And.intro (Finset.mem_univ _) rfl))) (And.intro h0 h1)
+  have hchildren (b : LatticeBasis (Fin 3)) (hb : b = upper \/ b = lower) :
+      Membership.mem (starCones (orthantFan (Fin 3)) (upper 0) (upper 1)) (addRay b 0 1) /\
+      Membership.mem (starCones (orthantFan (Fin 3)) (upper 0) (upper 1)) (addRay b 1 0) := by
+    have hparent := hmem b hb
+    have hhas : HasRays b (upper 0) (upper 1) :=
+      And.intro (Exists.intro 0 hparent.2.1) (And.intro (Exists.intro 1 hparent.2.2) hne)
+    have hpair : Membership.mem ((Finset.univ : Finset (Prod (Fin 3) (Fin 3))).filter
+        (fun ij => b ij.1 = upper 0 /\ b ij.2 = upper 1 /\ Not (ij.1 = ij.2))) (0, 1) := by
+      simp [hparent.2.1, hparent.2.2]
+    constructor <;> apply Finset.mem_biUnion.mpr <;>
+      apply Exists.intro b <;> apply And.intro hparent.1
+    all_goals
+      rw [children, ite_eq_left hhas]
+      apply Finset.mem_biUnion.mpr
+      exact Exists.intro (0, 1) (And.intro hpair (by simp))
+  apply And.intro hchildren
+  apply star_intersections (Fin 3) (orthantFan (Fin 3)) (upper 0) (upper 1)
+    (Exists.intro upper (And.intro (hmem upper (Or.inl rfl)).1
+      (And.intro (Exists.intro 0 rfl) (And.intro (Exists.intro 1 rfl) hne))))
+  next => exact (hchildren upper (Or.inl rfl)).1
+  next => exact (hchildren lower (Or.inr rfl)).2
+
+end StarIntersectionsBoundary
