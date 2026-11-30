@@ -67,13 +67,6 @@ private theorem coordinate_eq_sum_pairings [Fintype σ] [DecidableEq σ]
   conv_lhs => rw [← b.sum_repr (Pi.single j 1)]
   simp only [dotProduct_sum, dotProduct_smul, smul_eq_mul]
 
-/-- Initial-form coefficients are the original coefficients restricted to the face. -/
-private theorem coeff_initialForm [Fintype σ] (f : AddMonoidAlgebra R (σ → ℤ))
-    (w u : σ → ℤ) :
-    (initialForm f w).coeff u = if u ∈ faceSupport f w then f.coeff u else 0 := by
-  classical
-  simp [initialForm, AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
-
 /-- Logarithmic differentiation of an initial form weights each surviving coefficient. -/
 private theorem logDeriv_initialForm [Fintype σ] (f : AddMonoidAlgebra R (σ → ℤ))
     (w : σ → ℤ) (j : σ) :
@@ -82,7 +75,7 @@ private theorem logDeriv_initialForm [Fintype σ] (f : AddMonoidAlgebra R (σ �
   classical
   apply AddMonoidAlgebra.coeff_injective
   ext u
-  simp [logDeriv, CHKToricRow.weighted, coeff_initialForm,
+  simp [logDeriv, CHKToricRow.weighted, initialForm,
     AddMonoidAlgebra.coeff_single, Finsupp.single_apply, mul_ite]
 
 /-- Lemma `lem:toric-model`, transversality, on one smooth cone chart: face
@@ -170,6 +163,9 @@ theorem chartTransverse_of_faceNondegenerate [Fintype σ] (f : AddMonoidAlgebra 
       _ = 0 := by
         simp only [add_mul, Finset.sum_add_distrib, hcoord, ← Finset.mul_sum, hsum]
         ring
+  have hm (u : σ → ℤ) : CHK.monomial L z v * CHK.monomial L z (u - v) =
+      CHK.monomial L z u := by
+    rw [← CHK.monomial_add, show v + (u - v) = u by abel]
   have heval : CHK.evalAlgHom R L z (initialForm f w) = 0 := by
     have ht : CHK.monomial L z v * (∑ u ∈ F, T u) =
         CHK.evalAlgHom R L z (initialForm f w) := by
@@ -177,9 +173,6 @@ theorem chartTransverse_of_faceNondegenerate [Fintype σ] (f : AddMonoidAlgebra 
       apply Finset.sum_congr rfl
       intro u hu
       rw [hface u hu]
-      have hm : CHK.monomial L z v * CHK.monomial L z (u - v) =
-          CHK.monomial L z u := by
-        rw [← CHK.monomial_add, show v + (u - v) = u by abel]
       simp only [CHK.evalAlgHom, AddMonoidAlgebra.lift_single, CHK.monomialHom,
         Algebra.smul_def]
       rw [mul_left_comm, hm]
@@ -194,9 +187,6 @@ theorem chartTransverse_of_faceNondegenerate [Fintype σ] (f : AddMonoidAlgebra 
     apply Finset.sum_congr rfl
     intro u hu
     rw [hface u hu]
-    have hm : CHK.monomial L z v * CHK.monomial L z (u - v) =
-        CHK.monomial L z u := by
-      rw [← CHK.monomial_add, show v + (u - v) = u by abel]
     simp only [CHK.evalAlgHom, AddMonoidAlgebra.lift_single, CHK.monomialHom,
       Algebra.smul_def, map_mul, map_intCast]
     calc

@@ -38,38 +38,15 @@ theorem mem_nerve_iff (C : ι → Set (σ → 𝕜)) (Q : Finset (σ → ℤ)) (
     (s : Finset ι) :
     s ∈ nerve C {w | ∀ v ∈ Q, pairing u w < pairing v w} ↔ u ∉ allowed C Q s := by
   classical
-  change
-    (∃ w, (∀ v ∈ Q, pairing u w < pairing v w) ∧
-      w ∈ ⋂ j ∈ s, C j) ↔
-      ¬ ∀ w ∈ ⋂ j ∈ s, C j, ∃ v ∈ Q, pairing v w ≤ pairing u w
-  constructor
-  · rintro ⟨w, hw, hwC⟩ ha
-    obtain ⟨v, hv, hle⟩ := ha w hwC
-    exact (not_le_of_gt (hw v hv)) hle
-  · intro h
-    by_contra hn
-    apply h
-    intro w hwC
-    by_contra hv
-    apply hn
-    refine ⟨w, ?_, hwC⟩
-    intro v hvQ
-    exact lt_of_not_ge fun hle => hv ⟨v, hvQ, hle⟩
+  simp only [nerve, allowed, Set.mem_ofPred_eq, Set.nonempty_def, Set.mem_inter_iff,
+    not_forall, not_exists, not_and, not_le, exists_prop]
+  exact exists_congr fun w => and_comm
 
 omit [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜] in
 private theorem pairing_combo (u : σ → ℤ) (a b : 𝕜) (w z : σ → 𝕜) :
     pairing u (a • w + b • z) = a * pairing u w + b * pairing u z := by
   simp only [pairing, Pi.add_apply, Pi.smul_apply, smul_eq_mul, mul_add,
-    Finset.sum_add_distrib]
-  congr 1
-  · rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro i hi
-    exact mul_left_comm (u i : 𝕜) a (w i)
-  · rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro i hi
-    exact mul_left_comm (u i : 𝕜) b (z i)
+    Finset.sum_add_distrib, mul_left_comm, Finset.mul_sum]
 
 private theorem convex_badLocus (Q : Finset (σ → ℤ)) (u : σ → ℤ) :
     Convex 𝕜 {w : σ → 𝕜 | ∀ v ∈ Q, pairing u w < pairing v w} := by
@@ -110,10 +87,7 @@ theorem exists_primitive (ℓ : ι → κ → (σ → 𝕜) →ₗ[𝕜] 𝕜)
     have hF : IsLowerSet F :=
       isLowerSet_nerve (polyhedralCone ℓ) _
     have hcover : {w : σ → 𝕜 | ∀ v ∈ Q, pairing u w < pairing v w} ⊆
-        ⋃ j, polyhedralCone ℓ j := by
-      intro w hw
-      obtain ⟨j, hj⟩ := hcomplete w
-      exact Set.mem_iUnion.mpr ⟨j, hj⟩
+        ⋃ j, polyhedralCone ℓ j := fun w _ => Set.mem_iUnion.mpr (hcomplete w)
     have hFc : AugmentedCech.Acyclic R W F :=
       acyclic_nerve R W ℓ (convex_badLocus Q u) hcover
     have hxcoeff : commonDelta R W (a + 1) (fun I => (x I) u) = 0 := by

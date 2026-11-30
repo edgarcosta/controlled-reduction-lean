@@ -36,25 +36,7 @@ private theorem toricPower_one {A : Type*} [CommRing A] (n : ℤ) :
 
 private theorem toricPower_unit {A : Type*} [CommRing A] (v : Aˣ) (n : ℤ) :
     toricPower (v : A) n = ((v ^ n : Aˣ) : A) := by
-  by_cases hn : 0 ≤ n
-  · calc
-      toricPower (v : A) n = (v : A) ^ n.toNat := by
-        rw [toricPower, ite_eq_left hn]
-      _ = ((v ^ (n.toNat : ℤ) : Aˣ) : A) := by
-        rw [zpow_natCast, Units.val_pow_eq_pow_val]
-      _ = ((v ^ n : Aˣ) : A) := by
-        rw [Int.toNat_of_nonneg hn]
-  · calc
-      toricPower (v : A) n = ((v⁻¹ : Aˣ) : A) ^ n.natAbs := by
-        rw [toricPower, ite_eq_right hn, Ring.inverse_unit]
-      _ = (((v⁻¹) ^ n.natAbs : Aˣ) : A) :=
-        (Units.val_pow_eq_pow_val _ _).symm
-      _ = ((v ^ (-(n.natAbs : ℤ)) : Aˣ) : A) := by
-        rw [zpow_neg, zpow_natCast, inv_pow]
-      _ = ((v ^ n : Aˣ) : A) := by
-        exact congrArg (fun t : ℤ => ((v ^ t : Aˣ) : A))
-          (Int.eq_neg_natAbs_of_nonpos
-            (le_of_lt (lt_of_not_ge hn))).symm
+  cases n <;> simp [toricPower, zpow_negSucc]
 
 private theorem toricPower_add {A : Type*} [CommRing A] (a : A) (m n : ℤ)
     (ha : (m < 0 ∨ n < 0) → IsUnit a) :
