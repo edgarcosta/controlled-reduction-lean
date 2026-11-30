@@ -130,14 +130,10 @@ theorem normalJetD_generator (q m : ℕ) (a : Polynomial C)
       Submodule.Quotient.mk (weightedLogWedge R (Polynomial C) yPoly (q + 1) 1
         (Fin.cons (Sum.inl a) v)) := by
   classical
-  have hex (u : Polynomial C) : ∃ b : P,
-      NormalJets.normalCoordinateEquiv (MvPolynomial I R) t ht (m + 1)
-        (Ideal.Quotient.mk _ u) = Ideal.Quotient.mk _ b := by
-    obtain ⟨b, hb⟩ := Ideal.Quotient.mk_surjective
+  choose lift hlift using fun u : Polynomial C =>
+    (Ideal.Quotient.mk_surjective
       (NormalJets.normalCoordinateEquiv (MvPolynomial I R) t ht (m + 1)
-        (Ideal.Quotient.mk _ u))
-    exact ⟨b, hb.symm⟩
-  choose lift hlift using hex
+        (Ideal.Quotient.mk _ u))).imp (fun _ h => h.symm)
   have hpre := logNormalExteriorEquiv_weightedLogWedge_of_images R P y hyS t ht
     q (m + 1) (lift a) (fun i => (v i).map lift id) a v (hlift a)
     (fun i => by cases v i with
