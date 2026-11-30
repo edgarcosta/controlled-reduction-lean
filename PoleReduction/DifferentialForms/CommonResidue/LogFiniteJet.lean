@@ -224,10 +224,8 @@ abbrev thickeningAlgebra :
 attribute [local instance] thickeningAlgebra
 
 private instance thickeningTowerA :
-    IsScalarTower A (Thickening A t r) (Thickening B (algebraMap A B t) r) := by
-  apply IsScalarTower.of_algebraMap_eq'
-  ext a
-  rfl
+    IsScalarTower A (Thickening A t r) (Thickening B (algebraMap A B t) r) :=
+  IsScalarTower.of_algebraMap_eq' (by ext a; rfl)
 
 private instance thickeningTowerR :
     IsScalarTower R (Thickening A t r) (Thickening B (algebraMap A B t) r) := by
