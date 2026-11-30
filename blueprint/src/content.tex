@@ -1342,7 +1342,9 @@ numerator class at pole $m$ into the Griffiths lattice. Consequently
 \label{lem:thesis-dwork}
 \lean{Projective.DifferentialForms.expansion_dworkSeries,
   Projective.DifferentialForms.lemma110_regroup,
-  Projective.DifferentialForms.witt_dwork_column_precision}
+  Projective.DifferentialForms.dworkSeries_truncation_phi,
+  Projective.DifferentialForms.dworkSeries_coefficient_truncation_phi,
+  Projective.DifferentialForms.witt_dwork_column_precision_phi}
 \leanok
 \uses{prop:phi, lem:frobenius-gap}
 For the smooth projective hypersurface above, $p>n$, and $m\geq1$, the
@@ -1351,10 +1353,13 @@ cutoff $N$, its sparse terms $a_j$ satisfy the exact regrouping identity
 \[
  p^{m-1}\sum_{j<N}a_j=\sum_{i<N}\omega_i.
 \]
-The precision endpoint uses the sufficient cutoff
-$r\leq m+N-1-e_n(p(m+N))$.
-\leanstatus{The precision theorem uses an upper bound on $\varphi$;
-it does not accept every cutoff allowed by the thesis's exact condition.
+For $p\nmid d$, the precision endpoint uses the thesis condition
+\[
+ r+\varphi(p(m+i))\leq m-1+i\qquad\text{for every }i\geq N,
+\]
+with $\varphi$ as in thesis Definition~1.6, formalized as
+\texttt{griffithsPhi} in Definition~\ref{def:griffiths-phi}.
+\leanstatus{The monomial-count bound in Lemma~1.10 is not covered.
 Dwork's comparison identifying the series with Frobenius remains a cited
 hypothesis.}
 \end{auxlemma}
@@ -1362,16 +1367,17 @@ hypothesis.}
 \begin{auxtheorem}[Controlled reduction: restricted thesis Proposition 1.15]
 \label{thm:thesis-controlled}
 \lean{Projective.DifferentialForms.witt_controlled_reduction,
+  Projective.DifferentialForms.witt_controlled_reduction_of_pos,
   Projective.DifferentialForms.controlledMatrix_affine}
 \leanok
-For a homogeneous equation with $T$-smooth reduction, $d\geq2$, and
+For a homogeneous equation with $T$-smooth reduction, $d\geq1$, and
 reducing monomial $x^v$ of degree $d$ with $v_i\geq1$ on $T$, the cited
 Macaulay cutoff gives an integral controlled-reduction operator on the
 homogeneous piece of degree $n(d-1)$. Under the projective degree
 constraint it lowers a pole-$(m+1)$ numerator to pole $m$ after multiplying
 its class by $m$. The operator is affine in the exponent parameters $u_i$.
-\leanstatus{The mixed-degree endpoint takes Macaulay's theorem as
-\texttt{MacaulayCutoff}. The thesis also allows $v_i=0$ on $T$ when $u_i=0$;
+\leanstatus{The mixed-degree endpoint includes degree one and takes
+Macaulay's theorem as \texttt{MacaulayCutoff}. The thesis also allows $v_i=0$ on $T$ when $u_i=0$;
 that case is not covered.}
 \end{auxtheorem}
 
@@ -1397,14 +1403,17 @@ The unshifted sum therefore gives degree at most $n+1$.
 \label{thm:thesis-endpoints}
 \lean{Projective.DifferentialForms.controlled_dwork_carried,
   Projective.DifferentialForms.thesis_frobenius_column,
-  Projective.DifferentialForms.thesis_frobenius_polynomial}
+  Projective.DifferentialForms.thesis_frobenius_column_phi,
+  Projective.DifferentialForms.thesis_frobenius_polynomial,
+  Projective.DifferentialForms.thesis_frobenius_polynomial_phi}
 \leanok
 \uses{lem:divisibility-descent, lem:thesis-factorial, lem:thesis-dwork,
   thm:frobenius-column, thm:frobenius-polynomial}
 For the smooth projective hypersurface above and $p>n$, supplied exact
 carried paths give the factorial-scaled class of the finite Dwork sum.
-With Dwork comparison, the sufficient cutoff, and coefficient and rounding
-certificates, the column endpoint gives its error in the Griffiths lattice.
+With $p\nmid d$, Dwork comparison, the thesis cutoff of
+Lemma~\ref{lem:thesis-dwork}, and coefficient and rounding certificates,
+the column endpoint gives its error in the Griffiths lattice.
 The polynomial endpoint also requires basis identification, the polynomial
 comparison, degree bounds, precision budgets, computed congruences,
 coefficient bounds, and functional equations. It then proves equality with
@@ -1432,8 +1441,8 @@ hypothesis of Theorem~\ref{thm:thesis-endpoints} is not that inequality.
 The thesis's choice of precisions is not formalized.
 Proposition~1.15 still lacks the case of a zero reducing exponent on the
 selected subset when the corresponding exponent parameter is zero.
-Lemma~1.10 has an exact regrouping proof, but its precision theorem still
-uses the sufficient cutoff of Lemma~\ref{lem:thesis-dwork}.
+Lemma~1.10 has exact regrouping and precision proofs with the thesis
+cutoff; its monomial-count bound is not covered.
 The final correctness statements require supplied computation data.
 
 \begin{thebibliography}{9}
