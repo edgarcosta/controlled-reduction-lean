@@ -111,13 +111,6 @@ def ambientStandardCechExteriorDerivative (a b : Nat) :
     (fun I => exteriorDerivative R (StandardIntersectionRing R n I.val)
       (standardIntersectionPolynomial R n I) b) a
 
-@[simp]
-theorem ambientStandardCechExteriorDerivative_apply (a b : Nat)
-    (x : AmbientStandardCechForms R n a b) (I : StandardCechIndex n a) :
-    ambientStandardCechExteriorDerivative R n a b x I =
-      exteriorDerivative R (StandardIntersectionRing R n I.val.val)
-      (standardIntersectionPolynomial R n I.val) b (x I) := rfl
-
 /-- The actual exterior and alternating restriction differentials commute. -/
 theorem ambientStandardCechExteriorDerivative_comp_delta (a b : Nat) :
     (ambientStandardCechExteriorDerivative R n (a + 1) b).comp

@@ -42,18 +42,4 @@ theorem standardCechDelta_zero_pair (b : Nat) (x : StandardCechForms R K n f hf 
       Forms K (TensorStandardComplementIntersectionRing R K n f hf I) b)
     (fun hIJ => standardCechRestriction R K n f hf b hIJ) x i j hij
 
-set_option maxHeartbeats 1000000 in
--- Retain the same actual pair module while negating the established difference.
-/-- Subtracting a total boundary gives the negative of the first overlap defect. -/
-theorem standardCech_initial_defect_sign (b : Nat) (x : StandardCechForms R K n f hf 0 b)
-    (i j : Fin (n + 1)) (hij : i < j) :
-    (-standardCechDelta R K n f hf 0 b x) (StandardCechIndex.pair i j hij) =
-      -(standardCechRestriction R K n f hf b
-          (StandardCechIndex.singleton_subset_pair_right i j hij)
-          (x (StandardCechIndex.singleton j)) -
-        standardCechRestriction R K n f hf b
-          (StandardCechIndex.singleton_subset_pair_left i j hij)
-          (x (StandardCechIndex.singleton i))) :=
-  congrArg (fun z => -z) (standardCechDelta_zero_pair R K n f hf b x i j hij)
-
 end Projective.Hypersurface

@@ -43,19 +43,6 @@ def integralStandardCechLogarithmicForms (a b : Nat) :
       (StandardComplementIntersectionRing R n f hf I.val)
       (standardIntersectionEquation R n f hf I.val) b).restrictScalars R).smul_mem c (hx I)
 
-/-- Integral degree-zero logarithmic cochains are actual ambient regular functions. -/
-theorem integralStandardCechLogarithmicForms_zero (a : Nat)
-    (x : IntegralStandardCechForms R n f hf a 0) :
-    x ∈ integralStandardCechLogarithmicForms R n f hf a 0 ↔
-      ∀ I : StandardCechIndex n a, x I ∈ regularLocalizedForms R
-        (StandardIntersectionRing R n I.val.val)
-        (StandardComplementIntersectionRing R n f hf I.val) 0 := by
-  change (∀ I : StandardCechIndex n a, x I ∈ logarithmicForms R
-    (StandardIntersectionRing R n I.val.val)
-    (StandardComplementIntersectionRing R n f hf I.val)
-    (standardIntersectionEquation R n f hf I.val) 0) ↔ _
-  simp only [logarithmicForms_zero]
-
 /-- Alternating restriction preserves integral logarithmic cochains. -/
 theorem integralStandardCechDelta_mem_logarithmic (a b : Nat)
     (x : IntegralStandardCechForms R n f hf a b)
