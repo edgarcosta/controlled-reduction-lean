@@ -78,17 +78,6 @@ theorem derivation_mk (d : Derivation R A M) (t : A) (m : Nat) (a : A) :
     derivation d t m ((multiples R A A t (m + 1)).mkQ a) =
       (multiples R A M t m).mkQ (d a) := rfl
 
-/-- Changing the order before or after differentiation gives the same map. -/
-theorem truncate_comp_derivation (d : Derivation R A M) (t : A)
-    {m n : Nat} (h : m ≤ n) :
-    (truncate R A M t h).comp (derivation d t n) =
-      (derivation d t m).comp
-        (truncate R A A t (Nat.add_le_add_right h 1)) := by
-  apply LinearMap.ext
-  intro x
-  obtain ⟨a, rfl⟩ := (multiples R A A t (n + 1)).mkQ_surjective x
-  rfl
-
 /-- The universal relative differential has the same genuine finite-jet map. -/
 abbrev kaehlerDerivative (R A : Type*) [CommRing R] [CommRing A] [Algebra R A]
     (t : A) (m : Nat) :=

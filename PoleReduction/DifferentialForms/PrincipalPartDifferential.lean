@@ -87,14 +87,6 @@ theorem principalPartDifferential_mk (q : ℕ) (w : Forms R A q) :
     principalPartDifferential R P A f g q ((regularLocalizedForms R P A q).mkQ w) =
       (regularLocalizedForms R P A (q + 1)).mkQ (exteriorDerivative R A g q w) := rfl
 
-/-- The quotient differential retains the universal Kaehler derivation in degree zero. -/
-theorem principalPartDifferential_zero_mk (a : A) :
-    principalPartDifferential R P A f g 0 ((regularLocalizedForms R P A 0).mkQ
-      ((exteriorPower.zeroEquiv A Ω[A⁄R]).symm a)) =
-      (regularLocalizedForms R P A 1).mkQ
-        ((exteriorPower.oneEquiv A Ω[A⁄R]).symm (D R A a)) := by
-  rw [principalPartDifferential_mk, exteriorDerivative_zero]
-
 /-- The actual quotient differential squares to zero in every degree. -/
 theorem principalPartDifferential_sq (q : ℕ) (w : LocalizedPrincipalParts R P A q) :
     principalPartDifferential R P A f g (q + 1)
@@ -179,43 +171,6 @@ theorem boundedPrincipalPartDifferential_coe (q m : ℕ)
     (boundedPrincipalPartDifferential R P A f g t q m w :
       LocalizedPrincipalParts R P A (q + 1)) =
       principalPartDifferential R P A f g q w := rfl
-
-/-- Consecutive bounded principal-part differentials square to zero. -/
-theorem boundedPrincipalPartDifferential_sq (q m : ℕ)
-    (w : polePrincipalParts R P A t q m) :
-    boundedPrincipalPartDifferential R P A f g t (q + 1) (m + 1)
-      (boundedPrincipalPartDifferential R P A f g t q m w) = 0 := by
-  apply Subtype.ext
-  exact principalPartDifferential_sq R P A f g q w
-
-/-- The zero-pole stage contributes no differential. -/
-theorem boundedPrincipalPartDifferential_pole_zero (q : ℕ) :
-    boundedPrincipalPartDifferential R P A f g t q 0 = 0 := by
-  apply LinearMap.ext
-  intro w
-  rw [polePrincipalParts_zero_eq R P A t q w, map_zero, LinearMap.zero_apply]
-
-/-- Increasing the pole bound commutes with the actual bounded differential. -/
-theorem boundedPrincipalPartDifferential_inclusion (q : ℕ) {m n : ℕ} (h : m ≤ n)
-    (w : polePrincipalParts R P A t q m) :
-    boundedPrincipalPartDifferential R P A f g t q n
-        (polePrincipalPartsInclusion R P A t q h w) =
-      polePrincipalPartsInclusion R P A t (q + 1) (Nat.add_le_add_right h 1)
-        (boundedPrincipalPartDifferential R P A f g t q m w) := by
-  rfl
-
-/-- The numerator differential also commutes with numerator multiplication for
-an arbitrary increase of pole bound. -/
-theorem poleNumeratorJetDifferential_poleMap (q : ℕ) {m n : ℕ} (h : m ≤ n)
-    (w : PoleNumeratorJet R P t q m) :
-    poleNumeratorJetDifferential R P f t q n (poleNumeratorJetPoleMap R P t q h w) =
-      poleNumeratorJetPoleMap R P t (q + 1) (Nat.add_le_add_right h 1)
-        (poleNumeratorJetDifferential R P f t q m w) := by
-  obtain ⟨v, rfl⟩ := (poleNumeratorMultiples R P t q m).mkQ_surjective w
-  rw [poleNumeratorJetPoleMap_mk, poleNumeratorJetDifferential_mk,
-    poleNumeratorJetDifferential_mk, poleNumeratorJetPoleMap_mk,
-    poleNumeratorDifferential_raise_le R P f t q h]
-  rw [Nat.add_sub_add_right]
 
 /-- The numerator-jet equivalence intertwines the independently constructed actual
 and regular-numerator differentials. -/
