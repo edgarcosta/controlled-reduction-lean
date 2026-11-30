@@ -81,7 +81,12 @@ run_cmd do
     ``Projective.ThesisPrecisionTables.table13_middle,
     ``Projective.ThesisPrecisionTables.table13_23_to_41,
     ``Projective.ThesisPrecisionTables.table13_large,
-    ``Projective.ThesisPrecisionTables.table13_p3_arithmetic]
+    ``Projective.ThesisPrecisionTables.table13_p3_arithmetic,
+    ``Projective.AugmentedCech.delta_delta,
+    ``Projective.AugmentedCech.acyclic_of_insert_mem,
+    ``Projective.AugmentedCech.acyclic_union,
+    ``Projective.AugmentedCech.exists_primitive_of_acyclic,
+    ``Projective.AugmentedCech.exists_primitive_of_acyclic_graded]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   for name in endpoints do
     let axioms ← collectAxioms name

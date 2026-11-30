@@ -6,6 +6,7 @@ import PoleReduction.Toric.ToricAmbientCoefficient
 import PoleReduction.Toric.ToricSupport
 import PoleReduction.Toric.ToricSmallPole
 import PoleReduction.Toric.ToricLineExample
+import PoleReduction.Toric.AugmentedCech
 
 /-!
 # Toric pole reduction: results proved so far
@@ -23,6 +24,7 @@ The general toric all-pole theorem is not formalized yet. This module collects w
   `Projective.ToricChart.coverLogChartData`: a unit non-boundary partial derivative gives
   formal smoothness over the boundary polynomial ring. Over a domain, a nonzero equation
   also gives logarithmic chart data.
+* `Projective.AugmentedCech`: cone contraction, Mayer-Vietoris, and relative Cech exactness.
 * `Projective.DifferentialForms.torus_dividedNumerator_reduction`: one controlled reduction step
   in the sense of Costa, Harvey and Kedlaya (CHK) on the open torus complement.
 * `Projective.ToricFixedPoint.atOrigin_eq_of_logarithmic_boundary` and
