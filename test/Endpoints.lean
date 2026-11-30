@@ -2,6 +2,7 @@ import PoleReduction
 import PoleReduction.Toric.FanConstruction.Basic
 import PoleReduction.Toric.FanConstruction.LocalStar
 import PoleReduction.Toric.FanConstruction.StarIntersections
+import PoleReduction.Toric.FanConstruction.StarCover
 import Lean.Util.CollectAxioms
 
 /-! # Trust check for the public precision theorems -/
@@ -12,6 +13,8 @@ run_cmd do
   let endpoints := #[
     ``Projective.ToricChart.FanConstruction.sum_ray_not_old,
     ``Projective.ToricChart.FanConstruction.star_intersections,
+    ``Projective.ToricChart.FanConstruction.star_cover,
+    ``Projective.ToricChart.FanConstruction.star_refinement,
     ``Projective.ToricChart.FanConstruction.addRay_coordinates,
     ``Projective.ToricChart.FanConstruction.local_star_cover,
     ``Projective.ToricChart.FanConstruction.orthants_exist,
@@ -252,3 +255,8 @@ run_cmd do
 
 #print axioms Projective.ToricChart.FanConstruction.sum_ray_not_old
 #print axioms Projective.ToricChart.FanConstruction.star_intersections
+#check Projective.ToricChart.FanConstruction.star_cover
+#check Projective.ToricChart.FanConstruction.star_refinement
+
+#print axioms Projective.ToricChart.FanConstruction.star_cover
+#print axioms Projective.ToricChart.FanConstruction.star_refinement
