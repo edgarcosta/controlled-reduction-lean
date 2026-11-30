@@ -97,7 +97,8 @@ run_cmd do
     ``Projective.FrobeniusPrecision.nat_pow_dvd_of_cast_dvd,
     ``Projective.FrobeniusPrecision.int_pow_dvd_of_cast_dvd,
     ``Projective.DifferentialForms.witt_int_pow_dvd_of_cast_dvd,
-    ``Projective.DifferentialForms.witt_end_to_end_precision]
+    ``Projective.DifferentialForms.witt_end_to_end_precision,
+    ``Projective.DifferentialForms.witt_column_precision_unconditional_reduction]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   for name in endpoints do
     let axioms ← collectAxioms name
