@@ -165,7 +165,10 @@ run_cmd do
     ``Projective.ToricVanishing.newton_support_constant_cocycle,
     ``Projective.FiniteOrderedCech.CoverComparison.global_sections_eq,
     ``Projective.FiniteOrderedCech.CoverComparison.positiveExact_iff,
-    ``Projective.FiniteOrderedCech.CoverComparison.exists_primitive_on_second_cover]
+    ``Projective.FiniteOrderedCech.CoverComparison.exists_primitive_on_second_cover,
+    ``Projective.CommonResidue.CechTotal.bounded_elimination,
+    ``Projective.CommonResidue.CechTotal.head_boundary_has_compatible_primitive,
+    ``Projective.CommonResidue.CechTotal.bounded_global_representative]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   for name in endpoints do
     let axioms ← collectAxioms name
