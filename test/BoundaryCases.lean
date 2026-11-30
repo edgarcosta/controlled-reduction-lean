@@ -1,3 +1,4 @@
+import PoleReduction.Toric.FanConstruction.SignRefinement
 import PoleReduction.Toric.FanConstruction.GlobalDescent
 import PoleReduction.Toric.FanConstruction.WeightDescent
 import PoleReduction.Arithmetic
@@ -346,3 +347,57 @@ example : exists G : Fan (Fin 4), Refines G (orthantFan (Fin 4)) /\
       norm_num [u] at this
 
 end GlobalDescentBoundary
+
+namespace SignRefinementBoundary
+
+example (U : Finset (Fin 0 -> Int)) :
+    exists G : Fan (Fin 0), Refines G (orthantFan (Fin 0)) /\ Adapted G U /\
+      G.cones.Nonempty := by
+  obtain hG := finite_sign_refinement (Fin 0) (orthantFan (Fin 0)) U
+  cases hG
+  rename_i G hG
+  obtain hb := G.complete 0
+  cases hb
+  rename_i b hb
+  exact Exists.intro G (And.intro hG.1 (And.intro hG.2 (Exists.intro b hb.1)))
+
+example {I : Type*} [Fintype I] [DecidableEq I] (v : I -> Int)
+    (b : LatticeBasis I) :
+    exists w, Membership.mem ({v} : Finset (I -> Int)) w /\
+      forall u, Membership.mem ({v} : Finset (I -> Int)) u ->
+        forall i, 0 <= dotProduct (u - w) (b i) := by
+  classical
+  apply common_minimizer I {v} (Finset.singleton_nonempty v) b
+  intro u hu
+  have hu : u = 0 := by simpa [Differences] using hu
+  subst u
+  left
+  intro i
+  simp
+
+example (S : Finset (Fin 0 -> Int)) (hS : S.Nonempty)
+    (b : LatticeBasis (Fin 0)) :
+    exists v, Membership.mem S v /\
+      forall u, Membership.mem S u -> forall i, 0 <= dotProduct (u - v) (b i) := by
+  apply common_minimizer (Fin 0) S hS b
+  intro u _
+  left
+  exact fun i => Fin.elim0 i
+
+example :
+    let S : Finset (Fin 2 -> Int) := {![0, 2], ![1, 1], ![2, 0]}
+    exists G : Fan (Fin 2), Refines G (orthantFan (Fin 2)) /\
+      forall b, Membership.mem G.cones b ->
+        exists v, Membership.mem S v /\
+          forall u, Membership.mem S u -> forall i, 0 <= dotProduct (u - v) (b i) := by
+  classical
+  dsimp
+  let S : Finset (Fin 2 -> Int) := {![0, 2], ![1, 1], ![2, 0]}
+  obtain hG := finite_sign_refinement (Fin 2) (orthantFan (Fin 2)) (Differences S)
+  cases hG
+  rename_i G hG
+  refine Exists.intro G (And.intro hG.1 ?_)
+  intro b hb
+  exact common_minimizer (Fin 2) S (by simp [S]) b (hG.2 b hb)
+
+end SignRefinementBoundary
