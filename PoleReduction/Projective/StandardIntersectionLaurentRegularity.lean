@@ -143,10 +143,15 @@ theorem polynomial_isHomogeneous_of_laurentHomogeneous (b : Coordinates R n) (q 
     (hh : LaurentHomogeneous R (CHK.polynomialToLaurent R b) (q : Int)) :
     b.IsHomogeneous q := by
   intro e he
-  have hs := hh (fun i => (e i : Int)) (by simpa only [CHK.polynomialToLaurent_coeff] using he)
+  have hs := hh (fun i => (e i : Int)) (by
+    rw [CHK.polynomialToLaurent_coeff]
+    exact he)
   have ht : (e.degree : Int) = q := by
     simpa only [Finsupp.degree_eq_sum, Nat.cast_sum] using hs
-  simpa only [Finsupp.degree_eq_weight_one, Pi.one_def] using Int.ofNat_inj.mp ht
+  have hn : e.degree = q := Int.ofNat_inj.mp ht
+  rw [Finsupp.degree_eq_weight_one] at hn
+  change Finsupp.weight (fun _ : Fin (n + 1) => (1 : Nat)) e = q
+  exact hn
 
 /-- The image criterion uses the original homogeneous-localization ring. -/
 theorem mem_range_standardIntersectionToLaurent_iff
