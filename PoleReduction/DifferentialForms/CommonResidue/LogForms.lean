@@ -1,5 +1,6 @@
 import PoleReduction.DifferentialForms.CommonResidue.LogCotangent
 import PoleReduction.DifferentialForms.ExteriorBaseChange
+import PoleReduction.DifferentialForms.LocalizedExteriorPower
 
 /-! # Restriction of logarithmic forms
 
@@ -24,6 +25,41 @@ def logDifferentialGenerator : Sum U I → LogCotangent R U u
 def weightedLogWedge (q : ℕ) (a : U) (v : Fin q → Sum U I) : LogForms R U u q :=
   a • exteriorPower.ιMulti U q (logDifferentialGenerator R U u ∘ v)
 
+theorem logDifferentialGenerator_span :
+    Submodule.span U (Set.range (logDifferentialGenerator R U u)) = ⊤ := by
+  let S := Submodule.span U (Set.range (logDifferentialGenerator R U u))
+  have h : S.mkQ = 0 := by
+    apply LogCotangent.linearMap_ext_d
+    · intro a
+      exact (Submodule.Quotient.mk_eq_zero _).mpr (Submodule.subset_span ⟨Sum.inl a, rfl⟩)
+    · intro i
+      exact (Submodule.Quotient.mk_eq_zero _).mpr (Submodule.subset_span ⟨Sum.inr i, rfl⟩)
+  apply top_unique
+  intro w _
+  exact (Submodule.Quotient.mk_eq_zero _).mp (LinearMap.congr_fun h w)
+
+/-- Weighted mixed wedges suffice for additive induction, in every degree. -/
+theorem logForms_induction (q : ℕ) {p : LogForms R U u q → Prop}
+    (hz : p 0) (ha : ∀ w z, p w → p z → p (w + z))
+    (hv : ∀ a v, p (weightedLogWedge R U u q a v)) (w : LogForms R U u q) : p w := by
+  have hs := exteriorPower.ιMulti_span_of_span U q (LogCotangent R U u)
+    (logDifferentialGenerator_span R U u)
+  have hw : w ∈ Submodule.span U (exteriorPower.ιMulti U q ''
+      {v | Set.range v ⊆ Set.range (logDifferentialGenerator R U u)}) := by
+    rw [hs]
+    trivial
+  have hp : ∀ a : U, p (a • w) := by
+    induction hw using Submodule.span_induction with
+    | mem x hx =>
+      obtain ⟨v, hv', rfl⟩ := hx
+      choose z hz' using fun i => hv' ⟨i, rfl⟩
+      intro a
+      simpa only [weightedLogWedge, Function.comp_def, hz'] using hv a z
+    | zero => intro a; simpa using hz
+    | add x z _ _ hx hz' => intro a; simpa only [smul_add] using ha _ _ (hx a) (hz' a)
+    | smul b x _ hx => intro a; simpa only [smul_smul] using hx (a * b)
+  simpa using hp 1
+
 /-- Transport of forms when the boundary equations agree. -/
 def logFormsBoundaryEquiv {u' : I → U} (h : u = u') (q : ℕ) :
     LogForms R U u q ≃ₗ[U] LogForms R U u' q :=
@@ -37,42 +73,15 @@ def logFormsBoundaryEquiv {u' : I → U} (h : u = u') (q : ℕ) :
 
 variable (V : Type*) [CommRing V] [Algebra R V] [Algebra U V] [IsScalarTower R U V]
 
-/-- The target wedge, viewed as alternating over the source ring. -/
-def logTargetWedge (q : ℕ) :
-    LogCotangent R V (fun i => algebraMap U V (u i)) [⋀^Fin q]→ₗ[U]
-      LogForms R V (fun i => algebraMap U V (u i)) q where
-  toMultilinearMap := (exteriorPower.ιMulti V q).toMultilinearMap.restrictScalars U
-  map_eq_zero_of_eq' := (exteriorPower.ιMulti V q).map_eq_zero_of_eq
-
 /-- Restriction of logarithmic forms along an algebra map. -/
 def logFormMap (q : ℕ) : LogForms R U u q →ₗ[U]
     LogForms R V (fun i => algebraMap U V (u i)) q :=
-  exteriorPower.alternatingMapLinearEquiv
-    ((logTargetWedge R U u V q).compLinearMap (LogCotangent.restrictionLinear R U u V))
-
-/-- Change the scalar ring of the target exterior power from `U` to `V`. -/
-def logExteriorScalarMap (q : ℕ) :
-    (⋀[U]^q (LogCotangent R V (fun i => algebraMap U V (u i)))) →ₗ[U]
-      LogForms R V (fun i => algebraMap U V (u i)) q :=
-  exteriorPower.alternatingMapLinearEquiv (logTargetWedge R U u V q)
+  DifferentialForms.localizedExteriorMap U V (LogCotangent.restrictionLinear R U u V) q
 
 @[simp] theorem logFormMap_ιMulti (q : ℕ) (v : Fin q → LogCotangent R U u) :
     logFormMap R U u V q (exteriorPower.ιMulti U q v) =
-      exteriorPower.ιMulti V q (fun i => LogCotangent.restrictionLinear R U u V (v i)) := by
-  rw [logFormMap, exteriorPower.alternatingMapLinearEquiv_apply_ιMulti]
-  rfl
-
-/-- Restriction is the ordinary exterior map followed by the change of scalar ring. -/
-theorem logFormMap_eq_scalarMap_comp (q : ℕ) :
-    logFormMap R U u V q = (logExteriorScalarMap R U u V q).comp
-      (exteriorPower.map q (LogCotangent.restrictionLinear R U u V)) := by
-  apply exteriorPower.linearMap_ext
-  apply AlternatingMap.ext
-  intro v
-  simp only [LinearMap.compAlternatingMap_apply, LinearMap.comp_apply,
-    exteriorPower.map_apply_ιMulti, logFormMap_ιMulti, logExteriorScalarMap,
-    exteriorPower.alternatingMapLinearEquiv_apply_ιMulti]
-  rfl
+      exteriorPower.ιMulti V q (fun i => LogCotangent.restrictionLinear R U u V (v i)) :=
+  DifferentialForms.localizedExteriorMap_ιMulti U V _ q v
 
 @[simp] theorem restrictionLinear_logDifferentialGenerator (v : Sum U I) :
     LogCotangent.restrictionLinear R U u V (logDifferentialGenerator R U u v) =
@@ -95,25 +104,5 @@ theorem logFormMap_eq_scalarMap_comp (q : ℕ) :
   intro v
   simp only [LinearMap.compAlternatingMap_apply, logFormMap_ιMulti,
     LogCotangent.restrictionLinear_self, LinearMap.id_apply]
-
-variable (W : Type*) [CommRing W] [Algebra R W] [Algebra U W] [Algebra V W]
-  [IsScalarTower R U W] [IsScalarTower R V W] [IsScalarTower U V W]
-
-/-- Restriction is compatible with composition, after identifying the boundary equations. -/
-theorem logFormMap_comp (q : ℕ) :
-    (LinearMap.restrictScalars U (logFormsBoundaryEquiv R W
-      (fun i => algebraMap V W (algebraMap U V (u i)))
-      (funext fun i => (IsScalarTower.algebraMap_apply U V W (u i)).symm) q).toLinearMap).comp
-      (((logFormMap R V (fun i => algebraMap U V (u i)) W q).restrictScalars U).comp
-        (logFormMap R U u V q)) = logFormMap R U u W q := by
-  apply exteriorPower.linearMap_ext
-  apply AlternatingMap.ext
-  intro v
-  simp only [LinearMap.compAlternatingMap_apply, LinearMap.comp_apply,
-    LinearMap.restrictScalars_apply, logFormMap_ιMulti, LinearEquiv.coe_coe,
-    logFormsBoundaryEquiv_ιMulti]
-  congr 1
-  funext i
-  exact LinearMap.congr_fun (LogCotangent.restrictionLinear_comp R U u V W) (v i)
 
 end Projective.CommonResidue

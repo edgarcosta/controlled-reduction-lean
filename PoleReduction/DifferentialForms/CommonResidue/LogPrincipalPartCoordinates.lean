@@ -43,6 +43,23 @@ def logZeroNumeratorCoordinates (s : ℕ) :
   (logNormalExteriorEquiv R P y hyS t ht 0 s).trans
     ((LogPolynomialCoordinates.finiteZero R C yC s).restrictScalars R)
 
+private theorem exists_truncatedRepresentative (q s : ℕ) (w : LogForms R P y q) :
+    ∃ p : LogForms R (Polynomial C) (fun i => Polynomial.C (yC i)) q,
+      (Submodule.Quotient.mk p : QuotSMulTop ((Polynomial.X : Polynomial C) ^ (s + 1))
+        (LogForms R (Polynomial C) (fun i => Polynomial.C (yC i)) q)) =
+        logNormalExteriorEquiv R P y hyS t ht q (s + 1) (Submodule.Quotient.mk w) ∧
+      (Submodule.Quotient.mk p : QuotSMulTop ((Polynomial.X : Polynomial C) ^ s)
+        (LogForms R (Polynomial C) (fun i => Polynomial.C (yC i)) q)) =
+        logNormalExteriorEquiv R P y hyS t ht q s (Submodule.Quotient.mk w) := by
+  let z := logNormalExteriorEquiv R P y hyS t ht q (s + 1) (Submodule.Quotient.mk w)
+  let p : LogForms R (Polynomial C) (fun i => Polynomial.C (yC i)) q := Quotient.out z
+  have hp : (Submodule.Quotient.mk p : QuotSMulTop ((Polynomial.X : Polynomial C) ^ (s + 1))
+      (LogForms R (Polynomial C) (fun i => Polynomial.C (yC i)) q)) = z := Quotient.out_eq z
+  exact ⟨p, hp, (congrArg (LogFiniteExterior.truncate R (Polynomial C)
+    (fun i => Polynomial.C (yC i)) Polynomial.X q (Nat.le_succ s)) hp).trans
+      (logNormalExteriorEquiv_truncate R P y hyS t ht q (Nat.le_succ s)
+        (Submodule.Quotient.mk w))⟩
+
 set_option maxHeartbeats 1000000 in
 -- The finite quotient actions require additional normalization.
 /-- Raising the numerator pole bound prepends zero to both polynomial arrays. -/
@@ -50,19 +67,7 @@ theorem logNumeratorCoordinates_succ (q s : ℕ) (w : LogForms R P y (q + 1)) :
     logNumeratorCoordinates R P y hyS t ht q (s + 1) (Submodule.Quotient.mk (t • w)) =
       (Fin.cons 0 (logNumeratorCoordinates R P y hyS t ht q s (Submodule.Quotient.mk w)).1,
         Fin.cons 0 (logNumeratorCoordinates R P y hyS t ht q s (Submodule.Quotient.mk w)).2) := by
-  let z := logNormalExteriorEquiv R P y hyS t ht (q + 1) (s + 1)
-    (Submodule.Quotient.mk w)
-  let p : LogForms R (Polynomial C) (fun i => Polynomial.C (yC i)) (q + 1) := Quotient.out z
-  have hp : (Submodule.Quotient.mk p : QuotSMulTop ((Polynomial.X : Polynomial C) ^ (s + 1))
-      (LogForms R (Polynomial C) (fun i => Polynomial.C (yC i)) (q + 1))) = z := Quotient.out_eq z
-  have hl : (Submodule.Quotient.mk p :
-      QuotSMulTop ((Polynomial.X : Polynomial C) ^ s)
-        (LogForms R (Polynomial C) (fun i => Polynomial.C (yC i)) (q + 1))) =
-      logNormalExteriorEquiv R P y hyS t ht (q + 1) s (Submodule.Quotient.mk w) :=
-    (congrArg (LogFiniteExterior.truncate R (Polynomial C)
-      (fun i => Polynomial.C (yC i)) Polynomial.X (q + 1) (Nat.le_succ s)) hp).trans
-      (logNormalExteriorEquiv_truncate R P y hyS t ht (q + 1) (Nat.le_succ s)
-        (Submodule.Quotient.mk w))
+  obtain ⟨p, hp, hl⟩ := exists_truncatedRepresentative R P y hyS t ht (q + 1) s w
   have hs : logNormalExteriorEquiv R P y hyS t ht (q + 1) (s + 1)
       (Submodule.Quotient.mk (t • w)) = (Polynomial.X : Polynomial C) • Submodule.Quotient.mk p :=
     (logNormalExteriorEquiv_parameter_smul R P y hyS t ht (q + 1) (s + 1)
@@ -80,18 +85,7 @@ set_option maxHeartbeats 1000000 in
 theorem logZeroNumeratorCoordinates_succ (s : ℕ) (w : LogForms R P y 0) :
     logZeroNumeratorCoordinates R P y hyS t ht (s + 1) (Submodule.Quotient.mk (t • w)) =
       Fin.cons 0 (logZeroNumeratorCoordinates R P y hyS t ht s (Submodule.Quotient.mk w)) := by
-  let z := logNormalExteriorEquiv R P y hyS t ht 0 (s + 1) (Submodule.Quotient.mk w)
-  let p : LogForms R (Polynomial C) (fun i => Polynomial.C (yC i)) 0 := Quotient.out z
-  have hp : (Submodule.Quotient.mk p : QuotSMulTop ((Polynomial.X : Polynomial C) ^ (s + 1))
-      (LogForms R (Polynomial C) (fun i => Polynomial.C (yC i)) 0)) = z := Quotient.out_eq z
-  have hl : (Submodule.Quotient.mk p :
-      QuotSMulTop ((Polynomial.X : Polynomial C) ^ s)
-        (LogForms R (Polynomial C) (fun i => Polynomial.C (yC i)) 0)) =
-      logNormalExteriorEquiv R P y hyS t ht 0 s (Submodule.Quotient.mk w) :=
-    (congrArg (LogFiniteExterior.truncate R (Polynomial C)
-      (fun i => Polynomial.C (yC i)) Polynomial.X 0 (Nat.le_succ s)) hp).trans
-      (logNormalExteriorEquiv_truncate R P y hyS t ht 0 (Nat.le_succ s)
-        (Submodule.Quotient.mk w))
+  obtain ⟨p, hp, hl⟩ := exists_truncatedRepresentative R P y hyS t ht 0 s w
   have hs : logNormalExteriorEquiv R P y hyS t ht 0 (s + 1)
       (Submodule.Quotient.mk (t • w)) = (Polynomial.X : Polynomial C) • Submodule.Quotient.mk p :=
     (logNormalExteriorEquiv_parameter_smul R P y hyS t ht 0 (s + 1)

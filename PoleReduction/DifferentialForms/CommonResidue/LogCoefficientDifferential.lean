@@ -63,18 +63,6 @@ def evaluateJet (q m : ℕ) :
       LogFormMaps.map R (Polynomial C) yPoly C y
         (CoefficientDeRham.evaluationHom R C) (fun i => by simp) q w := rfl
 
-/-- Form evaluation annihilates every wedge with leading dX. -/
-theorem evaluateJet_normal_generator (q m : ℕ) (a : Polynomial C)
-    (v : Fin q → Sum (Polynomial C) I) :
-    evaluateJet R C y (q + 1) m
-      (Submodule.Quotient.mk (weightedLogWedge R (Polynomial C) yPoly (q + 1) a
-        (Fin.cons (Sum.inl Polynomial.X) v))) = 0 := by
-  rw [evaluateJet_mk, LogFormMaps.map_weightedLogWedge]
-  simp only [weightedLogWedge]
-  apply smul_eq_zero_of_right
-  apply (exteriorPower.ιMulti C (q + 1)).map_coord_zero 0
-  simp [logDifferentialGenerator]
-
 end LogCoefficientDifferential
 
 variable (R P : Type*) [CommRing R] [CommRing P] [Algebra R P]
