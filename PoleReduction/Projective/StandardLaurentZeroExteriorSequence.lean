@@ -44,8 +44,7 @@ theorem standardLaurentFormWeight_zero_iff (q : Nat)
   · intro hw
     refine ⟨w, ?_⟩
     apply (standardLaurentExteriorBasis R n q).repr.injective
-    apply Finsupp.ext
-    intro s
+    ext s : 1
     rw [standardLaurentFormWeightProjection_repr, standardLaurentWeightProjection_apply]
     obtain ⟨c, hc⟩ := hw s
     rw [hc]
