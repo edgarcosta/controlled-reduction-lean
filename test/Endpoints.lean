@@ -98,7 +98,16 @@ run_cmd do
     ``Projective.FrobeniusPrecision.int_pow_dvd_of_cast_dvd,
     ``Projective.DifferentialForms.witt_int_pow_dvd_of_cast_dvd,
     ``Projective.DifferentialForms.witt_end_to_end_precision,
-    ``Projective.DifferentialForms.witt_column_precision_unconditional_reduction]
+    ``Projective.DifferentialForms.witt_column_precision_unconditional_reduction,
+    ``Projective.DifferentialForms.controlledMatrix_homogeneous,
+    ``Projective.DifferentialForms.controlledMatrix_affine,
+    ``Projective.DifferentialForms.controlled_reduction,
+    ``Projective.DifferentialForms.complementNumeratorClass_factorial_telescope,
+    ``Projective.DifferentialForms.controlledSplitting_nonempty_of_residue,
+    ``Projective.DifferentialForms.witt_controlledSplitting_nonempty,
+    ``Projective.DifferentialForms.witt_controlledSplitting_univ_nonempty,
+    ``Projective.DifferentialForms.witt_controlled_reduction,
+    ``Projective.DifferentialForms.witt_controlled_reduction_smooth]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   for name in endpoints do
     let axioms ← collectAxioms name
