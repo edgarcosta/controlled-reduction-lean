@@ -40,9 +40,9 @@ uniform bound `binom(k, ceil(k/2)) * q^(N * ceil(k/2) / 2)` for the required low
 
 These geometric assertions are hypotheses here, not new axioms. Integer divisibility must
 reflect from the chosen coefficient ring, and low-coefficient determination must include
-any functional-equation sign data. Purity alone does not supply that sign. Section 1.6's
-optimized choice of relative precisions using Newton identities and Mazur's inequality is
-not formalized; the theorems provide explicit sufficient certificates for a chosen vector.
+any functional-equation sign data. Purity alone does not supply that sign. The theorems
+here provide explicit sufficient certificates for a chosen vector; Section 1.6's choice of
+relative precisions by Newton identities is in `FrobeniusNewtonPrecision`.
 -/
 
 namespace Projective.FrobeniusPrecision
