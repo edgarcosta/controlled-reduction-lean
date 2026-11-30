@@ -33,7 +33,8 @@ The theorem, adapted covers, and logarithmic forms are in
 * `Projective.CommonResidue.AdaptedCover.commonResidue_of_logChartModels`: Theorem 2.3 for an
   adapted cover given a `LogChartModel` on every intersection meeting the divisor, that is, an
   identification of the cover's forms, pole filtration, logarithmic forms, and residue there with
-  those of such a chart. No cover of a smooth proper pair is constructed with these models yet.
+  those of such a chart. The toric construction is in
+  `PoleReduction/Toric/ToricAdaptedCover.lean`.
 * `Projective.CommonResidue.LogChartData.resK_dK` and
   `Projective.CommonResidue.LogChartHom.resK_genMap`: the chart differential anticommutes
   with residue. Restrictions commute with residue when the divisor equation changes

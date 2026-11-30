@@ -7,6 +7,19 @@ open Lean Elab Command
 
 run_cmd do
   let endpoints := #[
+    ``Projective.ToricChart.formallySmooth_quotient_of_isUnit,
+    ``Projective.ToricChart.SmoothFan.isUnit_aeval_pieceElement_iff,
+    ``Projective.ToricChart.SmoothFan.formallySmooth_inter,
+    ``Projective.ToricChart.SmoothFan.isUnit_restriction,
+    ``Projective.ToricChart.SmoothFan.restriction_map_t,
+    ``Projective.ToricChart.SmoothFan.restriction_map_y,
+    ``Projective.ToricChart.SmoothFan.restriction_comp,
+    ``Projective.ToricChart.SmoothFan.isUnit_t_of_missesDivisor,
+    ``Projective.ToricChart.SmoothFan.span_pieces_eq_top,
+    ``Projective.ToricChart.SmoothFan.toricAdaptedCover,
+    ``Projective.ToricChart.SmoothFan.toricAdaptedCover_isAdapted,
+    ``Projective.ToricChart.SmoothFan.toricLogChartModel,
+    ``Projective.ToricChart.SmoothFan.toric_commonResidue,
     ``Projective.CommonResidue.LogChartData.quotientD_logGenerator,
     ``Projective.CommonResidue.LogChartData.dDiv_logFormMap,
     ``Projective.CommonResidue.LogChartData.divForms_flat,

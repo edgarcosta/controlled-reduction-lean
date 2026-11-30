@@ -1,5 +1,6 @@
 import PoleReduction.Toric.ToricFan
 import PoleReduction.Toric.ToricChartGluing
+import PoleReduction.Toric.ToricAdaptedCover
 import PoleReduction.Toric.ToricFaceFibers
 import PoleReduction.Toric.ToricChartTransversality
 import PoleReduction.Toric.ToricFixedPointEvaluation
@@ -21,6 +22,13 @@ The general toric all-pole theorem is not formalized yet. This module collects w
 
 * `Projective.ToricChart.SmoothFan.overlapEquiv`: the monomial changes of coordinates
   identify the principal-open overlap of two smooth cone charts.
+* `Projective.ToricChart.SmoothFan.toricAdaptedCover_isAdapted` and
+  `Projective.ToricChart.SmoothFan.toricLogChartModel`: over a domain with an injective
+  coefficient map to a field, refinements of the smooth fan charts form an adapted cover.
+  Every intersection has a logarithmic chart model. Face nondegeneracy makes the pieces
+  cover every cone chart (`Projective.ToricChart.SmoothFan.span_pieces_eq_top`).
+* `Projective.ToricChart.SmoothFan.toric_commonResidue`: the common residue theorem for
+  this toric cover, under the arithmetic hypotheses of the common residue theorem.
 * `Projective.ToricChart.faceNondegenerate_of_geometricFibers`: over a discrete
   valuation ring, nondegeneracy on both geometric fibers gives face nondegeneracy.
 * `Projective.ToricChart.constantCoeff_chartPolynomial` and
