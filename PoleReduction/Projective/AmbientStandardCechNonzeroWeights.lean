@@ -218,9 +218,7 @@ theorem ambientStandardCechCocycle_sub_zeroWeight_exact (a q : Nat)
   refine ⟨∑ alpha ∈ S.erase 0, y alpha, ?_⟩
   rw [map_sum]
   trans ∑ alpha ∈ S.erase 0, ambientStandardCechFormWeightProjection R n (a + 1) q alpha x
-  · apply Finset.sum_congr rfl
-    intro alpha halpha
-    exact hy alpha (Finset.mem_erase.mp halpha).1
+  · exact Finset.sum_congr rfl (fun alpha halpha => hy alpha (Finset.mem_erase.mp halpha).1)
   · apply (eq_sub_iff_add_eq).mpr
     rw [Finset.sum_erase_add S
       (fun alpha => ambientStandardCechFormWeightProjection R n (a + 1) q alpha x)
