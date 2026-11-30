@@ -93,10 +93,8 @@ theorem coordK_mixedSourceClass (q : ℕ) (m : J → ℕ) (M : ℕ)
       FinitePolarMixedDenominators.mixedTotal R K G (H R K P y t)
         (divToK R K P y t) q m M h c (fun j => coordinates q (m j + 1) (x j)) := by
   classical
-  rw [mixedSourceClass, map_sum]
-  apply Finset.sum_congr rfl
-  intro j _
-  rw [map_smul, coordK_incLE R K P A y t hyS ht f e hy, coordK_tmul]
+  simp only [mixedSourceClass, map_sum, map_smul,
+    coordK_incLE R K P A y t hyS ht f e hy, coordK_tmul]
   rfl
 
 /-- The finite source class is the class of the actual incoming mixed form. -/
@@ -108,10 +106,7 @@ theorem mixedSourceClass_class (q : ℕ) (m : J → ℕ) (M : ℕ)
       ppKMap R K P A y t (q + 1) (M + 1)
         (mixedSourceClass R K P A y t q m M h c (fun j => poleClass R P A y t _ _ (eta j) (heta j))) := by
   classical
-  rw [mixedInput, mixedSourceClass, map_sum, map_sum]
-  apply Finset.sum_congr rfl
-  intro j _
-  rw [map_smul, map_smul, ppKMap_incKLE]
+  simp only [mixedInput, mixedSourceClass, map_sum, map_smul, ppKMap_incKLE]
   rfl
 
 /-- The finite class of the primitive retains each input's strict weight range. -/
@@ -167,14 +162,28 @@ theorem coordK_mixedPrimitiveClass (q : ℕ) (m : J → ℕ) (M : ℕ) (h : ∀ 
       (FinitePolarMixedDenominators.mixedCorrection R K (G (q + 1)) (H R K P y t (q + 1))
         (divToK R K P y t (q + 1)) m M h c b, (0 : Fin M → H R K P y t q)) := by
   classical
-  simp only [mixedPrimitiveClass, map_sum, map_smul,
-    coordK_incLE R K P A y t hyS ht f e hy, coordK_tmul,
-    primitiveClass, LinearEquiv.apply_symm_apply]
+  rw [mixedPrimitiveClass, map_sum]
+  change (∑ j, _) = _
+  have hterm (j : J) (k : Fin (m j)) : coordinatesK q M
+      ((algebraMap R K (c j) * ((k.val + 1 : ℕ) : K))⁻¹ •
+        incKLE R K P A y t (q + 1) ((Nat.succ_le_of_lt k.isLt).trans (h j))
+          (1 ⊗ₜ[R] primitiveClass R P A y t hyS ht f e hy (q + 1) (m j) (b j) k)) =
+      ((algebraMap R K (c j) * ((k.val + 1 : ℕ) : K))⁻¹ •
+        PolarStageInclusions.extendLE K (H R K P y t (q + 1))
+          ((Nat.succ_le_of_lt k.isLt).trans (h j))
+          (FinitePolarMixedDenominators.singleWeightImage R (G (q + 1)) (H R K P y t (q + 1))
+            (divToK R K P y t (q + 1)) (m j) k (b j)), 0) := by
+    rw [map_smul, coordK_incLE R K P A y t hyS ht f e hy, coordK_tmul]
+    simp only [primitiveClass, LinearEquiv.apply_symm_apply]
+    apply Prod.ext
+    · rfl
+    · ext i
+      simp [PolarStageInclusions.includePositiveLE_apply, coefficientTensorMap,
+        PolarStageInclusions.extendLE_apply, Pi.smul_apply]
+  simp only [map_sum, hterm]
   apply Prod.ext
   · simp only [Prod.fst_sum]
     rfl
-  · ext i
-    simp [Prod.snd_sum, PolarStageInclusions.includePositiveLE_apply,
-      coefficientTensorMap, PolarStageInclusions.extendLE_apply, Pi.smul_apply]
+  · simp only [Prod.snd_sum, Finset.sum_const_zero]
 
 end Projective.CommonResidue
