@@ -1,0 +1,1295 @@
+% The content of the blueprint, shared by the web and pdf versions.
+% test/BlueprintDecls.lean checks every Lean name below.
+
+This blueprint follows the paper
+\href{https://edgarcosta.org/controlled-reduction-lean/main.pdf}{\emph{Pole
+denominators on projective and toric complements}} and lists, for each of its
+statements, the Lean declarations of the library \texttt{PoleReduction} that
+formalize it.
+The proofs are short summaries; the paper has the details.
+The \href{https://edgarcosta.org/controlled-reduction-lean/}{project page}
+links the paper, this blueprint, and the Lean source.
+
+In short: the projective pole bound, Theorem~\ref{thm:projective}, and its
+coordinate corollary are formalized completely.
+The common residue theorem, Theorem~\ref{thm:common-residue}, is formalized
+from its two local lemmas.
+These lemmas are formalized on the standard cover of projective space with
+empty boundary, and on charts that are principal opens of affine space.
+The toric pole bound, Theorem~\ref{thm:toric}, is proved on paper only;
+the local evaluation step, the case $m\leq n$, and the example $f=1-x$ are
+formalized.
+The precision results for the Frobenius matrix are formalized with the
+Frobenius expansion, the integral reduction maps, the Weil bounds, and the
+functional equation as hypotheses.
+
+\paragraph{Numbering.}
+A statement of the paper keeps its number: Theorem~4.3 here is Theorem~4.3
+there. Definitions and the statements added to show how the Lean proof is
+organized are lettered, as in Definition~1.A.
+
+\paragraph{Marks.}
+A statement carries the formalized mark, a green border in the dependency
+graph, when the listed Lean declarations state it as written here.
+Its proof carries the mark, a green fill, when Lean proves it from the
+results it uses, with no \texttt{sorry}.
+The graph fills a result in dark green when it and every result it depends
+on are formalized.
+Several statements take cited inputs as hypotheses, exactly as the paper
+does; the \textbf{Lean status} line of each statement names them.
+Where Lean proves only a special case of a statement, the statement carries
+no mark, and its Lean status line says what is proved and what is missing.
+Two statements differ from the paper and are given in the form Lean proves.
+Lemma~\ref{lem:projective-ambient} keeps only the two consequences used
+later, and Theorem~\ref{thm:frobenius-polynomial}(b) adds a divisibility
+hypothesis that the paper proves.
+
+The Lean files write $n+1$ for the relative dimension $n$ of the paper.
+Continuous integration checks that every Lean name in this blueprint is a
+declaration of the library and depends on no axiom beyond \texttt{propext},
+\texttt{Classical.choice}, and \texttt{Quot.sound}.
+The
+\href{https://github.com/edgarcosta/controlled-reduction-lean\#theorem-map}{theorem
+map} in the README gives the same correspondence as a table.
+
+\chapter{Conventions and the exponent}
+\label{chap:conventions}
+
+Throughout, $R=W(\FF_q)$, $p$ is its residue characteristic, $K=R[1/p]$,
+and $n,m\geq1$.
+An integral form is a section over $R$; the primitive in a pole-reduction
+identity may be defined only over $K$.
+The projective results in Lean allow $R=W(k)$ for any perfect field $k$ of
+characteristic $p$.
+
+\begin{definition}[The exponent]
+\label{def:pole-exponent}
+\lean{Projective.poleExponent}
+\leanok
+For a prime $p$ and $n,m\geq1$, put
+\[
+ e_n(m)=\sum_{j\geq1}\min\left(n-1,\left\lfloor\frac{m-1}{p^j}\right\rfloor\right).
+\]
+\leanstatus{The Lean sum runs over $1\leq j<m$, which gives the same value
+for $p\geq2$.}
+\end{definition}
+
+\begin{auxlemma}[Valuation of distinct pole indices]
+\label{lem:valuation-bound}
+\lean{Projective.padicValNat_prod_le_poleExponent}
+\leanok
+\uses{def:pole-exponent}
+Let $S\subseteq\{1,\ldots,m-1\}$ have at most $n-1$ elements. Then
+$v_p\bigl(\prod_{k\in S}k\bigr)\leq e_n(m)$.
+\end{auxlemma}
+
+\begin{proof}
+\leanok
+We have $v_p\bigl(\prod_{k\in S}k\bigr)=\sum_{j\geq1}\#\{k\in S:p^j\mid k\}$,
+and each count is at most $|S|\leq n-1$ and at most the number
+$\lfloor(m-1)/p^j\rfloor$ of multiples of $p^j$ below $m$.
+This is the estimate in the proof of Theorem~2.3 of the paper.
+\end{proof}
+
+\chapter{The common residue calculation}
+\label{chap:common-residue}
+
+Let $X/R$ be smooth, proper, and of pure relative dimension $n\geq1$.
+Let $B$ be a relative simple normal crossings divisor, and let $D$ be a
+smooth relative effective Cartier divisor transverse to every stratum of $B$.
+Write $B_D=B|_D$ and $U=X_K\setminus(B_K\cup D_K)$, and set
+\[
+ M^b=\Omega^b_{X/R}(\log B),\qquad
+ E^b=M^b(*D)=\operatorname{colim}_{s\geq0}M^b(sD),\qquad
+ L^b=\Omega^b_{X/R}(\log(B+D)).
+\]
+The residue sequence
+$0\to M^\bullet\to L^\bullet\to i_*\Omega^{\bullet-1}_{D/R}(\log B_D)\to0$
+is exact, and $\Res_D(\dd\alpha)=-\dd\Res_D(\alpha)$.
+
+The calculation uses a finite ordered affine cover $\mathfrak U=(U_i)$ of
+$X$. On each member meeting $D$ there are an equation $t$ of $D$ and
+equations $y_1,\ldots,y_s$ of the boundary components present there, such
+that $\OO(U_i)/(t)$ is smooth over $R[y_1,\ldots,y_s]$; the other members
+miss $D$ and are adapted to $B$.
+For a complex $F^\bullet$ above, the total complex of
+\[
+ C^{a,b}(F)=\prod_{i_0<\cdots<i_a}\Gamma(U_{i_0}\cap\cdots\cap U_{i_a},F^b),
+ \qquad T=\delta+(-1)^a\dd,
+\]
+with $\delta$ the alternating restriction, computes hypercohomology.
+
+\begin{definition}[Adapted cover]
+\label{def:adapted-cover}
+\lean{Projective.CommonResidue.AdaptedCover,
+  Projective.CommonResidue.AdaptedCover.IsAdapted,
+  Projective.CommonResidue.AdaptedCover.MixedDenominatorReduction,
+  Projective.CommonResidue.AdaptedCover.TerminalRegularity}
+\leanok
+An adapted cover records, on every nonempty finite intersection $V$ of a
+finite ordered affine cover: the integral forms with poles along $D$,
+filtered by their pole order; the forms over $K$ with arbitrary poles along
+$D$, their differential, and the forms logarithmic along $D$; the integral
+and generic forms on $D\cap V$; and the residue of a logarithmic form.
+It is adapted when these satisfy the compatibilities with restriction, the
+differentials, and the residue that hold for actual sheaves.
+Lemma~\ref{lem:common-local-reduction} (respectively
+Lemma~\ref{lem:common-terminal-function}) holds on the cover when its
+conclusion holds on every intersection.
+\end{definition}
+
+\begin{auxlemma}[Existence of an adapted cover]
+\label{lem:adapted-cover-exists}
+\uses{def:adapted-cover}
+For $(X,B,D)$ as above, a finite ordered affine cover with the local
+equations described above exists, and its forms, pole filtrations,
+logarithmic forms, and residues form an adapted cover.
+\leanstatus{Not formalized for a general pair. The standard cover of
+$\PP^n_R$ with empty boundary is constructed in
+Lemma~\ref{lem:standard-cover}. Lean proves the common residue theorem with
+a boundary only on covers with logarithmic chart models
+(Corollary~\ref{cor:common-residue-log-charts}); no such cover with
+nonempty boundary is constructed. A smooth proper curve of positive genus
+has no such charts; for the toric pair of Chapter~\ref{chap:toric-geometry}
+they exist on a principal-open refinement of the toric charts.}
+\end{auxlemma}
+
+\begin{proof}
+By transversality, the boundary equations restrict to part of a smooth
+relative coordinate system on $D$, which gives the members meeting $D$.
+Affine members disjoint from $D$ and adapted to $B$ cover the remaining
+points, and all intersections are affine because $X$ is separated
+(paper, Section~2).
+\end{proof}
+
+\begin{lemma}[Mixed denominators in one normal coordinate]
+\label{lem:common-local-reduction}
+\uses{def:adapted-cover}
+Let $V$ be an intersection of members of $\mathfrak U$, and let
+$1\leq b\leq n$. Suppose
+\[
+ \alpha=\sum_{j\in J}\frac{\eta_j}{c_j},\qquad 0\neq c_j\in R,\qquad
+ \eta_j\in\Gamma(V,M^b(s_jD)),\quad s_j\geq1,
+\]
+with $J$ finite, and assume only that $\dd\alpha\in\Gamma(V_K,L_K^{b+1})$.
+There are integral forms
+\[
+ \beta_{j,k}\in\Gamma(V,M^{b-1}(kD))\quad(1\leq k<s_j),\qquad
+ z_j\in\Gamma(D\cap V,\Omega^{b-1}_{D/R}(\log B_D))
+\]
+such that, with $\beta=\sum_{j,k}\beta_{j,k}/(c_jk)$,
+\[
+ \alpha-\dd\beta\in\Gamma(V_K,L_K^b),\qquad
+ \Res_D(\alpha-\dd\beta)=\sum_j\frac{z_j}{c_j}.
+\]
+If $V$ misses $D$, take $\beta=0$ and all residues zero.
+\leanstatus{Proved in Lean on charts that miss $D$, for ordinary forms on
+the standard cover of $\PP^n_R$ (Lemma~\ref{lem:standard-cover}), and for
+logarithmic forms on logarithmic chart models
+(Lemma~\ref{lem:log-chart-local}). Not formalized on the charts of a
+general adapted cover.}
+\end{lemma}
+
+\begin{proof}
+Formal smoothness of $\OO(V)/(t)$ over $R[y_1,\ldots,y_s]$ identifies the
+$t$-adic completion with power series in $t$, and the completed logarithmic
+forms split into tangential and normal parts. In the polar part
+$\sum_{k>0}t^{-k}(a_k+\frac{\dd t}{t}\wedge b_k)$, closedness of $\dd\alpha$
+in weight $-k$ gives $\dd b_k=-ka_k$, so the weight $-k$ term is
+$\dd(-t^{-k}b_k/k)$. The input $\eta_j$ contributes to $b_k$ only for
+$k<s_j$, which gives the denominators $c_jk$. The principal parts are killed
+by a power of $t$, so these primitives lift to integral algebraic forms, and
+the residue of the remainder is the weight-zero normal coefficient
+(paper, Lemma~2.1).
+\end{proof}
+
+\begin{lemma}[The terminal function]
+\label{lem:common-terminal-function}
+\uses{def:adapted-cover}
+If $a\in\Gamma(V_K,\OO(*D))$ has logarithmic differential along $B+D$, then
+$a$ is regular along $D$.
+\leanstatus{Proved in Lean on the standard cover of $\PP^n_R$ with empty
+boundary (Lemma~\ref{lem:standard-cover}) and on logarithmic chart models
+(Lemma~\ref{lem:log-chart-local}). Not formalized on the charts of a
+general adapted cover.}
+\end{lemma}
+
+\begin{proof}
+A polar term $a_kt^{-k}$ contributes $-ka_kt^{-k}\dd t/t$ to the normal part
+of $\dd a$. This must vanish for $k>0$, and $K$ has characteristic zero, so
+$a_k=0$ (paper, Lemma~2.2).
+\end{proof}
+
+\begin{theorem}[Common integral residue bound]
+\label{thm:common-residue}
+\uses{def:pole-exponent}
+For every $\omega\in\Gamma(X,M^n(mD))$ there are
+\[
+ \rho\in\Tot^nC^{\bullet,\bullet}(L_K),\qquad
+ \tau\in\Tot^{n-1}C^{\bullet,\bullet}(E_K)
+\]
+such that $T\rho=0$ and $\rho=\aug(\omega_K)-T\tau$.
+For every component of $\rho$ of bidegree $(a,n-a)$ with $a<n$, its
+$D$-residue multiplied by $p^{e_n(m)}$ is the base change of an integral
+section of $\Omega^{n-a-1}_{D/R}(\log B_D)$ on the corresponding
+intersection. The component with $a=n$ is regular along $D$ and contributes
+no residue. With the usual signs, these integral residue sections form a
+total cocycle on $D$ of degree $n-1$.
+\leanstatus{Lean proves the deduction from
+Lemmas~\ref{lem:common-local-reduction}
+and~\ref{lem:common-terminal-function} for any adapted cover
+(Theorem~\ref{thm:common-residue-deduction}). The theorem is formalized
+with empty boundary on the standard cover of $\PP^n_R$
+(Corollary~\ref{cor:common-residue-standard}), and on adapted covers with
+logarithmic chart models (Corollary~\ref{cor:common-residue-log-charts}).
+For a general pair it is not formalized:
+Lemma~\ref{lem:adapted-cover-exists}, and
+Lemmas~\ref{lem:common-local-reduction}
+and~\ref{lem:common-terminal-function} on general charts, are open.}
+\end{theorem}
+
+\begin{proof}
+\uses{lem:adapted-cover-exists, lem:common-local-reduction,
+  lem:common-terminal-function, thm:common-residue-deduction,
+  lem:valuation-bound}
+Place $\omega_K$ in bidegree $(0,n)$ and apply
+Lemma~\ref{lem:common-local-reduction} in increasing Cech degree,
+subtracting $T$ of the primitives. Every incoming term in Cech degree $a$
+has a denominator $k_1\cdots k_a$ with $m>k_1>\cdots>k_a\geq1$.
+In degree $n$ apply Lemma~\ref{lem:common-terminal-function} instead.
+By Lemma~\ref{lem:valuation-bound}, $p^{e_n(m)}$ clears the residues, and
+flatness of $\Omega^b_{D/R}(\log B_D)$ gives the cocycle equations
+(paper, Theorem~2.3).
+\end{proof}
+
+\section{The formalized parts}
+
+\begin{auxtheorem}[The common residue bound from its local lemmas]
+\label{thm:common-residue-deduction}
+\lean{Projective.CommonResidue.AdaptedCover.commonResidue}
+\leanok
+\uses{def:adapted-cover, def:pole-exponent}
+Let $C$ be an adapted cover on which Lemmas~\ref{lem:common-local-reduction}
+and~\ref{lem:common-terminal-function} hold. Assume $K$ has characteristic
+zero and every integer prime to $p$ is a unit in $R$. Then for every
+$m\geq1$ and every integral Cech cocycle $\omega$ of top forms of pole order
+at most $m$, the conclusion of Theorem~\ref{thm:common-residue} holds.
+Moreover, on a chart that misses $D$ the component of $\tau$ is zero and
+the top component of $\rho$ is the original form.
+\end{auxtheorem}
+
+\begin{proof}
+\leanok
+\uses{lem:valuation-bound}
+The descent in the proof of Theorem~\ref{thm:common-residue}. The Lean proof
+keeps the strictly decreasing denominators of each term of the
+representative whose residues it clears, and applies
+Lemma~\ref{lem:valuation-bound} to them.
+\end{proof}
+
+\begin{definition}[Logarithmic chart model]
+\label{def:log-chart-model}
+\lean{Projective.CommonResidue.LogChartModel}
+\leanok
+\uses{def:adapted-cover}
+A logarithmic chart model of an intersection $V$ of an adapted cover
+identifies its forms, pole filtration, logarithmic forms, and residue with
+those of a chart of the following kind: a principal open $\Spec P$ of affine
+space over $R$, with the boundary equations $y_i$ among the coordinates, and
+an equation $t$ of $D$ such that $P/(t)$ is smooth over $R[y_i]$.
+\end{definition}
+
+\begin{auxlemma}[Logarithmic forms on a coordinate chart]
+\label{lem:log-chart-algebra}
+\lean{Projective.CommonResidue.logFormsEmbedding_injective,
+  Projective.CommonResidue.LogResidueOne.ker_residue,
+  Projective.CommonResidue.LogResidueOne.inclusion_injective,
+  Projective.CommonResidue.LogFiniteJet.comparison_bijective,
+  Projective.CommonResidue.LogFiniteJet.equiv_naturality}
+\leanok
+Let $A$ be an $R$-algebra whose differentials are free on $\dd x_j$ for
+coordinates $x_j$, and let the boundary equations $y_i$ be among the $x_j$,
+with $\prod_iy_i$ a nonzerodivisor.
+\begin{enumerate}
+\item[(a)] Forms logarithmic along the $y_i$ inject into the forms of
+  $A[1/\prod_iy_i]$, in every degree.
+\item[(b)] For a further equation $t$, the residue of logarithmic one-forms
+  along $t$ has kernel the forms logarithmic along the $y_i$ alone, and the
+  inclusion of the latter is injective when $t$ is a nonzerodivisor.
+\item[(c)] Modulo $t^r$, the logarithmic one-forms of $A$ agree with those
+  of $A/(t^{r+1})$, compatibly with base change.
+\end{enumerate}
+\end{auxlemma}
+
+\begin{proof}
+\leanok
+Inverting $\prod_iy_i$ turns each logarithmic symbol into
+$\dd y_i/y_i$; on a coordinate chart the images form a basis. The residue
+and jet statements follow from the presentation of logarithmic forms by the
+symbols $\dd\log y_i$ with $\dd y_i=y_i\,\dd\log y_i$.
+\end{proof}
+
+\begin{auxlemma}[The local lemmas on logarithmic charts]
+\label{lem:log-chart-local}
+\lean{Projective.CommonResidue.log_mixed_reduction,
+  Projective.CommonResidue.log_terminal_regularity,
+  Projective.CommonResidue.AdaptedCover.mixedDenominatorReduction_of_missesDivisor,
+  Projective.CommonResidue.AdaptedCover.mixedDenominatorReduction_of_logChartModels,
+  Projective.CommonResidue.AdaptedCover.terminalRegularity_of_logChartModels}
+\leanok
+\uses{def:log-chart-model}
+Assume $K$ has characteristic zero and is flat over $R$.
+Lemmas~\ref{lem:common-local-reduction}
+and~\ref{lem:common-terminal-function} hold on a chart of the kind in
+Definition~\ref{def:log-chart-model}. Consequently they hold on every adapted
+cover with a logarithmic chart model on each intersection meeting $D$.
+\end{auxlemma}
+
+\begin{proof}
+\leanok
+\uses{lem:log-chart-algebra}
+The proofs of Lemmas~\ref{lem:common-local-reduction}
+and~\ref{lem:common-terminal-function}, with the splitting of
+Lemma~\ref{lem:log-chart-algebra}. On an intersection that misses $D$ the
+primitive is zero.
+\end{proof}
+
+\begin{auxlemma}[The standard cover of projective space]
+\label{lem:standard-cover}
+\lean{Projective.ActualMixedDenominatorResidue.exists_mixedForm_reduction_with_residue,
+  Projective.CommonResidue.standardAdaptedCover,
+  Projective.CommonResidue.standardAdaptedCover_isAdapted,
+  Projective.CommonResidue.standardAdaptedCover_mixedDenominatorReduction,
+  Projective.CommonResidue.standardAdaptedCover_terminalRegularity}
+\leanok
+\uses{def:adapted-cover}
+Let $R$ be a domain, $K$ a field of characteristic zero that is flat over
+$R$, and $D=V(f)\subseteq\PP^n_R$ smooth, with $f$ homogeneous and nonzero.
+The standard affine cover of $\PP^n_R$, with empty boundary, is an adapted
+cover on which Lemmas~\ref{lem:common-local-reduction}
+and~\ref{lem:common-terminal-function} hold.
+\end{auxlemma}
+
+\begin{proof}
+\leanok
+On each standard intersection $D$ is principal with smooth quotient. The
+first Lean declaration listed proves Lemma~\ref{lem:common-local-reduction}
+for ordinary forms along one divisor on such a chart, and
+Lemma~\ref{lem:common-terminal-function} is proved on the same
+intersections.
+\end{proof}
+
+\begin{auxcorollary}[The common residue bound with empty boundary]
+\label{cor:common-residue-standard}
+\lean{Projective.CommonResidue.standardCover_commonResidue,
+  Projective.Hypersurface.wittStandardCechGlobalResidueIntegral}
+\leanok
+\uses{def:pole-exponent}
+In the setting of Lemma~\ref{lem:standard-cover}, assume every integer prime
+to $p$ is a unit in $R$. Then the conclusion of
+Theorem~\ref{thm:common-residue} holds on the standard cover of $\PP^n_R$,
+with $B$ empty.
+\leanstatus{There are two Lean proofs. The first applies
+Theorem~\ref{thm:common-residue-deduction} to
+Lemma~\ref{lem:standard-cover}. The second, for $R=W(k)$ and a global
+integral top form, is the direct Cech descent used in the proof of
+Theorem~\ref{thm:projective}.}
+\end{auxcorollary}
+
+\begin{proof}
+\leanok
+\uses{thm:common-residue-deduction, lem:standard-cover}
+Apply Theorem~\ref{thm:common-residue-deduction} to the cover of
+Lemma~\ref{lem:standard-cover}.
+\end{proof}
+
+\begin{auxcorollary}[The common residue bound from logarithmic charts]
+\label{cor:common-residue-log-charts}
+\lean{Projective.CommonResidue.AdaptedCover.commonResidue_of_logChartModels}
+\leanok
+\uses{def:log-chart-model, def:pole-exponent}
+Let $C$ be an adapted cover with a logarithmic chart model on every
+intersection meeting $D$. Assume $K$ has characteristic zero and is flat
+over $R$, and every integer prime to $p$ is a unit in $R$. Then the
+conclusion of Theorem~\ref{thm:common-residue} holds for $C$.
+\leanstatus{The chart models are hypotheses; no adapted cover with
+nonempty boundary is constructed in Lean
+(Lemma~\ref{lem:adapted-cover-exists}).}
+\end{auxcorollary}
+
+\begin{proof}
+\leanok
+\uses{thm:common-residue-deduction, lem:log-chart-local}
+Apply Theorem~\ref{thm:common-residue-deduction}, with the local lemmas from
+Lemma~\ref{lem:log-chart-local}.
+\end{proof}
+
+\chapter{Two descent facts used by both applications}
+\label{chap:descent}
+
+Use the cover and complexes of Chapter~\ref{chap:common-residue}, and write
+$H^r(M)=H^r(\Tot C^{\bullet,\bullet}(M))$.
+
+\begin{lemma}[Closed integral lift of the residues]
+\label{lem:closed-lift}
+\uses{thm:common-residue}
+Suppose $H^{n+1}(M)\to H^{n+1}(M_K)$ is injective. Let $\rho$ be the cocycle
+of Theorem~\ref{thm:common-residue}, and set $e=e_n(m)$. There is an
+integral logarithmic cocycle $\lambda$ such that $\lambda_K-p^e\rho$ is an
+ambient $M_K$-cocycle.
+\leanstatus{Formalized only for $\PP^n_R$ with empty boundary
+(Lemma~\ref{lem:closed-lift-projective}).}
+\end{lemma}
+
+\begin{proof}
+\uses{thm:common-residue}
+Lift the integral residues of $p^e\rho$ to integral logarithmic forms on
+each intersection, using the exact residue sequence. The total differential
+of the lift is an integral ambient cocycle that is a boundary over $K$, so by
+the assumed injectivity it is the boundary of an integral ambient cochain
+$\mu$; subtract $\mu$ (paper, Lemma~3.1).
+\end{proof}
+
+\begin{lemma}[Bounded gluing and a global generic primitive]
+\label{lem:bounded-gluing}
+Set $C^i=M^i(iD)$ for $0\leq i\leq n$. Suppose $H^{a}(X,C^i)=0$ for every
+$i$ and every $a>0$, and suppose $U$ is affine. If an integral
+$L$-cocycle $\lambda$ represents $p^e[\omega_K]$ on $U$, there are
+$\eta\in\Gamma(X,M^n(nD))$ and $\xi\in\Gamma(U,\Omega^{n-1}_{U/K})$ with
+$p^e\omega_K=\eta_K+\dd\xi$ on $U$.
+\leanstatus{Formalized only for $\PP^n_R$ with empty boundary
+(Lemma~\ref{lem:bounded-gluing-projective}).}
+\end{lemma}
+
+\begin{proof}
+A logarithmic form of positive degree has at most a simple pole along $D$,
+so $L^\bullet\subseteq C^\bullet$. Eliminate the components of $\lambda$ in
+decreasing positive Cech degree using the vanishing of $H^a(X,C^i)$; what
+remains is a global $\eta$. Since $U$ is affine, its augmented Cech rows are
+exact, and equality of the two classes gives one global $\xi$
+(paper, Lemma~3.2).
+\end{proof}
+
+\chapter{The projective application}
+\label{chap:projective}
+
+Here $X=\PP^n_R$, $B$ is empty, $D=V(f)$ is smooth of degree $d\geq2$, and
+$U=X_K\setminus D_K$. The Lean results of this chapter allow every $d\geq1$
+and use the standard affine cover.
+
+\begin{lemma}[Projective ambient cohomology and restriction]
+\label{lem:projective-ambient}
+\lean{Projective.Hypersurface.ambientStandardCechGenericBoundary_integral,
+  Projective.Hypersurface.ambientStandardCechResidueObstruction_integral,
+  Projective.Hypersurface.ambientStandardCechIntegral_restriction_boundary,
+  Projective.Hypersurface.ambientStandardCechGeneric_restriction_boundary}
+\leanok
+\begin{enumerate}
+\item[(a)] An integral total Cech--de Rham cochain of $\PP^n_R$ whose base
+  change to $K$ is a total boundary is the total boundary of an integral
+  cochain. Thus the map $H^r_\dR(\PP^n_R/R)\to H^r_\dR(\PP^n_K/K)$ is
+  injective.
+\item[(b)] Every ambient total cocycle over $K$ of positive degree restricts
+  to a total boundary on $U$.
+\end{enumerate}
+\leanstatus{Lemma~4.1 of the paper also computes the integral de Rham
+cohomology of $\PP^n_R$. It is free of rank one in each degree $2j$ with
+$0\leq j\leq n$, generated by the $j$th power of the hyperplane class, and
+zero in odd degrees. Only (a) and (b) are used below, and this computation
+is not formalized.}
+\end{lemma}
+
+\begin{proof}
+\leanok
+Sort the Cech complexes by Laurent monomials. A monomial whose set of
+negative exponents is nonempty and proper gives a contractible row, and the
+zero-weight part is saturated, which gives (a). On $U$ each $f/x_i^d$ is a
+unit, and the local forms $-d^{-1}\dd\log(f/x_i^d)$ have differences
+$\dd\log(x_j/x_i)$, so the hyperplane class restricts to zero, which gives
+(b) (paper, Lemma~4.1).
+\end{proof}
+
+\begin{lemma}[Projective bounded-row vanishing]
+\label{lem:projective-vanishing}
+\lean{Projective.Hypersurface.integralStandardCechPoleRow_exact,
+  Projective.Hypersurface.integralStandardCechRegularFunctionRow_exact,
+  Projective.Hypersurface.integralStandardCechBoundedRow_exact}
+\leanok
+For $0\leq i\leq n$ and $a>0$, $H^a(X,\Omega^i_X(iD))=0$.
+\leanstatus{Lean proves this in Cech form on the standard cover: the
+integral Cech rows of $i$-forms of pole order at most $i$ are exact in
+positive degree, for every $i$.}
+\end{lemma}
+
+\begin{proof}
+\leanok
+For $i=0$ this is the monomial calculation. For $i>0$, twist the exterior
+Euler resolution by $id$: its line bundles have nonnegative twists and no
+higher cohomology, and its global sections form a segment of the
+positive-degree Koszul complex on $x_0,\ldots,x_n$, which is exact
+(paper, Lemma~4.2).
+\end{proof}
+
+\begin{auxlemma}[Closed integral lift on projective space]
+\label{lem:closed-lift-projective}
+\lean{Projective.Hypersurface.wittStandardCechGlobalClosedIntegralLift,
+  Projective.Hypersurface.standardIntersectionIntegralLogarithmicLift}
+\leanok
+\uses{cor:common-residue-standard}
+Lemma~\ref{lem:closed-lift} holds for $X=\PP^n_R$ with empty boundary: for
+every integral top form $\omega$ of pole order at most $m$ there is an
+integral logarithmic total cocycle $\lambda$ on the standard cover such that
+$\lambda_K-p^{e_n(m)}\rho$ is a closed ambient total cochain over $K$, where
+$\rho$ is the cocycle of Corollary~\ref{cor:common-residue-standard}.
+\end{auxlemma}
+
+\begin{proof}
+\leanok
+\uses{cor:common-residue-standard, lem:projective-ambient}
+The proof of Lemma~\ref{lem:closed-lift}. The second Lean declaration lifts
+each integral residue to an integral logarithmic form on an intersection;
+Lemma~\ref{lem:projective-ambient}(a) supplies the integral ambient
+primitive.
+\end{proof}
+
+\begin{auxlemma}[Bounded gluing on projective space]
+\label{lem:bounded-gluing-projective}
+\lean{Projective.Hypersurface.integralStandardCechLogarithmicTotal_glues,
+  Projective.Hypersurface.standardCechLogarithmicRepresentative_has_boundedRepresentative,
+  Projective.Hypersurface.standardCechScaledDifference_has_globalPrimitive}
+\leanok
+Lemma~\ref{lem:bounded-gluing} holds for $X=\PP^n_R$ with empty boundary
+and the standard cover: if an integral logarithmic total cocycle represents
+$p^e[\omega_K]$ on $U$, there are $\eta\in\Gamma(X,\Omega^n_X(nD))$ and
+$\xi\in\Gamma(U,\Omega^{n-1}_{U/K})$ with $p^e\omega_K=\eta_K+\dd\xi$.
+\end{auxlemma}
+
+\begin{proof}
+\leanok
+\uses{lem:projective-vanishing}
+The proof of Lemma~\ref{lem:bounded-gluing}, with the row exactness of
+Lemma~\ref{lem:projective-vanishing}; $U=D_+(f)$ is affine.
+\end{proof}
+
+\begin{theorem}[Projective pole bound]
+\label{thm:projective}
+\lean{Projective.Hypersurface.wittAllPoleBoundedRepresentative,
+  Projective.Hypersurface.wittAllPoleBoundedCechRepresentative}
+\leanok
+\uses{def:pole-exponent}
+For every $\omega\in\Gamma(X,\Omega^n_X(mD))$ there are an integral
+$\eta\in\Gamma(X,\Omega^n_X(nD))$ and one
+$\xi\in\Gamma(U,\Omega^{n-1}_{U/K})$ such that
+$p^{e_n(m)}\omega_K=\eta_K+\dd\xi$. This holds at every prime.
+\leanstatus{Lean proves this for $R=W(k)$ with $k$ any perfect field of
+characteristic $p$, and every $d\geq1$. The hypotheses are a nonzero
+homogeneous equation and smoothness of $D$; no residue, ambient correction,
+or gluing statement is assumed.}
+\end{theorem}
+
+\begin{proof}
+\leanok
+\uses{cor:common-residue-standard, lem:closed-lift-projective,
+  lem:projective-ambient, lem:bounded-gluing-projective}
+Corollary~\ref{cor:common-residue-standard} gives the cocycle $\rho$, and
+Lemma~\ref{lem:closed-lift-projective} the integral logarithmic cocycle
+$\lambda$. By Lemma~\ref{lem:projective-ambient}(b) the ambient difference
+restricts to a boundary on $U$, so $\lambda$ represents
+$p^{e_n(m)}[\omega_K]$ there. Lemma~\ref{lem:bounded-gluing-projective}
+gives $\eta$ and $\xi$ (paper, Theorem~4.3).
+\end{proof}
+
+\begin{auxcorollary}[All-pole inclusions]
+\label{cor:projective-inclusions}
+\lean{Projective.DifferentialForms.wittAllPoleGeometricClearing,
+  Projective.DifferentialForms.complementGeometricPoleSubmodule_all_poleExponent_clears,
+  Projective.DifferentialForms.complementNumeratorPoleSubmodule_all_poleExponent_clears}
+\leanok
+\uses{def:pole-exponent}
+For every $m\geq1$, multiplication by $p^{e_n(m)}$ maps the $R$-module of
+classes in $H^n_\dR(U/K)$ of integral forms of pole order at most $m$ into
+the $R$-module of classes of integral forms of pole order at most $n$. The
+same holds for the classes $[g\Omega/f^m]$ with integral homogeneous
+numerators $g$, where $\Omega$ is the form of
+Chapter~\ref{chap:coordinates}.
+\leanstatus{The second Lean declaration also assumes $p\nmid d$ and
+$d\geq2$; the first proves the same inclusion without them.}
+\end{auxcorollary}
+
+\begin{proof}
+\leanok
+\uses{thm:projective}
+Apply Theorem~\ref{thm:projective} to each form.
+\end{proof}
+
+\chapter{Toric charts and integral vanishing}
+\label{chap:toric-geometry}
+
+Let $M=\ZZ^n$, $T=\Spec R[M]$, and let $f=\sum a_u\chi^u$ have
+full-dimensional lattice Newton polytope $\Delta$, with unit coefficient at
+every vertex. For every face $F$ of $\Delta$, including $\Delta$, assume
+that $f_F$ and its logarithmic derivatives have no common zero on the torus
+over either geometric fiber of $R$. Choose a smooth complete fan refining the
+normal fan of $\Delta$, let $X$ be its toric scheme over $R$, and let
+$B=X\setminus T$. Nothing in this chapter is formalized.
+
+\begin{lemma}[The closure and a fixed section]
+\label{lem:toric-model}
+The closure $D$ of $V(f)$ in $X$ is smooth over $R$ and transverse to every
+boundary stratum. There is a torus-fixed section disjoint from $D$.
+\leanstatus{Not formalized.}
+\end{lemma}
+
+\begin{proof}
+On the chart of a smooth maximal cone with vertex $v$ minimized on it,
+$s=\chi^{-v}f$ is a polynomial in the dual coordinates with constant term
+the unit $a_v$, so the origin avoids $D$. Nondegeneracy of the face
+polynomials and the relative Jacobian criterion give smoothness and
+transversality (paper, Lemma~5.1).
+\end{proof}
+
+\begin{lemma}[Integral toric nef vanishing]
+\label{lem:toric-vanishing}
+Let $Q$ be a lattice polytope, possibly $\{0\}$, whose support function is
+linear on each cone of the fan, and let $\mathcal L_Q$ be the corresponding
+line bundle. Then
+$H^0(X,\mathcal L_Q)=\bigoplus_{u\in Q\cap M}R\chi^u$ and
+$H^a(X,\mathcal L_Q)=0$ for $a>0$, integrally over $R$.
+\leanstatus{Not formalized.}
+\end{lemma}
+
+\begin{proof}
+In each character weight $u$, the Cech row is the relative cochain complex
+of the full simplex on the maximal cones modulo the faces whose cone
+intersection misses the weight. For $u\notin Q$ that subcomplex is the nerve
+of a cover of a convex polyhedron by convex pieces, which has trivial reduced
+integral homology (paper, Lemma~5.2).
+\end{proof}
+
+\begin{corollary}[Sections and bounded-row vanishing]
+\label{cor:toric-sections}
+For $i\geq0$, multiplication by $f^i$ identifies $\OO_X(iD)$ with
+$\mathcal L_{i\Delta}$, and
+$\Gamma(X,\OO_X(iD))=\{h/f^i:h\in R[M],\ \Supp(h)\subseteq i\Delta\}$.
+Moreover $\Omega^j_X(\log B)=\OO_X\otimes_\ZZ\bigwedge^jM$, and each
+$\Omega^j_X(\log B)(jD)$ has zero higher cohomology.
+\leanstatus{Not formalized.}
+\end{corollary}
+
+\begin{proof}
+\uses{lem:toric-model, lem:toric-vanishing}
+On the chart of Lemma~\ref{lem:toric-model} a section of $\OO_X(iD)$ is
+$b/s^i$, and multiplying by $f^i$ gives the local description of
+$\mathcal L_{i\Delta}$. Apply Lemma~\ref{lem:toric-vanishing}
+(paper, Corollary~5.3).
+\end{proof}
+
+\chapter{The toric ambient coefficient and the global theorem}
+\label{chap:toric}
+
+\begin{lemma}[Evaluation of an actual logarithmic boundary]
+\label{lem:fixed-evaluation}
+\lean{Projective.DifferentialForms.exteriorDerivative_sum_logarithmicSlotPrimitive,
+  Projective.ToricFixedPoint.atOrigin_sum_coordinate_mul,
+  Projective.ToricFixedPoint.atOrigin_eq_of_logarithmic_boundary,
+  Projective.ToricFixedPoint.atOrigin_chartBaseChange}
+\leanok
+On $W=\Spec R[y_1,\ldots,y_n,1/s]$ with $s(0)\in R^\times$, let
+$\tau_y=\bigwedge_i\dd\log y_i$ and let $\tau_{y,i}$ be its signed cofactor,
+with sign $(-1)^{i-1}$. For $h_i\in K[y_1,\ldots,y_n,1/s]$,
+\[
+ \dd\Bigl(\sum_ih_i\tau_{y,i}\Bigr)
+   =\Bigl(\sum_iy_i\frac{\partial h_i}{\partial y_i}\Bigr)\tau_y,
+\]
+and the displayed coefficient vanishes at $y=0$.
+\leanstatus{Lean proves the formula after inverting the coordinates, and
+the evaluation statement in the form used in
+Lemma~\ref{lem:ambient-coefficient-local}: if
+$\dd(\sum_ih_i\tau_{y,i})=(a-b)\tau_y$ with $a,b$ regular on $W$, then
+$a(0)=b(0)$.}
+\end{lemma}
+
+\begin{proof}
+\leanok
+The cofactor forms are closed, and the product rule leaves the $i$th
+logarithmic derivative of $h_i$. Each coefficient is a coordinate multiple of
+a function regular at the origin (paper, Lemma~6.1).
+\end{proof}
+
+\begin{auxlemma}[The ambient coefficient on the fixed chart]
+\label{lem:ambient-coefficient-local}
+\lean{Projective.ToricFixedPoint.ambientCoefficient_integral_of_logarithmic_boundary}
+\leanok
+Let $W$ be as in Lemma~\ref{lem:fixed-evaluation}, let $a\in\OO(W)$ be
+integral and $c\in K$. If $a-c$ is the coefficient of an exact logarithmic
+top form $\dd(\sum_ih_i\tau_{y,i})$ over $K$, then $c\in R$.
+\end{auxlemma}
+
+\begin{proof}
+\leanok
+\uses{lem:fixed-evaluation}
+By Lemma~\ref{lem:fixed-evaluation}, $a(0)-c=0$, and $a(0)\in R$. This is
+the last step of the proof of Proposition~6.2 of the paper.
+\end{proof}
+
+\begin{proposition}[Integral toric logarithmic representative]
+\label{prop:toric-log-representative}
+\uses{def:pole-exponent}
+For every integral section
+\[
+ \omega\in\Gamma(X,\Omega^n_X(\log B)(mD)),
+\]
+the class $p^{e_n(m)}[\omega_K]$ on $U=T_K\setminus V(f)$ has an integral
+logarithmic Cech--de Rham representative on $(X,B+D)$.
+\leanstatus{Only the local step, Lemma~\ref{lem:ambient-coefficient-local},
+is formalized. The adapted cover with logarithmic chart models
+(Lemma~\ref{lem:adapted-cover-exists}) and the global ambient Cech
+correction on the toric cover are open.}
+\end{proposition}
+
+\begin{proof}
+\uses{thm:common-residue, lem:closed-lift, lem:toric-model,
+  lem:toric-vanishing, lem:ambient-coefficient-local}
+Apply Theorem~\ref{thm:common-residue} on an adapted cover containing the
+fixed neighborhood $W$ of Lemma~\ref{lem:toric-model}, with zero primitive
+on $W$. By Lemma~\ref{lem:toric-vanishing} with $Q=\{0\}$ the ambient
+cohomology is $0$ in degree $n+1$ and $R\tau$ in degree $n$, so
+Lemma~\ref{lem:closed-lift} applies and the ambient difference is
+$c\,\aug(\tau)$ plus a boundary, with $c\in K$. Projecting to $W$ and
+applying Lemma~\ref{lem:ambient-coefficient-local} gives $c\in R$
+(paper, Proposition~6.2).
+\end{proof}
+
+\begin{theorem}[Toric pole bound]
+\label{thm:toric}
+\uses{def:pole-exponent}
+Let $f\in R[x_1^{\pm1},\ldots,x_n^{\pm1}]$ satisfy the hypotheses of
+Chapter~\ref{chap:toric-geometry}, and put
+$U=\Spec K[x_1^{\pm1},\ldots,x_n^{\pm1},1/f]$ and
+$\tau=\dd\log x_1\wedge\cdots\wedge\dd\log x_n$. For every integral Laurent
+polynomial $g$ supported on $m\Delta$ there are an integral Laurent
+polynomial $h$ supported on $n\Delta$ and one
+$\xi\in\Gamma(U,\Omega^{n-1}_{U/K})$ such that, as actual forms on $U$,
+\[
+ p^{e_n(m)}(g/f^m)\tau=(h/f^n)\tau+\dd\xi.
+\]
+This holds at every prime.
+\leanstatus{Not formalized for general $m$. The case $m\leq n$
+(Theorem~\ref{thm:toric-small-pole}) and the example $f=1-x$, $g=1$
+(Example~\ref{ex:line}) are formalized.}
+\end{theorem}
+
+\begin{proof}
+\uses{cor:toric-sections, prop:toric-log-representative, lem:bounded-gluing}
+Corollary~\ref{cor:toric-sections} makes $(g/f^m)\tau$ an integral section
+of $\Omega^n_X(\log B)(mD)$ and verifies the bounded-row vanishings;
+Proposition~\ref{prop:toric-log-representative} gives the integral
+representative; Lemma~\ref{lem:bounded-gluing} gives $\eta$ and $\xi$; and
+the section description writes $\eta$ as $(h/f^n)\tau$
+(paper, Theorem~6.3).
+\end{proof}
+
+\chapter{Coordinate corollaries}
+\label{chap:coordinates}
+
+Put $\Omega=\iota_E(\dd x_0\wedge\cdots\wedge\dd x_n)$ with
+$E=\sum_ix_i\partial/\partial x_i$. A pole-$k$ top form on the projective
+complement has the shape $g\Omega/f^k$ with $g$ homogeneous of degree
+$kd-n-1$. For $1\leq k\leq n$, choose monomials $B_k$ lifting a basis of the
+corresponding graded piece of the quotient by the Jacobian ideal of the
+special fiber.
+
+\begin{corollary}[Projective coordinates]
+\label{cor:projective-coordinates}
+\lean{Projective.DifferentialForms.wittGriffithsCohomologyBasis,
+  Projective.DifferentialForms.mem_wittGriffithsNumeratorLattice_iff_coordinates,
+  Projective.DifferentialForms.complementNumerator_leastClearingExponent_le_all_poleExponent,
+  Projective.DifferentialForms.complementGeometric_leastClearingExponent_le_all_poleExponent}
+\leanok
+\uses{def:pole-exponent}
+Assume $p>n$ and $p\nmid d$. The classes $g\Omega/f^k$, $g\in B_k$,
+$1\leq k\leq n$, are a $K$-basis of $H^n_\dR(U/K)$, and the coordinates of
+$p^{e_n(m)}[\omega_K]$ in this basis lie in $R$.
+\leanstatus{The basis statement in Lean assumes only $p\nmid d$. The
+geometric version of the coordinate statement also assumes $d\geq2$.}
+\end{corollary}
+
+\begin{proof}
+\leanok
+\uses{cor:projective-inclusions}
+The partials of $f$ form a regular sequence on each fiber, which gives an
+integral splitting by the monomials $B_k$. The identity
+$\dd(\iota_E\iota_G(\dd x_0\wedge\cdots\wedge\dd x_n)/f^\ell)
+=(\ell G(f)/f^{\ell+1}-\operatorname{div}G/f^\ell)\Omega$ lowers a Jacobian
+numerator at pole $k\geq2$ dividing only by $k-1$, a unit when $p>n$.
+Corollary~\ref{cor:projective-inclusions} gives the integral pole-$n$
+representative (paper, Corollary~7.1).
+\end{proof}
+
+\begin{auxlemma}[One controlled reduction step]
+\label{lem:chk-step}
+\lean{Projective.DifferentialForms.torus_dividedNumerator_reduction}
+\leanok
+Let $k\geq1$ be invertible in $K$, and write $\partial_i=x_i\partial/\partial
+x_i$. Suppose $R$-linear maps split every integral Laurent numerator $h$
+supported on a finite set of exponents as $h=h_0f+\sum_ih_i\,\partial_if$.
+Then a pole-$(k+1)$ class with such a numerator equals, in $H^n_\dR(U/K)$,
+the pole-$k$ class whose numerator is an integral Laurent polynomial, given
+by the splitting, divided once by $k$.
+\leanstatus{This is one step of the controlled reduction of \cite{CHK} under
+the specified integral splitting; it is not the toric pole bound.}
+\end{auxlemma}
+
+\begin{proof}
+\leanok
+Differentiate $(h_i/f^k)\tau_i$, where $\tau_i$ is the signed cofactor of
+$\tau$: the non-basis part of the numerator reduces to
+$h_0+\sum_i\partial_ih_i/k$ at pole $k$.
+\end{proof}
+
+Let $P_k=\{g\in R[M]:\Supp(g)\subseteq k\Delta\}$. Suppose integral
+complements are chosen in $P_1$ to $Rf$, and in $P_k$, $2\leq k\leq n$, to
+$fP_{k-1}+\sum_i(\partial_if)P_{k-1}$, and assume that these complements,
+with $\tau$ in degree zero, give the rational graded bases of
+$H^n_\dR(U/K)$ of \cite[Section~3]{CHK}.
+
+\begin{corollary}[Toric coordinates]
+\label{cor:toric-coordinates}
+\uses{def:pole-exponent}
+If $p\geq n$, the coordinates of $p^{e_n(m)}[(g/f^m)\tau]$ in this basis lie
+in $R$.
+\leanstatus{Not formalized: it depends on Theorem~\ref{thm:toric}. The
+reduction step of its proof is Lemma~\ref{lem:chk-step}.}
+\end{corollary}
+
+\begin{proof}
+\uses{thm:toric, lem:chk-step}
+Theorem~\ref{thm:toric} gives an integral numerator at pole $n$. At pole
+$k\geq2$ split it as $r+fg_0+\sum_ig_i\partial_if$; by
+Lemma~\ref{lem:chk-step} the non-basis part reduces to pole $k-1$ dividing
+by $k-1<p$. At pole one split off $Rf$ (paper, Corollary~7.2).
+\end{proof}
+
+\chapter{Boundary cases and the first factorial improvement}
+\label{chap:checks}
+
+\begin{proposition}[Exact factorial comparison]
+\label{prop:factorial}
+\lean{Projective.poleExponent_eq_factorial_iff,
+  Projective.poleExponent_lt_factorial_of_mul_lt,
+  Projective.poleExponent_first_improvement}
+\leanok
+\uses{def:pole-exponent}
+For every prime $p$ and $n,m\geq1$, $e_n(m)=v_p((m-1)!)$ if and only if
+$m\leq np$, and for $m>np$ the inequality $e_n(m)<v_p((m-1)!)$ holds.
+If $p>n$, then $e_n(np+1)=n-1$ and $v_p((np)!)=n$.
+\end{proposition}
+
+\begin{proof}
+\leanok
+Legendre's formula is the sum defining $e_n(m)$ without the cap $n-1$. The
+cap is inactive at every level exactly when it is inactive at the first
+level, that is, when $\lfloor(m-1)/p\rfloor\leq n-1$. When $p>n$, $np<p^2$,
+so at $m=np+1$ only the first level contributes (paper, Proposition~8.1).
+\end{proof}
+
+\begin{auxlemma}[Newton support]
+\label{lem:newton-support}
+\lean{Projective.Toric.supportedIn_raisePole}
+\leanok
+Let $\Delta$ be the Newton polytope of a Laurent polynomial $f$. If $g$ is
+supported on $m\Delta$ and $m\leq N$, then $f^{N-m}g$ is supported on
+$N\Delta$.
+\end{auxlemma}
+
+\begin{proof}
+\leanok
+By convexity, $(N-m)\Delta+m\Delta=N\Delta$.
+\end{proof}
+
+\begin{auxtheorem}[The toric bound for $m\leq n$]
+\label{thm:toric-small-pole}
+\lean{Projective.Toric.smallPole_boundedRepresentative,
+  Projective.Toric.smallPole_scaledBoundedRepresentative,
+  Projective.Toric.smallPole_poleExponent_boundedRepresentative,
+  Projective.Toric.laurentComplementPresentationEquiv}
+\leanok
+\uses{def:pole-exponent}
+Let $f$ and $g$ be Laurent polynomials in $n$ variables over a commutative
+ring $R$, with $g$ supported on $m\Delta$ and $m\leq n$, and let $K$ be an
+$R$-algebra. For every integer $c\geq0$, in particular $c=p^{e_n(m)}$, there
+are $h$ supported on $n\Delta$ and $\xi$ with
+$c(g/f^m)\tau=(h/f^n)\tau+\dd\xi$ on $\Spec K[x^{\pm1},1/f]$.
+\leanstatus{No nondegeneracy hypothesis is used. The forms live on a
+presentation of $K[x^{\pm1},1/f]$ by a polynomial equation, which the last
+Lean declaration identifies with the localization.}
+\end{auxtheorem}
+
+\begin{proof}
+\leanok
+\uses{lem:newton-support}
+Take $h=cf^{n-m}g$ and $\xi=0$, and apply Lemma~\ref{lem:newton-support}.
+\end{proof}
+
+\begin{example}[An integral representative with a nonintegral primitive]
+\label{ex:line}
+\lean{Projective.DifferentialForms.toricLine_allPole_identity}
+\leanok
+On the toric line let $f=1-x$, $\Delta=[0,1]$, and $g=1$. For every
+$m\geq1$,
+\[
+ \frac{\dd x}{x(1-x)^m}=\frac{\dd x}{x(1-x)}
+   +\dd\Bigl(\sum_{j=1}^{m-1}\frac{1}{j(1-x)^j}\Bigr).
+\]
+At $m=p+1$ the primitive has the term $1/(p(1-x)^p)$, although the reduced
+numerator is integral and the exponent is zero.
+\leanstatus{Proved in Lean over every field of characteristic zero, for
+every $m\geq1$.}
+\end{example}
+
+\begin{proof}
+\leanok
+Differentiate the finite sum and use the finite geometric series.
+\end{proof}
+
+\chapter{Precision of the Frobenius matrix}
+\label{chap:frobenius}
+
+The algorithm of \cite[Chapter~1]{CostaThesis} computes the zeta function of
+a smooth projective hypersurface from the matrix of Frobenius on the
+Griffiths basis, and must decide how many $p$-adic digits to keep. This
+chapter bounds those precisions with $e_n$. The Frobenius expansion and its
+regrouping, the integral reduction maps, the identification of the zeta
+polynomial with the characteristic polynomial of the Frobenius product, the
+Weil bounds, and the functional equation are cited and enter as hypotheses.
+
+Throughout, $D\subseteq\PP^n_R$ is the smooth hypersurface of degree $d$ of
+Chapter~\ref{chap:projective}, with $p\nmid d$. Let $B$ be the basis of
+Corollary~\ref{cor:projective-coordinates} and $L$ its $R$-span. For $t\geq1$,
+let $\mathcal P_t$ be the $R$-module of classes $[g\Omega/f^t]$ with $g$
+integral and homogeneous of degree $td-n-1$.
+
+\begin{definition}[The precision function]
+\label{def:griffiths-phi}
+\lean{Projective.DifferentialForms.griffithsPhi,
+  Projective.DifferentialForms.griffithsPhi_eq_leastClearingExponent}
+\leanok
+\uses{cor:projective-coordinates}
+For $t\geq1$, $\varphi(t)$ is the least $e\geq0$ with
+$p^e\mathcal P_t\subseteq L$, that is, such that $p^e$ times every class in
+$\mathcal P_t$ has all its coordinates in $B$ in $R$. This is
+\cite[Definition~1.6]{CostaThesis}, with ``positive'' read as
+``nonnegative''.
+\leanstatus{Lean defines $\varphi$ by integrality of the coordinates. It
+proves that such an $e$ exists for every $t$ at every prime $p\nmid d$, and
+identifies $\varphi$ with the least clearing exponent of the numerator
+filtration.}
+\end{definition}
+
+\begin{proposition}[The precision function]
+\label{prop:phi}
+\lean{Projective.DifferentialForms.griffithsPhi_le_poleExponent,
+  Projective.DifferentialForms.griffithsPhi_eq_zero_of_le,
+  Projective.DifferentialForms.griffithsPhi_le_log,
+  Projective.DifferentialForms.griffithsPhi_le_log_sum}
+\leanok
+\uses{def:griffiths-phi, def:pole-exponent}
+The exponent $\varphi(t)$ exists for every $t\geq1$. If $p\geq n$, then
+$\varphi(t)\leq e_n(t)$ for every $t\geq1$. Consequently $\varphi(t)=0$ for
+$t\leq p$; for $t>p$, writing $t-1=bp^h+c$ with $1\leq b<p$ and
+$0\leq c<p^h$,
+\[
+ \varphi(t)\leq(h-1)(n-1)+\min\{n-1,b\};
+\]
+and $\varphi(t)\leq\sum_{i=1}^n\lfloor\log_p\max\{1,t-i\}\rfloor$, which is
+the bound of \cite[Proposition~3.4.6]{AKR} and
+\cite[Proposition~1.8]{CostaThesis}.
+\leanstatus{Lean assumes $p\geq n$ and $p\nmid d$, as here.}
+\end{proposition}
+
+\begin{proof}
+\leanok
+\uses{cor:projective-inclusions, cor:projective-coordinates}
+$\mathcal P_t$ is finitely generated and $B$ is a $K$-basis, so a power of
+$p$ clears it. Corollary~\ref{cor:projective-inclusions} writes
+$p^{e_n(t)}\mathcal P_t$ inside the classes of pole order at most $n$, and
+reducing those to $B$ divides only by $k-1$ with $2\leq k\leq n$, units when
+$p\geq n$. The other bounds are arithmetic in $e_n(t)$
+(paper, Proposition~9.1).
+\end{proof}
+
+\begin{definition}[The Frobenius gap]
+\label{def:frobenius-gap}
+\lean{Projective.frobeniusGap}
+\leanok
+\uses{def:pole-exponent}
+For $t\geq1$, put $\gamma(t)=t-1-e_n(pt)$.
+\end{definition}
+
+\begin{lemma}[Frobenius pole orders]
+\label{lem:frobenius-gap}
+\lean{Projective.poleExponent_prime_mul,
+  Projective.poleExponent_prime_mul_le,
+  Projective.frobeniusGap_succ,
+  Projective.frobeniusGap_monotone,
+  Projective.frobeniusGap_ge_of_pow_le}
+\leanok
+\uses{def:pole-exponent, def:frobenius-gap}
+Let $p>1$ and $t\geq1$. Then $e_n(pt)=\min\{n-1,t-1\}+e_n(t)$. Suppose
+moreover that $p$ is a prime with $p>n$. Then $\gamma(1)=0$,
+$\gamma(t+1)-\gamma(t)\in\{0,1\}$, and $\gamma(t)\geq r$ whenever
+$t\geq p^r$. In particular $e_n(pt)\leq t-1$.
+\end{lemma}
+
+\begin{proof}
+\leanok
+Since $\lfloor(pt-1)/p^{j+1}\rfloor=\lfloor(t-1)/p^j\rfloor$, shifting the
+index of the sum gives the identity. For $p>n$ the identity shows that
+$e_n(p(t+1))-e_n(pt)$ is $0$ or $1$, and $e_n(p^{r+1})\leq r(n-1)$ gives
+$\gamma(p^r)\geq r$ (paper, Lemma~9.2).
+\end{proof}
+
+Fix a basis element $\omega=x^\beta\Omega/f^m$ of $B$, with $1\leq m\leq n$,
+and the lift $\sigma$ of the $p$-th power Frobenius of
+\cite[(1.6)]{CostaThesis}. The column of $\omega$ in the matrix of
+$p^{-1}\sigma$ is $p^{-1}\sigma(\omega)=p^{n-m}x$ with
+$x=p^{m-n-1}\sigma(\omega)$, and \cite[(1.7)]{CostaThesis} expands
+\[
+ x=\sum_{i\geq0}\omega_i,\qquad
+ \omega_i=p^{m-1}\binom{-m}{i}\frac{x^{p(\beta+1)}\Omega}{x_0\cdots x_nf^{pm}}
+   \left(\frac{\sigma(f)-f^p}{f^p}\right)^i.
+\]
+
+\begin{definition}[Expansion hypothesis]
+\label{def:expansion-hypothesis}
+\lean{Projective.FrobeniusColumn.Expansion}
+\leanok
+For every $i\geq0$, $\omega_i\in p^{m-1+i}\mathcal P_{p(m+i)}$; and for all
+$r,J\geq0$ there is $I\geq J$ with $x-\sum_{i<I}\omega_i\in p^rL$.
+\leanstatus{A hypothesis about the class $x$ and the terms $\omega_i$.
+Frobenius and its expansion \cite[(1.7)]{CostaThesis}, following
+\cite{AKR}, are not formalized.}
+\end{definition}
+
+\begin{definition}[Integral reduction hypothesis]
+\label{def:integral-reduction}
+\lean{Projective.FrobeniusColumn.IntegralReduction}
+\leanok
+For an index $e$, an $R$-linear map $\rho_e$ on $H^n_\dR(U/K)$ with
+$\rho_e(\mathcal P_{pe})\subseteq\mathcal P_n$ and
+$(n-1)!\,\rho_e(z)=(pe-1)!\,z$ for $z\in\mathcal P_{pe}$.
+\leanstatus{A hypothesis. The maps come from
+\cite[Lemma~1.7, Propositions~1.15 and~1.18]{CostaThesis} and are not
+formalized.}
+\end{definition}
+
+\begin{theorem}[One Frobenius column]
+\label{thm:frobenius-column}
+\lean{Projective.FrobeniusColumn.term_mem,
+  Projective.FrobeniusColumn.normalizedColumn_divisible,
+  Projective.frobenius_precision_tail,
+  Projective.FrobeniusColumn.truncation,
+  Projective.FrobeniusColumn.coefficient_truncation,
+  Projective.FrobeniusColumn.working_precision_of_reduction,
+  Projective.FrobeniusColumn.column_precision,
+  Projective.DifferentialForms.witt_column_precision,
+  Projective.DifferentialForms.mem_powerLattice_wittGriffithsNumeratorLattice_iff_coordinates}
+\leanok
+\uses{def:expansion-hypothesis, def:integral-reduction, def:frobenius-gap}
+Assume $p>n$ is prime, $1\leq m\leq n$, and the expansion hypothesis.
+\begin{enumerate}
+\item[(a)] Each $\omega_i$ lies in $p^{\gamma(m+i)}L$. Hence $x\in L$, and
+  the column $p^{-1}\sigma(\omega)$ lies in $p^{n-m}L$.
+\item[(b)] Let $N,r\geq0$ with $r\leq\gamma(m+N)$. Then
+  $m-1+i-e_n(p(m+i))\geq r$ for every $i\geq N$, and
+  $x-\sum_{i<N}\omega_i\in p^rL$.
+\item[(c)] In (b), put $s=N+m-1$. Replacing each $\omega_i$, $i<N$, by any
+  $\omega_i'$ with $\omega_i-\omega_i'\in p^s\mathcal P_{p(m+i)}$ changes the
+  truncated sum by an element of $p^rL$.
+\item[(d)] In (b), suppose that $N\geq1$, that
+  $\sum_{i<N}\omega_i=p^{m-1}\sum_{i<N}a_i$ with
+  $a_i\in\mathcal P_{p(m+i)}$, and the integral reduction hypothesis for
+  $e=m+i$, $i<N$. Let $b_i$ satisfy $b_i-a_i\in p^M\mathcal P_{p(m+i)}$ for
+  $i<N$, and let $C$ satisfy $C-(ps-1)!\sum_{i<N}b_i\in p^ML$. If
+  $M\geq r+v_p((ps-1)!)-m+1$, then
+  \[
+   p^{-1}\sigma(\omega)-\frac{p^{n-1}}{(ps-1)!}\,C\in p^{n-m+r}L.
+  \]
+\end{enumerate}
+\leanstatus{The expansion hypothesis, the integral reduction hypothesis, and
+the regrouping identity in (d) are hypotheses, as in the statement;
+Frobenius is not constructed. Lean proves (a) to (d) for an abstract
+filtration and lattice that satisfy the conclusion of
+Proposition~\ref{prop:phi}; part (d) also needs $(ps-1)!$ to be a power of
+$p$ times a unit of $R$. Both hold for the Griffiths lattice over $W(k)$, to
+which Lean specializes the theorem.}
+\end{theorem}
+
+\begin{proof}
+\leanok
+\uses{prop:phi, lem:frobenius-gap}
+(a) Proposition~\ref{prop:phi} gives
+$p^{e_n(p(m+i))}\mathcal P_{p(m+i)}\subseteq L$, and
+$m-1+i=\gamma(m+i)+e_n(p(m+i))$ with $\gamma(m+i)\geq0$ by
+Lemma~\ref{lem:frobenius-gap}. (b) $\gamma$ is nondecreasing; this is
+\cite[(1.8)]{CostaThesis} with $e_n$ in place of $\varphi$. (c) Monotonicity
+of $e_n$ gives $r+e_n(p(m+i))\leq s$, the estimate of
+\cite[Lemma~1.10]{CostaThesis}. (d) $(p(m+i)-1)!$ divides $(ps-1)!$, and
+$\mathcal P_n\subseteq L$ is the case $t=n\leq p$ of
+Proposition~\ref{prop:phi}; the bound on $M$ is the working precision of
+\cite[Section~1.5.1]{CostaThesis} (paper, Theorem~9.3).
+\end{proof}
+
+Index $B$ by a finite set, let $m_j$ be the pole order of the $j$-th basis
+element, and put $w_j=n-m_j$. Let $F$ be the matrix of $p^{-1}\sigma$ in
+$B$, and $\widetilde F$ a computed matrix whose $j$-th column agrees with
+that of $F$ modulo $p^{w_j+r_j}$; by Theorem~\ref{thm:frobenius-column} the
+$j$-th column of $F$ is divisible by $p^{w_j}$. Let $q=p^a$,
+$F'=FF^\sigma\cdots F^{\sigma^{a-1}}$, and define $\widetilde F'$ in the
+same way. The polynomial
+$Q(t)=\det(1-tq^{-1}\operatorname{Frob}_q\mid H^n_{\mathrm{rig}}(U))$ of
+the proof of \cite[Theorem~1.1]{CostaThesis} is $\det(1-tF')$.
+
+\begin{theorem}[From columns to the zeta function]
+\label{thm:frobenius-polynomial}
+\lean{Projective.FrobeniusPrecision.frobeniusProduct_column_precision,
+  Projective.FrobeniusPrecision.charpolyRev_coeff_congr_weighted,
+  Projective.FrobeniusSummary.ColumnApproximation,
+  Projective.FrobeniusSummary.end_to_end_precision}
+\leanok
+Let $\kappa\geq0$ with $\kappa\leq w_j+r_j$ for every $j$.
+\begin{enumerate}
+\item[(a)] Let $i\geq0$ and $\nu_i\geq0$. Suppose that for every set $S$ of
+  $i$ basis indices and every $j\in S$,
+  \[
+   \nu_i\leq\sum_{l\in S}w_l+\delta_j,\qquad
+   \delta_j=\begin{cases}r_j,&a=1,\\\min\{r_j,\kappa\},&a\geq2.\end{cases}
+  \]
+  Then the coefficients of $t^i$ in $\det(1-tF')$ and
+  $\det(1-t\widetilde F')$ agree modulo $p^{\nu_i}$.
+\item[(b)] Suppose that $Q(t)=\det(1-tF')$ lies in $\ZZ[t]$ and has degree
+  at most $k$. Let $h\geq0$ with $k\leq2h+1$, and suppose (a) applies for
+  every $i\leq h$, and that every integer divisible by $p^{\nu_i}$ in $R$ is
+  divisible by $p^{\nu_i}$ in $\ZZ$. Let $c_i$ be integers with
+  $|Q_i|\leq c_i$ and $2c_i<p^{\nu_i}$ for $i\leq h$, and let
+  $\lambda_i\neq0$ and $\mu_i$ be integers with
+  $\lambda_iQ_{k-i}=\mu_iQ_i$ for $i\leq k$. Then every
+  $\widetilde Q\in\ZZ[t]$ of degree at most $k$ that satisfies the same
+  bounds and relations, and whose coefficients of $t^i$, $i\leq h$, are
+  congruent modulo $p^{\nu_i}$ to those of $\det(1-t\widetilde F')$, equals
+  $Q$.
+\end{enumerate}
+\leanstatus{The integrality of $Q$, the bounds $|Q_i|\leq c_i$, and the
+relations $\lambda_iQ_{k-i}=\mu_iQ_i$ are hypotheses, as in the statement.
+The bounds come from the Weil bounds and the relations from the functional
+equation with its sign; neither is formalized, nor is the identification of
+$Q$ with the zeta polynomial. The paper deduces the divisibility hypothesis
+in (b) from $R=W(\FF_q)$ being unramified; Lean takes it as a hypothesis. Lean proves the theorem over any
+commutative ring $R$ with an endomorphism $\sigma$ fixing $p$, for columns
+satisfying the conclusion of Theorem~\ref{thm:frobenius-column}.}
+\end{theorem}
+
+\begin{proof}
+\leanok
+\uses{thm:frobenius-column}
+(a) Write $F'-\widetilde F'$ as a sum of products with one difference
+factor; the $j$-th column of $F'-\widetilde F'$ is divisible by
+$p^{w_j+\delta_j}$ and that of $F'$ by $p^{w_j}$. Expanding each principal
+minor column by column gives the congruence. (b) By (a), $Q_i-\widetilde
+Q_i$ is a multiple of $p^{\nu_i}$ of absolute value at most
+$2c_i<p^{\nu_i}$, so it vanishes for $i\leq h$; the relations determine the
+remaining coefficients since $k\leq2h+1$ (paper, Theorem~9.4).
+\end{proof}
+
+\begin{proposition}[The tables of \cite{CostaThesis}]
+\label{prop:thesis-tables}
+\lean{Projective.ThesisPrecisionTables.Row,
+  Projective.ThesisPrecisionTables.table11,
+  Projective.ThesisPrecisionTables.table12_p3,
+  Projective.ThesisPrecisionTables.table12_middle,
+  Projective.ThesisPrecisionTables.table12_large,
+  Projective.ThesisPrecisionTables.table13_p5,
+  Projective.ThesisPrecisionTables.table13_middle,
+  Projective.ThesisPrecisionTables.table13_23_to_41,
+  Projective.ThesisPrecisionTables.table13_large,
+  Projective.ThesisPrecisionTables.table13_p3_arithmetic}
+\leanok
+\uses{def:frobenius-gap}
+Each row of \cite[Tables~1.2 and~1.3]{CostaThesis} lists, for a range of
+primes $p$, relative precisions $r_m$, truncation indices $N_m$, and a working
+precision $M$, for quartic plane curves ($n=2$) or quartic surfaces ($n=3$);
+Table~1.1 lists $r_m$, $N_m$, and $s_m$ for quartic surfaces with $p>41$ and
+agrees with the last row of Table~1.3. For every row with $p>n$, and every
+prime $p$ in its range,
+\[
+ \gamma(m+N_m)=r_m\quad(1\leq m\leq n),\qquad
+ M=\max_{1\leq m\leq n}\bigl(r_m+v_p((ps_m-1)!)-m+1\bigr),
+\]
+with $s_m=N_m+m-1$. Rows whose range has several primes hold for every prime
+at least the least prime listed. The row $p=3$ of Table~1.3 also satisfies
+both equalities, but lies outside the hypothesis $p>n$ of
+Theorem~\ref{thm:frobenius-column}.
+\leanstatus{That the $r_m$ of the tables suffice to recover the zeta
+function rests on \cite[Section~1.6]{CostaThesis} and is not checked.}
+\end{proposition}
+
+\begin{proof}
+\leanok
+\uses{lem:frobenius-gap}
+For a single prime this is a finite computation with Legendre's formula. For
+a range of primes, $m+N_m\leq p$, so Lemma~\ref{lem:frobenius-gap} gives
+$e_n(p(m+N_m))=\min\{n-1,m+N_m-1\}$, independent of $p$, and
+$v_p((ps_m-1)!)=s_m-1$ since $s_m\leq p$ (paper, Proposition~9.5).
+\end{proof}
+
+\chapter{Remaining formal statements}
+\label{chap:remaining}
+
+The statements without a mark above are open in Lean. They reduce to the
+following missing formal statements (paper, Section~10).
+\begin{itemize}
+\item The common residue theorem with a nonempty boundary needs, for an
+  actual smooth proper pair, an adapted finite affine cover with its
+  restriction maps and a logarithmic chart model on every intersection
+  meeting $D$ (Lemma~\ref{lem:adapted-cover-exists}). Such charts do not
+  exist for every pair; for the toric theorem they exist on a principal-open
+  refinement of the toric charts.
+\item The toric pole bound needs the smooth refinement of the normal fan,
+  the actual charts, and the transverse closure
+  (Lemma~\ref{lem:toric-model}), the integral cohomology calculation
+  (Lemma~\ref{lem:toric-vanishing} and
+  Corollary~\ref{cor:toric-sections}), the global ambient Cech correction
+  (Proposition~\ref{prop:toric-log-representative}), and bounded descent
+  with the affine comparison (Lemma~\ref{lem:bounded-gluing}), leading to
+  Theorem~\ref{thm:toric} and Corollary~\ref{cor:toric-coordinates}.
+\item The precision of the Frobenius matrix rests on cited inputs: the
+  construction of Frobenius and its expansion
+  (Definition~\ref{def:expansion-hypothesis}), the integral reduction maps
+  (Definition~\ref{def:integral-reduction}), the identification of the zeta
+  polynomial, the Weil bounds, and the functional equation
+  (Theorem~\ref{thm:frobenius-polynomial}), and the choice of the relative
+  precisions in \cite[Section~1.6]{CostaThesis}.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{AKR}
+T. G. Abbott, K. S. Kedlaya, and D. Roe,
+\emph{Bounding Picard numbers of surfaces using $p$-adic cohomology},
+Arithmetic, Geometry and Coding Theory (AGCT 2005), Seminaires et Congres
+21, Societe Mathematique de France, 2009, 125--159.
+\url{https://arxiv.org/abs/math/0601508}.
+
+\bibitem{CHK}
+E. Costa, D. Harvey, and K. S. Kedlaya,
+\emph{Zeta functions of nondegenerate hypersurfaces in toric varieties via
+controlled reduction in $p$-adic cohomology},
+The Open Book Series 2 (2019), no. 1, 221--238.
+\url{https://doi.org/10.2140/obs.2019.2.221}.
+
+\bibitem{CostaThesis}
+E. Costa,
+\emph{Effective computations of Hasse--Weil zeta functions},
+Ph.D. thesis, Courant Institute of Mathematical Sciences, New York
+University, 2015.
+\url{https://math.mit.edu/~edgarc/files/EdgarCosta-PhDthesis.pdf}.
+\end{thebibliography}

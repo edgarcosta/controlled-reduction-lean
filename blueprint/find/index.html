@@ -1,0 +1,22 @@
+<!doctype html>
+<!-- The blueprint links each Lean name to find/#doc/<name> (\dochome{.} in
+     web.tex). With no API documentation, this page sends the reader to a
+     GitHub code search for the declaration. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lean declaration</title>
+</head>
+<body>
+<p>Searching the Lean source for <code id="name"></code>.</p>
+<script>
+  const name = decodeURIComponent(location.hash.replace(/^#doc\//, ""));
+  const last = name.split(".").pop();
+  document.getElementById("name").textContent = name;
+  const query = "repo:edgarcosta/controlled-reduction-lean path:PoleReduction " +
+    "/(theorem|lemma|def|abbrev|structure|class|instance) " + last + "\\b/";
+  location.replace("https://github.com/search?type=code&q=" + encodeURIComponent(query));
+</script>
+</body>
+</html>
