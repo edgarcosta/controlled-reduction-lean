@@ -61,22 +61,10 @@ private theorem intersectionMonomial_sdiff_comp {I J K : Finset (Fin (n + 1))}
     (hIJ : I ⊆ J) (hJK : J ⊆ K) :
     intersectionMonomial R n (J \ I) * intersectionMonomial R n (K \ J) =
       intersectionMonomial R n (K \ I) := by
-  have hd : Disjoint (J \ I) (K \ J) := by
-    apply Finset.disjoint_left.mpr
-    intro i hi hj
-    exact (Finset.mem_sdiff.mp hj).2 (Finset.mem_sdiff.mp hi).1
-  have he : (J \ I) ∪ (K \ J) = K \ I := by
-    ext i
-    simp only [Finset.mem_union, Finset.mem_sdiff]
-    constructor
-    · rintro (⟨hj, hi⟩ | ⟨hk, hj⟩)
-      · exact ⟨hJK hj, hi⟩
-      · exact ⟨hk, fun hi => hj (hIJ hi)⟩
-    · rintro ⟨hk, hi⟩
-      by_cases hj : i ∈ J
-      · exact Or.inl ⟨hj, hi⟩
-      · exact Or.inr ⟨hk, hj⟩
-  simp only [intersectionMonomial, ← Finset.prod_union hd, he]
+  have hd : Disjoint (J \ I) (K \ J) :=
+    Finset.disjoint_sdiff.mono_left Finset.sdiff_subset
+  simp only [intersectionMonomial, ← Finset.prod_union hd]
+  rw [Finset.union_comm, Finset.sdiff_union_sdiff_cancel hJK hIJ]
 
 /-- The actual ambient restrictions compose, before passing to any forms or quotients. -/
 theorem standardIntersectionMap_comp {I J K : Finset (Fin (n + 1))}
@@ -116,21 +104,12 @@ private theorem intersectionMonomial_erase_sdiff {I J : Finset (Fin (n + 1))}
     (hIJ : I ⊆ J) (i : Fin (n + 1)) (hi : i ∈ I) :
     intersectionMonomial R n (I.erase i) * intersectionMonomial R n (J \ I) =
       intersectionMonomial R n (J.erase i) := by
-  have hd : Disjoint (I.erase i) (J \ I) := by
-    apply Finset.disjoint_left.mpr
-    intro j hj hk
-    exact (Finset.mem_sdiff.mp hk).2 (Finset.mem_erase.mp hj).2
+  have hd : Disjoint (I.erase i) (J \ I) :=
+    Finset.disjoint_sdiff.mono_left (Finset.erase_subset _ _)
   have he : I.erase i ∪ (J \ I) = J.erase i := by
     ext j
     simp only [Finset.mem_union, Finset.mem_sdiff, Finset.mem_erase]
-    constructor
-    · rintro (⟨hne, hj⟩ | ⟨hj, hn⟩)
-      · exact ⟨hne, hIJ hj⟩
-      · exact ⟨fun h => hn (h.symm ▸ hi), hj⟩
-    · rintro ⟨hne, hj⟩
-      by_cases h : j ∈ I
-      · exact Or.inl ⟨hne, h⟩
-      · exact Or.inr ⟨hj, h⟩
+    grind
   simp only [intersectionMonomial, ← Finset.prod_union hd, he]
 
 /-- Chart restriction agrees with either route through an intermediate intersection. -/

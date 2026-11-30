@@ -68,13 +68,10 @@ def homogeneousPolynomialSection (q : ℤ) :
     · intro i j
       rw [coordinateLocalizationToLaurent_base, coordinateLocalizationToLaurent_base]⟩
   map_add' b c := by
-    apply Subtype.ext
-    funext i
-    exact map_add _ b.val c.val
+    exact Subtype.ext (funext fun i => map_add _ b.val c.val)
   map_smul' r b := by
     apply Subtype.ext
-    funext i
-    exact (Algebra.algHom R (MvPolynomial ι R)
+    exact funext fun i => (Algebra.algHom R (MvPolynomial ι R)
       (Localization.Away (X i : MvPolynomial ι R))).toLinearMap.map_smul r b.val
 
 /-- No two homogeneous polynomials give the same compatible localized section. -/

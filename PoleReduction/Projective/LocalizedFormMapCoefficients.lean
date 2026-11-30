@@ -37,24 +37,8 @@ theorem formMapOfHom_localizedCoordinateExteriorBasis (q : Nat)
     (s : Set.powersetCard sigma q) :
     formMapOfHom R A B h q ((localizedCoordinateBasis R A f).exteriorPower q s) =
       (localizedCoordinateBasis R B g).exteriorPower q s := by
-  have ha : (localizedCoordinateBasis R A f).exteriorPower q s =
-      exteriorPower.ιMulti A q (fun j => D R A
-        (algebraMap (MvPolynomial sigma R) A (X (Set.powersetCard.ofFinEmbEquiv.symm s j)))) := by
-    rw [exteriorPower.basis_apply, exteriorPower.ιMulti_family]
-    congr 1
-    funext j
-    exact localizedCoordinateBasis_apply R A f _
-  have hb : (localizedCoordinateBasis R B g).exteriorPower q s =
-      exteriorPower.ιMulti B q (fun j => D R B
-        (algebraMap (MvPolynomial sigma R) B (X (Set.powersetCard.ofFinEmbEquiv.symm s j)))) := by
-    rw [exteriorPower.basis_apply, exteriorPower.ιMulti_family]
-    congr 1
-    funext j
-    exact localizedCoordinateBasis_apply R B g _
-  rw [ha, hb, formMapOfHom_exact_wedge]
-  congr 1
-  funext j
-  exact congrArg (D R B) (hpoly _)
+  simp only [exteriorPower.basis_apply, exteriorPower.ιMulti_family, Function.comp_def,
+    localizedCoordinateBasis_apply, formMapOfHom_exact_wedge, hpoly]
 
 include hpoly hsigma in
 /-- Pullback applies the actual algebra map to each exterior coefficient. -/

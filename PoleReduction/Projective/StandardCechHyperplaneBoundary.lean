@@ -134,9 +134,8 @@ def standardCechEquationLogarithmicForms : StandardCechForms R K n f hf 0 1 :=
 /-- The chartwise logarithmic equation forms are closed for the actual derivative. -/
 theorem standardCechEquationLogarithmicForms_closed :
     standardCechExteriorDerivative R K n f hf 0 1
-      (standardCechEquationLogarithmicForms R K n f hf) = 0 := by
-  funext I
-  exact exteriorDerivative_unitLogarithmicForm K _
+      (standardCechEquationLogarithmicForms R K n f hf) = 0 :=
+  funext fun I => exteriorDerivative_unitLogarithmicForm K _
     (MvPolynomial.map (algebraMap R K) (standardComplementIntersectionPolynomial R n f hf I.val))
     (tensorStandardComplementEquationUnit R K n f hf I.val)
 
@@ -222,8 +221,8 @@ theorem standardCechHyperplaneForms_pair [CharZero K] (hd : 0 < d)
         (tensorStandardComplementCoordinateUnit R K n f hf
           (StandardCechIndex.pair i j hij).val i j
           (by simp [StandardCechIndex.pair, FiniteOrderedCech.Index.pair])
-          (by simp [StandardCechIndex.pair, FiniteOrderedCech.Index.pair])) := by
-  exact (congrArg (fun x => -((d : K)⁻¹) • x)
+          (by simp [StandardCechIndex.pair, FiniteOrderedCech.Index.pair])) :=
+  (congrArg (fun x => -((d : K)⁻¹) • x)
     (standardCechEquationLogarithmicForms_delta_pair R K n f hf i j hij)).trans
       (cancel_degree K d hd _)
 

@@ -147,15 +147,10 @@ theorem standardCechScaledDifference_has_globalPrimitive (hd : 0 < d) (q : Nat)
   obtain ⟨xi, hxi⟩ := standardCechGlobalBoundary_has_tensorPrimitive R K f hf hd q x tau hx
   refine ⟨complementTensorBaseChangeForm R K f q xi, ?_⟩
   have h := congrArg (complementTensorBaseChangeForm R K f (q + 1)) hxi
-  have hdmap := complementTensorBaseChangeForm_derivative R K f hf hd q xi
-  have hraw := hdmap.symm.trans h
-  have homega := complementTensorBaseChangeForm_tmul R K f (q + 1) c omega
-  have heta := (complementTensorBaseChangeForm_tmul R K f (q + 1) 1 eta).trans (one_smul _ _)
-  have hdiff := (complementTensorBaseChangeForm R K f (q + 1)).map_sub
-    (c ⊗ₜ[R] omega) ((1 : K) ⊗ₜ[R] eta)
-  have hscaled := hdiff.trans (congrArg₂ Sub.sub homega heta)
-  have hprimitive := hraw.trans hscaled
-  exact (sub_eq_iff_eq_add.mp hprimitive.symm).trans (add_comm _ _)
+  rw [complementTensorBaseChangeForm_derivative] at h
+  simp only [x, map_sub, complementTensorBaseChangeForm_tmul, one_smul] at h
+  exact (sub_eq_iff_eq_add.mp h.symm).trans (add_comm _ _)
+
 
 
 end Projective.Hypersurface

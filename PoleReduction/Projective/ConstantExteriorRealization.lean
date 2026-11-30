@@ -53,8 +53,7 @@ theorem constantExteriorRealization_basis (v : sigma → M) (q : Nat)
   rw [exteriorPower.basis_apply, exteriorPower.ιMulti_family,
     constantExteriorRealization_ιMulti]
   congr 1
-  funext k
-  exact Module.Basis.constr_basis _ _ _ _
+  exact funext fun k => Module.Basis.constr_basis _ _ _ _
 
 omit [LinearOrder sigma] in
 /-- Wedges of basis differences retain their literal vector differences. -/
