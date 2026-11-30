@@ -68,7 +68,6 @@ theorem polePrincipalPartsInclusion_injective (q : ℕ) {m n : ℕ} (h : m ≤ n
 @[simp]
 theorem polePrincipalPartsInclusion_refl (q m : ℕ) :
     polePrincipalPartsInclusion R P A f q (le_refl m) = LinearMap.id := by
-  ext x
   rfl
 
 /-- Raising the bound twice is the same actual inclusion as raising it once. -/
@@ -77,7 +76,6 @@ theorem polePrincipalPartsInclusion_comp (q : ℕ) {m n l : ℕ}
     (polePrincipalPartsInclusion R P A f q hnl).comp
         (polePrincipalPartsInclusion R P A f q hmn) =
       polePrincipalPartsInclusion R P A f q (hmn.trans hnl) := by
-  ext x
   rfl
 
 /-- Numerator-jet map for increasing a pole bound. It multiplies by the missing
