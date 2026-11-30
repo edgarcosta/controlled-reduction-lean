@@ -15,10 +15,10 @@ his thesis. Two estimates combine.
 * Newton identities. For `P(t) = 1 + c_1 t + ...` with power sums `s_i` of its reciprocal
   roots, `i * c_i = -(s_i + c_1 * s_(i-1) + ... + c_(i-1) * s_1)`. If `c_1, ..., c_(i-1)`
   are known, a residue of `c_i` modulo `M` fixes `s_i` modulo `i * M`. The Weil bound
-  `|s_i| ≤ k * q^(w * i / 2)` then fixes `c_i` once `2 * k * q^(w * i / 2) < i * M`.
-  See `low_coeff_eq_of_powerSum_sq_le`, where the bounds are squared to stay in `ℤ`.
+  `|s_i| <= k * q^(w * i / 2)` then fixes `c_i` once `2 * k * q^(w * i / 2) < i * M`.
+  See `low_coeff_eq_of_powerSum_sq_le`, where the bounds are squared to stay in `Int`.
   `powerSum_prod_one_sub` identifies `powerSum` with the power sums of the reciprocal
-  roots, and `powerSum_sq_le_of_roots` derives the squared bound from `|α| ^ 2 ≤ q ^ w`.
+  roots, and `powerSum_sq_le_of_roots` derives the squared bound from `|alpha| ^ 2 <= q ^ w`.
 * Hodge numbers. If `hodge l` basis columns have pole order `l` and weight `N - l`, then
   `hodgeBudget` is a lower bound for the column-weighted precision of coefficient `i`
   required by `charpolyRev_coeff_congr_weighted`. See `hodgeBudget_le`.
@@ -35,8 +35,8 @@ section PowerSum
 
 variable {R : Type*} [CommRing R]
 
-/-- The `i`-th coefficient of `-t P'(t) / P(t)`. When `P(0) = 1` and `P = ∏ (1 - α t)`,
-this is the power sum `∑ α ^ i` of the reciprocal roots, for `i ≥ 1`. -/
+/-- The `i`-th coefficient of `-t P'(t) / P(t)`. When `P(0) = 1` and `P = prod (1 - alpha t)`,
+this is the power sum `sum alpha ^ i` of the reciprocal roots, for `i >= 1`. -/
 noncomputable def powerSum (P : R[X]) (i : ℕ) : R :=
   PowerSeries.coeff i
     (-((X * derivative P : R[X]) : PowerSeries R) * PowerSeries.invOfUnit (P : PowerSeries R) 1)
@@ -44,7 +44,7 @@ noncomputable def powerSum (P : R[X]) (i : ℕ) : R :=
 theorem powerSum_zero (P : R[X]) : powerSum P 0 = 0 := by
   simp [powerSum, PowerSeries.coeff_zero_eq_constantCoeff_apply]
 
-/-- Newton's identities: `∑_(a + b = i) c_a * s_b = -i * c_i` when `c_0 = 1`. -/
+/-- Newton's identities: `sum_(a + b = i) c_a * s_b = -i * c_i` when `c_0 = 1`. -/
 theorem sum_antidiagonal_coeff_mul_powerSum {P : R[X]} (hP : P.coeff 0 = 1) (i : ℕ) :
     ∑ x ∈ Finset.antidiagonal i, P.coeff x.1 * powerSum P x.2 = -(i * P.coeff i) := by
   have hinv : (P : PowerSeries R) * PowerSeries.invOfUnit (P : PowerSeries R) 1 = 1 :=
@@ -87,7 +87,8 @@ theorem powerSum_map {S : Type*} [CommRing S] (f : R →+* S) {P : R[X]} (hP : P
       ← Polynomial.polynomial_map_coe, Polynomial.map_mul, Polynomial.map_X,
       Polynomial.derivative_map]
 
-/-- For `P = ∏ (1 - α t)` over a multiset `s`, `powerSum P i = ∑ α ^ i` for `i ≥ 1`. -/
+/-- For `P = prod (1 - alpha t)` over a multiset `s`,
+`powerSum P i = sum alpha ^ i` for `i >= 1`. -/
 theorem powerSum_prod_one_sub (s : Multiset R) {i : ℕ} (hi : 1 ≤ i) :
     powerSum (s.map fun α => 1 - C α * X).prod i = (s.map fun α => α ^ i).sum := by
   let G : R → PowerSeries R := fun α =>
@@ -127,9 +128,9 @@ theorem powerSum_prod_one_sub (s : Multiset R) {i : ℕ} (hi : 1 ≤ i) :
 
 end PowerSum
 
-/-- The Weil bound on power sums. If `P = ∏ (1 - α t)` over `ℂ`, with `k` reciprocal roots
-`α`, each satisfying `|α| ^ 2 ≤ q ^ w`, then `powerSum P i ^ 2 ≤ k ^ 2 * q ^ (w * i)` for
-`i ≥ 1`. -/
+/-- The Weil bound on power sums. If `P = prod (1 - alpha t)` over `Complex`, with `k`
+reciprocal roots `alpha`, each satisfying `|alpha| ^ 2 <= q ^ w`, then
+`powerSum P i ^ 2 <= k ^ 2 * q ^ (w * i)` for `i >= 1`. -/
 theorem powerSum_sq_le_of_roots {P : ℤ[X]} (s : Multiset ℂ)
     (hP : P.map (Int.castRingHom ℂ) = (s.map fun α => 1 - C α * X).prod)
     {q w : ℕ} (hs : ∀ α ∈ s, ‖α‖ ^ 2 ≤ (q : ℝ) ^ w) {i : ℕ} (hi : 1 ≤ i) :
@@ -173,9 +174,9 @@ theorem powerSum_sq_le_of_roots {P : ℤ[X]} (s : Multiset ℂ)
 
 /-- Recover the low coefficients of an integral polynomial from residues, using Newton's
 identities. Both polynomials have constant term one, and the squares of their power sums
-are at most `V i`; for the Weil bound take `V i = k ^ 2 * q ^ (w * i)`. If moreover
-`4 * V i < (i * M i) ^ 2` and the coefficients agree modulo `M i` for `1 ≤ i ≤ h`, then
-they agree for `i ≤ h`. The proof is by induction on `i`. -/
+are at most `V i`; for the Weil bound take `V i = k ^ 2 * q ^ (w * i)`. If
+`4 * V i < (i * M i) ^ 2` and the coefficients agree modulo `M i` for `1 <= i <= h`, then
+they agree for `i <= h`. The proof is by induction on `i`. -/
 theorem low_coeff_eq_of_powerSum_sq_le {P Q : ℤ[X]} (h : ℕ) (M V : ℕ → ℤ)
     (hP0 : P.coeff 0 = 1) (hQ0 : Q.coeff 0 = 1)
     (hP : ∀ i ∈ Finset.Icc 1 h, powerSum P i ^ 2 ≤ V i)
@@ -239,7 +240,7 @@ theorem low_coeff_eq_of_powerSum_sq_le {P Q : ℤ[X]} (h : ℕ) (M V : ℕ → �
 section Hodge
 
 /-- The number of basis columns of weight at most `v`, when `hodge l` columns have pole
-order `l` and weight `N - l`, for `1 ≤ l ≤ N`. -/
+order `l` and weight `N - l`, for `1 <= l <= N`. -/
 def weightCount (N : ℕ) (hodge : ℕ → ℕ) (v : ℕ) : ℕ :=
   ∑ l ∈ (Finset.Icc 1 N).filter (fun l => N - l ≤ v), hodge l
 
@@ -254,7 +255,7 @@ def hodgeBudget (N : ℕ) (hodge r : ℕ → ℕ) (i l : ℕ) : ℕ :=
 variable {ι : Type*} [Fintype ι]
 
 /-- The column-weighted precision condition holds with `hodgeBudget`. If `hodge l` of the
-columns have pole order `l ∈ [1, N]`, then for every set `t` of columns and every `j ∈ t`,
+columns have pole order `l in [1, N]`, then for every set `t` of columns and every `j in t`,
 `hodgeBudget` is at most the total weight of `t` plus the relative precision of `j`. -/
 theorem hodgeBudget_le {N : ℕ} {m : ι → ℕ} {hodge : ℕ → ℕ}
     (hm : ∀ j, m j ∈ Finset.Icc 1 N)
@@ -322,8 +323,8 @@ theorem hodgeBudget_le {N : ℕ} {m : ι → ℕ} {hodge : ℕ → ℕ}
 end Hodge
 
 /-- Costa's sufficient precision check for recovering the normalized Frobenius polynomial
-over `𝔽_q`, `q = p ^ a`, in ambient dimension `N`, for coefficients `1 ≤ i ≤ h`. The basis
-has `hodge l` columns of pole order `l`, so `k = ∑ hodge l` and the weight is `N - 1`.
+over `F_q`, `q = p ^ a`, in ambient dimension `N`, for coefficients `1 <= i <= h`. The basis
+has `hodge l` columns of pole order `l`, so `k = sum hodge l` and the weight is `N - 1`.
 The relative precisions `r` give coefficient `i` the precision `s i` by `hodgeBudget`, and
 `s i` meets the Newton-identity bound `2 * k * q ^ ((N - 1) * i / 2) < i * p ^ s i`. -/
 def RecoveryCertificate (N a h p : ℕ) (hodge r s : ℕ → ℕ) : Prop :=
