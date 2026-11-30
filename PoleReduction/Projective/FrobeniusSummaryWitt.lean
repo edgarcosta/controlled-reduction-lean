@@ -8,13 +8,13 @@ import PoleReduction.Arithmetic.FrobeniusNewtonPrecision
 # Recovering the Frobenius polynomial over the Witt vectors
 
 Over the Witt vectors `W(K)` of a field `K` of characteristic `p`, divisibility of an
-integer by `p ^ s` descends from `W(K)` to `ℤ`: integers prime to `p` are units, `p` is
+integer by `p ^ s` descends from `W(K)` to `Int`: integers prime to `p` are units, `p` is
 nonzero, and `p` is not a unit. So `end_to_end_precision` holds over `W(K)` without its
 descent hypothesis. Perfectness of `K` is not needed here.
 
-`witt_end_to_end_precision_newton` replaces the coefficient bounds by Costa's argument in
-Section 1.6 of his thesis: Newton identities with the Weil bound on power sums, and the
-column precision computed from the Hodge numbers by `hodgeBudget`. Its numerical
+`witt_end_to_end_precision_newton` uses Costa's argument in Section 1.6 of his thesis:
+Newton identities with the Weil bound on power sums. The column precision is computed
+from the Hodge numbers by `hodgeBudget`. Its numerical
 hypothesis `RecoveryCertificate` is proved for the rows of the thesis tables in
 `Projective.ThesisPrecisionTables`.
 -/
@@ -67,9 +67,9 @@ theorem witt_end_to_end_precision {ι H : Type*} [Fintype ι] [DecidableEq ι]
 /-- Recovery of the normalized Frobenius polynomial over `W(K)` with the precisions of
 Costa's Section 1.6. The basis has `hodge l` columns of pole order `l`, and `hcert` is the
 check proved for the thesis tables. `hPweil` and `hQweil` are the Weil bounds on power
-sums, squared: `s_i ^ 2 ≤ k ^ 2 * q ^ (n * i)` with `k` the rank and `q = p ^ a`. The
+sums, squared: `s_i ^ 2 <= k ^ 2 * q ^ (n * i)` with `k` the rank and `q = p ^ a`. The
 comparison `hPmap`, the functional equation with its sign, and the computed residues are
-as in `end_to_end_precision`. With `a ≥ 2` factors, `hr'` caps the relative precisions at
+as in `end_to_end_precision`. With `a >= 2` factors, `hr'` caps the relative precisions at
 the common absolute precision `e`. -/
 theorem witt_end_to_end_precision_newton {ι H : Type*} [Fintype ι] [DecidableEq ι]
     [AddCommGroup H] [Module W H] {L : Submodule W H} {n : ℕ}
