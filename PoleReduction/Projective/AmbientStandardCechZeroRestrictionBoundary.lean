@@ -64,8 +64,7 @@ theorem standardLaurentCommonCechToComplement_closed (a q : Nat)
     (x : StandardLaurentCommonCechForms R (n + 1) a q) :
     standardCechExteriorDerivative R K (n + 1) f hf a q
       (standardLaurentCommonCechToComplement R K n f hf a q x) = 0 := by
-  funext I
-  exact standardLaurentConstantToComplement_closed R K (n + 1) f hf I.val q (x I)
+  exact funext fun I => standardLaurentConstantToComplement_closed R K (n + 1) f hf I.val q (x I)
 
 private theorem additiveMap_neg_one_pow
     {S T M P : Type*} [Ring S] [Ring T] [AddCommGroup M] [AddCommGroup P]
@@ -80,8 +79,8 @@ private theorem additiveMap_neg_one_pow
 theorem standardLaurentConstantToComplement_sign
     (I : StandardIntersectionIndex (n + 1)) (q r : Nat) (w : Forms R L q) :
     (-1 : K) ^ r • standardLaurentConstantToComplement R K (n + 1) f hf I q w =
-      standardLaurentConstantToComplement R K (n + 1) f hf I q ((-1 : R) ^ r • w) := by
-  exact additiveMap_neg_one_pow
+      standardLaurentConstantToComplement R K (n + 1) f hf I q ((-1 : R) ^ r • w) :=
+  additiveMap_neg_one_pow
     (standardLaurentConstantToComplement R K (n + 1) f hf I q).toAddMonoidHom r w
 
 private theorem commonDelta_additiveRealization
@@ -100,8 +99,7 @@ private theorem commonDelta_additiveRealization
   funext I
   simp only [FiniteOrderedCech.delta_apply, FiniteOrderedCech.commonDelta,
     LinearMap.id_apply, map_sum]
-  apply Finset.sum_congr rfl
-  intro i _
+  refine Finset.sum_congr rfl fun i _ => ?_
   rw [hres I i]
   exact additiveMap_neg_one_pow (G I.val) _ _
 
@@ -112,8 +110,8 @@ theorem standardLaurentCommonCechToComplement_delta (a q : Nat)
     standardCechDelta R K (n + 1) f hf a q
         (standardLaurentCommonCechToComplement R K n f hf a q x) =
       standardLaurentCommonCechToComplement R K n f hf (a + 1) q
-        (FiniteOrderedCech.commonDelta R (Forms R L q) a x) := by
-  exact commonDelta_additiveRealization
+        (FiniteOrderedCech.commonDelta R (Forms R L q) a x) :=
+  commonDelta_additiveRealization
     (S := R) (T := K)
     (fun I : StandardIntersectionIndex (n + 1) =>
       Forms K (TensorStandardComplementIntersectionRing R K (n + 1) f hf I) q)
@@ -146,8 +144,7 @@ theorem ambientStandardCechZeroWeight_restriction_rowBoundary (hd : 0 < d)
     refine ⟨standardLaurentCommonCechToComplement R K n f hf a q v,
       standardLaurentCommonCechToComplement_closed R K n f hf a q v, ?_⟩
     rw [standardLaurentCommonCechToComplement_delta R K n f hf a q v hv, hvx]
-    funext I
-    exact standardIntersectionZeroWeightToComplement_agrees R K n f hf hd I.val q (x I) (hm I)
+    exact funext fun I => standardIntersectionZeroWeightToComplement_agrees R K n f hf hd I.val q (x I) (hm I)
   · refine ⟨0, map_zero _, ?_⟩
     rw [ambientStandardCechForms_eq_zero_of_formDegree_lt R n (a + 1) q (by omega) x,
       map_zero, map_zero, map_zero]
@@ -176,11 +173,7 @@ theorem ambientStandardCechZeroWeight_tail_restrictionBoundary (hd : 0 < d)
       refine ⟨(u, v), ?_⟩
       rw [standardCechTotalDifferential_succ, hud, smul_zero, hu, hv,
         standardCechTotalHead_succ]
-      apply Prod.ext
-      · rfl
-      · apply Prod.ext
-        · exact add_zero _
-        · exact zero_add _
+      exact Prod.ext rfl (Prod.ext (add_zero _) (zero_add _))
 
 /-- Every positive-degree actual ambient zero-weight cocycle dies on the generic complement. -/
 theorem ambientStandardCechZeroWeight_restriction_boundary (hd : 0 < d)
