@@ -67,15 +67,6 @@ def torusPoint [Fintype σ] {A : Type*} [CommRing A] (b : Module.Basis σ ℤ (�
     (y : σ → Aˣ) : σ → Aˣ :=
   fun j => ∏ i, y i ^ (b i j)
 
-/-- Pairing with a lattice basis detects a zero lattice vector. -/
-private theorem eq_zero_of_basis_dotProduct [Fintype σ]
-    (b : Module.Basis σ ℤ (σ → ℤ)) (u : σ → ℤ)
-    (h : ∀ i, dotProduct u (b i) = 0) : u = 0 := by
-  apply dotProduct_eq_zero
-  intro w
-  conv_lhs => rw [← b.sum_repr w]
-  simp only [dotProduct_sum, dotProduct_smul, h, smul_zero, Finset.sum_const_zero]
-
 /-- On a minimizing support point, the zero chart exponent detects the vertex. -/
 private theorem chartExponent_eq_zero_iff [Fintype σ]
     (b : Module.Basis σ ℤ (σ → ℤ)) (v u : σ → ℤ)
@@ -84,7 +75,9 @@ private theorem chartExponent_eq_zero_iff [Fintype σ]
   constructor
   · intro h
     apply sub_eq_zero.mp
-    apply eq_zero_of_basis_dotProduct b
+    apply dotProduct_eq_zero
+    suffices dotProductBilin ℤ ℤ (u - v) = 0 from fun w => LinearMap.congr_fun this w
+    apply b.ext
     intro i
     have hi := congrArg (fun d : σ →₀ ℕ => d i) h
     simp only [chartExponent, Finsupp.equivFunOnFinite_symm_apply_apply,
@@ -146,12 +139,8 @@ private theorem monomial_torusPoint [Fintype σ] {A : Type*} [CommRing A]
   apply Finset.prod_congr rfl
   intro i _
   simp only [dotProduct, mul_comm]
-  suffices ∀ t : Finset σ, (∏ j ∈ t, y i ^ (u j * b i j)) =
-      y i ^ (∑ j ∈ t, u j * b i j) by exact this Finset.univ
-  intro t
-  induction t using Finset.induction_on with
-  | empty => simp
-  | @insert j t hj ih => simp [hj, ih, zpow_add]
+  exact (map_prod (zpowersHom Aˣ (y i))
+    (fun j => Multiplicative.ofAdd (u j * b i j)) Finset.univ).symm
 
 /-- Nonnegative ray pairings identify polynomial and Laurent monomials. -/
 theorem aeval_chartMonomial [Fintype σ] {A : Type*}
