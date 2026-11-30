@@ -1,5 +1,6 @@
 import PoleReduction.Toric.ToricFan
 import PoleReduction.Toric.ToricChartGluing
+import PoleReduction.Toric.ToricLogFrames
 import PoleReduction.Toric.ToricAdaptedCover
 import PoleReduction.Toric.ToricFaceFibers
 import PoleReduction.Toric.ToricChartTransversality
