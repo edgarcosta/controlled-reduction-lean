@@ -1,3 +1,4 @@
+import PoleReduction.DifferentialForms.ControlledExactCutoff
 import PoleReduction.DifferentialForms.ControlledPolynomialDomain
 import PoleReduction.Arithmetic
 import PoleReduction.DifferentialForms.FrobeniusColumnPrecision
@@ -150,3 +151,10 @@ example (R : Type*) [CommRing R]
     (g : Numerators R 0 1 Finset.univ (Finsupp.single 0 1)) : g = 0 :=
   linear_degree_domain_zero R 0 Finset.univ (Finsupp.single 0 1)
     (Finsupp.degree_single _ _) (by decide) g
+
+example (p : Nat) [Fact p.Prime] (k : Type*) [Field k] [CharP k p] [PerfectRing k p]
+    (hmac : MacaulayCutoff k) (f : Polynomial (WittVector p k) 1)
+    (hf : f.IsHomogeneous 2)
+    (hT : IsControlledSmooth (map (WittVector.constantCoeff : WittVector p k →+* k) f)
+      Finset.univ) : Nonempty (ControlledSplitting f 2 Finset.univ 1) := by
+  simpa using witt_exact_controlledSplitting p k 1 2 hmac f hf (by decide) Finset.univ hT

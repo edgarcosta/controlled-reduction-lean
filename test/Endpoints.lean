@@ -7,6 +7,8 @@ open Lean Elab Command
 
 run_cmd do
   let endpoints := #[
+    ``Projective.DifferentialForms.Remark116.exact_degree_balance,
+    ``Projective.DifferentialForms.Remark116.witt_exact_controlledSplitting,
     ``Projective.DifferentialForms.Remark116.polynomial_domain_iff,
     ``Projective.DifferentialForms.Remark116.missing_nonempty,
     ``Projective.DifferentialForms.Remark116.polynomial_seed,
