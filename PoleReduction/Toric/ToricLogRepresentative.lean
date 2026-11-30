@@ -421,11 +421,7 @@ variable {R : Type} [CommRing R] [IsDomain R]
   {n : ℕ} {f : AddMonoidAlgebra R (Fin (n + 1) → ℤ)} (F : SmoothFan f)
   [LinearOrder F.Cone] [Nonempty F.Cone] [Nonempty F.EffectivePiece]
 
-@[simp] private theorem effectiveToGeneric_zero (a q : ℕ) :
-    F.effectiveToGeneric K a q 0 = 0 := by
-  induction q generalizing a with
-  | zero => funext I; exact map_zero _
-  | succ q ih => exact Prod.ext (by funext I; exact map_zero _) (ih _)
+attribute [local simp] effectiveToGeneric_zero
 
 private theorem effectiveToGeneric_sub (a q : ℕ) (x y : F.EffectiveTotal a q) :
     F.effectiveToGeneric K a q (x - y) =
@@ -434,12 +430,6 @@ private theorem effectiveToGeneric_sub (a q : ℕ) (x y : F.EffectiveTotal a q) 
   | zero => funext I; exact map_sub _ _ _
   | succ q ih => exact Prod.ext (by funext I; exact map_sub _ _ _) (ih _ _ _)
 
-private theorem effectiveToGeneric_head (a q : ℕ) (x : CechTotal.Cochain F.effectiveInt a q) :
-    F.effectiveToGeneric K a q (CechTotal.head R F.effectiveInt a q x) =
-      (F.effectiveCover K).genHead a q (fun I => (F.effectiveCover K).toGen I.val q (x I)) := by
-  cases q with
-  | zero => rfl
-  | succ q => exact Prod.ext rfl (F.effectiveToGeneric_zero K _ _)
 
 private theorem effectiveToGen_injective (V : NonemptySet F.EffectivePiece) (q : ℕ) :
     Function.Injective ((F.effectiveCover K).toGen V q) := by

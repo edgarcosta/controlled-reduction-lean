@@ -488,13 +488,13 @@ private def effectiveCochainToGeneric (a q : ℕ) :
     funext I
     exact (F.effectiveGenericMap K I.val q).map_smulₛₗ r (x I)
 
-private theorem effectiveToGeneric_zero (a q : ℕ) :
+theorem effectiveToGeneric_zero (a q : ℕ) :
     F.effectiveToGeneric K a q 0 = 0 := by
   induction q generalizing a with
   | zero => funext I; exact map_zero _
   | succ q ih => exact Prod.ext (by funext I; exact map_zero _) (ih (a + 1))
 
-private theorem effectiveToGeneric_add (a q : ℕ) (x y : F.EffectiveTotal a q) :
+theorem effectiveToGeneric_add (a q : ℕ) (x y : F.EffectiveTotal a q) :
     F.effectiveToGeneric K a q (x + y) =
       F.effectiveToGeneric K a q x + F.effectiveToGeneric K a q y := by
   induction q generalizing a with
@@ -526,9 +526,9 @@ private theorem effectiveCochainToGeneric_delta (a q : ℕ) (x : CechTotal.Cocha
   congr 1
   simp [FiniteOrderedCech.sign]
 
-private theorem effectiveToGeneric_head (a q : ℕ) (x : CechTotal.Cochain F.effectiveInt a q) :
+theorem effectiveToGeneric_head (a q : ℕ) (x : CechTotal.Cochain F.effectiveInt a q) :
     F.effectiveToGeneric K a q (CechTotal.head R F.effectiveInt a q x) =
-      (F.effectiveCover K).genHead a q (F.effectiveCochainToGeneric K a q x) := by
+      (F.effectiveCover K).genHead a q (fun I => (F.effectiveCover K).toGen I.val q (x I)) := by
   cases q with
   | zero => rfl
   | succ q =>

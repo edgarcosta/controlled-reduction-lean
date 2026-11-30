@@ -360,7 +360,7 @@ local instance (m q : ℕ) (V : NonemptySet F.EffectivePiece) :
 local instance (m q : ℕ) (V : NonemptySet F.EffectivePiece) :
     Module R (F.effectivePole m q V) := inferInstance
 
-private def effectivePoleRes {V W : NonemptySet F.EffectivePiece}
+def effectivePoleRes {V W : NonemptySet F.EffectivePiece}
     (h : V.val ⊆ W.val) (m q : ℕ) :
     F.effectivePole m q V →ₗ[R] F.effectivePole m q W :=
   ((F.effectiveRes h q).comp (F.effectivePole m q V).subtype).codRestrict (F.effectivePole m q W)
@@ -415,7 +415,7 @@ private theorem effectivePoleEquiv_res_divide {V W : NonemptySet F.EffectivePiec
       F.effectiveNumeratorMap_res h m _
     _ = _ := (F.effectivePoleEquiv_divide m q V w s).symm
 
-private theorem effectivePoleEquiv_res {V W : NonemptySet F.EffectivePiece}
+theorem effectivePoleEquiv_res {V W : NonemptySet F.EffectivePiece}
     (h : V.val ⊆ W.val) (m q : ℕ) (x : F.effectivePole m q V)
     (s : Set.powersetCard σ q) :
     ((F.effectivePoleEquiv m q W (F.effectivePoleRes h m q x)) s).val =
