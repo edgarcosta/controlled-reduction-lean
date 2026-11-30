@@ -90,23 +90,6 @@ private theorem weights_addRay (b : LatticeBasis I) (u : Lattice I) (i j : I)
     simp [Function.update_self, weights, dotProduct_add]
   next => simp [hk, weights]
 
-open scoped Classical in
-private theorem children_pair (b : LatticeBasis I) (i j : I) (hij : Not (i = j)) :
-    children b (b i) (b j) = {addRay b i j, addRay b j i} := by
-  classical
-  have h : HasRays b (b i) (b j) := ⟨⟨i, rfl⟩, ⟨j, rfl⟩, b.injective.ne hij⟩
-  rw [children, ite_eq_left h]
-  ext c
-  constructor
-  · intro hc
-    obtain ⟨⟨l, m⟩, hlm, hc⟩ := Finset.mem_biUnion.mp hc
-    obtain ⟨hl, hm, _⟩ := (Finset.mem_filter.mp hlm).2
-    have hli : l = i := b.injective hl
-    have hmj : m = j := b.injective hm
-    simpa only [hli, hmj] using hc
-  · intro hc
-    exact Finset.mem_biUnion.mpr ⟨(i, j), by simp [hij], hc⟩
-
 private theorem affected_cost_lt (F : Fan I) (u r s : Lattice I)
     (h : MaximalPair F u r s) (b : LatticeBasis I) (hb : Membership.mem F.cones b)
     (hrays : HasRays b r s) :

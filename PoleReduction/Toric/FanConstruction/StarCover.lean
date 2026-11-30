@@ -13,25 +13,11 @@ private theorem children_cover {I : Type u} [Fintype I] [DecidableEq I]
     InCone b w <-> exists c, Membership.mem (children b r s) c /\ InCone c w := by
   classical
   by_cases hrs : HasRays b r s
-  · rw [children, ite_eq_left hrs]
-    constructor
-    · intro hw
-      obtain ⟨i, hi⟩ := hrs.1
-      obtain ⟨j, hj⟩ := hrs.2.1
-      have hij : i ≠ j := fun h => hrs.2.2 (hi.symm.trans ((congrArg b h).trans hj))
-      have hmem : (i, j) ∈ (Finset.univ : Finset (I × I)).filter
-          (fun ij => b ij.1 = r ∧ b ij.2 = s ∧ ij.1 ≠ ij.2) := by
-        simp [hi, hj, hij]
-      rcases (local_star_cover I b i j hij w).mp hw with hw | hw
-      · exact ⟨addRay b i j, Finset.mem_biUnion.mpr ⟨(i, j), hmem, by simp⟩, hw⟩
-      · exact ⟨addRay b j i, Finset.mem_biUnion.mpr ⟨(i, j), hmem, by simp⟩, hw⟩
-    · rintro ⟨c, hc, hw⟩
-      obtain ⟨⟨i, j⟩, hij, hc⟩ := Finset.mem_biUnion.mp hc
-      have hne := (Finset.mem_filter.mp hij).2.2.2
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hc
-      rcases hc with rfl | rfl
-      · exact (local_star_cover I b i j hne w).mpr (Or.inl hw)
-      · exact (local_star_cover I b i j hne w).mpr (Or.inr hw)
+  · obtain ⟨⟨i, hi⟩, ⟨j, hj⟩, hrs⟩ := hrs
+    have hij : i ≠ j := fun h => hrs (hi.symm.trans ((congrArg b h).trans hj))
+    rw [← hi, ← hj, children_pair b i j hij]
+    simpa only [Finset.mem_insert, Finset.mem_singleton, or_and_right, exists_or,
+      exists_eq_left] using local_star_cover I b i j hij w
   · simp [children, hrs]
 
 theorem star_cover (I : Type u) [Fintype I] [DecidableEq I] :

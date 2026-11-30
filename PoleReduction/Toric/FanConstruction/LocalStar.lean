@@ -35,6 +35,24 @@ theorem addRay_coordinates (I : Type u) [Fintype I] [DecidableEq I] :
     next =>
       simp [hkj, Ne.symm hkj]
 
+open scoped Classical in
+theorem children_pair {I : Type u} [Fintype I] [DecidableEq I]
+    (b : LatticeBasis I) (i j : I) (hij : Not (i = j)) :
+    children b (b i) (b j) = {addRay b i j, addRay b j i} := by
+  classical
+  have h : HasRays b (b i) (b j) := ⟨⟨i, rfl⟩, ⟨j, rfl⟩, b.injective.ne hij⟩
+  rw [children, ite_eq_left h]
+  ext c
+  constructor
+  · intro hc
+    obtain ⟨⟨l, m⟩, hlm, hc⟩ := Finset.mem_biUnion.mp hc
+    obtain ⟨hl, hm, _⟩ := (Finset.mem_filter.mp hlm).2
+    have hli : l = i := b.injective hl
+    have hmj : m = j := b.injective hm
+    simpa only [hli, hmj] using hc
+  · intro hc
+    exact Finset.mem_biUnion.mpr ⟨(i, j), by simp [hij], hc⟩
+
 theorem local_star_cover (I : Type u) [Fintype I] [DecidableEq I] :
     forall (b : LatticeBasis I) (i j : I), Not (i = j) ->
       forall w, InCone b w <-> InCone (addRay b i j) w \/ InCone (addRay b j i) w := by
