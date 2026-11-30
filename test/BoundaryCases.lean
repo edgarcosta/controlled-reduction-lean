@@ -1,6 +1,7 @@
 import PoleReduction.Arithmetic
 import PoleReduction.Toric.FanConstruction.Basic
 import PoleReduction.Toric.FanConstruction.LocalStar
+import PoleReduction.Toric.FanConstruction.StarCover
 
 /-! # Boundary cases, the quartic example, and Frobenius precision -/
 
@@ -177,3 +178,7 @@ example : (addRay coordinateBasis 0 1).repr ![2, 5, -1] 2 = -1 /\
   norm_num [coordinateBasis]
 
 end LocalStarBoundary
+
+example (r s w : Fin 0 -> Int) :
+    exists b, Membership.mem (starCones (orthantFan (Fin 0)) r s) b /\ InCone b w :=
+  star_cover (Fin 0) (orthantFan (Fin 0)) r s w
