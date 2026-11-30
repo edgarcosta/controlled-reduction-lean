@@ -1,0 +1,20 @@
+<!doctype html>
+<!-- The blueprint links each Lean name to find/#doc/<name> (\dochome{.} in
+     web.tex). This page redirects to the declaration's source line on
+     GitHub, from decls.js, which CI writes with blueprint/lean_links.py. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lean declaration</title>
+<script src="decls.js"></script>
+</head>
+<body>
+<p>Opening the Lean source of <code id="name"></code>.</p>
+<script>
+  const name = decodeURIComponent(location.hash.replace(/^#doc\//, ""));
+  document.getElementById("name").textContent = name;
+  location.replace(LEAN_DECLS[name] || "https://github.com/edgarcosta/controlled-reduction-lean");
+</script>
+</body>
+</html>

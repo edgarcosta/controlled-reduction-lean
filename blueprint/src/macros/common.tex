@@ -1,0 +1,34 @@
+% Macros and settings shared by the pdf and web versions.
+
+% Statements of the paper share one counter, numbered within chapters, so
+% that Theorem 4.3 here is Theorem 4.3 of the paper. Definitions and the
+% statements added for the formalization share a second counter and are
+% lettered: Definition 2.A, Lemma 2.B.
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{auxlemma}{Lemma}[chapter]
+\renewcommand{\theauxlemma}{\thechapter.\Alph{auxlemma}}
+\newtheorem{auxtheorem}[auxlemma]{Theorem}
+\newtheorem{auxcorollary}[auxlemma]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[auxlemma]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+% The paper's notation.
+\newcommand{\ZZ}{\mathbf{Z}}
+\newcommand{\PP}{\mathbf{P}}
+\newcommand{\FF}{\mathbf{F}}
+\newcommand{\OO}{\mathcal{O}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\Tot}{\operatorname{Tot}}
+\newcommand{\Supp}{\operatorname{Supp}}
+\newcommand{\Spec}{\operatorname{Spec}}
+\newcommand{\aug}{\operatorname{aug}}
+\newcommand{\dR}{\mathrm{dR}}
+
+% The formalization status of a statement, as its last paragraph.
+\newcommand{\leanstatus}[1]{\par\medskip\noindent\textbf{Lean status.} #1}
