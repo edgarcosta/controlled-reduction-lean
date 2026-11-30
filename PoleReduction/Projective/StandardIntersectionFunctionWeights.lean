@@ -108,11 +108,9 @@ theorem standardLaurentWeightProjection_homogeneous (alpha : Fin (n + 1) → Int
     LaurentHomogeneous R (standardLaurentWeightProjection R n alpha h) 0 := by
   classical
   intro beta hbeta
-  have he : alpha = beta := by
-    by_contra he
-    simp [standardLaurentWeightProjection_apply, AddMonoidAlgebra.coeff_single, he] at hbeta
-  subst beta
-  exact hh alpha (by simpa [standardLaurentWeightProjection_apply] using hbeta)
+  change Finsupp.single alpha (h.coeff alpha) beta ≠ 0 at hbeta
+  obtain ⟨rfl, hbeta⟩ := Finsupp.single_apply_ne_zero.mp hbeta
+  exact hh _ hbeta
 
 /-- Extracting one weight preserves every actual coordinate regularity condition. -/
 theorem standardLaurentWeightProjection_regular (I : Finset (Fin (n + 1)))
@@ -120,11 +118,9 @@ theorem standardLaurentWeightProjection_regular (I : Finset (Fin (n + 1)))
     LaurentIntersectionRegular R n I (standardLaurentWeightProjection R n alpha h) := by
   classical
   intro beta hbeta j hj
-  have he : alpha = beta := by
-    by_contra he
-    simp [standardLaurentWeightProjection_apply, AddMonoidAlgebra.coeff_single, he] at hbeta
-  subst beta
-  exact hh alpha (by simpa [standardLaurentWeightProjection_apply] using hbeta) j hj
+  change Finsupp.single alpha (h.coeff alpha) beta ≠ 0 at hbeta
+  obtain ⟨rfl, hbeta⟩ := Finsupp.single_apply_ne_zero.mp hbeta
+  exact hh _ hbeta j hj
 
 /-- A projected function extends across a removed chart with a nonnegative exponent there. -/
 theorem standardLaurentWeightProjection_regular_erase
@@ -134,13 +130,11 @@ theorem standardLaurentWeightProjection_regular_erase
     LaurentIntersectionRegular R n I (standardLaurentWeightProjection R n alpha h) := by
   classical
   intro beta hbeta i hi
-  have he : alpha = beta := by
-    by_contra he
-    simp [standardLaurentWeightProjection_apply, AddMonoidAlgebra.coeff_single, he] at hbeta
-  subst beta
+  change Finsupp.single alpha (h.coeff alpha) beta ≠ 0 at hbeta
+  obtain ⟨rfl, hbeta⟩ := Finsupp.single_apply_ne_zero.mp hbeta
   by_cases hij : i = j
   · subst i; exact halpha
-  · exact hh alpha (by simpa [standardLaurentWeightProjection_apply] using hbeta)
+  · exact hh _ hbeta
       i (by simp [hij, hi])
 
 /-- Every actual Laurent weight projection has an actual integral degree-zero form preimage. -/
