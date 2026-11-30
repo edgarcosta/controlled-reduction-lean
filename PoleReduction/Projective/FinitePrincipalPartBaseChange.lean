@@ -65,9 +65,8 @@ theorem relativeBoundedPrincipalPartMap_rangeRestrict (q m : ℕ) (w : Forms R P
     relativeBoundedPrincipalPartMap R S P A PS AS hcomm t q m
         ((polePrincipalPartMap R P A t q m).rangeRestrict w) =
       (polePrincipalPartMap S PS AS (algebraMap P PS t) q m).rangeRestrict
-        (relativeFormMap R S P PS q w) := by
-  apply Subtype.ext
-  exact relativePrincipalPartMap_polePrincipalPartMap R S P A PS AS hcomm t q m w
+        (relativeFormMap R S P PS q w) :=
+  Subtype.ext (relativePrincipalPartMap_polePrincipalPartMap R S P A PS AS hcomm t q m w)
 
 /-- Changing coefficients commutes with every actual increasing pole-stage map. -/
 theorem relativeBoundedPrincipalPartMap_inclusion (q : ℕ) {m n : ℕ} (h : m ≤ n)
@@ -75,9 +74,7 @@ theorem relativeBoundedPrincipalPartMap_inclusion (q : ℕ) {m n : ℕ} (h : m �
     relativeBoundedPrincipalPartMap R S P A PS AS hcomm t q n
         (polePrincipalPartsInclusion R P A t q h x) =
       polePrincipalPartsInclusion S PS AS (algebraMap P PS t) q h
-        (relativeBoundedPrincipalPartMap R S P A PS AS hcomm t q m x) := by
-  apply Subtype.ext
-  rfl
+        (relativeBoundedPrincipalPartMap R S P A PS AS hcomm t q m x) := rfl
 
 section Equivalence
 
@@ -138,13 +135,8 @@ theorem finitePrincipalPartsBaseChangeEquiv_tmul_rangeRestrict
         (s ⊗ₜ[R] (polePrincipalPartMap R P A t q m).rangeRestrict w) =
       s • (polePrincipalPartMap S PS AS (algebraMap P PS t) q m).rangeRestrict
         (relativeFormMap R S P PS q w) := by
-  apply Subtype.ext
-  change principalPartsBaseChangeEquiv R S P A PS AS hcomm q
-      (s ⊗ₜ[R] polePrincipalPartMap R P A t q m w) =
-    s • polePrincipalPartMap S PS AS (algebraMap P PS t) q m
-      (relativeFormMap R S P PS q w)
-  exact principalPartsBaseChangeEquiv_tmul_polePrincipalPartMap
-    R S P A PS AS hcomm t q m s w
+  exact Subtype.ext (principalPartsBaseChangeEquiv_tmul_polePrincipalPartMap
+    R S P A PS AS hcomm t q m s w)
 
 /-- Finite scalar extension commutes with the actual inclusion at any larger pole bound. -/
 theorem finitePrincipalPartsBaseChangeEquiv_inclusion (q : ℕ) {m n : ℕ} (h : m ≤ n)
@@ -259,13 +251,7 @@ theorem principalPartsBaseChangeEquiv_mem_logarithmic_iff (q : ℕ)
   change principalPartsBaseChangeEquiv R S P A PS AS hcomm q x ∈
       (logarithmicPrincipalParts S PS AS (algebraMap P PS t) q).restrictScalars S ↔ _
   rw [← map_logarithmicPrincipalParts_baseChange R S P A PS AS hcomm t q]
-  constructor
-  · rintro ⟨y, hy, hxy⟩
-    have hyx := (principalPartsBaseChangeEquiv R S P A PS AS hcomm q).injective hxy
-    change y ∈ ((logarithmicPrincipalParts R P A t q).restrictScalars R).baseChange S at hy
-    exact hyx ▸ hy
-  · intro hx
-    exact ⟨x, hx, rfl⟩
+  simp only [Submodule.mem_map_equiv, LinearEquiv.symm_apply_apply]
 
 variable [Module.Flat R S]
 
@@ -320,9 +306,8 @@ theorem relativeBoundedPrincipalPartMap_differential (q m : ℕ)
     relativeBoundedPrincipalPartMap R S P A PS AS hcomm t (q + 1) (m + 1)
         (boundedPrincipalPartDifferential R P A f g t q m x) =
       boundedPrincipalPartDifferential S PS AS fS gS (algebraMap P PS t) q m
-        (relativeBoundedPrincipalPartMap R S P A PS AS hcomm t q m x) := by
-  apply Subtype.ext
-  exact relativePrincipalPartMap_differential R S P A PS AS hcomm f g fS gS q x.1
+        (relativeBoundedPrincipalPartMap R S P A PS AS hcomm t q m x) :=
+  Subtype.ext (relativePrincipalPartMap_differential R S P A PS AS hcomm f g fS gS q x.1)
 
 /-- The direct geometric logarithmic comparison intertwines its actual differential. -/
 theorem relativeLogarithmicPrincipalPartMap_differential (q : ℕ)
@@ -330,9 +315,8 @@ theorem relativeLogarithmicPrincipalPartMap_differential (q : ℕ)
     relativeLogarithmicPrincipalPartMap R S P A PS AS hcomm t (q + 1)
         (logarithmicDifferential R P A t f g q x) =
       logarithmicDifferential S PS AS (algebraMap P PS t) fS gS q
-        (relativeLogarithmicPrincipalPartMap R S P A PS AS hcomm t q x) := by
-  apply Subtype.ext
-  exact relativePrincipalPartMap_differential R S P A PS AS hcomm f g fS gS q x.1
+        (relativeLogarithmicPrincipalPartMap R S P A PS AS hcomm t q x) :=
+  Subtype.ext (relativePrincipalPartMap_differential R S P A PS AS hcomm f g fS gS q x.1)
 
 variable [Algebra.IsPushout R S P PS] [Algebra.IsPushout R S A AS] [Module.Flat R S]
 

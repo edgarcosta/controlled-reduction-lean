@@ -77,11 +77,7 @@ theorem standardIntersectionLogarithmicRatioWedge_toLaurent
   have hu : ((CHK.laurentCoordinateUnit R i : CHK.LaurentRing (ι := Fin (n + 1)) R) *
       ↑(CHK.laurentCoordinateUnit R (v k))⁻¹) *
       (↑(CHK.laurentCoordinateUnit R (v k)) * ↑(CHK.laurentCoordinateUnit R i)⁻¹) = 1 := by
-    calc
-      _ = (↑(CHK.laurentCoordinateUnit R (v k))⁻¹ *
-          (CHK.laurentCoordinateUnit R (v k) : CHK.LaurentRing (ι := Fin (n + 1)) R)) *
-          (↑(CHK.laurentCoordinateUnit R i) * ↑(CHK.laurentCoordinateUnit R i)⁻¹) := by ring
-      _ = 1 := by rw [Units.inv_mul, Units.mul_inv, one_mul]
+    exact (CHK.laurentCoordinateUnit R i * (CHK.laurentCoordinateUnit R (v k))⁻¹).val_inv
   rw [hu, one_smul]
 
 /-- Actual integral ratio wedges are closed over the original coefficient ring. -/

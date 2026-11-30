@@ -95,8 +95,7 @@ theorem tensorAmbientStandardCechToComplement_derivative (a b : Nat)
         (tensorAmbientStandardCechExteriorDerivative R K n a b x) =
       standardCechExteriorDerivative R K n f hf a b
         (tensorAmbientStandardCechToComplement R K n f hf a b x) := by
-  funext I
-  exact formMap_exteriorDerivative K (TensorStandardIntersectionRing R K n I.val)
+  exact funext fun I => formMap_exteriorDerivative K (TensorStandardIntersectionRing R K n I.val)
     (TensorStandardComplementIntersectionRing R K n f hf I.val)
     (MvPolynomial.map (algebraMap R K) (standardIntersectionPolynomial R n I.val))
     (MvPolynomial.map (algebraMap R K) (standardComplementIntersectionPolynomial R n f hf I.val))
@@ -125,8 +124,7 @@ theorem tensorAmbientStandardCechToComplement_range (a b : Nat)
 theorem tensorAmbientStandardCechToComplement_injective [IsDomain R] [Module.Flat R K] (hf0 : f ≠ 0)
     (a b : Nat) : Function.Injective (tensorAmbientStandardCechToComplement R K n f hf a b) := by
   intro x y h
-  funext I
-  exact standardIntersectionTensorRegularFormMap_injective R K n f hf I.val hf0 b
+  exact funext fun I => standardIntersectionTensorRegularFormMap_injective R K n f hf I.val hf0 b
     (congrFun h I)
 
 /-- The integral ambient total diagonal included in the complement diagonal. -/
@@ -159,13 +157,10 @@ theorem tensorAmbientStandardCechTotalToComplement_head (a q : Nat)
         (tensorAmbientStandardCechTotalHead R K n a q x) =
       standardCechTotalHead R K n f hf a q
         (tensorAmbientStandardCechToComplement R K n f hf a q x) := by
-  cases q with
-  | zero => rfl
-  | succ q =>
-      change (tensorAmbientStandardCechToComplement R K n f hf a (q + 1) x,
-        tensorAmbientStandardCechTotalToComplement R K n f hf (a + 1) q 0) =
-          (tensorAmbientStandardCechToComplement R K n f hf a (q + 1) x, 0)
-      rw [map_zero]
+  cases q <;> simp only [tensorAmbientStandardCechTotalToComplement_zero,
+    tensorAmbientStandardCechTotalToComplement_succ, tensorAmbientStandardCechTotalHead_zero,
+    tensorAmbientStandardCechTotalHead_succ, standardCechTotalHead_zero,
+    standardCechTotalHead_succ, map_zero]
 
 /-- The actual integral ambient inclusion commutes with the total differential. -/
 theorem tensorAmbientStandardCechTotalToComplement_differential (a q : Nat)
