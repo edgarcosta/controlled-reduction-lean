@@ -4,6 +4,7 @@ import PoleReduction.DifferentialForms.CommonResidue.TheoremLogCharts
 import PoleReduction.DifferentialForms.CommonResidue.LogEmbedding
 import PoleReduction.DifferentialForms.CommonResidue.LogFiniteJet
 import PoleReduction.DifferentialForms.CommonResidue.LogResidueOne
+import PoleReduction.DifferentialForms.CommonResidue.DivisorFlat
 
 /-!
 # The common residue theorem: what is proved so far
