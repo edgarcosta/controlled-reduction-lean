@@ -104,7 +104,6 @@ theorem anchorExteriorIndex_injective (q : Nat) (i : Fin (n + 1)) :
     Set.powersetCard.ofFinEmbEquiv.symm a k) hst
   simpa only [anchorExteriorIndex_enum, Fin.succAboveOrderEmb_apply] using h
 
-
 /-- The literal product of coordinate ratios carried by one chart exterior basis vector. -/
 def anchorExteriorRatio (q : Nat) (i : Fin (n + 1))
     (s : Set.powersetCard (Fin n) q) : CHK.LaurentRing (ι := Fin (n + 1)) R :=
@@ -136,9 +135,8 @@ theorem standardIntersectionAnchorExterior_toLaurent
       (Set.powersetCard.ofFinEmbEquiv.symm s k)) =
       fun k => D R (StandardIntersectionRing R n I.val)
         (intersectionRatio R n I.val i hi
-          (i.succAbove (Set.powersetCard.ofFinEmbEquiv.symm s k))) := by
-    funext k
-    exact standardIntersectionAnchorBasis_apply R n I i hi _
+          (i.succAbove (Set.powersetCard.ofFinEmbEquiv.symm s k))) :=
+    funext fun k => standardIntersectionAnchorBasis_apply R n I i hi _
   simp only [Function.comp_def]
   rw [hb, standardIntersectionFormToLaurent, formMapOfHom_exact_wedge]
   simp_rw [standardIntersectionToLaurent_ratio, standardLaurent_derivative_ratio]
@@ -190,13 +188,9 @@ theorem standardIntersectionAnchorExterior_laurentCoefficient
   rw [standardIntersectionAnchorExterior_toLaurent, map_smul, Finsupp.smul_apply,
     standardLaurentDifferenceExteriorCoefficient]
   change anchorExteriorRatio R n q i t * (if s = t then 1 else 0) = _
-  split_ifs with h
-  · subst t
-    exact mul_one _
-  · exact mul_zero _
+  split_ifs with h <;> simp_all
 
 set_option maxHeartbeats 400000 in
--- Compare the two actual exterior bases and their coefficient scalar actions.
 /-- Actual chart coefficients are recovered from the off-anchor Laurent coefficients. -/
 theorem standardIntersectionAnchor_laurentCoefficient
     (I : StandardIntersectionIndex n) (i : Fin (n + 1)) (hi : i ∈ I.val)
@@ -222,7 +216,6 @@ theorem standardIntersectionAnchor_laurentCoefficient
       (standardIntersectionFormToLaurent R n I q (b t)) (anchorExteriorIndex n q i s)) = _
   simp only [b, standardIntersectionAnchorExterior_laurentCoefficient, mul_ite, mul_zero]
   simp
-
 
 /-- The exact character weight of the ratio attached to one exterior basis vector. -/
 def anchorExteriorWeight (q : Nat) (i : Fin (n + 1))
