@@ -160,34 +160,4 @@ theorem range_boundaryFormMap (q : ℕ) :
     LinearMap.range_coprod]
   rfl
 
-/-- The enlarged-boundary image agrees with the geometric stage also in degree zero. -/
-theorem range_boundaryFormMap_all (q : ℕ) :
-    LinearMap.range (boundaryFormMap R P A y t q) = L R P A y t q := by
-  cases q with
-  | succ q => exact range_boundaryFormMap R P A y t q
-  | zero =>
-    let e := (exteriorPower.zeroEquiv P (LogCotangent R P (LogResidueOne.boundary P y t))).trans
-      (exteriorPower.zeroEquiv P (LogCotangent R P y)).symm
-    have he : boundaryFormMap R P A y t 0 = (reg R P A y 0).comp e.toLinearMap := by
-      apply exteriorPower.linearMap_ext
-      apply AlternatingMap.ext
-      intro v
-      rw [LinearMap.compAlternatingMap_apply, boundaryFormMap_ιMulti]
-      change _ = reg R P A y 0 ((exteriorPower.zeroEquiv P (LogCotangent R P y)).symm
-        ((exteriorPower.zeroEquiv P (LogCotangent R P (LogResidueOne.boundary P y t)))
-          (exteriorPower.ιMulti P 0 v)))
-      rw [exteriorPower.zeroEquiv_ιMulti]
-      have hz : (exteriorPower.zeroEquiv P (LogCotangent R P y)).symm 1 =
-          exteriorPower.ιMulti P 0 (fun i => Fin.elim0 i) := by
-        apply (exteriorPower.zeroEquiv P _).injective
-        simp
-      rw [hz, reg, logFormMap_ιMulti]
-      congr 1
-      exact funext (fun i => Fin.elim0 i)
-    rw [he, LinearMap.range_comp_of_range_eq_top _ (LinearMap.range_eq_top.mpr e.surjective)]
-    change _ = LinearMap.range (divide R P A y t 0 0)
-    congr 1
-    ext w
-    simp [divide]
-
 end Projective.CommonResidue
