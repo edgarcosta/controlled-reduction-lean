@@ -134,9 +134,8 @@ def standardCechEquationLogarithmicForms : StandardCechForms R K n f hf 0 1 :=
 /-- The chartwise logarithmic equation forms are closed for the actual derivative. -/
 theorem standardCechEquationLogarithmicForms_closed :
     standardCechExteriorDerivative R K n f hf 0 1
-      (standardCechEquationLogarithmicForms R K n f hf) = 0 := by
-  funext I
-  exact exteriorDerivative_unitLogarithmicForm K _
+      (standardCechEquationLogarithmicForms R K n f hf) = 0 :=
+  funext fun I => exteriorDerivative_unitLogarithmicForm K _
     (MvPolynomial.map (algebraMap R K) (standardComplementIntersectionPolynomial R n f hf I.val))
     (tensorStandardComplementEquationUnit R K n f hf I.val)
 
@@ -154,7 +153,6 @@ private theorem cancel_degree [CharZero K] {M : Type u} [AddCommGroup M] [Module
     inv_mul_cancel₀ (Nat.cast_ne_zero.mpr (Nat.ne_of_gt hd)), one_smul]
 
 set_option maxHeartbeats 1000000 in
--- Compare the actual singleton and pair tensor-form module structures.
 /-- The alternating equation differential on a pair is the negative degree
 multiple of the original coordinate logarithmic differential. -/
 theorem standardCechEquationLogarithmicForms_delta_pair
@@ -211,7 +209,6 @@ def standardCechHyperplaneForms : StandardCechForms R K n f hf 1 1 :=
     (standardCechEquationLogarithmicForms R K n f hf)
 
 set_option maxHeartbeats 1000000 in
--- Normalize the same actual module action through the field coefficient.
 /-- On every increasing pair the constructed form is exactly `dlog(x_j/x_i)`. -/
 theorem standardCechHyperplaneForms_pair [CharZero K] (hd : 0 < d)
     (i j : Fin (n + 1)) (hij : i < j) :
@@ -222,8 +219,8 @@ theorem standardCechHyperplaneForms_pair [CharZero K] (hd : 0 < d)
         (tensorStandardComplementCoordinateUnit R K n f hf
           (StandardCechIndex.pair i j hij).val i j
           (by simp [StandardCechIndex.pair, FiniteOrderedCech.Index.pair])
-          (by simp [StandardCechIndex.pair, FiniteOrderedCech.Index.pair])) := by
-  exact (congrArg (fun x => -((d : K)⁻¹) • x)
+          (by simp [StandardCechIndex.pair, FiniteOrderedCech.Index.pair])) :=
+  (congrArg (fun x => -((d : K)⁻¹) • x)
     (standardCechEquationLogarithmicForms_delta_pair R K n f hf i j hij)).trans
       (cancel_degree K d hd _)
 
