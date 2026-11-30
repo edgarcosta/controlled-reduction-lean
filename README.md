@@ -4,6 +4,7 @@ How many powers of $p$ clear the denominators when we reduce a differential form
 
 - Paper: [`text/main.tex`](text/main.tex). The PDF is built by CI and published at <https://edgarcosta.org/controlled-reduction-lean/>.
 - Lean: the library `PoleReduction`, pinned to Lean and mathlib 4.34.1.
+- Blueprint: <https://edgarcosta.org/controlled-reduction-lean/blueprint/>, built by CI from [`blueprint/src`](blueprint/src), with each statement of the paper, its Lean declarations, and the dependency graph; `test/BlueprintDecls.lean` checks every Lean name in it.
 
 ## Status
 
