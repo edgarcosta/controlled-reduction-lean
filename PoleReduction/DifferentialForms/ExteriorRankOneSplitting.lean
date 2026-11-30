@@ -27,13 +27,11 @@ def exteriorCongr {N : Type*} [AddCommGroup N] [Module R N] (e : M ≃ₗ[R] N) 
     (exteriorPower.map q e.symm.toLinearMap)
     (by
       apply exteriorPower.linearMap_ext
-      apply AlternatingMap.ext
-      intro v
+      ext v
       simp [Function.comp_def])
     (by
       apply exteriorPower.linearMap_ext
-      apply AlternatingMap.ext
-      intro v
+      ext v
       simp [Function.comp_def])
 
 @[simp]
@@ -105,14 +103,8 @@ theorem fromCoordinates_apply (q : ℕ) (a : ⋀[R]^(q + 1) M) (b : ⋀[R]^q M) 
 theorem toCoordinates_tangential_generator (q : ℕ) (v : Fin (q + 1) → M) :
     toCoordinates R M q (exteriorPower.ιMulti R (q + 1) (fun i => (v i, 0))) =
       (exteriorPower.ιMulti R (q + 1) v, 0) := by
-  apply Prod.ext
-  · change exteriorPower.map (q + 1) (LinearMap.fst R M R)
-      (exteriorPower.ιMulti R (q + 1) (fun i => (v i, 0))) = _
-    rw [exteriorPower.map_apply_ιMulti]
-    rfl
-  · change normalProjection R M q
-      (exteriorPower.ιMulti R (q + 1) (fun i => (v i, 0))) = 0
-    simp [normalProjection_ιMulti]
+  simp [toCoordinates, tangentialProjection, exteriorPower.map_apply_ιMulti,
+    normalProjection_ιMulti, Function.comp_def]
 
 @[simp]
 theorem toCoordinates_normal_generator (q : ℕ) (v : Fin q → M) :
@@ -135,8 +127,7 @@ theorem toCoordinates_tangentialInclusion (q : ℕ) (a : ⋀[R]^(q + 1) M) :
   have h : (toCoordinates R M q).comp (tangentialInclusion R M (q + 1)) =
       LinearMap.inl R (⋀[R]^(q + 1) M) (⋀[R]^q M) := by
     apply exteriorPower.linearMap_ext
-    apply AlternatingMap.ext
-    intro v
+    refine AlternatingMap.ext fun v => ?_
     change toCoordinates R M q
       (tangentialInclusion R M (q + 1) (exteriorPower.ιMulti R (q + 1) v)) = _
     rw [tangentialInclusion_ιMulti, toCoordinates_tangential_generator]
@@ -149,8 +140,7 @@ theorem toCoordinates_normalInclusion (q : ℕ) (b : ⋀[R]^q M) :
   have h : (toCoordinates R M q).comp (normalInclusion R M q) =
       LinearMap.inr R (⋀[R]^(q + 1) M) (⋀[R]^q M) := by
     apply exteriorPower.linearMap_ext
-    apply AlternatingMap.ext
-    intro v
+    refine AlternatingMap.ext fun v => ?_
     change toCoordinates R M q
       (normalInclusion R M q (exteriorPower.ιMulti R q v)) = _
     rw [normalInclusion_ιMulti, toCoordinates_normal_generator]
@@ -260,9 +250,8 @@ theorem equiv_ιMulti (q : ℕ) (v : Fin (q + 1) → M × R) :
       (exteriorPower.ιMulti R (q + 1) (fun i => (v i).1),
         ∑ i : Fin (q + 1), (-1 : ℤ) ^ (i : ℕ) •
           ((v i).2 • exteriorPower.ιMulti R q (fun j => (i.removeNth v j).1))) := by
-  apply Prod.ext
-  · exact exteriorPower.map_apply_ιMulti (LinearMap.fst R M R) v
-  · exact normalProjection_ιMulti R M q v
+  exact Prod.ext (exteriorPower.map_apply_ιMulti (LinearMap.fst R M R) v)
+    (normalProjection_ιMulti R M q v)
 
 @[simp]
 theorem equiv_tangential_generator (q : ℕ) (v : Fin (q + 1) → M) :
