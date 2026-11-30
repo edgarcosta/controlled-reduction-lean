@@ -85,8 +85,12 @@ theorem isBaseChange_logCotangent
         logCotangentScalarMap, LogCotangent.liftLinear]
     · apply Finsupp.lhom_ext
       intro i a
-      simp [scalarPresentationMap, logCotangentScalarMap, LogCotangent.liftLinear,
-        Finsupp.mapRange.linearMap_apply]
+      simp only [logCotangentScalarMap, LogCotangent.liftLinear, Submodule.liftQ_mkQ,
+        LinearMap.coprod_inr, Finsupp.linearCombination_single, scalarPresentationMap,
+        LinearMap.coe_comp, LinearMap.coe_restrictScalars, LinearMap.coe_inr,
+        Function.comp_apply, LinearMap.prodMap_apply, map_zero,
+        Finsupp.mapRange.linearMap_apply, Finsupp.mapRange_single, Algebra.linearMap_apply,
+        Submodule.mkQ_apply]
       change (logRelations S V _).mkQ (a • (0, Finsupp.single i (1 : V))) = _
       simp [Prod.smul_mk, Finsupp.smul_single, Algebra.smul_def]
   · exact IsBaseChange.finsuppPow I (IsBaseChange.linearMap U V)
