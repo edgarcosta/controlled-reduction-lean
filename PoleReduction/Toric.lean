@@ -1,6 +1,10 @@
+import PoleReduction.Toric.CompactLatticeTransfer
 import PoleReduction.Toric.ToricFan
 import PoleReduction.Toric.SmoothFanExistence
 import PoleReduction.Toric.ToricChartGluing
+import PoleReduction.Toric.CartierCharacterData
+import PoleReduction.Toric.ToricSchemeGluing
+import PoleReduction.Toric.ToricProperAtlas
 import PoleReduction.Toric.ToricLogFrames
 import PoleReduction.Toric.ToricAdaptedCover
 import PoleReduction.Toric.ToricFaceFibers
@@ -19,6 +23,7 @@ import PoleReduction.Toric.ToricWeightPolytope
 import PoleReduction.Toric.ToricChartSections
 import PoleReduction.Toric.ToricRefinementComparison
 import PoleReduction.Toric.ToricFormRows
+import PoleReduction.Toric.ToricSectionComparison
 import PoleReduction.Toric.ToricAmbientLift
 import PoleReduction.Toric.ToricLogRepresentative
 import PoleReduction.Toric.ToricPoleBound

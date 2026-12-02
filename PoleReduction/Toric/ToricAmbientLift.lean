@@ -1,3 +1,4 @@
+import PoleReduction.DifferentialForms.CommonResidue.ClosedIntegralLift
 import PoleReduction.Toric.ToricFormRows
 import Mathlib.LinearAlgebra.TensorProduct.Pi
 import Mathlib.LinearAlgebra.TensorProduct.Basis
@@ -319,13 +320,16 @@ private theorem ambient_bounded_add (a q : ℕ) (x y : Total M a q)
   | succ q ih => exact ⟨fun I => (B (q + 1) I.val).add_mem (hx.1 I) (hy.1 I),
       ih (a + 1) x.2 y.2 hx.2 hy.2⟩
 
-private theorem ambient_bounded_sub (a q : ℕ) (x y : Total M a q)
-    (hx : Bounded R M B a q x) (hy : Bounded R M B a q y) :
-    Bounded R M B a q (x - y) := by
-  induction q generalizing a with
-  | zero => exact fun I => (B 0 I.val).sub_mem (hx I) (hy I)
-  | succ q ih => exact ⟨fun I => (B (q + 1) I.val).sub_mem (hx.1 I) (hy.1 I),
-      ih (a + 1) x.2 y.2 hx.2 hy.2⟩
+private def ambient_boundedSubmodule (a q : ℕ) : Submodule R (Total M a q) where
+  carrier := {x | Bounded R M B a q x}
+  zero_mem' := ambient_bounded_zero R M B a q
+  add_mem' := fun hx hy => ambient_bounded_add R M B a q _ _ hx hy
+  smul_mem' := by
+    intro c x hx
+    induction q generalizing a with
+    | zero => exact fun I => (B 0 I.val).smul_mem c (hx I)
+    | succ q ih => exact ⟨fun I => (B (q + 1) I.val).smul_mem c (hx.1 I),
+        ih (a + 1) hx.2⟩
 
 private theorem ambient_bounded_mono (B' : ∀ q I, Submodule R (M q I))
     (hB : ∀ q I, B q I ≤ B' q I) (a q : ℕ) (x : Total M a q)
@@ -1322,17 +1326,6 @@ private theorem effectiveGenericLog_sub (a q : ℕ) (x y : (F.effectiveCover K).
   | succ q ih => exact ⟨((F.effectiveCover K).genLog a (q + 1)).sub_mem hx.1 hy.1,
       ih (a + 1) x.2 y.2 hx.2 hy.2⟩
 
-private theorem effectiveToGeneric_sub (a q : ℕ) (x y : F.EffectiveTotal a q) :
-    F.effectiveToGeneric K a q (x - y) =
-      F.effectiveToGeneric K a q x - F.effectiveToGeneric K a q y := by
-  induction q generalizing a with
-  | zero => exact funext (fun I => map_sub ((F.effectiveCover K).toGen I.val 0) _ _)
-  | succ q ih =>
-    apply Prod.ext
-    · funext I
-      exact map_sub ((F.effectiveCover K).toGen I.val (q + 1)) (x.1 I) (y.1 I)
-    · exact ih (a + 1) x.2 y.2
-
 private theorem effectiveInvariant_zero (q : ℕ) : F.effectiveInvariant q 0 = 0 := by
   funext I
   simp only [effectiveInvariant, Finsupp.mapRange_zero, map_zero, ZeroMemClass.coe_zero, Pi.zero_apply]
@@ -1402,11 +1395,6 @@ theorem effective_closed_integral_lift (hf : FaceNondegenerate f)
     CechTotal.differential_sq_apply R F.effectiveInt F.effectiveRes F.effectiveD
       (fun {_ _ _} h h' q => F.effectiveRes_comp h h' q)
       (fun {_ _} h q x => F.effectiveD_res h q x) F.effectiveD_sq 0 (n + 1) lambda0
-  obtain ⟨beta, hbeta, hdbeta⟩ := F.effectiveAmbient_acyclic hf (n + 1)
-    (by omega) (F.effectiveDifferential 0 (n + 1) lambda0) hdb hdd
-  have hbetal : F.effectiveLogarithmic 0 (n + 1) beta :=
-    CechTotal.ambient_bounded_mono R F.effectiveInt (fun q V => F.effectivePole 0 q V)
-      F.effectiveLog F.effectiveRegular_le_log 0 (n + 1) beta hbeta
   have hdiffres : C.signedResidue 0 n
       (F.effectiveToGeneric K 0 (n + 1) lambda0 - rho) = 0 :=
     ((C.signedResidue 0 n).map_sub _ _).trans
@@ -1415,23 +1403,53 @@ theorem effective_closed_integral_lift (hf : FaceNondegenerate f)
       (F.effectiveToGeneric K 0 (n + 1) lambda0 - rho) :=
     F.effectiveGeneric_ambient_of_residue_zero K 0 n _
       (F.effectiveGenericLog_sub K 0 (n + 1) _ _ hlog hrho) hdiffres
-  refine ⟨lambda0 - beta,
-    CechTotal.ambient_bounded_sub R F.effectiveInt F.effectiveLog 0 (n + 1)
-      lambda0 beta hlambda0 hbetal, ?_, ?_⟩
-  · exact ((F.effectiveDifferential 0 (n + 1)).map_sub lambda0 beta).trans
-      ((congrArg (fun t => F.effectiveDifferential 0 (n + 1) lambda0 - t) hdbeta).trans (sub_self _))
-  · have hb := F.effectiveBounded_toGeneric K 0 (n + 1) beta hbeta
-    have hs := CechTotal.ambient_bounded_sub K (fun q V => C.Gen V q)
-      (fun q V => F.effectiveGenericPole K 0 q V) 0 (n + 1)
-      (F.effectiveToGeneric K 0 (n + 1) lambda0 - rho)
-      (F.effectiveToGeneric K 0 (n + 1) beta) hamb hb
-    have he : F.effectiveToGeneric K 0 (n + 1) (lambda0 - beta) - rho =
-        (F.effectiveToGeneric K 0 (n + 1) lambda0 - rho) -
-          F.effectiveToGeneric K 0 (n + 1) beta :=
-      (congrArg (fun t => t - rho) (F.effectiveToGeneric_sub K 0 (n + 1) lambda0 beta)).trans (by abel)
-    exact he.symm ▸ hs
-
-
-
+  let A (q : ℕ) := (CechTotal.ambient_boundedSubmodule R F.effectiveInt
+    (fun q V => F.effectivePole 0 q V) 0 q).restrictScalars ℤ
+  let log := (CechTotal.ambient_boundedSubmodule R F.effectiveInt F.effectiveLog
+    0 (n + 1)).restrictScalars ℤ
+  let d (q : ℕ) := (F.effectiveDifferential 0 q).restrictScalars ℤ
+  let closed := (d (n + 2)).ker
+  let A' := A (n + 2) ⊓ closed
+  let b (q : ℕ) : F.EffectiveTotal 0 q →ₗ[ℤ] C.GenTotal 0 q :=
+    AddMonoidHom.toIntLinearMap
+      { toFun := F.effectiveToGeneric K 0 q
+        map_zero' := F.effectiveToGeneric_zero K 0 q
+        map_add' := F.effectiveToGeneric_add K 0 q }
+  have hsq : ∀ q x, d (q + 1) (d q x) = 0 := by
+    intro q x
+    exact CechTotal.differential_sq_apply R F.effectiveInt F.effectiveRes F.effectiveD
+      (fun {_ _ _} h h' q => F.effectiveRes_comp h h' q)
+      (fun {_ _} h q x => F.effectiveD_res h q x) F.effectiveD_sq 0 q x
+  have hAl : A (n + 1) ≤ log := by
+    intro x hx
+    exact CechTotal.ambient_bounded_mono R F.effectiveInt
+      (fun q V => F.effectivePole 0 q V) F.effectiveLog F.effectiveRegular_le_log
+      0 (n + 1) x hx
+  let i := Submodule.inclusion hAl
+  let i' := Submodule.inclusion (show A' ≤ closed from inf_le_right)
+  let dm := ((d (n + 1)).domRestrict (A (n + 1))).codRestrict A' (by
+    intro x
+    exact ⟨CechTotal.ambient_bounded_differential R F.effectiveInt
+      (fun q V => F.effectivePole 0 q V) F.effectiveRes F.effectiveD
+      (fun {_ _} h q x hx => (F.restriction (Finset.image_subset_image h)).intMap_mem_pole q 0 x hx)
+      (fun V q x hx => F.effectiveD_regular V q x hx) 0 (n + 1) x.val x.property,
+      hsq (n + 1) x.val⟩)
+  let dl := ((d (n + 1)).domRestrict log).codRestrict closed
+    (fun x => hsq (n + 1) x.val)
+  let ambient := (CechTotal.ambient_boundedSubmodule K (fun q V => C.Gen V q)
+    (fun q V => F.effectiveGenericPole K 0 q V) 0 (n + 1)).restrictScalars ℤ
+  obtain ⟨lambda, hlambda, hgeneric⟩ := Projective.CommonResidue.exists_closed_lift_of_ambient_descent
+    i i' dm dl ((b (n + 1)).comp log.subtype)
+    ((b (n + 2)).comp closed.subtype) ((C.genDifferential 0 (n + 1)).restrictScalars ℤ)
+    ambient (fun _ => rfl)
+    (fun x => (F.effectiveToGeneric_differential K 0 (n + 1) x.val).symm)
+    (fun x => F.effectiveBounded_toGeneric K 0 (n + 1) x.val x.property)
+    (by
+      intro x _
+      obtain ⟨beta, hbeta, he⟩ := F.effectiveAmbient_acyclic hf (n + 1)
+        (by omega) x.val x.property.1 x.property.2
+      exact ⟨⟨beta, hbeta⟩, Subtype.ext he⟩)
+    ⟨lambda0, hlambda0⟩ rho hclosed hamb ⟨⟨_, hdb, hdd⟩, rfl⟩
+  exact ⟨lambda.val, lambda.property, congrArg Subtype.val hlambda, hgeneric⟩
 
 end Projective.ToricChart.SmoothFan

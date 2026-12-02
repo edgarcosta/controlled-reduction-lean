@@ -1,3 +1,4 @@
+import PoleReduction.Toric.WeightedSpecialization
 import PoleReduction.Toric.FanConstruction.SignRefinement
 import PoleReduction.Toric.FanConstruction.GlobalDescent
 import PoleReduction.Toric.FanConstruction.WeightDescent
@@ -15,6 +16,47 @@ open Lean Elab Command
 
 run_cmd do
   let endpoints := #[
+
+    ``Projective.ToricChart.reduction_of_weighted_sum_eq_zero,
+    ``Projective.ToricChart.exists_faceSupport_refinement,
+    ``Projective.ToricChart.reduction_of_laurent_sum_eq_zero,
+
+    ``Projective.ToricChart.SmoothFan.toric_atlas_smooth_proper,
+    ``Projective.CommonResidue.intrinsic_mixed_denominator_reduction,
+    ``Projective.CommonResidue.intrinsic_terminal_regularity,
+    ``Projective.CommonResidue.Intrinsic.log_mixed_reduction,
+    ``Projective.CommonResidue.Intrinsic.resK_intrinsic_tmul,
+    ``Projective.FrobeniusPrecision.centeredRepresentative_eq_of_congr_of_abs_le,
+    ``Projective.ToricChart.SmoothFan.equationCharacter_cocycle,
+    ``Projective.ToricChart.SmoothFan.support_common_ray,
+    ``Projective.CommonResidue.exists_surjective_residue_with_regular_kernel,
+    ``Matrix.mulVec_congr_mod_pow,
+    ``Projective.pole_exponent_attained,
+    ``Submodule.pow_smul_mem_of_lattice_comparison,
+    ``AlgebraicGeometry.Scheme.exists_finite_affine_cover_of_locally_good,
+    ``Projective.CommonResidue.exists_logDifferential_sq_zero,
+    ``Projective.CommonResidue.exists_closed_lift_of_ambient_descent,
+    ``Projective.Hypersurface.wittStandardCechGlobalClosedIntegralLift,
+    ``Projective.Hypersurface.exists_basis_ambientStandardCech_homology,
+    ``Projective.Hypersurface.exists_basis_ambientStandardCechTotal_homology,
+    ``Projective.Hypersurface.logarithmicRatioWedge_closed_generates_and_primitive,
+    ``CochainComplex.subsingleton_homology_of_iso,
+    ``Projective.ToricChart.SmoothFan.exists_scheme_affine_cover_with_overlap_isomorphisms,
+    ``Projective.ToricChart.SmoothFan.schemeGlueData,
+    ``Projective.ToricChart.SmoothFan.exists_cone_containing_face,
+    ``Projective.ToricChart.SmoothFan.schemeBase,
+    ``Projective.ToricChart.SmoothFan.chart_schemeBase,
+    ``Projective.ToricChart.SmoothFan.schemeOverlapIso,
+    ``Projective.ToricChart.SmoothFan.schemeOverlapIso_fst,
+    ``Projective.ToricChart.SmoothFan.schemeOverlapIso_snd,
+    ``Projective.ToricChart.SmoothFan.smooth_schemeBase,
+    ``Projective.ToricChart.SmoothFan.compactSpace_glued,
+    ``Projective.ToricChart.SmoothFan.quasiCompact_schemeBase,
+    ``Projective.ToricChart.SmoothFan.quasiSeparatedSpace_glued,
+    ``Projective.ToricChart.SmoothFan.quasiSeparated_schemeBase,
+    ``Projective.CommonResidue.terminalRegularity_of_equiv,
+    ``AlgebraicGeometry.Scheme.exists_finite_affine_cover_of_locally_good,
+    ``Projective.CommonResidue.exists_logDifferential_sq_zero,
     ``Projective.Toric.effective_global_primitive,
     ``Projective.Toric.toric_boundedRepresentative_of_smoothFan,
     ``Projective.Toric.toric_coordinates_of_smoothFan,
@@ -203,16 +245,6 @@ run_cmd do
     ``Projective.AugmentedCech.acyclic_union,
     ``Projective.AugmentedCech.exists_primitive_of_acyclic,
     ``Projective.AugmentedCech.exists_primitive_of_acyclic_graded,
-    ``Projective.DifferentialForms.Remark116.controlled_polynomial_reduction,
-    ``Projective.DifferentialForms.Remark116.witt_controlled_polynomial_reduction,
-    ``Projective.DifferentialForms.Remark116.witt_remark116,
-    ``Projective.DifferentialForms.Remark116.affine_domain_maps,
-    ``Projective.DifferentialForms.Remark116.exact_degree_balance,
-    ``Projective.DifferentialForms.Remark116.witt_exact_controlledSplitting,
-    ``Projective.DifferentialForms.Remark116.polynomial_domain_iff,
-    ``Projective.DifferentialForms.Remark116.missing_nonempty,
-    ``Projective.DifferentialForms.Remark116.polynomial_seed,
-    ``Projective.DifferentialForms.Remark116.linear_degree_domain_zero,
     ``Projective.FrobeniusColumn.truncation_of_tail,
     ``Projective.FrobeniusColumn.tail_bound_of_gap,
     ``Projective.FrobeniusColumn.coefficient_bound_of_tail,
@@ -384,6 +416,16 @@ run_cmd do
     ``Projective.DifferentialForms.controlled_dwork_carried,
     ``Projective.DifferentialForms.thesis_frobenius_column,
     ``Projective.DifferentialForms.thesisColumnApproximation,
+    ``Projective.DifferentialForms.thesis_frobenius_polynomial,    ``Projective.DifferentialForms.Remark116.controlled_polynomial_reduction,
+    ``Projective.DifferentialForms.Remark116.witt_controlled_polynomial_reduction,
+    ``Projective.DifferentialForms.Remark116.witt_remark116,
+    ``Projective.DifferentialForms.Remark116.affine_domain_maps,
+    ``Projective.DifferentialForms.Remark116.exact_degree_balance,
+    ``Projective.DifferentialForms.Remark116.witt_exact_controlledSplitting,
+    ``Projective.DifferentialForms.Remark116.polynomial_domain_iff,
+    ``Projective.DifferentialForms.Remark116.missing_nonempty,
+    ``Projective.DifferentialForms.Remark116.polynomial_seed,
+    ``Projective.DifferentialForms.Remark116.linear_degree_domain_zero,
     ``Projective.DifferentialForms.thesis_frobenius_polynomial,
     ``Projective.FrobeniusPrecision.powerSum_zero,
     ``Projective.FrobeniusPrecision.sum_antidiagonal_coeff_mul_powerSum,
@@ -406,7 +448,8 @@ run_cmd do
     ``Projective.ThesisPrecisionTables.table14_recovery_p23,
     ``Projective.ThesisPrecisionTables.table14_recovery_large,
     ``Projective.ThesisPrecisionTables.table15_recovery_p3,
-    ``Projective.ThesisPrecisionTables.table15_recovery_large]
+    ``Projective.ThesisPrecisionTables.table15_recovery_large,
+  ]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   for name in endpoints do
     let axioms ← collectAxioms name
@@ -477,6 +520,53 @@ run_cmd do
 #print axioms Projective.Toric.toric_coordinates_of_smoothFan
 #print axioms Projective.Toric.toric_boundedRepresentative
 #print axioms Projective.Toric.toric_coordinates
+
+#print axioms Projective.pole_exponent_attained
+#check Submodule.pow_smul_mem_of_lattice_comparison
+#print axioms Submodule.pow_smul_mem_of_lattice_comparison
+#print axioms Projective.CommonResidue.exists_logDifferential_sq_zero
+
+#check Projective.CommonResidue.exists_surjective_residue_with_regular_kernel
+#print axioms Projective.CommonResidue.exists_surjective_residue_with_regular_kernel
+#print axioms AlgebraicGeometry.Scheme.exists_finite_affine_cover_of_locally_good
+#print axioms Projective.Hypersurface.exists_basis_ambientStandardCech_homology
+
+#print axioms Projective.Hypersurface.exists_basis_ambientStandardCechTotal_homology
+#print axioms Projective.Hypersurface.logarithmicRatioWedge_closed_generates_and_primitive
+#check Projective.CommonResidue.exists_surjective_residue_with_regular_kernel
+#print axioms Projective.CommonResidue.exists_surjective_residue_with_regular_kernel
+#print axioms AlgebraicGeometry.Scheme.exists_finite_affine_cover_of_locally_good
+#print axioms Projective.Hypersurface.exists_basis_ambientStandardCech_homology
+#print axioms AlgebraicGeometry.Scheme.exists_finite_affine_cover_of_locally_good
+#print axioms Projective.Hypersurface.exists_basis_ambientStandardCech_homology
+
+#print axioms Projective.FrobeniusPrecision.centeredRepresentative_eq_of_congr_of_abs_le
+#check Projective.CommonResidue.exists_surjective_residue_with_regular_kernel
+#print axioms Projective.CommonResidue.exists_surjective_residue_with_regular_kernel
+
+#check Projective.CommonResidue.intrinsic_mixed_denominator_reduction
+#check Projective.CommonResidue.intrinsic_terminal_regularity
+#print axioms Projective.CommonResidue.intrinsic_mixed_denominator_reduction
+#print axioms Projective.CommonResidue.intrinsic_terminal_regularity
+#print axioms Projective.CommonResidue.Intrinsic.log_mixed_reduction
+#print axioms Projective.CommonResidue.Intrinsic.resK_intrinsic_tmul
+#print axioms AlgebraicGeometry.Scheme.exists_finite_affine_cover_of_locally_good
+
+#check Projective.CommonResidue.terminalRegularity_of_equiv
+#print axioms Projective.CommonResidue.terminalRegularity_of_equiv
+
+#print axioms Projective.ToricChart.integer_solution_of_ordered_group_solution
+#print axioms Projective.ToricChart.exists_integer_sign_model
+#print axioms Projective.ToricChart.SmoothFan.exists_cone_containing_face_weights
+#print axioms Projective.ToricChart.SmoothFan.inter_weights
+
+#print axioms Projective.ToricChart.SmoothFan.exists_integral_transition
+#print axioms Projective.ToricChart.SmoothFan.overlap_units_of_integral_transition
+#print axioms Projective.ToricChart.SmoothFan.exists_chart_eval_over_base
+#print axioms Projective.ToricChart.SmoothFan.proper_schemeBase
+#check Projective.ToricChart.SmoothFan.toric_atlas_smooth_proper
+#print axioms Projective.ToricChart.SmoothFan.toric_atlas_smooth_proper
+
 #check Projective.DifferentialForms.Remark116.polynomial_domain_iff
 #check Projective.DifferentialForms.Remark116.missing_nonempty
 #check Projective.DifferentialForms.Remark116.polynomial_seed
@@ -485,3 +575,42 @@ run_cmd do
 #check Projective.DifferentialForms.Remark116.witt_exact_controlledSplitting
 #check Projective.DifferentialForms.Remark116.affine_domain_maps
 #check Projective.DifferentialForms.Remark116.witt_remark116
+
+#check Projective.ToricChart.reduction_of_weighted_sum_eq_zero
+#print axioms Projective.ToricChart.reduction_of_weighted_sum_eq_zero
+#check Projective.ToricChart.exists_faceSupport_refinement
+#print axioms Projective.ToricChart.exists_faceSupport_refinement
+#check Projective.ToricChart.reduction_of_laurent_sum_eq_zero
+#print axioms Projective.ToricChart.reduction_of_laurent_sum_eq_zero
+
+run_cmd do
+  let checked := #[
+  ]
+  for name in checked do
+    let info ← getConstInfo name
+    if (info.type.find? (·.isConstOf ``Projective.DifferentialForms.MacaulayCutoff)).isSome then
+      throwError "{name} requires the cited Macaulay cutoff"
+
+run_cmd do
+  let env ← getEnv
+  let roots := #[
+  ]
+  let forbidden := ``Projective.DifferentialForms.MacaulayCutoff
+  let found ← liftIO do
+    let mut pending := roots
+    let mut seen : NameSet := {}
+    let mut found := false
+    while !pending.isEmpty && !found do
+      let name := pending.back!
+      pending := pending.pop
+      if seen.contains name then continue
+      seen := seen.insert name
+      if name == forbidden then
+        found := true
+      else if let some info := env.checked.get.find? name then
+        pending := pending ++ info.type.getUsedConstants
+        if let some value := info.value? (allowOpaque := true) then
+          pending := pending ++ value.getUsedConstants
+    pure found
+  if found then
+    throwError "Projective correctness depends on the cited Macaulay cutoff"
