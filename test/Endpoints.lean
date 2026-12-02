@@ -68,6 +68,16 @@ import Lean.Util.CollectAxioms
 open Lean Elab Command
 
 run_cmd do
+  let info ← getConstInfo ``Projective.VerifiedAlgorithm.ToricZetaFan.mk
+  let dependencies := info.type.getUsedConstants
+  if dependencies.contains ``Projective.VerifiedAlgorithm.ToricFanValidity then
+    throwError "The toric zeta fan constructor requires lattice-wide validity proofs"
+  for name in #[``Projective.VerifiedAlgorithm.ToricFanCertificate,
+    ``Projective.VerifiedAlgorithm.toricFanCertificateCheck] do
+    unless dependencies.contains name do
+      throwError "The toric zeta fan constructor omits its finite certificate check: {name}"
+
+run_cmd do
   let compact := #[``Projective.VerifiedAlgorithm.ToricOutputContract,
     ``Projective.VerifiedAlgorithm.CompactPResidueComparison,
     ``Projective.VerifiedAlgorithm.ToricCompactComparison,
@@ -166,6 +176,11 @@ run_cmd do
     ``Projective.VerifiedAlgorithm.toricAlgorithm_zeta,
     ``Projective.VerifiedAlgorithm.toricAlgorithm_endToEnd,
     ``Projective.VerifiedAlgorithm.ToricZetaFan,
+    ``Projective.VerifiedAlgorithm.toricFanCertificateCheck,
+    ``Projective.VerifiedAlgorithm.toricFanCertificateCheck_inter,
+    ``Projective.VerifiedAlgorithm.toricFanCertificateCheck_complete,
+    ``Projective.VerifiedAlgorithm.toricFanCertificateCheck_normal_cones,
+    ``Projective.VerifiedAlgorithm.toricFanCertificateCheck_sound,
     ``Projective.VerifiedAlgorithm.toricFanFaces,
     ``Projective.VerifiedAlgorithm.toricFanHPolynomial,
     ``Projective.VerifiedAlgorithm.toricFanBetti,
@@ -3931,6 +3946,17 @@ run_cmd do
 #check Projective.VerifiedAlgorithm.checkedToricAlgorithm_some_eq
 #print axioms Projective.VerifiedAlgorithm.checkedToricAlgorithm_some_eq
 #check Projective.VerifiedAlgorithm.ToricFanData
+#check Projective.VerifiedAlgorithm.ToricFanCertificate
+#check Projective.VerifiedAlgorithm.toricFanCertificateCheck
+#print axioms Projective.VerifiedAlgorithm.toricFanCertificateCheck
+#check Projective.VerifiedAlgorithm.toricFanCertificateCheck_inter
+#print axioms Projective.VerifiedAlgorithm.toricFanCertificateCheck_inter
+#check Projective.VerifiedAlgorithm.toricFanCertificateCheck_complete
+#print axioms Projective.VerifiedAlgorithm.toricFanCertificateCheck_complete
+#check Projective.VerifiedAlgorithm.toricFanCertificateCheck_normal_cones
+#print axioms Projective.VerifiedAlgorithm.toricFanCertificateCheck_normal_cones
+#check Projective.VerifiedAlgorithm.toricFanCertificateCheck_sound
+#print axioms Projective.VerifiedAlgorithm.toricFanCertificateCheck_sound
 #check Projective.VerifiedAlgorithm.toricFanCheck
 #print axioms Projective.VerifiedAlgorithm.toricFanCheck
 #check Projective.VerifiedAlgorithm.toricFanCheck_smooth

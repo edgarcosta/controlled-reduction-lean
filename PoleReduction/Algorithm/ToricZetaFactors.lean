@@ -1,5 +1,5 @@
 import PoleReduction.Algorithm.ToricOutputContract
-import PoleReduction.Algorithm.ToricFanCheck
+import PoleReduction.Algorithm.ToricFanCertificate
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
@@ -26,11 +26,15 @@ local notation "K" => FractionRing (WittVector C.p C.k)
 local instance : CharZero K :=
   Projective.wittFractionField_charZero (p := C.p) (k := C.k) _
 
-/-- Integer ray data pass the finite check; lattice-wide fan validity is separate. -/
+/-- Integer rays and certificates pass the finite fan checks. -/
 structure ToricZetaFan where
   data : ToricFanData I.N
   checked : toricFanCheck I data = true
-  validity : ToricFanValidity I data checked
+  certificate : ToricFanCertificate I data
+  certificate_checked : toricFanCertificateCheck I data certificate = true
+
+theorem ToricZetaFan.validity (F : ToricZetaFan I) : ToricFanValidity I F.data F.checked :=
+  toricFanCertificateCheck_sound I F.data F.certificate F.checked F.certificate_checked
 
 noncomputable def ToricZetaFan.fan (F : ToricZetaFan I) : SmoothFan I.equation where
   Cone := Fin F.data.cones

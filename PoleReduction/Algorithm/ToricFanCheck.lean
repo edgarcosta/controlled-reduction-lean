@@ -7,7 +7,7 @@ import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 
 The determinant test constructs lattice bases from integer ray matrices.
 The support tests certify the supplied minimizing vertices on every ray.
-Intersection, completeness, and equality with the normal cones remain separate.
+The certificate checker proves intersection, completeness, and normal-cone equality.
 -/
 
 namespace Projective.VerifiedAlgorithm
@@ -81,7 +81,7 @@ theorem toricFanCheck_of_basis
   simpa only [show B c i = (fun j => D.rays c j i) by funext j; exact hB c i j]
     using hle c v hv i
 
-/-- These three lattice-wide conditions are not consequences of the finite check. -/
+/-- The lattice-wide statements recovered from a passing certificate check. -/
 structure ToricFanValidity (h : toricFanCheck I D = true) : Prop where
   inter : forall c c' w, (forall i, 0 <= (D.basis I h c).repr w i) ->
     (forall j, 0 <= (D.basis I h c').repr w j) ->
