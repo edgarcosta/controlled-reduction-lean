@@ -203,6 +203,16 @@ run_cmd do
     ``Projective.AugmentedCech.acyclic_union,
     ``Projective.AugmentedCech.exists_primitive_of_acyclic,
     ``Projective.AugmentedCech.exists_primitive_of_acyclic_graded,
+    ``Projective.DifferentialForms.Remark116.controlled_polynomial_reduction,
+    ``Projective.DifferentialForms.Remark116.witt_controlled_polynomial_reduction,
+    ``Projective.DifferentialForms.Remark116.witt_remark116,
+    ``Projective.DifferentialForms.Remark116.affine_domain_maps,
+    ``Projective.DifferentialForms.Remark116.exact_degree_balance,
+    ``Projective.DifferentialForms.Remark116.witt_exact_controlledSplitting,
+    ``Projective.DifferentialForms.Remark116.polynomial_domain_iff,
+    ``Projective.DifferentialForms.Remark116.missing_nonempty,
+    ``Projective.DifferentialForms.Remark116.polynomial_seed,
+    ``Projective.DifferentialForms.Remark116.linear_degree_domain_zero,
     ``Projective.FrobeniusColumn.truncation_of_tail,
     ``Projective.FrobeniusColumn.tail_bound_of_gap,
     ``Projective.FrobeniusColumn.coefficient_bound_of_tail,
@@ -467,3 +477,11 @@ run_cmd do
 #print axioms Projective.Toric.toric_coordinates_of_smoothFan
 #print axioms Projective.Toric.toric_boundedRepresentative
 #print axioms Projective.Toric.toric_coordinates
+#check Projective.DifferentialForms.Remark116.polynomial_domain_iff
+#check Projective.DifferentialForms.Remark116.missing_nonempty
+#check Projective.DifferentialForms.Remark116.polynomial_seed
+#check Projective.DifferentialForms.Remark116.linear_degree_domain_zero
+#check Projective.DifferentialForms.Remark116.exact_degree_balance
+#check Projective.DifferentialForms.Remark116.witt_exact_controlledSplitting
+#check Projective.DifferentialForms.Remark116.affine_domain_maps
+#check Projective.DifferentialForms.Remark116.witt_remark116
