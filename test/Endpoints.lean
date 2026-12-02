@@ -1,4 +1,22 @@
-import PoleReduction.Toric.WeightedSpecialization
+import PoleReduction.Algorithm.VerifiedToricAlgorithm
+import PoleReduction.Algorithm.ToricZetaFactors
+import PoleReduction.Algorithm.VerifiedToricPolynomial
+import PoleReduction.Algorithm.SelectedToricMatrix
+import PoleReduction.Algorithm.ToricAlgorithmBudget
+import PoleReduction.Algorithm.CompactStableCoordinates
+import PoleReduction.Algorithm.CompactLatticeExtraction
+import PoleReduction.Algorithm.CompactResidueComparison
+import PoleReduction.Algorithm.VerifiedToricColumns
+import PoleReduction.Algorithm.FiniteToricSparseSum
+import PoleReduction.Algorithm.ToricFrobeniusSeries
+import PoleReduction.Algorithm.ToricReductionInterpretation
+import PoleReduction.Algorithm.ToricReductionSchedule
+import PoleReduction.Algorithm.ComputedToricBasis
+import PoleReduction.Algorithm.ToricRankCheck
+import PoleReduction.Algorithm.ToricKoszulTransfer
+import PoleReduction.Algorithm.LaurentFrobeniusExpansion
+import PoleReduction.Algorithm.FiniteToricReductionMaps
+import PoleReduction.Algorithm.ToricMonomialDecomposition
 import PoleReduction.Algorithm.VerifiedProjectiveAlgorithm
 import PoleReduction.Algorithm.AllCoefficientReconstruction
 import PoleReduction.Algorithm.IntegerResidueDecoding
@@ -6,6 +24,14 @@ import PoleReduction.Algorithm.FiniteDeterminant
 import PoleReduction.Algorithm.FiniteFrobeniusProduct
 import PoleReduction.Algorithm.FiniteCutoffs
 import PoleReduction.Algorithm.AllCoefficientBudget
+import PoleReduction.Algorithm.ToricOpenPresentation
+import PoleReduction.Algorithm.ToricOutputContract
+import PoleReduction.Algorithm.ComputedToricComplements
+import PoleReduction.Algorithm.ToricKoszulComplex
+import PoleReduction.Algorithm.LaurentCoefficientMatrices
+import PoleReduction.Algorithm.LaurentEnumeration
+import PoleReduction.Algorithm.ToricLiftSpecialization
+import PoleReduction.Algorithm.ToricInput
 import PoleReduction.Algorithm.VerifiedProjectiveColumns
 import PoleReduction.Algorithm.ProjectiveColumnNormalization
 import PoleReduction.Algorithm.ProjectiveSparseCongruence
@@ -42,8 +68,427 @@ import Lean.Util.CollectAxioms
 open Lean Elab Command
 
 run_cmd do
-  let endpoints := #[
+  let compact := #[``Projective.VerifiedAlgorithm.ToricOutputContract,
+    ``Projective.VerifiedAlgorithm.CompactPResidueComparison,
+    ``Projective.VerifiedAlgorithm.ToricCompactComparison,
+    ``Projective.VerifiedAlgorithm.ToricZetaFan,
+    ``Projective.VerifiedAlgorithm.ToricFanCohomology]
+  let completeness := #[``Projective.VerifiedAlgorithm.ToricKoszulExactness,
+    ``Projective.VerifiedAlgorithm.ToricMacaulayVanishing]
+  for name in #[``Projective.VerifiedAlgorithm.LaurentInteriorFrobeniusComparison.mk,
+    ``Projective.VerifiedAlgorithm.checkedToricAlgorithm,
+    ``Projective.VerifiedAlgorithm.checkedToricAlgorithm_correct,
+    ``Projective.VerifiedAlgorithm.checkedToricAlgorithm_complete] do
+    let info ← getConstInfo name
+    for dependency in info.type.getUsedConstants.toList do
+      if compact.contains dependency then
+        throwError "The intrinsic toric API requires a compact comparison: {name}"
+      if name != ``Projective.VerifiedAlgorithm.checkedToricAlgorithm_complete &&
+          completeness.contains dependency then
+        throwError "The checked toric computation requires completeness: {name}"
 
+run_cmd do
+  let env ← getEnv
+  let forbidden := #[``Fintype.equivFin, ``Trunc.out, ``Quot.out]
+  let mut pending := [
+    ``Projective.VerifiedAlgorithm.checkedToricAlgorithm,
+    ``Projective.VerifiedAlgorithm.toricRemainingFactors,
+    ``Projective.VerifiedAlgorithm.toricAlgorithm,
+    ``Projective.VerifiedAlgorithm.selectedToricMatrix,
+    ``Projective.VerifiedAlgorithm.toricCoefficientBudget,
+    ``Projective.VerifiedAlgorithm.toricRelativeBudget,
+    ``Projective.VerifiedAlgorithm.toricAlgorithmBudget,
+    ``Projective.VerifiedAlgorithm.compactCoefficientFrobenius,
+    ``Projective.VerifiedAlgorithm.compactCoordinates,
+    ``Projective.VerifiedAlgorithm.compactCoordinateEquiv,
+    ``Projective.VerifiedAlgorithm.compactCohomologyBasis,
+    ``Projective.VerifiedAlgorithm.compactSourceCoordinates,
+    ``Projective.VerifiedAlgorithm.compactSourcePole,
+    ``Projective.VerifiedAlgorithm.compactSourceNumerator,
+    ``Projective.VerifiedAlgorithm.compactNormalizedMatrix,
+    ``Projective.VerifiedAlgorithm.compactRank,
+    ``Projective.VerifiedAlgorithm.compactMinorPrecision,
+    ``Projective.VerifiedAlgorithm.compactMinorIndices,
+    ``Projective.VerifiedAlgorithm.compactExtractionMatrix,
+    ``Projective.VerifiedAlgorithm.compactFiniteExtractionMatrix,
+    ``Projective.VerifiedAlgorithm.compactExtraction,
+    ``Projective.VerifiedAlgorithm.compactInteriorMatrix,
+    ``Projective.VerifiedAlgorithm.toricOpenColumns,
+    ``Projective.VerifiedAlgorithm.finiteLaurentFrobeniusLift,
+    ``Projective.VerifiedAlgorithm.finiteToricSparseNumerator,
+    ``Projective.VerifiedAlgorithm.finiteToricSparseSupported,
+    ``Projective.VerifiedAlgorithm.finiteToricSparseLift,
+    ``Projective.VerifiedAlgorithm.toricRankCheck,
+    ``Projective.VerifiedAlgorithm.toricSchedule,
+    ``Projective.VerifiedAlgorithm.toricReduction,
+    ``Projective.VerifiedAlgorithm.finiteToricCarried]
+  let mut seen : NameSet := {}
+  while !pending.isEmpty do
+    let name := pending.head!
+    pending := pending.tail!
+    if seen.contains name then continue
+    seen := seen.insert name
+    if forbidden.contains name then
+      throwError "The toric computation depends on coordinate choice: {name}"
+    if let some (.defnInfo info) := env.find? name then
+      pending := info.value.getUsedConstants.toList ++ pending
+
+run_cmd do
+  let endpoints := #[
+    ``Projective.VerifiedAlgorithm.compactLaurentComparison,
+    ``Projective.VerifiedAlgorithm.interiorOpenLattice_stable,
+    ``Projective.VerifiedAlgorithm.interiorLattice_stable,
+    ``Projective.VerifiedAlgorithm.interiorNormalizedPFrobenius_semilinear,
+    ``Projective.VerifiedAlgorithm.interiorNormalizedMatrix,
+    ``Projective.VerifiedAlgorithm.interiorNormalizedMatrix_action,
+    ``Projective.VerifiedAlgorithm.interiorNormalizedMatrix_integral,
+    ``Projective.VerifiedAlgorithm.interiorScaling_coeff,
+    ``Projective.VerifiedAlgorithm.interiorNormalization_loss,
+    ``Projective.VerifiedAlgorithm.interiorToricMatrix,
+    ``Projective.VerifiedAlgorithm.interiorToricMatrix_precision,
+    ``Projective.VerifiedAlgorithm.interiorToricMatrix_column_precision,
+    ``Projective.VerifiedAlgorithm.interiorToricProduct_precision,
+    ``Projective.VerifiedAlgorithm.interiorToricProduct_determinant,
+    ``Projective.VerifiedAlgorithm.toricInteriorAlgorithmBudget_loss,
+    ``Projective.VerifiedAlgorithm.interiorToricPolynomial,
+    ``Projective.VerifiedAlgorithm.interiorToricPolynomial_degree,
+    ``Projective.VerifiedAlgorithm.interiorToricPolynomial_correct,
+    ``Projective.VerifiedAlgorithm.checkedToricAlgorithm_comparison_independent,
+    ``Projective.VerifiedAlgorithm.checkedToricAlgorithm_some_check,
+    ``Projective.VerifiedAlgorithm.checkedToricAlgorithm_some_eq,
+    ``Projective.VerifiedAlgorithm.LaurentInteriorFrobeniusComparison,
+    ``Projective.VerifiedAlgorithm.interiorNormalizedPFrobenius,
+    ``Projective.VerifiedAlgorithm.checkedToricAlgorithm,
+    ``Projective.VerifiedAlgorithm.checkedToricAlgorithm_eq_none_iff,
+    ``Projective.VerifiedAlgorithm.checkedToricAlgorithm_correct,
+    ``Projective.VerifiedAlgorithm.checkedToricAlgorithm_complete,
+    ``Projective.VerifiedAlgorithm.checkedToricAlgorithm_zeta,
+    ``Projective.VerifiedAlgorithm.toricAlgorithm_zeta,
+    ``Projective.VerifiedAlgorithm.toricAlgorithm_endToEnd,
+    ``Projective.VerifiedAlgorithm.ToricZetaFan,
+    ``Projective.VerifiedAlgorithm.toricFanFaces,
+    ``Projective.VerifiedAlgorithm.toricFanHPolynomial,
+    ``Projective.VerifiedAlgorithm.toricFanBetti,
+    ``Projective.VerifiedAlgorithm.toricInheritedRank,
+    ``Projective.VerifiedAlgorithm.ToricFanCohomology,
+    ``Projective.VerifiedAlgorithm.toricInheritedRank_spec,
+    ``Projective.VerifiedAlgorithm.toricRemainingFactors,
+    ``Projective.VerifiedAlgorithm.toricRemainingFactors_spec,
+    ``Projective.VerifiedAlgorithm.toricAlgorithm,
+    ``Projective.VerifiedAlgorithm.toricAlgorithm_correct,
+    ``Projective.VerifiedAlgorithm.toricAlgorithm_degree,
+    ``Projective.VerifiedAlgorithm.wittFactor_unit,
+    ``Projective.VerifiedAlgorithm.selectedToricMatrix,
+    ``Projective.VerifiedAlgorithm.selectedToricMatrix_precision,
+    ``Projective.VerifiedAlgorithm.selectedToricMatrix_column_precision,
+    ``Projective.VerifiedAlgorithm.selectedToricProduct_precision,
+    ``Projective.VerifiedAlgorithm.selectedToricProduct_determinant,
+    ``Projective.VerifiedAlgorithm.toricCoefficientBudget,
+    ``Projective.VerifiedAlgorithm.toricRelativeBudget,
+    ``Projective.VerifiedAlgorithm.toricAlgorithmBudget,
+    ``Projective.VerifiedAlgorithm.toricCoefficientBound,
+    ``Projective.VerifiedAlgorithm.toricAlgorithmBudget_loss,
+    ``Projective.VerifiedAlgorithm.toricAlgorithmBudget_valid,
+    ``Projective.VerifiedAlgorithm.compactCoefficientFrobenius,
+    ``Projective.VerifiedAlgorithm.compactCoefficientFrobenius_map,
+    ``Projective.VerifiedAlgorithm.compactCoordinates,
+    ``Projective.VerifiedAlgorithm.compactCoordinates_synthesis,
+    ``Projective.VerifiedAlgorithm.compactSynthesis_coordinates,
+    ``Projective.VerifiedAlgorithm.compactCoordinateEquiv,
+    ``Projective.VerifiedAlgorithm.compactCohomologyBasis,
+    ``Projective.VerifiedAlgorithm.compactCohomologyBasis_apply,
+    ``Projective.VerifiedAlgorithm.compactCoordinates_basis,
+    ``Projective.VerifiedAlgorithm.compactSynthesis_sum,
+    ``Projective.VerifiedAlgorithm.compactSourceCoordinates,
+    ``Projective.VerifiedAlgorithm.compactSourceExponent,
+    ``Projective.VerifiedAlgorithm.compactSourcePole,
+    ``Projective.VerifiedAlgorithm.compactSourceNumerator,
+    ``Projective.VerifiedAlgorithm.compactSourcePole_bound,
+    ``Projective.VerifiedAlgorithm.compactSourceCoordinates_spec,
+    ``Projective.VerifiedAlgorithm.compactSourceCoordinates_bound,
+    ``Projective.VerifiedAlgorithm.compactSourceCoordinates_frobenius_bound,
+    ``Projective.VerifiedAlgorithm.compactCoordinates_integral_iff,
+    ``Projective.VerifiedAlgorithm.compactCohomologyBasis_mem,
+    ``Projective.VerifiedAlgorithm.compactOpenLattice_stable,
+    ``Projective.VerifiedAlgorithm.compactLattice_stable,
+    ``Projective.VerifiedAlgorithm.compactNormalizedPFrobenius_semilinear,
+    ``Projective.VerifiedAlgorithm.compactNormalizedMatrix,
+    ``Projective.VerifiedAlgorithm.compactNormalizedMatrix_spec,
+    ``Projective.VerifiedAlgorithm.compactNormalizedMatrix_action,
+    ``Projective.VerifiedAlgorithm.compactColumnWeight,
+    ``Projective.VerifiedAlgorithm.compactNormalizedMatrix_integral,
+    ``Projective.VerifiedAlgorithm.compactScalingExponent,
+    ``Projective.VerifiedAlgorithm.compactScaling_coeff,
+    ``Projective.VerifiedAlgorithm.compactNormalization_loss,
+    ``Projective.VerifiedAlgorithm.compactResidueExtraction_bound,
+    ``Projective.VerifiedAlgorithm.CompactInteriorIndex,
+    ``Projective.VerifiedAlgorithm.compactInteriorColumns,
+    ``Projective.VerifiedAlgorithm.compactInteriorColumns_map,
+    ``Projective.VerifiedAlgorithm.compactRank,
+    ``Projective.VerifiedAlgorithm.CompactInteriorComparison,
+    ``Projective.VerifiedAlgorithm.compactMinorPrecision,
+    ``Projective.VerifiedAlgorithm.compactMinorIndices,
+    ``Projective.VerifiedAlgorithm.compactMinorExponent,
+    ``Projective.VerifiedAlgorithm.compactMinor_certificate,
+    ``Projective.VerifiedAlgorithm.compactExtractionMatrix,
+    ``Projective.VerifiedAlgorithm.compactExtractionMatrix_rows,
+    ``Projective.VerifiedAlgorithm.compactExtractionMatrix_integral,
+    ``Projective.VerifiedAlgorithm.compactFiniteExtractionMatrix,
+    ``Projective.VerifiedAlgorithm.compactFiniteExtractionMatrix_spec,
+    ``Projective.VerifiedAlgorithm.compactExtraction,
+    ``Projective.VerifiedAlgorithm.compactExtraction_identity,
+    ``Projective.VerifiedAlgorithm.compactSynthesis,
+    ``Projective.VerifiedAlgorithm.compactIntegralSynthesis,
+    ``Projective.VerifiedAlgorithm.compactLattice,
+    ``Projective.VerifiedAlgorithm.compactLattice_eq_intersection,
+    ``Projective.VerifiedAlgorithm.compactExtractionExponent,
+    ``Projective.VerifiedAlgorithm.compactExtraction_bound,
+    ``Projective.VerifiedAlgorithm.compactLatticeComparison,
+    ``Projective.VerifiedAlgorithm.compactLattice_clears,
+    ``Projective.VerifiedAlgorithm.compactExtraction_error,
+    ``Projective.VerifiedAlgorithm.compactResidueLattice,
+    ``Projective.VerifiedAlgorithm.compactResidueExtraction,
+    ``Projective.VerifiedAlgorithm.compactResidueExtraction_identity,
+    ``Projective.VerifiedAlgorithm.compactInteriorCharZero,
+    ``Projective.VerifiedAlgorithm.compactInteriorWittModule,
+    ``Projective.VerifiedAlgorithm.compactInteriorScalarTower,
+    ``Projective.VerifiedAlgorithm.compactInteriorForms,
+    ``Projective.VerifiedAlgorithm.compactInteriorClass,
+    ``Projective.VerifiedAlgorithm.compactInteriorSpace,
+    ``Projective.VerifiedAlgorithm.compactInteriorSpace_eq,
+    ``Projective.VerifiedAlgorithm.compactInteriorRelations,
+    ``Projective.VerifiedAlgorithm.compactInteriorClass_ker,
+    ``Projective.VerifiedAlgorithm.CompactInteriorQuotient,
+    ``Projective.VerifiedAlgorithm.compactInteriorQuotientEquiv,
+    ``Projective.VerifiedAlgorithm.compactInteriorQuotientEquiv_mk,
+    ``Projective.VerifiedAlgorithm.compactInterior_boundary,
+    ``Projective.VerifiedAlgorithm.compactInteriorPoleMap,
+    ``Projective.VerifiedAlgorithm.compactInteriorPoleMap_apply,
+    ``Projective.VerifiedAlgorithm.compactInteriorPoleMap_mem,
+    ``Projective.VerifiedAlgorithm.compactInteriorSpace_span,
+    ``Projective.VerifiedAlgorithm.compactInteriorNumerator,
+    ``Projective.VerifiedAlgorithm.compactInteriorMatrix,
+    ``Projective.VerifiedAlgorithm.compactInteriorMatrix_eq_toMatrix,
+    ``Projective.VerifiedAlgorithm.compactInteriorMatrix_spec,
+    ``Projective.VerifiedAlgorithm.compactInteriorMatrix_kernel,
+    ``Projective.VerifiedAlgorithm.CompactPrimitiveCohomology,
+    ``Projective.VerifiedAlgorithm.compactPrimitiveFrobenius,
+    ``Projective.VerifiedAlgorithm.compactResidueEquiv,
+    ``Projective.VerifiedAlgorithm.compactResidue_kernel,
+    ``Projective.VerifiedAlgorithm.compactResidue_surjective,
+    ``Projective.VerifiedAlgorithm.compactQuotientResidueEquiv,
+    ``Projective.VerifiedAlgorithm.compactResiduePoleMap,
+    ``Projective.VerifiedAlgorithm.compactResiduePoleMap_kernel,
+    ``Projective.VerifiedAlgorithm.compactResidueMatrix,
+    ``Projective.VerifiedAlgorithm.compactResidueMatrix_spec,
+    ``Projective.VerifiedAlgorithm.compactResidueEquiv_residue,
+    ``Projective.VerifiedAlgorithm.compactResidue_qFrobenius,
+    ``Projective.VerifiedAlgorithm.CompactPResidueComparison,
+    ``Projective.VerifiedAlgorithm.compactResidue_frobenius_class,
+    ``Projective.VerifiedAlgorithm.compactNormalizedPFrobenius_mem,
+    ``Projective.VerifiedAlgorithm.compactNormalizedPFrobenius,
+    ``Projective.VerifiedAlgorithm.compactResidue_frobenius,
+    ``Projective.VerifiedAlgorithm.toricDenominator,
+    ``Projective.VerifiedAlgorithm.toricTerminalFactorial_isUnit,
+    ``Projective.VerifiedAlgorithm.toricDenominator_mul,
+    ``Projective.VerifiedAlgorithm.toricDenominator_valuation,
+    ``Projective.VerifiedAlgorithm.toricIntegralTerminalCoordinates,
+    ``Projective.VerifiedAlgorithm.toricIntegralTerminalCoordinates_map,
+    ``Projective.VerifiedAlgorithm.toricIntegralCoordinateClass,
+    ``Projective.VerifiedAlgorithm.toricIntegralTerminalCoordinates_spec,
+    ``Projective.VerifiedAlgorithm.toricFiniteTerminalMatrix,
+    ``Projective.VerifiedAlgorithm.toricColumnSource,
+    ``Projective.VerifiedAlgorithm.toricFiniteColumnSource,
+    ``Projective.VerifiedAlgorithm.toricFiniteColumnSource_volume,
+    ``Projective.VerifiedAlgorithm.toricColumnBlocks,
+    ``Projective.VerifiedAlgorithm.toricColumnCarriedLift,
+    ``Projective.VerifiedAlgorithm.toricColumnCarriedVector,
+    ``Projective.VerifiedAlgorithm.toricColumnCarriedVector_truncate,
+    ``Projective.VerifiedAlgorithm.toricColumnCarriedLift_spec,
+    ``Projective.VerifiedAlgorithm.toricColumnCarried_rounding,
+    ``Projective.VerifiedAlgorithm.toricColumnSource_regroup,
+    ``Projective.VerifiedAlgorithm.toricColumnCarried_precision,
+    ``Projective.VerifiedAlgorithm.toricColumnCarried_normalization,
+    ``Projective.VerifiedAlgorithm.toricColumnCarriedLift_divisible,
+    ``Projective.VerifiedAlgorithm.toricColumnCarried_divisible,
+    ``Projective.VerifiedAlgorithm.toricFiniteColumn,
+    ``Projective.VerifiedAlgorithm.toricFiniteColumn_precision,
+    ``Projective.VerifiedAlgorithm.ToricColumnBudget,
+    ``Projective.VerifiedAlgorithm.ToricPositiveIndex,
+    ``Projective.VerifiedAlgorithm.toricBasisColumnSource,
+    ``Projective.VerifiedAlgorithm.ToricOpenColumnData,
+    ``Projective.VerifiedAlgorithm.toricOpenColumns,
+    ``Projective.VerifiedAlgorithm.toricOpenColumns_precision,
+    ``Projective.VerifiedAlgorithm.toricOpenColumns_ambient,
+    ``Projective.VerifiedAlgorithm.toricOpenColumns_ambient_spec,
+    ``Projective.VerifiedAlgorithm.toricOpenColumns_frobenius_independent,
+    ``Projective.VerifiedAlgorithm.finiteLaurentFrobeniusLift,
+    ``Projective.VerifiedAlgorithm.finiteLaurentFrobeniusLift_truncate,
+    ``Projective.VerifiedAlgorithm.finiteToricSparseNumerator,
+    ``Projective.VerifiedAlgorithm.finiteToricSparseNumerator_spec,
+    ``Projective.VerifiedAlgorithm.finiteToricSparseSupported,
+    ``Projective.VerifiedAlgorithm.finiteToricSparseLift,
+    ``Projective.VerifiedAlgorithm.finiteToricSparseNumerator_sub_divisible,
+    ``Projective.VerifiedAlgorithm.finiteToricSparseNumerator_congr,
+    ``Projective.VerifiedAlgorithm.finiteToricSparse_support,
+    ``Projective.VerifiedAlgorithm.toricSourceLattice_top,
+    ``Projective.VerifiedAlgorithm.toricSourceLattice_clears,
+    ``Projective.VerifiedAlgorithm.toricFrobeniusTerm,
+    ``Projective.VerifiedAlgorithm.toricFrobeniusTerm_mem,
+    ``Projective.VerifiedAlgorithm.LaurentDworkComparison,
+    ``Projective.VerifiedAlgorithm.toricFrobeniusSeries,
+    ``Projective.VerifiedAlgorithm.toricFrobenius_expansion,
+    ``Projective.VerifiedAlgorithm.toricFrobenius_divisible,
+    ``Projective.VerifiedAlgorithm.toricFrobenius_tail,
+    ``Projective.VerifiedAlgorithm.toricFrobenius_ambient,
+    ``Projective.VerifiedAlgorithm.exactToricReduction,
+    ``Projective.VerifiedAlgorithm.exactToricReduction_pole,
+    ``Projective.VerifiedAlgorithm.toricScheduleMultiplier_factorial,
+    ``Projective.VerifiedAlgorithm.toricReduction,
+    ``Projective.VerifiedAlgorithm.toricReduction_exact,
+    ``Projective.VerifiedAlgorithm.toricReduction_coordinates,
+    ``Projective.VerifiedAlgorithm.toricMoveOutputWith_rounding,
+    ``Projective.VerifiedAlgorithm.toricSchedule_rounding,
+    ``Projective.VerifiedAlgorithm.finiteToricCarried,
+    ``Projective.VerifiedAlgorithm.toricCarriedBlockClass,
+    ``Projective.VerifiedAlgorithm.toricCarriedClass,
+    ``Projective.VerifiedAlgorithm.finiteToricCarried_pole,
+    ``Projective.VerifiedAlgorithm.finiteToricCarried_truncate,
+    ``Projective.VerifiedAlgorithm.toricNumerator_sub_divisible,
+    ``Projective.VerifiedAlgorithm.toricNumerator_congr,
+    ``Projective.VerifiedAlgorithm.toricSchedule_rounding_class,
+    ``Projective.VerifiedAlgorithm.toricTerminal_divisor_isUnit,
+    ``Projective.VerifiedAlgorithm.toricTerminal_division_congr,
+    ``Projective.VerifiedAlgorithm.toricCarriedMultiplier_cast,
+    ``Projective.VerifiedAlgorithm.toricCarried_weight,
+    ``Projective.VerifiedAlgorithm.toricReductionMultiplier_mem,
+    ``Projective.VerifiedAlgorithm.toricSourceLattice,
+    ``Projective.VerifiedAlgorithm.toricSourceLattice_congr,
+    ``Projective.VerifiedAlgorithm.toricSourceError_carried,
+    ``Projective.VerifiedAlgorithm.toricCarried_blocks_exact,
+    ``Projective.VerifiedAlgorithm.finiteToricCarried_source_congr,
+    ``Projective.VerifiedAlgorithm.finiteToricCarried_congr,
+    ``Projective.VerifiedAlgorithm.finiteToricCarried_lift_independent,
+    ``Projective.VerifiedAlgorithm.toricCoordinateClass,
+    ``Projective.VerifiedAlgorithm.toricRemainderVector,
+    ``Projective.VerifiedAlgorithm.toricRemainderVector_spec,
+    ``Projective.VerifiedAlgorithm.toricTerminalDerivative,
+    ``Projective.VerifiedAlgorithm.toricTerminalCoordinates,
+    ``Projective.VerifiedAlgorithm.toricTerminalCoordinates_spec,
+    ``Projective.VerifiedAlgorithm.toricTerminalCoordinates_pole,
+    ``Projective.VerifiedAlgorithm.toricCoordinateClass_coordinates,
+    ``Projective.VerifiedAlgorithm.toricMoveFactors,
+    ``Projective.VerifiedAlgorithm.toricMoveFactors_spec,
+    ``Projective.VerifiedAlgorithm.ToricReductionMatrices,
+    ``Projective.VerifiedAlgorithm.toricMoveSeed,
+    ``Projective.VerifiedAlgorithm.toricMoveOutputWith,
+    ``Projective.VerifiedAlgorithm.toricMonomialLowerWith,
+    ``Projective.VerifiedAlgorithm.toricLowerWith,
+    ``Projective.VerifiedAlgorithm.exactToricMatrices,
+    ``Projective.VerifiedAlgorithm.toricMoveOutput,
+    ``Projective.VerifiedAlgorithm.toricMonomialLower,
+    ``Projective.VerifiedAlgorithm.toricLower,
+    ``Projective.VerifiedAlgorithm.toricMonomialLower_spec,
+    ``Projective.VerifiedAlgorithm.toricLower_spec,
+    ``Projective.VerifiedAlgorithm.ToricTransition,
+    ``Projective.VerifiedAlgorithm.toricScheduleWith,
+    ``Projective.VerifiedAlgorithm.toricScheduleTerminal,
+    ``Projective.VerifiedAlgorithm.IsToricSchedule,
+    ``Projective.VerifiedAlgorithm.toricScheduleWith_chain,
+    ``Projective.VerifiedAlgorithm.toricScheduleWith_length,
+    ``Projective.VerifiedAlgorithm.IsToricSchedule_terminal,
+    ``Projective.VerifiedAlgorithm.ToricTransitionAdmissible,
+    ``Projective.VerifiedAlgorithm.IsToricSchedule_admissible,
+    ``Projective.VerifiedAlgorithm.mapToricNumerator,
+    ``Projective.VerifiedAlgorithm.mapToricNumerator_synthesis,
+    ``Projective.VerifiedAlgorithm.toricMoveOutputWith_map,
+    ``Projective.VerifiedAlgorithm.toricLowerWith_map,
+    ``Projective.VerifiedAlgorithm.toricSchedule,
+    ``Projective.VerifiedAlgorithm.exactToricSchedule,
+    ``Projective.VerifiedAlgorithm.truncateToricTerminal,
+    ``Projective.VerifiedAlgorithm.toricSchedule_truncate,
+    ``Projective.VerifiedAlgorithm.toricScheduleMultiplier,
+    ``Projective.VerifiedAlgorithm.IsToricSchedule_class,
+    ``Projective.VerifiedAlgorithm.toricNumeratorRepresentative,
+    ``Projective.VerifiedAlgorithm.toricNumeratorRepresentative_spec,
+    ``Projective.VerifiedAlgorithm.ToricScheduleSpec,
+    ``Projective.VerifiedAlgorithm.toricSchedule_spec,
+    ``Projective.VerifiedAlgorithm.toricTopNumerator,
+    ``Projective.VerifiedAlgorithm.toricTopNumerator_equation,
+    ``Projective.VerifiedAlgorithm.toricTopNumerator_supported,
+    ``Projective.VerifiedAlgorithm.toricTopNumerator_class,
+    ``Projective.VerifiedAlgorithm.ComputedToricIndex,
+    ``Projective.VerifiedAlgorithm.computedToricPole,
+    ``Projective.VerifiedAlgorithm.computedToricComplementEquiv,
+    ``Projective.VerifiedAlgorithm.computedToricComplementBasis,
+    ``Projective.VerifiedAlgorithm.computedToricComplementBasis_numerator,
+    ``Projective.VerifiedAlgorithm.computedToricNumerator,
+    ``Projective.VerifiedAlgorithm.computedToricPresentationBasis,
+    ``Projective.VerifiedAlgorithm.computedToricComplementBasis_coordinates,
+    ``Projective.VerifiedAlgorithm.computedToricSplitCoordinates,
+    ``Projective.VerifiedAlgorithm.computedToricSplitCoordinates_pole,
+    ``Projective.VerifiedAlgorithm.computedToricSplitCoordinates_sum,
+    ``Projective.VerifiedAlgorithm.computedToricNumerator_supported,
+    ``Projective.VerifiedAlgorithm.computedToricPole_le,
+    ``Projective.VerifiedAlgorithm.computedToricSplit,
+    ``Projective.VerifiedAlgorithm.computedToricCohomologyBasis,
+    ``Projective.VerifiedAlgorithm.computedToricCohomologyBasis_represents,
+    ``Projective.VerifiedAlgorithm.computedToricBasis,
+    ``Projective.VerifiedAlgorithm.computedToricBasis_ambient_coordinates,
+    ``Projective.VerifiedAlgorithm.computedToricBasis_spec,
+    ``Projective.VerifiedAlgorithm.toricOpenLattice,
+    ``Projective.VerifiedAlgorithm.toricOpenLattice_eq_boundedPole,
+    ``Projective.VerifiedAlgorithm.computedToricCoordinates,
+    ``Projective.VerifiedAlgorithm.laurentFrobeniusLift,
+    ``Projective.VerifiedAlgorithm.laurentFrobeniusLift_single,
+    ``Projective.VerifiedAlgorithm.laurentFrobeniusCorrection,
+    ``Projective.VerifiedAlgorithm.laurentFrobeniusCorrection_coeff,
+    ``Projective.VerifiedAlgorithm.laurentFrobeniusCorrection_mul,
+    ``Projective.VerifiedAlgorithm.laurentFrobeniusLift_supported,
+    ``Projective.VerifiedAlgorithm.laurentFrobeniusCorrection_spec,
+    ``Projective.VerifiedAlgorithm.laurentFrobeniusTermNumerator,
+    ``Projective.VerifiedAlgorithm.laurentFrobeniusSparseNumerator,
+    ``Projective.VerifiedAlgorithm.laurentFrobeniusTermNumerator_supported,
+    ``Projective.VerifiedAlgorithm.laurentFrobeniusSparseNumerator_supported,
+    ``Projective.VerifiedAlgorithm.laurentFrobeniusTermNumerator_divisible,
+    ``Projective.VerifiedAlgorithm.laurentFrobenius_regroup,
+
+    ``Projective.VerifiedAlgorithm.laurentReductionClass_integral,
+    ``Projective.VerifiedAlgorithm.ToricWindow,
+    ``Projective.VerifiedAlgorithm.toricWindowIndex,
+    ``Projective.VerifiedAlgorithm.toricWindowIndex_val,
+    ``Projective.VerifiedAlgorithm.toricSplittingComponent,
+    ``Projective.VerifiedAlgorithm.exactToricSplittingComponent,
+    ``Projective.VerifiedAlgorithm.finiteToricSplittingComponent,
+    ``Projective.VerifiedAlgorithm.exactToricSplittingComponent_spec,
+    ``Projective.VerifiedAlgorithm.exactToricReductionMap,
+    ``Projective.VerifiedAlgorithm.finiteToricReductionMap,
+    ``Projective.VerifiedAlgorithm.toricSplittingComponent_map,
+    ``Projective.VerifiedAlgorithm.finiteToricSplittingComponent_truncate,
+    ``Projective.VerifiedAlgorithm.finiteToricSplittingComponent_spec,
+    ``Projective.VerifiedAlgorithm.finiteToricReductionMap_truncate,
+    ``Projective.VerifiedAlgorithm.exactToricReductionMap_apply,
+    ``Projective.VerifiedAlgorithm.finiteToricReductionMap_apply,
+    ``Projective.VerifiedAlgorithm.toricStoredNumerator_supported,
+    ``Projective.VerifiedAlgorithm.exactToricReductionMap_numerator,
+    ``Projective.VerifiedAlgorithm.toricReductionTranslated,
+    ``Projective.VerifiedAlgorithm.laurentReductionClass,
+    ``Projective.VerifiedAlgorithm.laurentReductionClass_presentation,
+    ``Projective.VerifiedAlgorithm.finiteToricReductionMap_spec,
+    ``Projective.VerifiedAlgorithm.laurentMonomials_search_bound,
+    ``Projective.VerifiedAlgorithm.laurentMonomials_add,
+    ``Projective.VerifiedAlgorithm.laurentMonomials_sum,
+    ``Projective.VerifiedAlgorithm.normalMonomialPeel_exists,
+    ``Projective.VerifiedAlgorithm.normalMonomialPeel,
+    ``Projective.VerifiedAlgorithm.normalMonomialPeel_spec,
+    ``Projective.VerifiedAlgorithm.normalMonomialDecomposition,
+    ``Projective.VerifiedAlgorithm.normalMonomialDecomposition_spec,
+    ``Projective.VerifiedAlgorithm.normalMonomialDecomposition_fits,
+    ``Projective.VerifiedAlgorithm.normalMonomialDecomposition_translate,
+    ``Projective.VerifiedAlgorithm.normalMonomialDecomposition_progress,
+    ``Projective.VerifiedAlgorithm.normalMonomialDecomposition_dilations,
+    ``Projective.VerifiedAlgorithm.normalMonomialDecomposition_lowPole,
+    ``Projective.VerifiedAlgorithm.normalMonomialDecomposition_degree_one,
     ``Projective.VerifiedAlgorithm.projectiveAlgorithmRank,
     ``Projective.VerifiedAlgorithm.projectiveCoordinateSets,
     ``Projective.VerifiedAlgorithm.mem_projectiveCoordinateSets,
@@ -167,6 +612,154 @@ run_cmd do
     ``Projective.VerifiedAlgorithm.computedGriffithsWeight_add_pole,
     ``Projective.VerifiedAlgorithm.computedAllCoefficientBudget_valid,
 
+    ``Projective.VerifiedAlgorithm.toricComplementSymbol_bijective,
+    ``Projective.VerifiedAlgorithm.toricComplementSymbol,
+    ``Projective.VerifiedAlgorithm.toricComplementClass_symbol_injective,
+    ``Projective.VerifiedAlgorithm.ToricFilteredComparison,
+    ``Projective.VerifiedAlgorithm.toricPoleRelations,
+    ``Projective.VerifiedAlgorithm.toricPoleFiltration,
+    ``Projective.VerifiedAlgorithm.toricSupportedClass,
+    ``Projective.VerifiedAlgorithm.toricNumeratorClass,
+    ``Projective.VerifiedAlgorithm.toricNumeratorClass_one,
+    ``Projective.VerifiedAlgorithm.toricNumeratorClass_mul_equation,
+    ``Projective.VerifiedAlgorithm.toricNumeratorClass_logarithmicReduction,
+    ``Projective.VerifiedAlgorithm.toricComplementClass,
+    ``Projective.VerifiedAlgorithm.toricComplementClass_tmul,
+    ``Projective.VerifiedAlgorithm.ToricOpenPresentationSpace,
+    ``Projective.VerifiedAlgorithm.toricOpenPresentation_ambient,
+    ``Projective.VerifiedAlgorithm.toricOpenPresentation_complement,
+    ``Projective.VerifiedAlgorithm.toricNumeratorClass_degree_one,
+    ``Projective.VerifiedAlgorithm.toricNumeratorClass_higher_degree,
+    ``Projective.VerifiedAlgorithm.toricOpenPresentation_lowPole,
+    ``Projective.VerifiedAlgorithm.toricOpenPresentation,
+    ``Projective.VerifiedAlgorithm.toricOpenPresentation_bijective,
+    ``Projective.VerifiedAlgorithm.toricWittFrobenius_iterate,
+    ``Projective.VerifiedAlgorithm.toricQSubstitution,
+    ``Projective.VerifiedAlgorithm.toricDworkTerm,
+    ``Projective.VerifiedAlgorithm.toricPoleLattice,
+    ``Projective.VerifiedAlgorithm.ToricDworkComparison,
+    ``Projective.VerifiedAlgorithm.toricDworkComparison_pole_unique,
+    ``Projective.VerifiedAlgorithm.toricDworkComparison_interior_unique,
+    ``Projective.VerifiedAlgorithm.toricProjectiveMonomialMap,
+    ``Projective.VerifiedAlgorithm.ToricCompactPoint,
+    ``Projective.VerifiedAlgorithm.toricCompactPoint_finite,
+    ``Projective.VerifiedAlgorithm.toricCompactPointCount,
+    ``Projective.VerifiedAlgorithm.ToricZetaFunction,
+    ``Projective.VerifiedAlgorithm.toricTopEquation,
+    ``Projective.VerifiedAlgorithm.ToricOpenCohomology,
+    ``Projective.VerifiedAlgorithm.toricReciprocalDeterminant_toMatrix,
+    ``Projective.VerifiedAlgorithm.toricInteriorSpace,
+    ``Projective.VerifiedAlgorithm.toricInteriorClass_mem,
+    ``Projective.VerifiedAlgorithm.toricNormalizedFrobenius,
+    ``Projective.VerifiedAlgorithm.toricReciprocalDeterminant,
+    ``Projective.VerifiedAlgorithm.toricCompactInheritedFactor,
+    ``Projective.VerifiedAlgorithm.ToricCompactComparison,
+    ``Projective.VerifiedAlgorithm.ToricOutputContract,
+    ``Projective.VerifiedAlgorithm.toricTarget_bound,
+    ``Projective.VerifiedAlgorithm.toricRelationMatrix_map,
+    ``Projective.VerifiedAlgorithm.ToricKoszulIndex,
+    ``Projective.VerifiedAlgorithm.toricKoszulIndexFintype,
+    ``Projective.VerifiedAlgorithm.toricKoszulDifferential,
+    ``Projective.VerifiedAlgorithm.toricKoszulDifferential_mul,
+    ``Projective.VerifiedAlgorithm.toricKoszulDifferential_mul_toricLift,
+    ``Projective.VerifiedAlgorithm.ToricKoszulExactness,
+    ``Projective.VerifiedAlgorithm.wittMatrix_rank_residue_le_fraction,
+    ``Projective.VerifiedAlgorithm.matrix_exact_iff_rank_add,
+    ``Projective.VerifiedAlgorithm.wittMatrix_exact_fraction_of_residue,
+    ``Projective.VerifiedAlgorithm.toricKoszulDifferential_map,
+    ``Projective.VerifiedAlgorithm.toricKoszulExactness_transfer,
+    ``Projective.VerifiedAlgorithm.toricExteriorFaces,
+    ``Projective.VerifiedAlgorithm.toricExteriorEnumeration,
+    ``Projective.VerifiedAlgorithm.toricKoszulEnumeration,
+    ``Projective.VerifiedAlgorithm.orderedMatrixRank,
+    ``Projective.VerifiedAlgorithm.orderedMatrixRank_eq_rank,
+    ``Projective.VerifiedAlgorithm.toricRankCheck,
+    ``Projective.VerifiedAlgorithm.toricRankCheck_iff,
+    ``Projective.VerifiedAlgorithm.toricRankCheck_exact,
+    ``Projective.VerifiedAlgorithm.toricRankCheck_exact_fraction,
+    ``Projective.VerifiedAlgorithm.checkedToricSplitting,
+    ``Projective.VerifiedAlgorithm.checkedToricSplitting_eq_some_iff,
+    ``Projective.VerifiedAlgorithm.checkedToricSplitting_isSome_iff,
+    ``Projective.VerifiedAlgorithm.checkedToricSplitting_eq_none_iff,
+    ``Projective.VerifiedAlgorithm.toricRankCheck_complete,
+    ``Projective.VerifiedAlgorithm.checkedToricSplitting_complete,
+    ``Projective.VerifiedAlgorithm.toricKoszul_hilbert,
+    ``Projective.VerifiedAlgorithm.toricRelationQuotient_field_finrank,
+    ``Projective.VerifiedAlgorithm.toricRelationQuotient_free_finrank,
+    ``Projective.VerifiedAlgorithm.toricRelationSpace,
+    ``Projective.VerifiedAlgorithm.mem_toricRelationSpace_iff,
+    ``Projective.VerifiedAlgorithm.computedToricComplement_finite,
+    ``Projective.VerifiedAlgorithm.computedToricComplements_higher_degree,
+    ``Projective.VerifiedAlgorithm.toricSupportedQuotient_free_finrank,
+    ``Projective.VerifiedAlgorithm.computedToricComplements_spec,
+    ``Projective.VerifiedAlgorithm.ToricMacaulayVanishing,
+    ``Projective.VerifiedAlgorithm.computedToricTerminalRemainder_zero,
+    ``Projective.VerifiedAlgorithm.computedToricDecomposition_degree_one,
+    ``Projective.VerifiedAlgorithm.computedToricComplements_degree_one,
+    ``Projective.VerifiedAlgorithm.computedToricSplitting_identities,
+    ``Projective.VerifiedAlgorithm.computedToricSplitting_transition,
+    ``Projective.VerifiedAlgorithm.toricGeneratorColumnIndex,
+    ``Projective.VerifiedAlgorithm.toricRelationMatrix,
+    ``Projective.VerifiedAlgorithm.toricRelationMatrix_apply,
+    ``Projective.VerifiedAlgorithm.ToricComplementRows,
+    ``Projective.VerifiedAlgorithm.computedToricComplements,
+    ``Projective.VerifiedAlgorithm.computedToricComplementColumns,
+    ``Projective.VerifiedAlgorithm.computedToricRemainderCoordinates,
+    ``Projective.VerifiedAlgorithm.computedToricRemainder,
+    ``Projective.VerifiedAlgorithm.computedToricDivisionCoefficients,
+    ``Projective.VerifiedAlgorithm.computedToricDivisionCoefficients_supported,
+    ``Projective.VerifiedAlgorithm.computedToricDecomposition,
+    ``Projective.VerifiedAlgorithm.computedToricComplement_free,
+    ``Projective.VerifiedAlgorithm.computedToricSplitting,
+    ``Projective.VerifiedAlgorithm.computedToricSplitting_eq_truncate,
+
+    ``Projective.VerifiedAlgorithm.logDeriv_eq_logarithmicDerivative,
+    ``Projective.VerifiedAlgorithm.laurentGenerator,
+    ``Projective.VerifiedAlgorithm.laurentGeneratorMatrix,
+    ``Projective.VerifiedAlgorithm.laurentGeneratorNumerator,
+    ``Projective.VerifiedAlgorithm.laurentGeneratorNumerator_supported,
+    ``Projective.VerifiedAlgorithm.laurentGeneratorMatrix_spec,
+    ``Projective.VerifiedAlgorithm.laurentGeneratorMatrix_degree_one,
+    ``Projective.VerifiedAlgorithm.laurentGeneratorMatrix_higher_degree,
+    ``Projective.VerifiedAlgorithm.laurentGeneratorMatrix_map,
+    ``Projective.VerifiedAlgorithm.laurentGeneratorMatrix_mulVec_map,
+    ``Projective.VerifiedAlgorithm.laurentGeneratorMatrix_truncate,
+    ``Projective.VerifiedAlgorithm.laurentGeneratorMatrix_witt_truncate,
+    ``Projective.VerifiedAlgorithm.laurentGeneratorMatrix_transition,
+
+    ``Projective.VerifiedAlgorithm.laurentBox,
+    ``Projective.VerifiedAlgorithm.laurentInequalities,
+    ``Projective.VerifiedAlgorithm.laurentMonomials,
+    ``Projective.VerifiedAlgorithm.laurentMonomials_nodup,
+    ``Projective.VerifiedAlgorithm.laurentMonomials_ordered,
+    ``Projective.VerifiedAlgorithm.laurentDilation_inequalities,
+    ``Projective.VerifiedAlgorithm.laurentBox_complete,
+    ``Projective.VerifiedAlgorithm.laurentMonomials_complete,
+    ``Projective.VerifiedAlgorithm.interiorInequalities,
+    ``Projective.VerifiedAlgorithm.interiorMonomials,
+    ``Projective.VerifiedAlgorithm.interiorMonomials_nodup,
+    ``Projective.VerifiedAlgorithm.interiorMonomials_ordered,
+    ``Projective.VerifiedAlgorithm.interiorMonomials_complete,
+    ``Projective.VerifiedAlgorithm.laurentMonomials_zero,
+    ``Projective.VerifiedAlgorithm.supportedNumeratorSpace,
+    ``Projective.VerifiedAlgorithm.mem_supportedNumeratorSpace,
+    ``Projective.VerifiedAlgorithm.one_mem_supportedNumeratorSpace,
+    ``Projective.VerifiedAlgorithm.supportedSynthesis,
+    ``Projective.VerifiedAlgorithm.supportedSynthesis_coeff,
+    ``Projective.VerifiedAlgorithm.supportedCoordinates,
+    ``Projective.VerifiedAlgorithm.supportedCoordinates_coeff,
+    ``Projective.VerifiedAlgorithm.supportedCoordinates_symm_apply,
+
+    ``Projective.VerifiedAlgorithm.ToricInput,
+    ``Projective.VerifiedAlgorithm.toricLift,
+    ``Projective.VerifiedAlgorithm.toricLift_residue,
+    ``Projective.VerifiedAlgorithm.toricLift_support,
+    ``Projective.VerifiedAlgorithm.toricLift_newton,
+    ``Projective.VerifiedAlgorithm.toricLift_initialForm_residue,
+    ``Projective.VerifiedAlgorithm.toricLift_logDeriv_residue,
+    ``Projective.VerifiedAlgorithm.toricLift_specialFiber,
+    ``Projective.VerifiedAlgorithm.toricLift_faceNondegenerate_of_genericFiber,
+    ``Projective.VerifiedAlgorithm.toricLift_faceNondegenerate,
     ``Projective.ToricChart.reduction_of_weighted_sum_eq_zero,
     ``Projective.ToricChart.exists_faceSupport_refinement,
     ``Projective.ToricChart.reduction_of_laurent_sum_eq_zero,
@@ -972,6 +1565,55 @@ run_cmd do
     ``Projective.ThesisPrecisionTables.table15_recovery_p3,
     ``Projective.ThesisPrecisionTables.table15_recovery_large,
   ]
+  let endpoints := endpoints ++ #[
+    `Projective.VerifiedAlgorithm.orderedFunctions,
+    `Projective.VerifiedAlgorithm.mem_orderedFunctions,
+    `Projective.VerifiedAlgorithm.finiteMatrixRank,
+    `Projective.VerifiedAlgorithm.CompactGenericField,
+    `Projective.VerifiedAlgorithm.compactGenericEquation,
+    `Projective.VerifiedAlgorithm.minorList,
+    `Projective.VerifiedAlgorithm.minorSearch,
+    `Projective.VerifiedAlgorithm.minorSearch_none,
+    `Projective.VerifiedAlgorithm.exists_minor,
+    `Projective.VerifiedAlgorithm.minorSearch_exists,
+    `Projective.VerifiedAlgorithm.minorPrecision,
+    `Projective.VerifiedAlgorithm.selectedMinor,
+    `Projective.VerifiedAlgorithm.selectedMinor_spec,
+    `Projective.VerifiedAlgorithm.wittRatio_integral,
+    `Projective.VerifiedAlgorithm.truncatedMultiple,
+    `Projective.VerifiedAlgorithm.finiteDetRatio,
+    `Projective.VerifiedAlgorithm.finiteDetRatio_spec,
+    `Projective.VerifiedAlgorithm.saturatedMatrix,
+    `Projective.VerifiedAlgorithm.saturatedMatrix_eq,
+    `Projective.VerifiedAlgorithm.minor_map_det,
+    `Projective.VerifiedAlgorithm.saturatedMatrix_rows,
+    `Projective.VerifiedAlgorithm.saturatedMatrix_range_le,
+    `Projective.VerifiedAlgorithm.saturatedMatrix_rank,
+    `Projective.VerifiedAlgorithm.saturatedMatrix_range,
+    `Projective.VerifiedAlgorithm.saturatedMatrix_retract,
+    `Projective.VerifiedAlgorithm.saturatedMatrix_entry,
+    `Projective.VerifiedAlgorithm.saturatedMatrix_integral,
+    `Projective.VerifiedAlgorithm.compactRowOrder,
+    `Projective.VerifiedAlgorithm.compactColumnOrder,
+    `Projective.VerifiedAlgorithm.compactRowOrder_complete,
+    `Projective.VerifiedAlgorithm.compactColumnOrder_complete,
+    `Projective.VerifiedAlgorithm.compactCoordinates_class,
+    `Projective.VerifiedAlgorithm.compactCoordinateClass_injective,
+    `Projective.VerifiedAlgorithm.compactInteriorColumns_rank,
+    `Projective.VerifiedAlgorithm.compactMinor_spec,
+    `Projective.VerifiedAlgorithm.compactMinor_det_ne_zero,
+    `Projective.VerifiedAlgorithm.compactMatrix_class_mem,
+    `Projective.VerifiedAlgorithm.compactClass_mem_open,
+    `Projective.VerifiedAlgorithm.compactCoordinates_integral,
+    `Projective.VerifiedAlgorithm.compactExtraction_mem,
+    `Projective.VerifiedAlgorithm.compactLattice_mem_open
+  ].map (mkPrivateNameCore `PoleReduction.Algorithm.CompactLatticeExtraction)
+  let endpoints := endpoints ++ #[
+    `Projective.VerifiedAlgorithm.compactSourceDet_nonzero,
+    `Projective.VerifiedAlgorithm.compactSourceDet_clears,
+    `Projective.VerifiedAlgorithm.scaledFrobeniusProduct,
+    `Projective.VerifiedAlgorithm.scaledCharpolyRev
+  ].map (mkPrivateNameCore `PoleReduction.Algorithm.CompactStableCoordinates)
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   for name in endpoints do
     let axioms ← collectAxioms name
@@ -979,6 +1621,7 @@ run_cmd do
       unless allowed.contains ax do
         throwError "{name} depends on unexpected axiom {ax}"
     logInfo m!"{name}: {axioms}"
+
 
 #check Projective.ToricChart.FanConstruction.orthants_exist
 #check Projective.ToricChart.FanConstruction.refines_trans
@@ -1848,12 +2491,291 @@ run_cmd do
 #check Projective.VerifiedAlgorithm.projectiveColumns_precision
 #print axioms Projective.VerifiedAlgorithm.projectiveColumns_precision
 
+#check Projective.VerifiedAlgorithm.ToricInput
+#print axioms Projective.VerifiedAlgorithm.ToricInput
+#check Projective.VerifiedAlgorithm.toricLift
+#print axioms Projective.VerifiedAlgorithm.toricLift
+#check Projective.VerifiedAlgorithm.toricLift_residue
+#print axioms Projective.VerifiedAlgorithm.toricLift_residue
+#check Projective.VerifiedAlgorithm.toricLift_support
+#print axioms Projective.VerifiedAlgorithm.toricLift_support
+#check Projective.VerifiedAlgorithm.toricLift_newton
+#print axioms Projective.VerifiedAlgorithm.toricLift_newton
+#check Projective.VerifiedAlgorithm.toricLift_initialForm_residue
+#print axioms Projective.VerifiedAlgorithm.toricLift_initialForm_residue
+#check Projective.VerifiedAlgorithm.toricLift_logDeriv_residue
+#print axioms Projective.VerifiedAlgorithm.toricLift_logDeriv_residue
+#check Projective.VerifiedAlgorithm.toricLift_specialFiber
+#print axioms Projective.VerifiedAlgorithm.toricLift_specialFiber
+#check Projective.VerifiedAlgorithm.toricLift_faceNondegenerate_of_genericFiber
+#print axioms Projective.VerifiedAlgorithm.toricLift_faceNondegenerate_of_genericFiber
+
+#check Projective.VerifiedAlgorithm.laurentBox
+#print axioms Projective.VerifiedAlgorithm.laurentBox
+#check Projective.VerifiedAlgorithm.laurentInequalities
+#print axioms Projective.VerifiedAlgorithm.laurentInequalities
+#check Projective.VerifiedAlgorithm.laurentMonomials
+#print axioms Projective.VerifiedAlgorithm.laurentMonomials
+#check Projective.VerifiedAlgorithm.laurentMonomials_nodup
+#print axioms Projective.VerifiedAlgorithm.laurentMonomials_nodup
+#check Projective.VerifiedAlgorithm.laurentMonomials_ordered
+#print axioms Projective.VerifiedAlgorithm.laurentMonomials_ordered
+#check Projective.VerifiedAlgorithm.laurentDilation_inequalities
+#print axioms Projective.VerifiedAlgorithm.laurentDilation_inequalities
+#check Projective.VerifiedAlgorithm.laurentBox_complete
+#print axioms Projective.VerifiedAlgorithm.laurentBox_complete
+#check Projective.VerifiedAlgorithm.laurentMonomials_complete
+#print axioms Projective.VerifiedAlgorithm.laurentMonomials_complete
+#check Projective.VerifiedAlgorithm.interiorInequalities
+#print axioms Projective.VerifiedAlgorithm.interiorInequalities
+#check Projective.VerifiedAlgorithm.interiorMonomials
+#print axioms Projective.VerifiedAlgorithm.interiorMonomials
+#check Projective.VerifiedAlgorithm.interiorMonomials_nodup
+#print axioms Projective.VerifiedAlgorithm.interiorMonomials_nodup
+#check Projective.VerifiedAlgorithm.interiorMonomials_ordered
+#print axioms Projective.VerifiedAlgorithm.interiorMonomials_ordered
+#check Projective.VerifiedAlgorithm.interiorMonomials_complete
+#print axioms Projective.VerifiedAlgorithm.interiorMonomials_complete
+#check Projective.VerifiedAlgorithm.laurentMonomials_zero
+#print axioms Projective.VerifiedAlgorithm.laurentMonomials_zero
+#check Projective.VerifiedAlgorithm.supportedNumeratorSpace
+#print axioms Projective.VerifiedAlgorithm.supportedNumeratorSpace
+#check Projective.VerifiedAlgorithm.mem_supportedNumeratorSpace
+#print axioms Projective.VerifiedAlgorithm.mem_supportedNumeratorSpace
+#check Projective.VerifiedAlgorithm.one_mem_supportedNumeratorSpace
+#print axioms Projective.VerifiedAlgorithm.one_mem_supportedNumeratorSpace
+#check Projective.VerifiedAlgorithm.supportedSynthesis
+#print axioms Projective.VerifiedAlgorithm.supportedSynthesis
+#check Projective.VerifiedAlgorithm.supportedSynthesis_coeff
+#print axioms Projective.VerifiedAlgorithm.supportedSynthesis_coeff
+#check Projective.VerifiedAlgorithm.supportedCoordinates
+#print axioms Projective.VerifiedAlgorithm.supportedCoordinates
+#check Projective.VerifiedAlgorithm.supportedCoordinates_coeff
+#print axioms Projective.VerifiedAlgorithm.supportedCoordinates_coeff
+#check Projective.VerifiedAlgorithm.supportedCoordinates_symm_apply
+#print axioms Projective.VerifiedAlgorithm.supportedCoordinates_symm_apply
+
+#check Projective.VerifiedAlgorithm.logDeriv_eq_logarithmicDerivative
+#print axioms Projective.VerifiedAlgorithm.logDeriv_eq_logarithmicDerivative
+#check Projective.VerifiedAlgorithm.laurentGenerator
+#print axioms Projective.VerifiedAlgorithm.laurentGenerator
+#check Projective.VerifiedAlgorithm.laurentGeneratorMatrix
+#print axioms Projective.VerifiedAlgorithm.laurentGeneratorMatrix
+#check Projective.VerifiedAlgorithm.laurentGeneratorNumerator
+#print axioms Projective.VerifiedAlgorithm.laurentGeneratorNumerator
+#check Projective.VerifiedAlgorithm.laurentGeneratorNumerator_supported
+#print axioms Projective.VerifiedAlgorithm.laurentGeneratorNumerator_supported
+#check Projective.VerifiedAlgorithm.laurentGeneratorMatrix_spec
+#print axioms Projective.VerifiedAlgorithm.laurentGeneratorMatrix_spec
+#check Projective.VerifiedAlgorithm.laurentGeneratorMatrix_degree_one
+#print axioms Projective.VerifiedAlgorithm.laurentGeneratorMatrix_degree_one
+#check Projective.VerifiedAlgorithm.laurentGeneratorMatrix_higher_degree
+#print axioms Projective.VerifiedAlgorithm.laurentGeneratorMatrix_higher_degree
+#check Projective.VerifiedAlgorithm.laurentGeneratorMatrix_map
+#print axioms Projective.VerifiedAlgorithm.laurentGeneratorMatrix_map
+#check Projective.VerifiedAlgorithm.laurentGeneratorMatrix_mulVec_map
+#print axioms Projective.VerifiedAlgorithm.laurentGeneratorMatrix_mulVec_map
+#check Projective.VerifiedAlgorithm.laurentGeneratorMatrix_truncate
+#print axioms Projective.VerifiedAlgorithm.laurentGeneratorMatrix_truncate
+#check Projective.VerifiedAlgorithm.laurentGeneratorMatrix_witt_truncate
+#print axioms Projective.VerifiedAlgorithm.laurentGeneratorMatrix_witt_truncate
+#check Projective.VerifiedAlgorithm.laurentGeneratorMatrix_transition
+#print axioms Projective.VerifiedAlgorithm.laurentGeneratorMatrix_transition
+
+#check Projective.VerifiedAlgorithm.toricGeneratorColumnIndex
+#print axioms Projective.VerifiedAlgorithm.toricGeneratorColumnIndex
+#check Projective.VerifiedAlgorithm.toricRelationMatrix
+#print axioms Projective.VerifiedAlgorithm.toricRelationMatrix
+#check Projective.VerifiedAlgorithm.toricRelationMatrix_apply
+#print axioms Projective.VerifiedAlgorithm.toricRelationMatrix_apply
+#check Projective.VerifiedAlgorithm.ToricComplementRows
+#print axioms Projective.VerifiedAlgorithm.ToricComplementRows
+#check Projective.VerifiedAlgorithm.computedToricComplements
+#print axioms Projective.VerifiedAlgorithm.computedToricComplements
+#check Projective.VerifiedAlgorithm.computedToricComplementColumns
+#print axioms Projective.VerifiedAlgorithm.computedToricComplementColumns
+#check Projective.VerifiedAlgorithm.computedToricRemainderCoordinates
+#print axioms Projective.VerifiedAlgorithm.computedToricRemainderCoordinates
+#check Projective.VerifiedAlgorithm.computedToricRemainder
+#print axioms Projective.VerifiedAlgorithm.computedToricRemainder
+#check Projective.VerifiedAlgorithm.computedToricDivisionCoefficients
+#print axioms Projective.VerifiedAlgorithm.computedToricDivisionCoefficients
+#check Projective.VerifiedAlgorithm.computedToricDivisionCoefficients_supported
+#print axioms Projective.VerifiedAlgorithm.computedToricDivisionCoefficients_supported
+#check Projective.VerifiedAlgorithm.computedToricDecomposition
+#print axioms Projective.VerifiedAlgorithm.computedToricDecomposition
+#check Projective.VerifiedAlgorithm.computedToricComplement_free
+#print axioms Projective.VerifiedAlgorithm.computedToricComplement_free
+#check Projective.VerifiedAlgorithm.computedToricSplitting
+#print axioms Projective.VerifiedAlgorithm.computedToricSplitting
+#check Projective.VerifiedAlgorithm.computedToricSplitting_eq_truncate
+#print axioms Projective.VerifiedAlgorithm.computedToricSplitting_eq_truncate
+#check Projective.VerifiedAlgorithm.computedToricDecomposition_degree_one
+#print axioms Projective.VerifiedAlgorithm.computedToricDecomposition_degree_one
+#check Projective.VerifiedAlgorithm.computedToricComplements_degree_one
+#print axioms Projective.VerifiedAlgorithm.computedToricComplements_degree_one
+#check Projective.VerifiedAlgorithm.computedToricSplitting_identities
+#print axioms Projective.VerifiedAlgorithm.computedToricSplitting_identities
+#check Projective.VerifiedAlgorithm.computedToricSplitting_transition
+#print axioms Projective.VerifiedAlgorithm.computedToricSplitting_transition
+#check Projective.VerifiedAlgorithm.ToricMacaulayVanishing
+#print axioms Projective.VerifiedAlgorithm.ToricMacaulayVanishing
+#check Projective.VerifiedAlgorithm.computedToricTerminalRemainder_zero
+#print axioms Projective.VerifiedAlgorithm.computedToricTerminalRemainder_zero
+
+#check Projective.VerifiedAlgorithm.toricRelationMatrix_map
+#print axioms Projective.VerifiedAlgorithm.toricRelationMatrix_map
+#check Projective.VerifiedAlgorithm.ToricKoszulIndex
+#print axioms Projective.VerifiedAlgorithm.ToricKoszulIndex
+#check Projective.VerifiedAlgorithm.toricKoszulIndexFintype
+#print axioms Projective.VerifiedAlgorithm.toricKoszulIndexFintype
+#check Projective.VerifiedAlgorithm.toricKoszulDifferential
+#print axioms Projective.VerifiedAlgorithm.toricKoszulDifferential
+#check Projective.VerifiedAlgorithm.toricKoszulDifferential_mul
+#print axioms Projective.VerifiedAlgorithm.toricKoszulDifferential_mul
+#check Projective.VerifiedAlgorithm.toricKoszulDifferential_mul_toricLift
+#print axioms Projective.VerifiedAlgorithm.toricKoszulDifferential_mul_toricLift
+#check Projective.VerifiedAlgorithm.ToricKoszulExactness
+#print axioms Projective.VerifiedAlgorithm.ToricKoszulExactness
+#check Projective.VerifiedAlgorithm.toricKoszul_hilbert
+#print axioms Projective.VerifiedAlgorithm.toricKoszul_hilbert
+#check Projective.VerifiedAlgorithm.toricRelationQuotient_field_finrank
+#print axioms Projective.VerifiedAlgorithm.toricRelationQuotient_field_finrank
+#check Projective.VerifiedAlgorithm.toricRelationQuotient_free_finrank
+#print axioms Projective.VerifiedAlgorithm.toricRelationQuotient_free_finrank
+#check Projective.VerifiedAlgorithm.toricRelationSpace
+#print axioms Projective.VerifiedAlgorithm.toricRelationSpace
+#check Projective.VerifiedAlgorithm.mem_toricRelationSpace_iff
+#print axioms Projective.VerifiedAlgorithm.mem_toricRelationSpace_iff
+#check Projective.VerifiedAlgorithm.computedToricComplement_finite
+#print axioms Projective.VerifiedAlgorithm.computedToricComplement_finite
+#check Projective.VerifiedAlgorithm.computedToricComplements_higher_degree
+#print axioms Projective.VerifiedAlgorithm.computedToricComplements_higher_degree
+#check Projective.VerifiedAlgorithm.toricSupportedQuotient_free_finrank
+#print axioms Projective.VerifiedAlgorithm.toricSupportedQuotient_free_finrank
+#check Projective.VerifiedAlgorithm.computedToricComplements_spec
+#print axioms Projective.VerifiedAlgorithm.computedToricComplements_spec
+
+#check Projective.VerifiedAlgorithm.toricLift_faceNondegenerate
+#print axioms Projective.VerifiedAlgorithm.toricLift_faceNondegenerate
 #check Projective.ToricChart.reduction_of_weighted_sum_eq_zero
 #print axioms Projective.ToricChart.reduction_of_weighted_sum_eq_zero
 #check Projective.ToricChart.exists_faceSupport_refinement
 #print axioms Projective.ToricChart.exists_faceSupport_refinement
 #check Projective.ToricChart.reduction_of_laurent_sum_eq_zero
 #print axioms Projective.ToricChart.reduction_of_laurent_sum_eq_zero
+
+#check Projective.VerifiedAlgorithm.toricInteriorSpace
+#print axioms Projective.VerifiedAlgorithm.toricInteriorSpace
+#check Projective.VerifiedAlgorithm.toricInteriorClass_mem
+#print axioms Projective.VerifiedAlgorithm.toricInteriorClass_mem
+#check Projective.VerifiedAlgorithm.toricNormalizedFrobenius
+#print axioms Projective.VerifiedAlgorithm.toricNormalizedFrobenius
+#check Projective.VerifiedAlgorithm.toricReciprocalDeterminant
+#print axioms Projective.VerifiedAlgorithm.toricReciprocalDeterminant
+#check Projective.VerifiedAlgorithm.toricCompactInheritedFactor
+#print axioms Projective.VerifiedAlgorithm.toricCompactInheritedFactor
+#check Projective.VerifiedAlgorithm.ToricCompactComparison
+#print axioms Projective.VerifiedAlgorithm.ToricCompactComparison
+#check Projective.VerifiedAlgorithm.ToricOutputContract
+#print axioms Projective.VerifiedAlgorithm.ToricOutputContract
+#check Projective.VerifiedAlgorithm.toricTarget_bound
+#print axioms Projective.VerifiedAlgorithm.toricTarget_bound
+
+#check Projective.VerifiedAlgorithm.toricTopEquation
+#print axioms Projective.VerifiedAlgorithm.toricTopEquation
+#check Projective.VerifiedAlgorithm.ToricOpenCohomology
+#print axioms Projective.VerifiedAlgorithm.ToricOpenCohomology
+#check Projective.VerifiedAlgorithm.toricReciprocalDeterminant_toMatrix
+#print axioms Projective.VerifiedAlgorithm.toricReciprocalDeterminant_toMatrix
+
+#check Projective.VerifiedAlgorithm.toricWittFrobenius_iterate
+#print axioms Projective.VerifiedAlgorithm.toricWittFrobenius_iterate
+#check Projective.VerifiedAlgorithm.toricQSubstitution
+#print axioms Projective.VerifiedAlgorithm.toricQSubstitution
+#check Projective.VerifiedAlgorithm.toricDworkTerm
+#print axioms Projective.VerifiedAlgorithm.toricDworkTerm
+#check Projective.VerifiedAlgorithm.toricPoleLattice
+#print axioms Projective.VerifiedAlgorithm.toricPoleLattice
+#check Projective.VerifiedAlgorithm.ToricDworkComparison
+#print axioms Projective.VerifiedAlgorithm.ToricDworkComparison
+#check Projective.VerifiedAlgorithm.toricDworkComparison_pole_unique
+#print axioms Projective.VerifiedAlgorithm.toricDworkComparison_pole_unique
+#check Projective.VerifiedAlgorithm.toricDworkComparison_interior_unique
+#print axioms Projective.VerifiedAlgorithm.toricDworkComparison_interior_unique
+#check Projective.VerifiedAlgorithm.toricProjectiveMonomialMap
+#print axioms Projective.VerifiedAlgorithm.toricProjectiveMonomialMap
+#check Projective.VerifiedAlgorithm.ToricCompactPoint
+#print axioms Projective.VerifiedAlgorithm.ToricCompactPoint
+#check Projective.VerifiedAlgorithm.toricCompactPoint_finite
+#print axioms Projective.VerifiedAlgorithm.toricCompactPoint_finite
+#check Projective.VerifiedAlgorithm.toricCompactPointCount
+#print axioms Projective.VerifiedAlgorithm.toricCompactPointCount
+#check Projective.VerifiedAlgorithm.ToricZetaFunction
+#print axioms Projective.VerifiedAlgorithm.ToricZetaFunction
+
+#check Projective.VerifiedAlgorithm.toricOpenPresentation
+#print axioms Projective.VerifiedAlgorithm.toricOpenPresentation
+
+#check Projective.VerifiedAlgorithm.toricNumeratorClass
+#print axioms Projective.VerifiedAlgorithm.toricNumeratorClass
+
+#check Projective.VerifiedAlgorithm.toricNumeratorClass_one
+#print axioms Projective.VerifiedAlgorithm.toricNumeratorClass_one
+
+#check Projective.VerifiedAlgorithm.toricNumeratorClass_mul_equation
+#print axioms Projective.VerifiedAlgorithm.toricNumeratorClass_mul_equation
+
+#check Projective.VerifiedAlgorithm.toricNumeratorClass_logarithmicReduction
+#print axioms Projective.VerifiedAlgorithm.toricNumeratorClass_logarithmicReduction
+
+#check Projective.VerifiedAlgorithm.toricComplementClass
+#print axioms Projective.VerifiedAlgorithm.toricComplementClass
+
+#check Projective.VerifiedAlgorithm.toricComplementClass_tmul
+#print axioms Projective.VerifiedAlgorithm.toricComplementClass_tmul
+
+#check Projective.VerifiedAlgorithm.ToricOpenPresentationSpace
+#print axioms Projective.VerifiedAlgorithm.ToricOpenPresentationSpace
+
+#check Projective.VerifiedAlgorithm.toricOpenPresentation_ambient
+#print axioms Projective.VerifiedAlgorithm.toricOpenPresentation_ambient
+
+#check Projective.VerifiedAlgorithm.toricOpenPresentation_complement
+#print axioms Projective.VerifiedAlgorithm.toricOpenPresentation_complement
+
+#check Projective.VerifiedAlgorithm.toricNumeratorClass_degree_one
+#print axioms Projective.VerifiedAlgorithm.toricNumeratorClass_degree_one
+
+#check Projective.VerifiedAlgorithm.toricNumeratorClass_higher_degree
+#print axioms Projective.VerifiedAlgorithm.toricNumeratorClass_higher_degree
+
+#check Projective.VerifiedAlgorithm.toricOpenPresentation_lowPole
+#print axioms Projective.VerifiedAlgorithm.toricOpenPresentation_lowPole
+
+#check Projective.VerifiedAlgorithm.toricOpenPresentation_bijective
+#print axioms Projective.VerifiedAlgorithm.toricOpenPresentation_bijective
+
+#check Projective.VerifiedAlgorithm.toricSupportedClass
+#print axioms Projective.VerifiedAlgorithm.toricSupportedClass
+
+#check Projective.VerifiedAlgorithm.toricPoleFiltration
+#print axioms Projective.VerifiedAlgorithm.toricPoleFiltration
+
+#check Projective.VerifiedAlgorithm.toricPoleRelations
+#print axioms Projective.VerifiedAlgorithm.toricPoleRelations
+
+#check Projective.VerifiedAlgorithm.ToricFilteredComparison
+#print axioms Projective.VerifiedAlgorithm.ToricFilteredComparison
+
+#check Projective.VerifiedAlgorithm.toricComplementClass_symbol_injective
+#print axioms Projective.VerifiedAlgorithm.toricComplementClass_symbol_injective
+
+#check Projective.VerifiedAlgorithm.toricComplementSymbol
+#print axioms Projective.VerifiedAlgorithm.toricComplementSymbol
+
+#check Projective.VerifiedAlgorithm.toricComplementSymbol_bijective
+#print axioms Projective.VerifiedAlgorithm.toricComplementSymbol_bijective
 
 #check Projective.VerifiedAlgorithm.coefficientBound
 #print axioms Projective.VerifiedAlgorithm.coefficientBound
@@ -2166,3 +3088,845 @@ run_cmd do
 #check Projective.VerifiedAlgorithm.ProjectiveIntegralWeilBound
 #print axioms Projective.VerifiedAlgorithm.ProjectiveIntegralWeilBound
 
+#check Projective.VerifiedAlgorithm.normalMonomialDecomposition
+#check Projective.VerifiedAlgorithm.normalMonomialDecomposition_spec
+#print axioms Projective.VerifiedAlgorithm.laurentMonomials_search_bound
+#print axioms Projective.VerifiedAlgorithm.laurentMonomials_add
+#print axioms Projective.VerifiedAlgorithm.laurentMonomials_sum
+#print axioms Projective.VerifiedAlgorithm.normalMonomialPeel_exists
+#print axioms Projective.VerifiedAlgorithm.normalMonomialPeel
+#print axioms Projective.VerifiedAlgorithm.normalMonomialPeel_spec
+#print axioms Projective.VerifiedAlgorithm.normalMonomialDecomposition
+#print axioms Projective.VerifiedAlgorithm.normalMonomialDecomposition_spec
+#print axioms Projective.VerifiedAlgorithm.normalMonomialDecomposition_fits
+#print axioms Projective.VerifiedAlgorithm.normalMonomialDecomposition_translate
+#print axioms Projective.VerifiedAlgorithm.normalMonomialDecomposition_progress
+#print axioms Projective.VerifiedAlgorithm.normalMonomialDecomposition_dilations
+#print axioms Projective.VerifiedAlgorithm.normalMonomialDecomposition_lowPole
+#print axioms Projective.VerifiedAlgorithm.normalMonomialDecomposition_degree_one
+
+#check Projective.VerifiedAlgorithm.ToricWindow
+#print axioms Projective.VerifiedAlgorithm.ToricWindow
+#check Projective.VerifiedAlgorithm.toricWindowIndex
+#print axioms Projective.VerifiedAlgorithm.toricWindowIndex
+#check Projective.VerifiedAlgorithm.toricWindowIndex_val
+#print axioms Projective.VerifiedAlgorithm.toricWindowIndex_val
+#check Projective.VerifiedAlgorithm.toricSplittingComponent
+#print axioms Projective.VerifiedAlgorithm.toricSplittingComponent
+#check Projective.VerifiedAlgorithm.exactToricSplittingComponent
+#print axioms Projective.VerifiedAlgorithm.exactToricSplittingComponent
+#check Projective.VerifiedAlgorithm.finiteToricSplittingComponent
+#print axioms Projective.VerifiedAlgorithm.finiteToricSplittingComponent
+#check Projective.VerifiedAlgorithm.exactToricSplittingComponent_spec
+#print axioms Projective.VerifiedAlgorithm.exactToricSplittingComponent_spec
+#check Projective.VerifiedAlgorithm.exactToricReductionMap
+#print axioms Projective.VerifiedAlgorithm.exactToricReductionMap
+#check Projective.VerifiedAlgorithm.finiteToricReductionMap
+#print axioms Projective.VerifiedAlgorithm.finiteToricReductionMap
+#check Projective.VerifiedAlgorithm.toricSplittingComponent_map
+#print axioms Projective.VerifiedAlgorithm.toricSplittingComponent_map
+#check Projective.VerifiedAlgorithm.finiteToricSplittingComponent_truncate
+#print axioms Projective.VerifiedAlgorithm.finiteToricSplittingComponent_truncate
+#check Projective.VerifiedAlgorithm.finiteToricSplittingComponent_spec
+#print axioms Projective.VerifiedAlgorithm.finiteToricSplittingComponent_spec
+#check Projective.VerifiedAlgorithm.finiteToricReductionMap_truncate
+#print axioms Projective.VerifiedAlgorithm.finiteToricReductionMap_truncate
+#check Projective.VerifiedAlgorithm.exactToricReductionMap_apply
+#print axioms Projective.VerifiedAlgorithm.exactToricReductionMap_apply
+#check Projective.VerifiedAlgorithm.finiteToricReductionMap_apply
+#print axioms Projective.VerifiedAlgorithm.finiteToricReductionMap_apply
+#check Projective.VerifiedAlgorithm.toricStoredNumerator_supported
+#print axioms Projective.VerifiedAlgorithm.toricStoredNumerator_supported
+#check Projective.VerifiedAlgorithm.exactToricReductionMap_numerator
+#print axioms Projective.VerifiedAlgorithm.exactToricReductionMap_numerator
+#check Projective.VerifiedAlgorithm.toricReductionTranslated
+#print axioms Projective.VerifiedAlgorithm.toricReductionTranslated
+#check Projective.VerifiedAlgorithm.laurentReductionClass
+#print axioms Projective.VerifiedAlgorithm.laurentReductionClass
+#check Projective.VerifiedAlgorithm.laurentReductionClass_presentation
+#print axioms Projective.VerifiedAlgorithm.laurentReductionClass_presentation
+#check Projective.VerifiedAlgorithm.finiteToricReductionMap_spec
+#print axioms Projective.VerifiedAlgorithm.finiteToricReductionMap_spec
+
+#check Projective.VerifiedAlgorithm.laurentReductionClass_integral
+#print axioms Projective.VerifiedAlgorithm.laurentReductionClass_integral
+
+#check Projective.VerifiedAlgorithm.laurentFrobeniusLift
+#print axioms Projective.VerifiedAlgorithm.laurentFrobeniusLift
+#check Projective.VerifiedAlgorithm.laurentFrobeniusLift_single
+#print axioms Projective.VerifiedAlgorithm.laurentFrobeniusLift_single
+#check Projective.VerifiedAlgorithm.laurentFrobeniusCorrection
+#print axioms Projective.VerifiedAlgorithm.laurentFrobeniusCorrection
+#check Projective.VerifiedAlgorithm.laurentFrobeniusCorrection_coeff
+#print axioms Projective.VerifiedAlgorithm.laurentFrobeniusCorrection_coeff
+#check Projective.VerifiedAlgorithm.laurentFrobeniusCorrection_mul
+#print axioms Projective.VerifiedAlgorithm.laurentFrobeniusCorrection_mul
+#check Projective.VerifiedAlgorithm.laurentFrobeniusLift_supported
+#print axioms Projective.VerifiedAlgorithm.laurentFrobeniusLift_supported
+#check Projective.VerifiedAlgorithm.laurentFrobeniusCorrection_spec
+#print axioms Projective.VerifiedAlgorithm.laurentFrobeniusCorrection_spec
+#check Projective.VerifiedAlgorithm.laurentFrobeniusTermNumerator
+#print axioms Projective.VerifiedAlgorithm.laurentFrobeniusTermNumerator
+#check Projective.VerifiedAlgorithm.laurentFrobeniusSparseNumerator
+#print axioms Projective.VerifiedAlgorithm.laurentFrobeniusSparseNumerator
+#check Projective.VerifiedAlgorithm.laurentFrobeniusTermNumerator_supported
+#print axioms Projective.VerifiedAlgorithm.laurentFrobeniusTermNumerator_supported
+#check Projective.VerifiedAlgorithm.laurentFrobeniusSparseNumerator_supported
+#print axioms Projective.VerifiedAlgorithm.laurentFrobeniusSparseNumerator_supported
+#check Projective.VerifiedAlgorithm.laurentFrobeniusTermNumerator_divisible
+#print axioms Projective.VerifiedAlgorithm.laurentFrobeniusTermNumerator_divisible
+#check Projective.VerifiedAlgorithm.laurentFrobenius_regroup
+#print axioms Projective.VerifiedAlgorithm.laurentFrobenius_regroup
+
+#check Projective.VerifiedAlgorithm.wittMatrix_rank_residue_le_fraction
+#print axioms Projective.VerifiedAlgorithm.wittMatrix_rank_residue_le_fraction
+#check Projective.VerifiedAlgorithm.matrix_exact_iff_rank_add
+#print axioms Projective.VerifiedAlgorithm.matrix_exact_iff_rank_add
+#check Projective.VerifiedAlgorithm.wittMatrix_exact_fraction_of_residue
+#print axioms Projective.VerifiedAlgorithm.wittMatrix_exact_fraction_of_residue
+#check Projective.VerifiedAlgorithm.toricKoszulDifferential_map
+#print axioms Projective.VerifiedAlgorithm.toricKoszulDifferential_map
+#check Projective.VerifiedAlgorithm.toricKoszulExactness_transfer
+#print axioms Projective.VerifiedAlgorithm.toricKoszulExactness_transfer
+#check Projective.VerifiedAlgorithm.toricExteriorFaces
+#print axioms Projective.VerifiedAlgorithm.toricExteriorFaces
+#check Projective.VerifiedAlgorithm.toricExteriorEnumeration
+#print axioms Projective.VerifiedAlgorithm.toricExteriorEnumeration
+#check Projective.VerifiedAlgorithm.toricKoszulEnumeration
+#print axioms Projective.VerifiedAlgorithm.toricKoszulEnumeration
+#check Projective.VerifiedAlgorithm.orderedMatrixRank
+#print axioms Projective.VerifiedAlgorithm.orderedMatrixRank
+#check Projective.VerifiedAlgorithm.orderedMatrixRank_eq_rank
+#print axioms Projective.VerifiedAlgorithm.orderedMatrixRank_eq_rank
+#check Projective.VerifiedAlgorithm.toricRankCheck
+#print axioms Projective.VerifiedAlgorithm.toricRankCheck
+#check Projective.VerifiedAlgorithm.toricRankCheck_iff
+#print axioms Projective.VerifiedAlgorithm.toricRankCheck_iff
+#check Projective.VerifiedAlgorithm.toricRankCheck_exact
+#print axioms Projective.VerifiedAlgorithm.toricRankCheck_exact
+#check Projective.VerifiedAlgorithm.toricRankCheck_exact_fraction
+#print axioms Projective.VerifiedAlgorithm.toricRankCheck_exact_fraction
+#check Projective.VerifiedAlgorithm.checkedToricSplitting
+#print axioms Projective.VerifiedAlgorithm.checkedToricSplitting
+#check Projective.VerifiedAlgorithm.checkedToricSplitting_eq_some_iff
+#print axioms Projective.VerifiedAlgorithm.checkedToricSplitting_eq_some_iff
+#check Projective.VerifiedAlgorithm.checkedToricSplitting_isSome_iff
+#print axioms Projective.VerifiedAlgorithm.checkedToricSplitting_isSome_iff
+#check Projective.VerifiedAlgorithm.checkedToricSplitting_eq_none_iff
+#print axioms Projective.VerifiedAlgorithm.checkedToricSplitting_eq_none_iff
+#check Projective.VerifiedAlgorithm.toricRankCheck_complete
+#print axioms Projective.VerifiedAlgorithm.toricRankCheck_complete
+#check Projective.VerifiedAlgorithm.checkedToricSplitting_complete
+#print axioms Projective.VerifiedAlgorithm.checkedToricSplitting_complete
+
+#check Projective.VerifiedAlgorithm.toricTopNumerator
+#print axioms Projective.VerifiedAlgorithm.toricTopNumerator
+
+#check Projective.VerifiedAlgorithm.toricTopNumerator_equation
+#print axioms Projective.VerifiedAlgorithm.toricTopNumerator_equation
+
+#check Projective.VerifiedAlgorithm.toricTopNumerator_supported
+#print axioms Projective.VerifiedAlgorithm.toricTopNumerator_supported
+
+#check Projective.VerifiedAlgorithm.toricTopNumerator_class
+#print axioms Projective.VerifiedAlgorithm.toricTopNumerator_class
+
+#check Projective.VerifiedAlgorithm.ComputedToricIndex
+#print axioms Projective.VerifiedAlgorithm.ComputedToricIndex
+
+#check Projective.VerifiedAlgorithm.computedToricPole
+#print axioms Projective.VerifiedAlgorithm.computedToricPole
+
+#check Projective.VerifiedAlgorithm.computedToricComplementEquiv
+#print axioms Projective.VerifiedAlgorithm.computedToricComplementEquiv
+
+#check Projective.VerifiedAlgorithm.computedToricComplementBasis
+#print axioms Projective.VerifiedAlgorithm.computedToricComplementBasis
+
+#check Projective.VerifiedAlgorithm.computedToricComplementBasis_numerator
+#print axioms Projective.VerifiedAlgorithm.computedToricComplementBasis_numerator
+
+#check Projective.VerifiedAlgorithm.computedToricNumerator
+#print axioms Projective.VerifiedAlgorithm.computedToricNumerator
+
+#check Projective.VerifiedAlgorithm.computedToricPresentationBasis
+#print axioms Projective.VerifiedAlgorithm.computedToricPresentationBasis
+
+#check Projective.VerifiedAlgorithm.computedToricComplementBasis_coordinates
+#print axioms Projective.VerifiedAlgorithm.computedToricComplementBasis_coordinates
+
+#check Projective.VerifiedAlgorithm.computedToricSplitCoordinates
+#print axioms Projective.VerifiedAlgorithm.computedToricSplitCoordinates
+
+#check Projective.VerifiedAlgorithm.computedToricSplitCoordinates_pole
+#print axioms Projective.VerifiedAlgorithm.computedToricSplitCoordinates_pole
+
+#check Projective.VerifiedAlgorithm.computedToricSplitCoordinates_sum
+#print axioms Projective.VerifiedAlgorithm.computedToricSplitCoordinates_sum
+
+#check Projective.VerifiedAlgorithm.computedToricNumerator_supported
+#print axioms Projective.VerifiedAlgorithm.computedToricNumerator_supported
+
+#check Projective.VerifiedAlgorithm.computedToricPole_le
+#print axioms Projective.VerifiedAlgorithm.computedToricPole_le
+
+#check Projective.VerifiedAlgorithm.computedToricSplit
+#print axioms Projective.VerifiedAlgorithm.computedToricSplit
+
+#check Projective.VerifiedAlgorithm.computedToricCohomologyBasis
+#print axioms Projective.VerifiedAlgorithm.computedToricCohomologyBasis
+
+#check Projective.VerifiedAlgorithm.computedToricCohomologyBasis_represents
+#print axioms Projective.VerifiedAlgorithm.computedToricCohomologyBasis_represents
+
+#check Projective.VerifiedAlgorithm.computedToricBasis
+#print axioms Projective.VerifiedAlgorithm.computedToricBasis
+
+#check Projective.VerifiedAlgorithm.computedToricBasis_ambient_coordinates
+#print axioms Projective.VerifiedAlgorithm.computedToricBasis_ambient_coordinates
+
+#check Projective.VerifiedAlgorithm.computedToricBasis_spec
+#print axioms Projective.VerifiedAlgorithm.computedToricBasis_spec
+
+#check Projective.VerifiedAlgorithm.toricOpenLattice
+#print axioms Projective.VerifiedAlgorithm.toricOpenLattice
+
+#check Projective.VerifiedAlgorithm.toricOpenLattice_eq_boundedPole
+#print axioms Projective.VerifiedAlgorithm.toricOpenLattice_eq_boundedPole
+
+#check Projective.VerifiedAlgorithm.computedToricCoordinates
+#print axioms Projective.VerifiedAlgorithm.computedToricCoordinates
+
+#check Projective.VerifiedAlgorithm.toricCoordinateClass
+#print axioms Projective.VerifiedAlgorithm.toricCoordinateClass
+#check Projective.VerifiedAlgorithm.toricRemainderVector
+#print axioms Projective.VerifiedAlgorithm.toricRemainderVector
+#check Projective.VerifiedAlgorithm.toricRemainderVector_spec
+#print axioms Projective.VerifiedAlgorithm.toricRemainderVector_spec
+#check Projective.VerifiedAlgorithm.toricTerminalDerivative
+#print axioms Projective.VerifiedAlgorithm.toricTerminalDerivative
+#check Projective.VerifiedAlgorithm.toricTerminalCoordinates
+#print axioms Projective.VerifiedAlgorithm.toricTerminalCoordinates
+#check Projective.VerifiedAlgorithm.toricTerminalCoordinates_spec
+#print axioms Projective.VerifiedAlgorithm.toricTerminalCoordinates_spec
+#check Projective.VerifiedAlgorithm.toricTerminalCoordinates_pole
+#print axioms Projective.VerifiedAlgorithm.toricTerminalCoordinates_pole
+#check Projective.VerifiedAlgorithm.toricCoordinateClass_coordinates
+#print axioms Projective.VerifiedAlgorithm.toricCoordinateClass_coordinates
+#check Projective.VerifiedAlgorithm.toricMoveFactors
+#print axioms Projective.VerifiedAlgorithm.toricMoveFactors
+#check Projective.VerifiedAlgorithm.toricMoveFactors_spec
+#print axioms Projective.VerifiedAlgorithm.toricMoveFactors_spec
+#check Projective.VerifiedAlgorithm.ToricReductionMatrices
+#print axioms Projective.VerifiedAlgorithm.ToricReductionMatrices
+#check Projective.VerifiedAlgorithm.toricMoveSeed
+#print axioms Projective.VerifiedAlgorithm.toricMoveSeed
+#check Projective.VerifiedAlgorithm.toricMoveOutputWith
+#print axioms Projective.VerifiedAlgorithm.toricMoveOutputWith
+#check Projective.VerifiedAlgorithm.toricMonomialLowerWith
+#print axioms Projective.VerifiedAlgorithm.toricMonomialLowerWith
+#check Projective.VerifiedAlgorithm.toricLowerWith
+#print axioms Projective.VerifiedAlgorithm.toricLowerWith
+#check Projective.VerifiedAlgorithm.exactToricMatrices
+#print axioms Projective.VerifiedAlgorithm.exactToricMatrices
+#check Projective.VerifiedAlgorithm.toricMoveOutput
+#print axioms Projective.VerifiedAlgorithm.toricMoveOutput
+#check Projective.VerifiedAlgorithm.toricMonomialLower
+#print axioms Projective.VerifiedAlgorithm.toricMonomialLower
+#check Projective.VerifiedAlgorithm.toricLower
+#print axioms Projective.VerifiedAlgorithm.toricLower
+#check Projective.VerifiedAlgorithm.toricMonomialLower_spec
+#print axioms Projective.VerifiedAlgorithm.toricMonomialLower_spec
+#check Projective.VerifiedAlgorithm.toricLower_spec
+#print axioms Projective.VerifiedAlgorithm.toricLower_spec
+#check Projective.VerifiedAlgorithm.ToricTransition
+#print axioms Projective.VerifiedAlgorithm.ToricTransition
+#check Projective.VerifiedAlgorithm.toricScheduleWith
+#print axioms Projective.VerifiedAlgorithm.toricScheduleWith
+#check Projective.VerifiedAlgorithm.toricScheduleTerminal
+#print axioms Projective.VerifiedAlgorithm.toricScheduleTerminal
+#check Projective.VerifiedAlgorithm.IsToricSchedule
+#print axioms Projective.VerifiedAlgorithm.IsToricSchedule
+#check Projective.VerifiedAlgorithm.toricScheduleWith_chain
+#print axioms Projective.VerifiedAlgorithm.toricScheduleWith_chain
+#check Projective.VerifiedAlgorithm.toricScheduleWith_length
+#print axioms Projective.VerifiedAlgorithm.toricScheduleWith_length
+#check Projective.VerifiedAlgorithm.IsToricSchedule_terminal
+#print axioms Projective.VerifiedAlgorithm.IsToricSchedule_terminal
+#check Projective.VerifiedAlgorithm.ToricTransitionAdmissible
+#print axioms Projective.VerifiedAlgorithm.ToricTransitionAdmissible
+#check Projective.VerifiedAlgorithm.IsToricSchedule_admissible
+#print axioms Projective.VerifiedAlgorithm.IsToricSchedule_admissible
+#check Projective.VerifiedAlgorithm.mapToricNumerator
+#print axioms Projective.VerifiedAlgorithm.mapToricNumerator
+#check Projective.VerifiedAlgorithm.mapToricNumerator_synthesis
+#print axioms Projective.VerifiedAlgorithm.mapToricNumerator_synthesis
+#check Projective.VerifiedAlgorithm.toricMoveOutputWith_map
+#print axioms Projective.VerifiedAlgorithm.toricMoveOutputWith_map
+#check Projective.VerifiedAlgorithm.toricLowerWith_map
+#print axioms Projective.VerifiedAlgorithm.toricLowerWith_map
+#check Projective.VerifiedAlgorithm.toricSchedule
+#print axioms Projective.VerifiedAlgorithm.toricSchedule
+#check Projective.VerifiedAlgorithm.exactToricSchedule
+#print axioms Projective.VerifiedAlgorithm.exactToricSchedule
+#check Projective.VerifiedAlgorithm.truncateToricTerminal
+#print axioms Projective.VerifiedAlgorithm.truncateToricTerminal
+#check Projective.VerifiedAlgorithm.toricSchedule_truncate
+#print axioms Projective.VerifiedAlgorithm.toricSchedule_truncate
+#check Projective.VerifiedAlgorithm.toricScheduleMultiplier
+#print axioms Projective.VerifiedAlgorithm.toricScheduleMultiplier
+#check Projective.VerifiedAlgorithm.IsToricSchedule_class
+#print axioms Projective.VerifiedAlgorithm.IsToricSchedule_class
+#check Projective.VerifiedAlgorithm.toricNumeratorRepresentative
+#print axioms Projective.VerifiedAlgorithm.toricNumeratorRepresentative
+#check Projective.VerifiedAlgorithm.toricNumeratorRepresentative_spec
+#print axioms Projective.VerifiedAlgorithm.toricNumeratorRepresentative_spec
+#check Projective.VerifiedAlgorithm.ToricScheduleSpec
+#print axioms Projective.VerifiedAlgorithm.ToricScheduleSpec
+#check Projective.VerifiedAlgorithm.toricSchedule_spec
+#print axioms Projective.VerifiedAlgorithm.toricSchedule_spec
+
+#check Projective.VerifiedAlgorithm.exactToricReduction
+#print axioms Projective.VerifiedAlgorithm.exactToricReduction
+#check Projective.VerifiedAlgorithm.exactToricReduction_pole
+#print axioms Projective.VerifiedAlgorithm.exactToricReduction_pole
+#check Projective.VerifiedAlgorithm.toricScheduleMultiplier_factorial
+#print axioms Projective.VerifiedAlgorithm.toricScheduleMultiplier_factorial
+#check Projective.VerifiedAlgorithm.toricReduction
+#print axioms Projective.VerifiedAlgorithm.toricReduction
+#check Projective.VerifiedAlgorithm.toricReduction_exact
+#print axioms Projective.VerifiedAlgorithm.toricReduction_exact
+#check Projective.VerifiedAlgorithm.toricReduction_coordinates
+#print axioms Projective.VerifiedAlgorithm.toricReduction_coordinates
+#check Projective.VerifiedAlgorithm.toricMoveOutputWith_rounding
+#print axioms Projective.VerifiedAlgorithm.toricMoveOutputWith_rounding
+#check Projective.VerifiedAlgorithm.toricSchedule_rounding
+#print axioms Projective.VerifiedAlgorithm.toricSchedule_rounding
+#check Projective.VerifiedAlgorithm.finiteToricCarried
+#print axioms Projective.VerifiedAlgorithm.finiteToricCarried
+#check Projective.VerifiedAlgorithm.toricCarriedBlockClass
+#print axioms Projective.VerifiedAlgorithm.toricCarriedBlockClass
+#check Projective.VerifiedAlgorithm.toricCarriedClass
+#print axioms Projective.VerifiedAlgorithm.toricCarriedClass
+#check Projective.VerifiedAlgorithm.finiteToricCarried_pole
+#print axioms Projective.VerifiedAlgorithm.finiteToricCarried_pole
+#check Projective.VerifiedAlgorithm.finiteToricCarried_truncate
+#print axioms Projective.VerifiedAlgorithm.finiteToricCarried_truncate
+#check Projective.VerifiedAlgorithm.toricNumerator_sub_divisible
+#print axioms Projective.VerifiedAlgorithm.toricNumerator_sub_divisible
+#check Projective.VerifiedAlgorithm.toricNumerator_congr
+#print axioms Projective.VerifiedAlgorithm.toricNumerator_congr
+#check Projective.VerifiedAlgorithm.toricSchedule_rounding_class
+#print axioms Projective.VerifiedAlgorithm.toricSchedule_rounding_class
+#check Projective.VerifiedAlgorithm.toricTerminal_divisor_isUnit
+#print axioms Projective.VerifiedAlgorithm.toricTerminal_divisor_isUnit
+#check Projective.VerifiedAlgorithm.toricTerminal_division_congr
+#print axioms Projective.VerifiedAlgorithm.toricTerminal_division_congr
+#check Projective.VerifiedAlgorithm.toricCarriedMultiplier_cast
+#print axioms Projective.VerifiedAlgorithm.toricCarriedMultiplier_cast
+#check Projective.VerifiedAlgorithm.toricCarried_weight
+#print axioms Projective.VerifiedAlgorithm.toricCarried_weight
+#check Projective.VerifiedAlgorithm.toricReductionMultiplier_mem
+#print axioms Projective.VerifiedAlgorithm.toricReductionMultiplier_mem
+#check Projective.VerifiedAlgorithm.toricSourceLattice
+#print axioms Projective.VerifiedAlgorithm.toricSourceLattice
+#check Projective.VerifiedAlgorithm.toricSourceLattice_congr
+#print axioms Projective.VerifiedAlgorithm.toricSourceLattice_congr
+#check Projective.VerifiedAlgorithm.toricSourceError_carried
+#print axioms Projective.VerifiedAlgorithm.toricSourceError_carried
+#check Projective.VerifiedAlgorithm.toricCarried_blocks_exact
+#print axioms Projective.VerifiedAlgorithm.toricCarried_blocks_exact
+#check Projective.VerifiedAlgorithm.finiteToricCarried_source_congr
+#print axioms Projective.VerifiedAlgorithm.finiteToricCarried_source_congr
+#check Projective.VerifiedAlgorithm.finiteToricCarried_congr
+#print axioms Projective.VerifiedAlgorithm.finiteToricCarried_congr
+#check Projective.VerifiedAlgorithm.finiteToricCarried_lift_independent
+#print axioms Projective.VerifiedAlgorithm.finiteToricCarried_lift_independent
+
+#check Projective.VerifiedAlgorithm.toricSourceLattice_top
+#print axioms Projective.VerifiedAlgorithm.toricSourceLattice_top
+#check Projective.VerifiedAlgorithm.toricSourceLattice_clears
+#print axioms Projective.VerifiedAlgorithm.toricSourceLattice_clears
+#check Projective.VerifiedAlgorithm.toricFrobeniusTerm
+#print axioms Projective.VerifiedAlgorithm.toricFrobeniusTerm
+#check Projective.VerifiedAlgorithm.toricFrobeniusTerm_mem
+#print axioms Projective.VerifiedAlgorithm.toricFrobeniusTerm_mem
+#check Projective.VerifiedAlgorithm.LaurentDworkComparison
+#print axioms Projective.VerifiedAlgorithm.LaurentDworkComparison
+#check Projective.VerifiedAlgorithm.toricFrobeniusSeries
+#print axioms Projective.VerifiedAlgorithm.toricFrobeniusSeries
+#check Projective.VerifiedAlgorithm.toricFrobenius_expansion
+#print axioms Projective.VerifiedAlgorithm.toricFrobenius_expansion
+#check Projective.VerifiedAlgorithm.toricFrobenius_divisible
+#print axioms Projective.VerifiedAlgorithm.toricFrobenius_divisible
+#check Projective.VerifiedAlgorithm.toricFrobenius_tail
+#print axioms Projective.VerifiedAlgorithm.toricFrobenius_tail
+#check Projective.VerifiedAlgorithm.toricFrobenius_ambient
+#print axioms Projective.VerifiedAlgorithm.toricFrobenius_ambient
+
+#check Projective.VerifiedAlgorithm.finiteLaurentFrobeniusLift
+#print axioms Projective.VerifiedAlgorithm.finiteLaurentFrobeniusLift
+#check Projective.VerifiedAlgorithm.finiteLaurentFrobeniusLift_truncate
+#print axioms Projective.VerifiedAlgorithm.finiteLaurentFrobeniusLift_truncate
+#check Projective.VerifiedAlgorithm.finiteToricSparseNumerator
+#print axioms Projective.VerifiedAlgorithm.finiteToricSparseNumerator
+#check Projective.VerifiedAlgorithm.finiteToricSparseNumerator_spec
+#print axioms Projective.VerifiedAlgorithm.finiteToricSparseNumerator_spec
+#check Projective.VerifiedAlgorithm.finiteToricSparseSupported
+#print axioms Projective.VerifiedAlgorithm.finiteToricSparseSupported
+#check Projective.VerifiedAlgorithm.finiteToricSparseLift
+#print axioms Projective.VerifiedAlgorithm.finiteToricSparseLift
+#check Projective.VerifiedAlgorithm.finiteToricSparseNumerator_sub_divisible
+#print axioms Projective.VerifiedAlgorithm.finiteToricSparseNumerator_sub_divisible
+#check Projective.VerifiedAlgorithm.finiteToricSparseNumerator_congr
+#print axioms Projective.VerifiedAlgorithm.finiteToricSparseNumerator_congr
+#check Projective.VerifiedAlgorithm.finiteToricSparse_support
+#print axioms Projective.VerifiedAlgorithm.finiteToricSparse_support
+
+#check Projective.VerifiedAlgorithm.toricDenominator
+#print axioms Projective.VerifiedAlgorithm.toricDenominator
+#check Projective.VerifiedAlgorithm.toricTerminalFactorial_isUnit
+#print axioms Projective.VerifiedAlgorithm.toricTerminalFactorial_isUnit
+#check Projective.VerifiedAlgorithm.toricDenominator_mul
+#print axioms Projective.VerifiedAlgorithm.toricDenominator_mul
+#check Projective.VerifiedAlgorithm.toricDenominator_valuation
+#print axioms Projective.VerifiedAlgorithm.toricDenominator_valuation
+#check Projective.VerifiedAlgorithm.toricIntegralTerminalCoordinates
+#print axioms Projective.VerifiedAlgorithm.toricIntegralTerminalCoordinates
+#check Projective.VerifiedAlgorithm.toricIntegralTerminalCoordinates_map
+#print axioms Projective.VerifiedAlgorithm.toricIntegralTerminalCoordinates_map
+#check Projective.VerifiedAlgorithm.toricIntegralCoordinateClass
+#print axioms Projective.VerifiedAlgorithm.toricIntegralCoordinateClass
+#check Projective.VerifiedAlgorithm.toricIntegralTerminalCoordinates_spec
+#print axioms Projective.VerifiedAlgorithm.toricIntegralTerminalCoordinates_spec
+#check Projective.VerifiedAlgorithm.toricFiniteTerminalMatrix
+#print axioms Projective.VerifiedAlgorithm.toricFiniteTerminalMatrix
+#check Projective.VerifiedAlgorithm.toricColumnSource
+#print axioms Projective.VerifiedAlgorithm.toricColumnSource
+#check Projective.VerifiedAlgorithm.toricFiniteColumnSource
+#print axioms Projective.VerifiedAlgorithm.toricFiniteColumnSource
+#check Projective.VerifiedAlgorithm.toricFiniteColumnSource_volume
+#print axioms Projective.VerifiedAlgorithm.toricFiniteColumnSource_volume
+#check Projective.VerifiedAlgorithm.toricColumnBlocks
+#print axioms Projective.VerifiedAlgorithm.toricColumnBlocks
+#check Projective.VerifiedAlgorithm.toricColumnCarriedLift
+#print axioms Projective.VerifiedAlgorithm.toricColumnCarriedLift
+#check Projective.VerifiedAlgorithm.toricColumnCarriedVector
+#print axioms Projective.VerifiedAlgorithm.toricColumnCarriedVector
+#check Projective.VerifiedAlgorithm.toricColumnCarriedVector_truncate
+#print axioms Projective.VerifiedAlgorithm.toricColumnCarriedVector_truncate
+#check Projective.VerifiedAlgorithm.toricColumnCarriedLift_spec
+#print axioms Projective.VerifiedAlgorithm.toricColumnCarriedLift_spec
+#check Projective.VerifiedAlgorithm.toricColumnCarried_rounding
+#print axioms Projective.VerifiedAlgorithm.toricColumnCarried_rounding
+#check Projective.VerifiedAlgorithm.toricColumnSource_regroup
+#print axioms Projective.VerifiedAlgorithm.toricColumnSource_regroup
+#check Projective.VerifiedAlgorithm.toricColumnCarried_precision
+#print axioms Projective.VerifiedAlgorithm.toricColumnCarried_precision
+#check Projective.VerifiedAlgorithm.toricColumnCarried_normalization
+#print axioms Projective.VerifiedAlgorithm.toricColumnCarried_normalization
+#check Projective.VerifiedAlgorithm.toricColumnCarriedLift_divisible
+#print axioms Projective.VerifiedAlgorithm.toricColumnCarriedLift_divisible
+#check Projective.VerifiedAlgorithm.toricColumnCarried_divisible
+#print axioms Projective.VerifiedAlgorithm.toricColumnCarried_divisible
+#check Projective.VerifiedAlgorithm.toricFiniteColumn
+#print axioms Projective.VerifiedAlgorithm.toricFiniteColumn
+#check Projective.VerifiedAlgorithm.toricFiniteColumn_precision
+#print axioms Projective.VerifiedAlgorithm.toricFiniteColumn_precision
+#check Projective.VerifiedAlgorithm.ToricColumnBudget
+#print axioms Projective.VerifiedAlgorithm.ToricColumnBudget
+#check Projective.VerifiedAlgorithm.ToricPositiveIndex
+#print axioms Projective.VerifiedAlgorithm.ToricPositiveIndex
+#check Projective.VerifiedAlgorithm.toricBasisColumnSource
+#print axioms Projective.VerifiedAlgorithm.toricBasisColumnSource
+#check Projective.VerifiedAlgorithm.ToricOpenColumnData
+#print axioms Projective.VerifiedAlgorithm.ToricOpenColumnData
+#check Projective.VerifiedAlgorithm.toricOpenColumns
+#print axioms Projective.VerifiedAlgorithm.toricOpenColumns
+#check Projective.VerifiedAlgorithm.toricOpenColumns_precision
+#print axioms Projective.VerifiedAlgorithm.toricOpenColumns_precision
+#check Projective.VerifiedAlgorithm.toricOpenColumns_ambient
+#print axioms Projective.VerifiedAlgorithm.toricOpenColumns_ambient
+#check Projective.VerifiedAlgorithm.toricOpenColumns_ambient_spec
+#print axioms Projective.VerifiedAlgorithm.toricOpenColumns_ambient_spec
+#check Projective.VerifiedAlgorithm.toricOpenColumns_frobenius_independent
+#print axioms Projective.VerifiedAlgorithm.toricOpenColumns_frobenius_independent
+
+#check Projective.VerifiedAlgorithm.compactInteriorCharZero
+#print axioms Projective.VerifiedAlgorithm.compactInteriorCharZero
+#check Projective.VerifiedAlgorithm.compactInteriorWittModule
+#print axioms Projective.VerifiedAlgorithm.compactInteriorWittModule
+#check Projective.VerifiedAlgorithm.compactInteriorScalarTower
+#print axioms Projective.VerifiedAlgorithm.compactInteriorScalarTower
+#check Projective.VerifiedAlgorithm.compactInteriorForms
+#print axioms Projective.VerifiedAlgorithm.compactInteriorForms
+#check Projective.VerifiedAlgorithm.compactInteriorClass
+#print axioms Projective.VerifiedAlgorithm.compactInteriorClass
+#check Projective.VerifiedAlgorithm.compactInteriorSpace
+#print axioms Projective.VerifiedAlgorithm.compactInteriorSpace
+#check Projective.VerifiedAlgorithm.compactInteriorSpace_eq
+#print axioms Projective.VerifiedAlgorithm.compactInteriorSpace_eq
+#check Projective.VerifiedAlgorithm.compactInteriorRelations
+#print axioms Projective.VerifiedAlgorithm.compactInteriorRelations
+#check Projective.VerifiedAlgorithm.compactInteriorClass_ker
+#print axioms Projective.VerifiedAlgorithm.compactInteriorClass_ker
+#check Projective.VerifiedAlgorithm.CompactInteriorQuotient
+#print axioms Projective.VerifiedAlgorithm.CompactInteriorQuotient
+#check Projective.VerifiedAlgorithm.compactInteriorQuotientEquiv
+#print axioms Projective.VerifiedAlgorithm.compactInteriorQuotientEquiv
+#check Projective.VerifiedAlgorithm.compactInteriorQuotientEquiv_mk
+#print axioms Projective.VerifiedAlgorithm.compactInteriorQuotientEquiv_mk
+#check Projective.VerifiedAlgorithm.compactInterior_boundary
+#print axioms Projective.VerifiedAlgorithm.compactInterior_boundary
+run_cmd do
+  let env <- getEnv
+  for (n, _) in env.constants.toList do
+    if n.toString.endsWith ".topNumerator_interior" then
+      elabCommand (<- `(command| #print axioms $(mkIdent n)))
+#check Projective.VerifiedAlgorithm.compactInteriorPoleMap
+#print axioms Projective.VerifiedAlgorithm.compactInteriorPoleMap
+#check Projective.VerifiedAlgorithm.compactInteriorPoleMap_apply
+#print axioms Projective.VerifiedAlgorithm.compactInteriorPoleMap_apply
+#check Projective.VerifiedAlgorithm.compactInteriorPoleMap_mem
+#print axioms Projective.VerifiedAlgorithm.compactInteriorPoleMap_mem
+#check Projective.VerifiedAlgorithm.compactInteriorSpace_span
+#print axioms Projective.VerifiedAlgorithm.compactInteriorSpace_span
+#check Projective.VerifiedAlgorithm.compactInteriorNumerator
+#print axioms Projective.VerifiedAlgorithm.compactInteriorNumerator
+#check Projective.VerifiedAlgorithm.compactInteriorMatrix
+#print axioms Projective.VerifiedAlgorithm.compactInteriorMatrix
+#check Projective.VerifiedAlgorithm.compactInteriorMatrix_eq_toMatrix
+#print axioms Projective.VerifiedAlgorithm.compactInteriorMatrix_eq_toMatrix
+#check Projective.VerifiedAlgorithm.compactInteriorMatrix_spec
+#print axioms Projective.VerifiedAlgorithm.compactInteriorMatrix_spec
+#check Projective.VerifiedAlgorithm.compactInteriorMatrix_kernel
+#print axioms Projective.VerifiedAlgorithm.compactInteriorMatrix_kernel
+#check Projective.VerifiedAlgorithm.CompactPrimitiveCohomology
+#print axioms Projective.VerifiedAlgorithm.CompactPrimitiveCohomology
+#check Projective.VerifiedAlgorithm.compactPrimitiveFrobenius
+#print axioms Projective.VerifiedAlgorithm.compactPrimitiveFrobenius
+#check Projective.VerifiedAlgorithm.compactResidueEquiv
+#print axioms Projective.VerifiedAlgorithm.compactResidueEquiv
+#check Projective.VerifiedAlgorithm.compactResidue_kernel
+#print axioms Projective.VerifiedAlgorithm.compactResidue_kernel
+#check Projective.VerifiedAlgorithm.compactResidue_surjective
+#print axioms Projective.VerifiedAlgorithm.compactResidue_surjective
+#check Projective.VerifiedAlgorithm.compactQuotientResidueEquiv
+#print axioms Projective.VerifiedAlgorithm.compactQuotientResidueEquiv
+#check Projective.VerifiedAlgorithm.compactResiduePoleMap
+#print axioms Projective.VerifiedAlgorithm.compactResiduePoleMap
+#check Projective.VerifiedAlgorithm.compactResiduePoleMap_kernel
+#print axioms Projective.VerifiedAlgorithm.compactResiduePoleMap_kernel
+#check Projective.VerifiedAlgorithm.compactResidueMatrix
+#print axioms Projective.VerifiedAlgorithm.compactResidueMatrix
+#check Projective.VerifiedAlgorithm.compactResidueMatrix_spec
+#print axioms Projective.VerifiedAlgorithm.compactResidueMatrix_spec
+#check Projective.VerifiedAlgorithm.compactResidueEquiv_residue
+#print axioms Projective.VerifiedAlgorithm.compactResidueEquiv_residue
+#check Projective.VerifiedAlgorithm.compactResidue_qFrobenius
+#print axioms Projective.VerifiedAlgorithm.compactResidue_qFrobenius
+#check Projective.VerifiedAlgorithm.CompactPResidueComparison
+#print axioms Projective.VerifiedAlgorithm.CompactPResidueComparison
+#check Projective.VerifiedAlgorithm.compactResidue_frobenius_class
+#print axioms Projective.VerifiedAlgorithm.compactResidue_frobenius_class
+#check Projective.VerifiedAlgorithm.compactNormalizedPFrobenius_mem
+#print axioms Projective.VerifiedAlgorithm.compactNormalizedPFrobenius_mem
+#check Projective.VerifiedAlgorithm.compactNormalizedPFrobenius
+#print axioms Projective.VerifiedAlgorithm.compactNormalizedPFrobenius
+#check Projective.VerifiedAlgorithm.compactResidue_frobenius
+#print axioms Projective.VerifiedAlgorithm.compactResidue_frobenius
+
+#check Projective.VerifiedAlgorithm.CompactInteriorIndex
+#print axioms Projective.VerifiedAlgorithm.CompactInteriorIndex
+#check Projective.VerifiedAlgorithm.compactInteriorColumns
+#print axioms Projective.VerifiedAlgorithm.compactInteriorColumns
+#check Projective.VerifiedAlgorithm.compactInteriorColumns_map
+#print axioms Projective.VerifiedAlgorithm.compactInteriorColumns_map
+#check Projective.VerifiedAlgorithm.compactRank
+#print axioms Projective.VerifiedAlgorithm.compactRank
+#check Projective.VerifiedAlgorithm.CompactInteriorComparison
+#print axioms Projective.VerifiedAlgorithm.CompactInteriorComparison
+#check Projective.VerifiedAlgorithm.compactMinorPrecision
+#print axioms Projective.VerifiedAlgorithm.compactMinorPrecision
+#check Projective.VerifiedAlgorithm.compactMinorIndices
+#print axioms Projective.VerifiedAlgorithm.compactMinorIndices
+#check Projective.VerifiedAlgorithm.compactMinorExponent
+#print axioms Projective.VerifiedAlgorithm.compactMinorExponent
+#check Projective.VerifiedAlgorithm.compactMinor_certificate
+#print axioms Projective.VerifiedAlgorithm.compactMinor_certificate
+#check Projective.VerifiedAlgorithm.compactExtractionMatrix
+#print axioms Projective.VerifiedAlgorithm.compactExtractionMatrix
+#check Projective.VerifiedAlgorithm.compactExtractionMatrix_rows
+#print axioms Projective.VerifiedAlgorithm.compactExtractionMatrix_rows
+#check Projective.VerifiedAlgorithm.compactExtractionMatrix_integral
+#print axioms Projective.VerifiedAlgorithm.compactExtractionMatrix_integral
+#check Projective.VerifiedAlgorithm.compactFiniteExtractionMatrix
+#print axioms Projective.VerifiedAlgorithm.compactFiniteExtractionMatrix
+#check Projective.VerifiedAlgorithm.compactFiniteExtractionMatrix_spec
+#print axioms Projective.VerifiedAlgorithm.compactFiniteExtractionMatrix_spec
+#check Projective.VerifiedAlgorithm.compactExtraction
+#print axioms Projective.VerifiedAlgorithm.compactExtraction
+#check Projective.VerifiedAlgorithm.compactExtraction_identity
+#print axioms Projective.VerifiedAlgorithm.compactExtraction_identity
+#check Projective.VerifiedAlgorithm.compactSynthesis
+#print axioms Projective.VerifiedAlgorithm.compactSynthesis
+#check Projective.VerifiedAlgorithm.compactIntegralSynthesis
+#print axioms Projective.VerifiedAlgorithm.compactIntegralSynthesis
+#check Projective.VerifiedAlgorithm.compactLattice
+#print axioms Projective.VerifiedAlgorithm.compactLattice
+#check Projective.VerifiedAlgorithm.compactLattice_eq_intersection
+#print axioms Projective.VerifiedAlgorithm.compactLattice_eq_intersection
+#check Projective.VerifiedAlgorithm.compactExtractionExponent
+#print axioms Projective.VerifiedAlgorithm.compactExtractionExponent
+#check Projective.VerifiedAlgorithm.compactExtraction_bound
+#print axioms Projective.VerifiedAlgorithm.compactExtraction_bound
+#check Projective.VerifiedAlgorithm.compactLatticeComparison
+#print axioms Projective.VerifiedAlgorithm.compactLatticeComparison
+#check Projective.VerifiedAlgorithm.compactLattice_clears
+#print axioms Projective.VerifiedAlgorithm.compactLattice_clears
+#check Projective.VerifiedAlgorithm.compactExtraction_error
+#print axioms Projective.VerifiedAlgorithm.compactExtraction_error
+#check Projective.VerifiedAlgorithm.compactResidueLattice
+#print axioms Projective.VerifiedAlgorithm.compactResidueLattice
+#check Projective.VerifiedAlgorithm.compactResidueExtraction
+#print axioms Projective.VerifiedAlgorithm.compactResidueExtraction
+#check Projective.VerifiedAlgorithm.compactResidueExtraction_identity
+#print axioms Projective.VerifiedAlgorithm.compactResidueExtraction_identity
+#check Projective.VerifiedAlgorithm.compactResidueExtraction_bound
+#print axioms Projective.VerifiedAlgorithm.compactResidueExtraction_bound
+
+#check Projective.VerifiedAlgorithm.wittFactor_unit
+#print axioms Projective.VerifiedAlgorithm.wittFactor_unit
+
+run_cmd do
+  for name in #[
+    `Projective.VerifiedAlgorithm.orderedFunctions,
+    `Projective.VerifiedAlgorithm.mem_orderedFunctions,
+    `Projective.VerifiedAlgorithm.finiteMatrixRank,
+    `Projective.VerifiedAlgorithm.CompactGenericField,
+    `Projective.VerifiedAlgorithm.compactGenericEquation,
+    `Projective.VerifiedAlgorithm.minorList,
+    `Projective.VerifiedAlgorithm.minorSearch,
+    `Projective.VerifiedAlgorithm.minorSearch_none,
+    `Projective.VerifiedAlgorithm.exists_minor,
+    `Projective.VerifiedAlgorithm.minorSearch_exists,
+    `Projective.VerifiedAlgorithm.minorPrecision,
+    `Projective.VerifiedAlgorithm.selectedMinor,
+    `Projective.VerifiedAlgorithm.selectedMinor_spec,
+    `Projective.VerifiedAlgorithm.wittRatio_integral,
+    `Projective.VerifiedAlgorithm.truncatedMultiple,
+    `Projective.VerifiedAlgorithm.finiteDetRatio,
+    `Projective.VerifiedAlgorithm.finiteDetRatio_spec,
+    `Projective.VerifiedAlgorithm.saturatedMatrix,
+    `Projective.VerifiedAlgorithm.saturatedMatrix_eq,
+    `Projective.VerifiedAlgorithm.minor_map_det,
+    `Projective.VerifiedAlgorithm.saturatedMatrix_rows,
+    `Projective.VerifiedAlgorithm.saturatedMatrix_range_le,
+    `Projective.VerifiedAlgorithm.saturatedMatrix_rank,
+    `Projective.VerifiedAlgorithm.saturatedMatrix_range,
+    `Projective.VerifiedAlgorithm.saturatedMatrix_retract,
+    `Projective.VerifiedAlgorithm.saturatedMatrix_entry,
+    `Projective.VerifiedAlgorithm.saturatedMatrix_integral,
+    `Projective.VerifiedAlgorithm.compactRowOrder,
+    `Projective.VerifiedAlgorithm.compactColumnOrder,
+    `Projective.VerifiedAlgorithm.compactRowOrder_complete,
+    `Projective.VerifiedAlgorithm.compactColumnOrder_complete,
+    `Projective.VerifiedAlgorithm.compactCoordinates_class,
+    `Projective.VerifiedAlgorithm.compactCoordinateClass_injective,
+    `Projective.VerifiedAlgorithm.compactInteriorColumns_rank,
+    `Projective.VerifiedAlgorithm.compactMinor_spec,
+    `Projective.VerifiedAlgorithm.compactMinor_det_ne_zero,
+    `Projective.VerifiedAlgorithm.compactMatrix_class_mem,
+    `Projective.VerifiedAlgorithm.compactClass_mem_open,
+    `Projective.VerifiedAlgorithm.compactCoordinates_integral,
+    `Projective.VerifiedAlgorithm.compactExtraction_mem,
+    `Projective.VerifiedAlgorithm.compactLattice_mem_open
+  ].map (mkPrivateNameCore `PoleReduction.Algorithm.CompactLatticeExtraction) do
+    Lean.Elab.Command.elabCommand (← `(#check $(mkIdent name)))
+    Lean.Elab.Command.elabCommand (← `(#print axioms $(mkIdent name)))
+
+#check Projective.VerifiedAlgorithm.compactCoefficientFrobenius
+#print axioms Projective.VerifiedAlgorithm.compactCoefficientFrobenius
+#check Projective.VerifiedAlgorithm.compactCoefficientFrobenius_map
+#print axioms Projective.VerifiedAlgorithm.compactCoefficientFrobenius_map
+#check Projective.VerifiedAlgorithm.compactCoordinates
+#print axioms Projective.VerifiedAlgorithm.compactCoordinates
+#check Projective.VerifiedAlgorithm.compactCoordinates_synthesis
+#print axioms Projective.VerifiedAlgorithm.compactCoordinates_synthesis
+#check Projective.VerifiedAlgorithm.compactSynthesis_coordinates
+#print axioms Projective.VerifiedAlgorithm.compactSynthesis_coordinates
+#check Projective.VerifiedAlgorithm.compactCoordinateEquiv
+#print axioms Projective.VerifiedAlgorithm.compactCoordinateEquiv
+#check Projective.VerifiedAlgorithm.compactCohomologyBasis
+#print axioms Projective.VerifiedAlgorithm.compactCohomologyBasis
+#check Projective.VerifiedAlgorithm.compactCohomologyBasis_apply
+#print axioms Projective.VerifiedAlgorithm.compactCohomologyBasis_apply
+#check Projective.VerifiedAlgorithm.compactCoordinates_basis
+#print axioms Projective.VerifiedAlgorithm.compactCoordinates_basis
+#check Projective.VerifiedAlgorithm.compactSynthesis_sum
+#print axioms Projective.VerifiedAlgorithm.compactSynthesis_sum
+#check Projective.VerifiedAlgorithm.compactSourceCoordinates
+#print axioms Projective.VerifiedAlgorithm.compactSourceCoordinates
+#check Projective.VerifiedAlgorithm.compactSourceExponent
+#print axioms Projective.VerifiedAlgorithm.compactSourceExponent
+#check Projective.VerifiedAlgorithm.compactSourcePole
+#print axioms Projective.VerifiedAlgorithm.compactSourcePole
+#check Projective.VerifiedAlgorithm.compactSourceNumerator
+#print axioms Projective.VerifiedAlgorithm.compactSourceNumerator
+#check Projective.VerifiedAlgorithm.compactSourcePole_bound
+#print axioms Projective.VerifiedAlgorithm.compactSourcePole_bound
+#check Projective.VerifiedAlgorithm.compactSourceCoordinates_spec
+#print axioms Projective.VerifiedAlgorithm.compactSourceCoordinates_spec
+#check Projective.VerifiedAlgorithm.compactSourceCoordinates_bound
+#print axioms Projective.VerifiedAlgorithm.compactSourceCoordinates_bound
+#check Projective.VerifiedAlgorithm.compactSourceCoordinates_frobenius_bound
+#print axioms Projective.VerifiedAlgorithm.compactSourceCoordinates_frobenius_bound
+#check Projective.VerifiedAlgorithm.compactCoordinates_integral_iff
+#print axioms Projective.VerifiedAlgorithm.compactCoordinates_integral_iff
+#check Projective.VerifiedAlgorithm.compactCohomologyBasis_mem
+#print axioms Projective.VerifiedAlgorithm.compactCohomologyBasis_mem
+#check Projective.VerifiedAlgorithm.compactOpenLattice_stable
+#print axioms Projective.VerifiedAlgorithm.compactOpenLattice_stable
+#check Projective.VerifiedAlgorithm.compactLattice_stable
+#print axioms Projective.VerifiedAlgorithm.compactLattice_stable
+#check Projective.VerifiedAlgorithm.compactNormalizedPFrobenius_semilinear
+#print axioms Projective.VerifiedAlgorithm.compactNormalizedPFrobenius_semilinear
+#check Projective.VerifiedAlgorithm.compactNormalizedMatrix
+#print axioms Projective.VerifiedAlgorithm.compactNormalizedMatrix
+#check Projective.VerifiedAlgorithm.compactNormalizedMatrix_spec
+#print axioms Projective.VerifiedAlgorithm.compactNormalizedMatrix_spec
+#check Projective.VerifiedAlgorithm.compactNormalizedMatrix_action
+#print axioms Projective.VerifiedAlgorithm.compactNormalizedMatrix_action
+#check Projective.VerifiedAlgorithm.compactColumnWeight
+#print axioms Projective.VerifiedAlgorithm.compactColumnWeight
+#check Projective.VerifiedAlgorithm.compactNormalizedMatrix_integral
+#print axioms Projective.VerifiedAlgorithm.compactNormalizedMatrix_integral
+#check Projective.VerifiedAlgorithm.compactScalingExponent
+#print axioms Projective.VerifiedAlgorithm.compactScalingExponent
+#check Projective.VerifiedAlgorithm.compactScaling_coeff
+#print axioms Projective.VerifiedAlgorithm.compactScaling_coeff
+#check Projective.VerifiedAlgorithm.compactNormalization_loss
+#print axioms Projective.VerifiedAlgorithm.compactNormalization_loss
+
+run_cmd do
+  for name in #[
+    `Projective.VerifiedAlgorithm.compactSourceDet_nonzero,
+    `Projective.VerifiedAlgorithm.compactSourceDet_clears,
+    `Projective.VerifiedAlgorithm.scaledFrobeniusProduct,
+    `Projective.VerifiedAlgorithm.scaledCharpolyRev
+  ].map (mkPrivateNameCore `PoleReduction.Algorithm.CompactStableCoordinates) do
+    Lean.Elab.Command.elabCommand (← `(#check $(mkIdent name)))
+    Lean.Elab.Command.elabCommand (← `(#print axioms $(mkIdent name)))
+
+#check Projective.VerifiedAlgorithm.toricCoefficientBudget
+#print axioms Projective.VerifiedAlgorithm.toricCoefficientBudget
+#check Projective.VerifiedAlgorithm.toricRelativeBudget
+#print axioms Projective.VerifiedAlgorithm.toricRelativeBudget
+#check Projective.VerifiedAlgorithm.toricAlgorithmBudget
+#print axioms Projective.VerifiedAlgorithm.toricAlgorithmBudget
+#check Projective.VerifiedAlgorithm.toricCoefficientBound
+#print axioms Projective.VerifiedAlgorithm.toricCoefficientBound
+#check Projective.VerifiedAlgorithm.toricAlgorithmBudget_loss
+#print axioms Projective.VerifiedAlgorithm.toricAlgorithmBudget_loss
+#check Projective.VerifiedAlgorithm.toricAlgorithmBudget_valid
+#print axioms Projective.VerifiedAlgorithm.toricAlgorithmBudget_valid
+
+#check Projective.VerifiedAlgorithm.selectedToricMatrix
+#print axioms Projective.VerifiedAlgorithm.selectedToricMatrix
+#check Projective.VerifiedAlgorithm.selectedToricMatrix_precision
+#print axioms Projective.VerifiedAlgorithm.selectedToricMatrix_precision
+#check Projective.VerifiedAlgorithm.selectedToricMatrix_column_precision
+#print axioms Projective.VerifiedAlgorithm.selectedToricMatrix_column_precision
+#check Projective.VerifiedAlgorithm.selectedToricProduct_precision
+#print axioms Projective.VerifiedAlgorithm.selectedToricProduct_precision
+#check Projective.VerifiedAlgorithm.selectedToricProduct_determinant
+#print axioms Projective.VerifiedAlgorithm.selectedToricProduct_determinant
+
+#check Projective.VerifiedAlgorithm.toricAlgorithm
+#print axioms Projective.VerifiedAlgorithm.toricAlgorithm
+#check Projective.VerifiedAlgorithm.toricAlgorithm_correct
+#print axioms Projective.VerifiedAlgorithm.toricAlgorithm_correct
+#check Projective.VerifiedAlgorithm.toricAlgorithm_degree
+#print axioms Projective.VerifiedAlgorithm.toricAlgorithm_degree
+
+#check Projective.VerifiedAlgorithm.ToricZetaFan
+#print axioms Projective.VerifiedAlgorithm.ToricZetaFan
+#check Projective.VerifiedAlgorithm.toricFanFaces
+#print axioms Projective.VerifiedAlgorithm.toricFanFaces
+#check Projective.VerifiedAlgorithm.toricFanHPolynomial
+#print axioms Projective.VerifiedAlgorithm.toricFanHPolynomial
+#check Projective.VerifiedAlgorithm.toricFanBetti
+#print axioms Projective.VerifiedAlgorithm.toricFanBetti
+#check Projective.VerifiedAlgorithm.toricInheritedRank
+#print axioms Projective.VerifiedAlgorithm.toricInheritedRank
+#check Projective.VerifiedAlgorithm.ToricFanCohomology
+#print axioms Projective.VerifiedAlgorithm.ToricFanCohomology
+#check Projective.VerifiedAlgorithm.toricInheritedRank_spec
+#print axioms Projective.VerifiedAlgorithm.toricInheritedRank_spec
+#check Projective.VerifiedAlgorithm.toricRemainingFactors
+#print axioms Projective.VerifiedAlgorithm.toricRemainingFactors
+#check Projective.VerifiedAlgorithm.toricRemainingFactors_spec
+#print axioms Projective.VerifiedAlgorithm.toricRemainingFactors_spec
+
+#check Projective.VerifiedAlgorithm.toricAlgorithm_zeta
+#print axioms Projective.VerifiedAlgorithm.toricAlgorithm_zeta
+#check Projective.VerifiedAlgorithm.toricAlgorithm_endToEnd
+#print axioms Projective.VerifiedAlgorithm.toricAlgorithm_endToEnd
+
+#check Projective.VerifiedAlgorithm.LaurentInteriorFrobeniusComparison
+#print axioms Projective.VerifiedAlgorithm.LaurentInteriorFrobeniusComparison
+#check Projective.VerifiedAlgorithm.interiorNormalizedPFrobenius
+#print axioms Projective.VerifiedAlgorithm.interiorNormalizedPFrobenius
+#check Projective.VerifiedAlgorithm.checkedToricAlgorithm
+#print axioms Projective.VerifiedAlgorithm.checkedToricAlgorithm
+#check Projective.VerifiedAlgorithm.checkedToricAlgorithm_eq_none_iff
+#print axioms Projective.VerifiedAlgorithm.checkedToricAlgorithm_eq_none_iff
+#check Projective.VerifiedAlgorithm.checkedToricAlgorithm_correct
+#print axioms Projective.VerifiedAlgorithm.checkedToricAlgorithm_correct
+#check Projective.VerifiedAlgorithm.checkedToricAlgorithm_complete
+#print axioms Projective.VerifiedAlgorithm.checkedToricAlgorithm_complete
+#check Projective.VerifiedAlgorithm.checkedToricAlgorithm_zeta
+#print axioms Projective.VerifiedAlgorithm.checkedToricAlgorithm_zeta
+
+#check Projective.VerifiedAlgorithm.compactLaurentComparison
+#print axioms Projective.VerifiedAlgorithm.compactLaurentComparison
+#check Projective.VerifiedAlgorithm.interiorOpenLattice_stable
+#print axioms Projective.VerifiedAlgorithm.interiorOpenLattice_stable
+#check Projective.VerifiedAlgorithm.interiorLattice_stable
+#print axioms Projective.VerifiedAlgorithm.interiorLattice_stable
+#check Projective.VerifiedAlgorithm.interiorNormalizedPFrobenius_semilinear
+#print axioms Projective.VerifiedAlgorithm.interiorNormalizedPFrobenius_semilinear
+#check Projective.VerifiedAlgorithm.interiorNormalizedMatrix
+#print axioms Projective.VerifiedAlgorithm.interiorNormalizedMatrix
+#check Projective.VerifiedAlgorithm.interiorNormalizedMatrix_action
+#print axioms Projective.VerifiedAlgorithm.interiorNormalizedMatrix_action
+#check Projective.VerifiedAlgorithm.interiorNormalizedMatrix_integral
+#print axioms Projective.VerifiedAlgorithm.interiorNormalizedMatrix_integral
+#check Projective.VerifiedAlgorithm.interiorScaling_coeff
+#print axioms Projective.VerifiedAlgorithm.interiorScaling_coeff
+#check Projective.VerifiedAlgorithm.interiorNormalization_loss
+#print axioms Projective.VerifiedAlgorithm.interiorNormalization_loss
+#check Projective.VerifiedAlgorithm.interiorToricMatrix
+#print axioms Projective.VerifiedAlgorithm.interiorToricMatrix
+#check Projective.VerifiedAlgorithm.interiorToricMatrix_precision
+#print axioms Projective.VerifiedAlgorithm.interiorToricMatrix_precision
+#check Projective.VerifiedAlgorithm.interiorToricMatrix_column_precision
+#print axioms Projective.VerifiedAlgorithm.interiorToricMatrix_column_precision
+#check Projective.VerifiedAlgorithm.interiorToricProduct_precision
+#print axioms Projective.VerifiedAlgorithm.interiorToricProduct_precision
+#check Projective.VerifiedAlgorithm.interiorToricProduct_determinant
+#print axioms Projective.VerifiedAlgorithm.interiorToricProduct_determinant
+#check Projective.VerifiedAlgorithm.toricInteriorAlgorithmBudget_loss
+#print axioms Projective.VerifiedAlgorithm.toricInteriorAlgorithmBudget_loss
+#check Projective.VerifiedAlgorithm.interiorToricPolynomial
+#print axioms Projective.VerifiedAlgorithm.interiorToricPolynomial
+#check Projective.VerifiedAlgorithm.interiorToricPolynomial_degree
+#print axioms Projective.VerifiedAlgorithm.interiorToricPolynomial_degree
+#check Projective.VerifiedAlgorithm.interiorToricPolynomial_correct
+#print axioms Projective.VerifiedAlgorithm.interiorToricPolynomial_correct
+#check Projective.VerifiedAlgorithm.checkedToricAlgorithm_comparison_independent
+#print axioms Projective.VerifiedAlgorithm.checkedToricAlgorithm_comparison_independent
+#check Projective.VerifiedAlgorithm.checkedToricAlgorithm_some_check
+#print axioms Projective.VerifiedAlgorithm.checkedToricAlgorithm_some_check
+#check Projective.VerifiedAlgorithm.checkedToricAlgorithm_some_eq
+#print axioms Projective.VerifiedAlgorithm.checkedToricAlgorithm_some_eq
