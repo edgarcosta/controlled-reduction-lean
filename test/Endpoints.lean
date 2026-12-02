@@ -1637,27 +1637,6 @@ run_cmd do
         throwError "{name} depends on unexpected axiom {ax}"
     logInfo m!"{name}: {axioms}"
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #print axioms Projective.ToricChart.integer_solution_of_ordered_group_solution
 #print axioms Projective.ToricChart.exists_integer_sign_model
 #print axioms Projective.ToricChart.SmoothFan.exists_cone_containing_face_weights
@@ -1667,63 +1646,6 @@ run_cmd do
 #print axioms Projective.ToricChart.SmoothFan.overlap_units_of_integral_transition
 #print axioms Projective.ToricChart.SmoothFan.exists_chart_eval_over_base
 #print axioms Projective.ToricChart.SmoothFan.proper_schemeBase
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 run_cmd do
   let checked := #[
@@ -1765,13 +1687,6 @@ run_cmd do
     if (info.type.find? (·.isConstOf ``Projective.DifferentialForms.MacaulayCutoff)).isSome then
       throwError "{name} requires the cited Macaulay cutoff"
 
-
-
-
-
-
-
-
 #check (Projective.VerifiedAlgorithm.projectiveAlgorithm :
   (C : Projective.VerifiedAlgorithm.CoefficientInput) →
     Projective.VerifiedAlgorithm.ProjectiveInput C → Option (Polynomial Int))
@@ -1802,51 +1717,11 @@ run_cmd do
   if found then
     throwError "Projective correctness depends on the cited Macaulay cutoff"
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 run_cmd do
   let env <- getEnv
   for (n, _) in env.constants.toList do
     if n.toString.endsWith ".topNumerator_interior" then
       elabCommand (<- `(command| #print axioms $(mkIdent n)))
-
-
 
 run_cmd do
   for name in #[
@@ -1895,7 +1770,6 @@ run_cmd do
     Lean.Elab.Command.elabCommand (← `(#check $(mkIdent name)))
     Lean.Elab.Command.elabCommand (← `(#print axioms $(mkIdent name)))
 
-
 run_cmd do
   for name in #[
     `Projective.VerifiedAlgorithm.compactSourceDet_nonzero,
@@ -1905,12 +1779,6 @@ run_cmd do
   ].map (mkPrivateNameCore `PoleReduction.Algorithm.CompactStableCoordinates) do
     Lean.Elab.Command.elabCommand (← `(#check $(mkIdent name)))
     Lean.Elab.Command.elabCommand (← `(#print axioms $(mkIdent name)))
-
-
-
-
-
-
 
 #check Projective.VerifiedAlgorithm.ToricFanData
 #check Projective.VerifiedAlgorithm.ToricFanCertificate
