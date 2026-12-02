@@ -254,10 +254,10 @@ def toricPoleRelations (m : Nat) : Submodule W (supportedNumeratorSpace I W m) :
       exact supportedIn_newtonPolytope (toricLift I)⟩ : supportedNumeratorSpace I W 1)}
   else toricRelationSpace I (toricLift I) m
 
-/-- Batyrev's filtered comparison for the specified Laurent equation.
-See CHK, Section 3, printed page 226, after (3-1), citing Batyrev, Sections 6 and 7:
-https://msp.org/obs/2019/2-1/obs-v2-n1-p14-s.pdf#page=7.
-The graded kernel is the scalar extension of the actual equation relations. -/
+/-- Cited filtered Laurent comparison for the specified characteristic-zero lift.
+Batyrev, public Habilitation, Part II, Theorem 7.0.13, p. 95
+(journal Theorem 7.13), gives the canonical pole presentation.
+CHK (3-1), p. 226, separates the pole-zero class from the higher Jacobian pieces. -/
 structure ToricFilteredComparison : Prop where
   ambient_nonzero : toricNumeratorClass I 0 1 ≠ 0
   bounded : toricPoleFiltration I I.N = ⊤

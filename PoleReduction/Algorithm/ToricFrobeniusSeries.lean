@@ -121,9 +121,9 @@ theorem toricFrobeniusTerm_mem {m : Nat} (g : supportedNumeratorSpace I W m) (i 
     (P _).smul_mem _ ⟨⟨_, correction_product_supported I g i⟩, rfl⟩, ?_⟩
   exact (mul_smul _ _ _).symm
 
-/-- The p-power counterpart of ToricDworkComparison, on the specified Laurent lift.
-CHK equation (4-1), https://msp.org/obs/2019/2-1/obs-v2-n1-p14-s.pdf#page=9,
-and the rigid comparison supply this hypothesis. It mentions no finite program. -/
+/-- The Laurent p-action is given by CHK (4-1), p. 228, with p^N from the volume form.
+AKR, Definition 2.4.2, public preprint p. 14, gives the rigid realization.
+This predicate states convergence in the bounded pole lattice. -/
 def LaurentDworkComparison (frob : H -> H) : Prop :=
   ∀ m (g : supportedNumeratorSpace I W m) r, ∃ cutoff, ∀ s, cutoff <= s ->
     frob (toricNumeratorClass I m g.val) -

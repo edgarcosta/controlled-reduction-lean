@@ -549,7 +549,10 @@ theorem computedToricSplitting_transition (k : Nat) {j M : Nat} (h : j <= M) :
         computedToricSplitting I k j :=
   computedSplitting_transition C _ h
 
-/-- The cited toric Macaulay vanishing, stated on the actual residue numerators. -/
+/-- Supplied terminal relation-space surjectivity over the residue field.
+Batyrev, Theorem 4.0.8(vii), public Habilitation p. 81, proves the complex
+vanishing above N; CHK, Section 3, p. 225, records the lifted version.
+The residue-field statement remains an explicit completeness hypothesis. -/
 def ToricMacaulayVanishing : Prop :=
   ∀ b : supportedNumeratorSpace I C.k (I.N + 1),
     ∃ g : Option (Fin I.N) -> supportedNumeratorSpace I C.k I.N,

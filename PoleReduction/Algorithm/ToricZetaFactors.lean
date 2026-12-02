@@ -50,10 +50,10 @@ def toricFanBetti (F : ToricZetaFan I) (j : Nat) : Nat :=
 def toricInheritedRank (F : ToricZetaFan I) (j : Nat) : Nat :=
   if 2 * j <= I.N - 1 then toricFanBetti I F j else toricFanBetti I F (j + 1)
 
-/-- Cited split toric cohomology identities on the supplied ambient complex.
-The rank formula is the fan formula; the Frobenius identities require the rigid
-comparison in addition to the complex Lefschetz statement of Batyrev-Cox 10.8.
-No identity of zeta factors is an input. -/
+/-- Supplied rigid cohomology identities for the smooth split normal fan.
+The complex ranks and odd vanishing are Cox-Little-Schenck,
+Theorems 12.3.11-12.3.12, pp. 588-590, transferred by the smooth proper comparison.
+Brosnan Theorem 3.5 and Petrequin Proposition 7.13 give the scalar Frobenius action. -/
 structure ToricFanCohomology (T : ToricOutputContract I) (F : ToricZetaFan I) : Prop where
   rank_eq : forall j, j <= I.N ->
     (Module.finrank K (T.comparison.ambient.homology (2 * j)) : Int) =

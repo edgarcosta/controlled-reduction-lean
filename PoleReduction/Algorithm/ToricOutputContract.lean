@@ -92,8 +92,9 @@ def toricPoleLattice :
     m <= I.N /\ SupportedIn (newtonPolytope (toricTopEquation I)) m g /\
       x = laurentPoleClass _ (toricTopEquation I) g m}
 
-/-- The action is the limit of the specified lift's concrete Laurent Dwork series.
-The comparison and separatedness are cited inputs; no finite output occurs here. -/
+/-- The q-substitution series represents the supplied open q-Frobenius action.
+See AKR, Definition 3.3.3, public preprint p. 19, and CHK (4-1), p. 228.
+The bounded pole lattice is finitely generated over the Witt DVR and is separated. -/
 def ToricDworkComparison
     (F : Module.End (FractionRing (WittVector C.p C.k)) (ToricOpenCohomology I)) : Prop :=
   forall m g, SupportedIn (newtonPolytope (toricTopEquation I)) m g ->
@@ -210,16 +211,20 @@ def toricCompactInheritedFactor
         (((C.p ^ C.a : FractionRing (WittVector C.p C.k))⁻¹) • FA (j + 2)))
     if Even j then D⁻¹ else D
 
-/-- Cited geometric inputs for the compactification of this input equation.
-The supplied complexes and maps carry the comparisons; the output target
-remains the actual interior subspace. CHK Section 3 supplies the interior
-comparison; Lefschetz, Gysin, duality, and proper trace are separate inputs. -/
+/-- Supplied compact cohomology and its comparison with the Laurent interior image.
+Batyrev-Cox, Proposition 10.8 and Proposition 11.6, public preprint pp. 32, 36-37,
+are complex comparisons; AKR Proposition 2.4.1 transfers smooth proper lifts.
+The rigid interior identification and the specified maps remain supplied here. -/
 structure ToricCompactComparison
     (F : Module.End (FractionRing (WittVector C.p C.k)) (toricInteriorSpace I)) where
   ambient : CochainComplex (ModuleCat (FractionRing (WittVector C.p C.k))) Nat
   compact : CochainComplex (ModuleCat (FractionRing (WittVector C.p C.k))) Nat
+  /-- Finiteness for geometric rigid cohomology: Kedlaya, Finiteness of rigid
+  cohomology with coefficients, Theorem 1.2.1, public preprint p. 3. -/
   [ambient_finite : forall j,
     Module.Finite (FractionRing (WittVector C.p C.k)) (ambient.homology j)]
+  /-- Finiteness for geometric rigid cohomology: Kedlaya, Finiteness of rigid
+  cohomology with coefficients, Theorem 1.2.1, public preprint p. 3. -/
   [compact_finite : forall j,
     Module.Finite (FractionRing (WittVector C.p C.k)) (compact.homology j)]
   ambientFrobenius : forall j,
@@ -248,16 +253,23 @@ structure ToricCompactComparison
   gysin_frobenius : forall j x, gysin j (compactFrobenius j x) =
     (C.p ^ C.a : FractionRing (WittVector C.p C.k))⁻¹ •
       ambientFrobenius (j + 2) (gysin j x)
+  /-- For a smooth proper compact model, use Kedlaya, Finiteness, Theorem 1.2.3,
+  public preprint p. 4; the target Tate twist is recorded in Weil II, p. 1428. -/
   duality : forall j, j <= 2 * (I.N - 1) ->
     compact.homology j ≃ₗ[FractionRing (WittVector C.p C.k)]
       Module.Dual (FractionRing (WittVector C.p C.k))
         (compact.homology (2 * (I.N - 1) - j))
+  /-- For a smooth proper compact model, use Kedlaya, Finiteness, Theorem 1.2.3,
+  public preprint p. 4; the target Tate twist is recorded in Weil II, p. 1428. -/
   duality_frobenius : forall j hj x y,
     duality j hj (compactFrobenius j x)
       (compactFrobenius (2 * (I.N - 1) - j) y) =
         (C.p ^ C.a : FractionRing (WittVector C.p C.k)) ^ (I.N - 1) * duality j hj x y
   zeta : RatFunc (FractionRing (WittVector C.p C.k))
   zeta_point_counts : ToricZetaFunction I zeta
+  /-- Proper rigid trace: Kedlaya, Weil II, (2.1.2), journal p. 1429.
+  The longer public preprint states the trace theorem as Theorem 5.3.2,
+  pp. 38-39; journal Theorem 5.3.2 is instead the weight theorem. -/
   proper_trace : zeta = ∏ j ∈ Finset.range (2 * (I.N - 1) + 1),
     let D := algebraMap _ (RatFunc (FractionRing (WittVector C.p C.k)))
       (toricReciprocalDeterminant (compactFrobenius j))
@@ -265,8 +277,10 @@ structure ToricCompactComparison
 
 attribute [instance] ToricCompactComparison.ambient_finite ToricCompactComparison.compact_finite
 
-/-- The selected compact primitive determinant and its cited geometric inputs.
-Integrality and Deligne's bound apply to the interior Frobenius determinant. -/
+/-- Supplied compact and Laurent comparisons, including integrality and purity.
+For a smooth compact primitive realization, use Deligne, Theorem (1.6), p. 276,
+and Katz-Messing, Theorem 1, p. 74; AKR, Proposition 2.4.1, gives the lift comparison.
+That realization is part of the contract, not a consequence of normality alone. -/
 structure ToricOutputContract where
   openFrobenius :
     Module.End (FractionRing (WittVector C.p C.k)) (ToricOpenCohomology I)
@@ -285,6 +299,9 @@ structure ToricOutputContract where
   deligne : forall i : Nat, determinant.coeff i ^ 2 <=
     (Nat.choose (Module.finrank (FractionRing (WittVector C.p C.k))
       (toricInteriorSpace I)) i : Int) ^ 2 * (C.p ^ C.a : Int) ^ ((I.N - 1) * i)
+  /-- The inherited-factor formula follows from the supplied compact comparisons
+  and the proper trace formula. CHK's Section 2 display does not state this factor.
+  Above the middle, AKR Proposition 2.4.1(b) requires twisted Gysin. -/
   zeta_identification : comparison.zeta =
     toricCompactInheritedFactor I comparison.ambient comparison.ambientFrobenius *
       (let D := algebraMap _ (RatFunc (FractionRing (WittVector C.p C.k)))

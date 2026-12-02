@@ -10,10 +10,10 @@ relations vanish before passing to cohomology, and differential relations
 vanish in cohomology. Each enumerated pole has a finite matrix in the computed
 open basis.
 
-The identification with compact primitive cohomology is the cited comparison
-in CHK Section 3, PDF page 7:
-https://msp.org/obs/2019/2-1/obs-v2-n1-p14-s.pdf#page=7.
-The equivalence below uses that comparison on the constructed quotient.
+The supplied compact primitive identification is modeled on Batyrev-Cox,
+Proposition 11.6, public preprint pp. 36-37, and Batyrev's interior image.
+The rigid identification is assumed. The map called residue here goes from
+compact classes to the open interior image; AKR's geometric residue goes back.
 The p-action retains p^(-1), and the q-action retains q^(-1).
 These rational comparisons give no integral lattice bound.
 -/
@@ -363,8 +363,10 @@ theorem compactResidue_qFrobenius (x : compactInteriorSpace I) :
   apply Subtype.ext
   simp [compactResidueEquiv]
 
-/-- The p-action is tied to the input equation by its Laurent Dwork series.
-The residue identity is the cited geometric comparison on the specified maps. -/
+/-- The Laurent p-action is tied to CHK (4-1), p. 228.
+AKR, Proposition 2.4.1(b), public preprint p. 14, gives the residue Tate twist.
+Compatibility with the supplied inverse primitive identification remains
+an input on these specified maps. -/
 structure CompactPResidueComparison where
   openFrobenius : ToricOpenCohomology I →+ ToricOpenCohomology I
   open_semilinear : ∀ (c : W) x,
@@ -403,7 +405,9 @@ theorem compactNormalizedPFrobenius_mem (x : compactInteriorSpace I) :
   exact (T.comparison.primitiveComparison
     (P.primitiveFrobenius (compactResidueEquiv I T x))).property
 
-/-- Laurent Dwork comparison and preservation of normalized interior cohomology. -/
+/-- Supplied semilinear Laurent Dwork action and normalized interior preservation.
+CHK (4-1), p. 228, gives the series. Interior preservation is separate;
+the compact adapter derives it from the supplied primitive residue comparison. -/
 structure LaurentInteriorFrobeniusComparison where
   openFrobenius : ToricOpenCohomology I →+ ToricOpenCohomology I
   open_semilinear : ∀ (c : W) x,

@@ -75,7 +75,7 @@ private def compactGenericEquation : AddMonoidAlgebra (CompactGenericField I) (F
     (algebraMap (MvPolynomial (Fin (laurentMonomials I 1).length) Rat)
       (CompactGenericField I) (MvPolynomial.X j))
 
-/-- The strict interior filtered comparison computes this rank from Delta alone. -/
+/-- The generic interior rank sum; its equality with the actual rank is supplied. -/
 def compactRank : Nat := by
   classical
   exact ∑ j : Fin I.N,
@@ -87,10 +87,10 @@ def compactRank : Nat := by
     let RB := fun i => Sum.elim (R i) (B i)
     finiteMatrixRank (Matrix.submatrix RB id finSumFinEquiv.symm) - finiteMatrixRank R
 
-/-- Cited comparisons for the actual interior image and its associated graded.
-Batyrev, Duke Math. J. 69 (1993), Theorem 8.2, Lemma 8.9, and Proposition 9.2
-identify the graded image. The pole bound also uses the toric Jacobian relation;
-coefficient independence identifies the generic ranks with the input ranks. -/
+/-- Supplied finite-coordinate comparisons for the actual interior image.
+Batyrev, public Habilitation, Part II, Theorem 8.0.2, Lemma 8.0.9,
+and Proposition 9.0.2, pp. 97-99, describe the complex filtered image.
+The column-span and generic-rank identifications here remain hypotheses. -/
 structure CompactInteriorComparison : Prop where
   bounded : compactInteriorSpace I = LinearMap.range
     ((toricCoordinateClass I).comp

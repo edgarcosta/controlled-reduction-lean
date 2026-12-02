@@ -85,10 +85,10 @@ def toricKoszulDifferential {R : Type} [CommRing R]
               ((laurentMonomials I (k - (q + 2))).get row.2)
         else 0
 
-/-- The Kouchnirenko-Batyrev theorem for a face-nondegenerate field equation with
-the prescribed normal Newton polytope: positive supported Koszul terms are exact.
-Paper Section 7.2 cites Costa-Harvey-Kedlaya, Section 3 (2019), and
-Batyrev, Duke Math. J. 69 (1993), 349-409. -/
+/-- The supported residue-field Koszul exactness is a hypothesis.
+Batyrev, public Habilitation, Part II, Theorem 4.0.8, p. 81
+(journal Theorem 4.8), is the complex regularity theorem.
+Its finite-characteristic specialization is not proved here. -/
 def ToricKoszulExactness {K : Type} [Field K]
     (f : AddMonoidAlgebra K (Fin I.N -> Int)) : Prop :=
   ∀ k : Nat, 2 <= k -> k <= I.N + 1 -> ∀ q : Nat,

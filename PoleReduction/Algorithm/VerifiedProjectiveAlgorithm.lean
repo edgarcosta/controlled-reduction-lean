@@ -509,8 +509,10 @@ private theorem algorithmRecover (Q : Polynomial Int)
 
 end Columns
 
-/-- The cited comparisons concern actual p- and q-Frobenius on complement cohomology.
-The normalized q-action is the iterate of the normalized semilinear p-action. -/
+/-- Cited p- and q-Frobenius comparisons on the actual projective complement.
+The series is Costa (1.6), thesis pp. 9-10; the comparison is AKR,
+Proposition 2.4.1(a) and Definition 2.4.2, p. 14 of the public preprint.
+Functoriality gives Witt semilinearity and the normalized p-to-q iteration. -/
 structure ProjectiveFrobeniusComparison where
   frobenius : H →+ H
   dwork : DworkComparison K f hf (algorithmDegree C I) frobenius
@@ -524,7 +526,10 @@ structure ProjectiveFrobeniusComparison where
 def projectiveTarget (T : ProjectiveFrobeniusComparison C I) : Polynomial K :=
   ((C.p ^ C.a : K)⁻¹ • T.qFrobenius).charpoly.reverse
 
-/-- Integrality and the pure weight N-1 bounds for the actual q-Frobenius determinant. -/
+/-- Integrality and weight N-1 bounds for normalized complement Frobenius.
+Deligne, Theorem (1.6), p. 276, and Katz-Messing, Theorem 1, p. 74,
+apply through the primitive identification in AKR, Section 3.3, pp. 18-19.
+The inherited Tate factor is removed from the compact middle determinant. -/
 def ProjectiveIntegralWeilBound (T : ProjectiveFrobeniusComparison C I) : Prop :=
   ∃ Q : Polynomial Int, Q.map (Int.castRingHom K) = projectiveTarget C I T ∧
     ∀ i, |(Q.coeff i : Real)| ≤
@@ -590,6 +595,10 @@ def projectiveTateDenominator : RatFunc K :=
   ∏ j ∈ Finset.range I.N, algebraMap (Polynomial K) (RatFunc K)
     (1 - Polynomial.C ((C.p ^ C.a : K) ^ j) * Polynomial.X)
 
+/-- The supplied zeta comparison is Costa (1.3)-(1.4), thesis p. 6.
+AKR, Proposition 2.4.1(b), supplies the residue twist; its Section 3.3
+identifies normalized complement Frobenius with compact primitive Frobenius.
+The rational point-count zeta function and its comparison are explicit inputs. -/
 theorem projectiveAlgorithm_zeta {result : Polynomial Int}
     (hout : projectiveAlgorithm C I = some result) (T : ProjectiveFrobeniusComparison C I)
     (hintegral : ProjectiveIntegralWeilBound C I T)

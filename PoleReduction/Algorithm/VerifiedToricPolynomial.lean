@@ -124,8 +124,10 @@ private theorem interiorToricPolynomial_eq :
           omega))]
 
 include hD hbound hiterate in
-/-- Laurent iteration, integrality, and the coefficient bounds identify the
-recovered polynomial with intrinsic interior Frobenius. -/
+/-- The recovered polynomial equals the supplied intrinsic interior determinant.
+Finiteness, integral coefficients, coefficient bounds, and p-to-q iteration
+are explicit inputs. Deligne's smooth-projective theorem does not by itself
+identify this Laurent interior subspace for every normal Newton polytope. -/
 theorem interiorToricPolynomial_correct :
     (interiorToricPolynomial I hcheck hcomp hint L).map (Int.castRingHom K) =
       toricReciprocalDeterminant Q := by
@@ -181,7 +183,9 @@ theorem checkedToricAlgorithm_complete
 
 include hD hbound hiterate in
 /-- A returned polynomial is the intrinsic interior determinant, using Laurent
-and interior comparisons, integrality, iteration, and coefficient bounds. -/
+and interior comparisons, integrality, iteration, and coefficient bounds.
+Deligne's smooth-projective theorem does not by itself
+identify this Laurent interior subspace for every normal Newton polytope. -/
 theorem checkedToricAlgorithm_correct {result : Polynomial Int}
     (hout : checkedToricAlgorithm I hcomp hint L = some result) :
     result.map (Int.castRingHom K) = toricReciprocalDeterminant Q ∧
