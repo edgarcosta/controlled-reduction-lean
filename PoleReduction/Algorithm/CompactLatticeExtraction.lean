@@ -97,6 +97,13 @@ structure CompactInteriorComparison : Prop where
       ((compactInteriorColumns I).map (algebraMap W K)).mulVecLin)
   dimension : Module.finrank K (compactInteriorSpace I) = compactRank I
 
+theorem toricInterior_finite (hint : CompactInteriorComparison I) :
+    Module.Finite K (toricInteriorSpace I) := by
+  have : Module.Finite K (compactInteriorSpace I) := by
+    rw [hint.bounded]
+    infer_instance
+  exact Module.Finite.equiv (LinearEquiv.ofEq _ _ (compactInteriorSpace_eq I))
+
 section MinorSearch
 
 variable {α β : Type} [Fintype α] [Fintype β]

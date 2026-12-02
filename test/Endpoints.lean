@@ -3930,3 +3930,24 @@ run_cmd do
 #print axioms Projective.VerifiedAlgorithm.checkedToricAlgorithm_some_check
 #check Projective.VerifiedAlgorithm.checkedToricAlgorithm_some_eq
 #print axioms Projective.VerifiedAlgorithm.checkedToricAlgorithm_some_eq
+#check Projective.VerifiedAlgorithm.ToricFanData
+#check Projective.VerifiedAlgorithm.toricFanCheck
+#print axioms Projective.VerifiedAlgorithm.toricFanCheck
+#check Projective.VerifiedAlgorithm.toricFanCheck_smooth
+#print axioms Projective.VerifiedAlgorithm.toricFanCheck_smooth
+#check Projective.VerifiedAlgorithm.ToricFanData.basis_apply
+#print axioms Projective.VerifiedAlgorithm.ToricFanData.basis_apply
+#check Projective.VerifiedAlgorithm.toricFanCheck_vertex_mem
+#print axioms Projective.VerifiedAlgorithm.toricFanCheck_vertex_mem
+#check Projective.VerifiedAlgorithm.toricFanCheck_vertex_le
+#print axioms Projective.VerifiedAlgorithm.toricFanCheck_vertex_le
+#check Projective.VerifiedAlgorithm.toricFanCheck_of_basis
+#print axioms Projective.VerifiedAlgorithm.toricFanCheck_of_basis
+#check Projective.VerifiedAlgorithm.ToricInput.unit_vertices
+#print axioms Projective.VerifiedAlgorithm.ToricInput.unit_vertices
+#check Projective.VerifiedAlgorithm.toricInterior_finite
+#print axioms Projective.VerifiedAlgorithm.toricInterior_finite
+#check Projective.VerifiedAlgorithm.ToricCompactComparison.interior_finite
+#print axioms Projective.VerifiedAlgorithm.ToricCompactComparison.interior_finite
+#check Projective.VerifiedAlgorithm.ToricOutputContract.finite
+#print axioms Projective.VerifiedAlgorithm.ToricOutputContract.finite
