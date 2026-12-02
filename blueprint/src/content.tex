@@ -1270,6 +1270,45 @@ $2c_i<p^{\nu_i}$, so it vanishes for $i\leq h$; the relations determine the
 remaining coefficients since $k\leq2h+1$ (paper, Theorem~9.4).
 \end{proof}
 
+\paragraph{Remark (The functional-equation sign).}
+The computed columns also determine the sign.
+Put $b=\deg Q$, $h_j=n-m_j$, and write
+$F=U\operatorname{diag}(p^{h_j})$ with $U$ integral.
+The symmetry of the primitive Hodge numbers gives
+$\sum_jh_j=b(n-1)/2$.
+If $Q_b=\varepsilon q^{b(n-1)/2}$, with $\varepsilon\in\{1,-1\}$,
+taking determinants of the Frobenius product gives
+\[
+ \det F'=q^{\sum_jh_j}N_{R/\ZZ_p}(\det U),\qquad
+ N_{R/\ZZ_p}(\det U)=(-1)^b\varepsilon.
+\]
+Thus columns known modulo $p^{h_j+1}$ determine $U$ modulo $p$
+and hence $\varepsilon$ for odd $p$, since $1$ and $-1$ are distinct
+modulo $p$. At $p=2$, assuming the same integral column divisibility,
+columns modulo $p^{h_j+2}$ suffice, by distinguishing the signs modulo
+$4$. This determinant identity is not formalized.
+For even weight $n-1$, the normalized determinant $(-1)^b\varepsilon$
+is the value at Frobenius of the quadratic character defined by the
+signed divided discriminant \cite[Theorem~3.5]{Saito}.
+In characteristic $2$ this character has an Artin--Schreier description
+\cite[Corollary~4.3]{Saito}, used for cubic fourfolds in
+\cite[Theorem~4.1]{AKPW}.
+For odd weight the sign is $+1$ \cite[Theorem~2.1.1(c.ii)]{CEJ}.
+
+The verified algorithm recovers every coefficient from Deligne's bounds,
+without using the sign.
+For normalized column arithmetic, the same maximum precision suffices
+as for the first half in the quartic curve, quartic surface, and quintic
+threefold cases of \cite[\S1.6]{CostaThesis}.
+Indeed, let $H_i$ be the sum of the $i$ smallest $h_j$, and let $N_i$
+be the least integer with $p^{N_i}>2\binom biq^{(n-1)i/2}$.
+The minor divisibilities give a sufficient normalized precision
+$\max_{1\leq i\leq b}(N_i-aH_i)$.
+Hodge symmetry gives $N_{b-i}-aH_{b-i}=N_i-aH_i$ for $1\leq i<b$;
+the determinant needs one normalized digit for odd $p$ and two for $p=2$.
+The largest absolute column precision can still increase; this comparison
+does not include the precision lost in constructing the columns.
+
 \begin{proposition}[The tables of \cite{CostaThesis}]
 \label{prop:thesis-tables}
 \lean{Projective.ThesisPrecisionTables.Row,
@@ -1587,6 +1626,19 @@ Arithmetic, Geometry and Coding Theory (AGCT 2005), Seminaires et Congres
 21, Societe Mathematique de France, 2009, 125--159.
 \url{https://arxiv.org/abs/math/0601508}.
 
+\bibitem{AKPW}
+A. Auel, A. Kulkarni, J. Petok, and J. Weinbaum,
+\emph{A census of cubic fourfolds over $\FF_2$},
+arXiv:2306.09908, 2023.
+\url{https://arxiv.org/abs/2306.09908}.
+
+\bibitem{CEJ}
+E. Costa, A.-S. Elsenhans, and J. Jahnel,
+\emph{On the distribution of the Picard ranks of the reductions of a $K3$
+surface},
+arXiv:1610.07823, 2020.
+\url{https://arxiv.org/abs/1610.07823}.
+
 \bibitem{CHK}
 E. Costa, D. Harvey, and K. S. Kedlaya,
 \emph{Zeta functions of nondegenerate hypersurfaces in toric varieties via
@@ -1600,4 +1652,11 @@ E. Costa,
 Ph.D. thesis, Courant Institute of Mathematical Sciences, New York
 University, 2015.
 \url{https://math.mit.edu/~edgarc/files/EdgarCosta-PhDthesis.pdf}.
+
+\bibitem{Saito}
+T. Saito,
+\emph{The discriminant and the determinant of a hypersurface of even
+dimension},
+Mathematical Research Letters \textbf{19} (2012), no. 4, 855--871.
+\url{https://arxiv.org/abs/1110.1717}.
 \end{thebibliography}

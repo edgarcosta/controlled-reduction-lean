@@ -14,6 +14,9 @@ import PoleReduction.DifferentialForms.CommonResidue.IntrinsicResidue
 import PoleReduction.DifferentialForms.CommonResidue.IntrinsicLocalReduction
 import PoleReduction.DifferentialForms.CommonResidue.TerminalTransport
 
+import PoleReduction.Algorithm.VerifiedProjectiveAlgorithm
+import PoleReduction.Algorithm.VerifiedToricAlgorithm
+
 /-!
 # Pole reduction
 
