@@ -3,6 +3,14 @@ import PoleReduction.Toric.ToricWeightPolytope
 import Mathlib.RingTheory.Localization.FractionRing
 import Mathlib.LinearAlgebra.Matrix.Dual
 
+/-!
+# Laurent descriptions of sections on smooth toric charts
+
+Dual lattice bases embed chart rings and their intersections in Laurent polynomials.
+Character twists describe numerator sections and their restrictions. Completeness
+of the fan gives Cech exactness and identifies global sections by Newton support.
+-/
+
 noncomputable section
 open scoped BigOperators
 open MvPolynomial

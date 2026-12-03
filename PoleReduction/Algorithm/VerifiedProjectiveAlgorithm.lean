@@ -536,6 +536,10 @@ def ProjectiveIntegralWeilBound (T : ProjectiveFrobeniusComparison C I) : Prop :
       ((Module.finrank K H).choose i : Real) *
         (C.p ^ C.a : Real) ^ ((((I.N - 1) * i : Nat) : Real) / 2)
 
+/-- Suppose `projectiveAlgorithm` returns `result`, with the supplied Frobenius comparison
+and integral Weil bounds. After mapping to `K`, it equals the reciprocal determinant
+of normalized q-Frobenius on complement cohomology. Each chosen modulus exceeds twice
+the coefficient bound, so centered reconstruction recovers the integer coefficients. -/
 theorem projectiveAlgorithm_correct {result : Polynomial Int}
     (hout : projectiveAlgorithm C I = some result) (T : ProjectiveFrobeniusComparison C I)
     (hintegral : ProjectiveIntegralWeilBound C I T) :

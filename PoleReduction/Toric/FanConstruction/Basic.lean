@@ -4,6 +4,14 @@ import Mathlib.LinearAlgebra.Transvection.Basic
 import Mathlib.LinearAlgebra.Basis.SMul
 import Mathlib.Data.Finset.Max
 
+/-!
+# Lattice cones and complete smooth fans
+
+Lattice bases describe smooth cones, their intersections, and fan refinements.
+The coordinate orthants give a complete fan. Star subdivision and integer weight
+costs provide the data used to refine a fan to one adapted to finitely many weights.
+-/
+
 set_option autoImplicit false
 noncomputable section
 open scoped BigOperators
