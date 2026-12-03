@@ -1,5 +1,5 @@
 import PoleReduction.Algorithm.FiniteToricSparseSum
-import PoleReduction.Algorithm.ProjectiveColumnNormalization
+import PoleReduction.Algorithm.ColumnNormalization
 
 /-!
 # Finite normalized Laurent columns
