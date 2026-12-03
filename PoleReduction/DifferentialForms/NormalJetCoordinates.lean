@@ -55,16 +55,8 @@ theorem reduction_ker_eq_span_normalParameter (t : A) (s : ℕ) :
 
 /-- Multiplication by every power of a nonzerodivisor is injective. -/
 theorem mul_normal_pow_injective (t : A) (ht : Function.Injective (t * ·)) (n : ℕ) :
-    Function.Injective (t ^ n * ·) := by
-  induction n with
-  | zero =>
-    intro a b hab
-    simpa using hab
-  | succ n ih =>
-    intro a b hab
-    apply ih
-    apply ht
-    simpa only [pow_succ', mul_assoc] using hab
+    Function.Injective (t ^ n * ·) :=
+  IsLeftRegular.pow n ht
 
 /-- Regularity detects the last coefficient in a truncated normal expansion. -/
 theorem reduction_eq_zero_of_normal_pow_mul_eq_zero

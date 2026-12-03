@@ -69,13 +69,6 @@ theorem euler_coefficient (q n : ℕ) (a : Coeff R C y q) :
   | zero => simp
   | succ n => simp [normalDerivative_coeff]
 
-private theorem nsmul_sub_of_le {M : Type*} [AddCommGroup M]
-    (n m : ℕ) (h : n ≤ m) (x : M) : n • x - m • x = -((m - n) • x) := by
-  have h' := congrArg (fun k : ℕ => k • x) (Nat.add_sub_of_le h)
-  simp only [add_nsmul] at h'
-  rw [← h']
-  abel
-
 /-- The corrected Euler operator has the integral weights and a zero terminal coefficient. -/
 theorem coefficients_correctedEuler (q s : ℕ) (a : Coeff R C y q) :
     tensorCoefficients R C y q (s + 1) (Submodule.Quotient.mk
@@ -108,7 +101,8 @@ theorem coefficients_correctedEuler (q s : ℕ) (a : Coeff R C y q) :
       s • (PolynomialModule.polynomialTensorProductLEquivPolynomialModule C
         (LogForms R C y q) a).coeff i.val = _
     rw [euler_coefficient]
-    exact nsmul_sub_of_le i.val s (Nat.le_of_lt i.isLt) _
+    rw [sub_nsmul _ i.isLt.le]
+    abel
 
 /-- Finite coefficients of the corrected split formula, before reversing indices. -/
 theorem finite_corrected (q s : ℕ)
