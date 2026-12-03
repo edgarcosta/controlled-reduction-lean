@@ -13,9 +13,6 @@ exactness and terminal vanishing; every finite algorithmic datum is constructed.
 
 noncomputable section
 
-set_option maxSynthPendingDepth 8
-set_option backward.isDefEq.respectTransparency true
-
 namespace Projective.VerifiedAlgorithm
 
 variable {C : CoefficientInput} (I : ToricInput C)

@@ -8,7 +8,6 @@ The logarithmic relations lift because `dy wedge dlog(y) = 0`.
 
 noncomputable section
 set_option autoImplicit false
-set_option maxSynthPendingDepth 8
 
 namespace Projective.CommonResidue.IntrinsicLogDifferential
 

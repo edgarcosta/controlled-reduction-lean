@@ -6,7 +6,6 @@ import PoleReduction.DifferentialForms.CommonResidue.IntrinsicResidueCompatibili
 
 noncomputable section
 set_option autoImplicit false
-set_option maxSynthPendingDepth 8
 open scoped BigOperators TensorProduct
 open MvPolynomial Module
 open Projective
@@ -20,9 +19,6 @@ variable (R K P A : Type*) [CommRing R] [Field K] [CharZero K] [Algebra R K]
   (t : P) (ht : Function.Injective fun x : P => t*x)
   [hsmC : Algebra.FormallySmooth (MvPolynomial I R) (P ⧸ Ideal.span {t})]
 variable [IsLocalization.Away t A]
-set_option backward.isDefEq.respectTransparency false
-set_option maxRecDepth 2048
-set_option maxHeartbeats 400000
 variable (dgen : (q : Nat) -> EK R K P A y q →ₗ[K] EK R K P A y (q+1))
   (hgen : ∀ q a v, dgen q (toK R K P A y q (weightedLogWedge R A (fun i => algebraMap P A (y i)) q a v)) =
   toK R K P A y (q+1) (weightedLogWedge R A (fun i => algebraMap P A (y i)) (q+1) 1 (Fin.cons (Sum.inl a) v)))

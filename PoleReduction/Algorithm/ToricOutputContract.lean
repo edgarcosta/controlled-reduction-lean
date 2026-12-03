@@ -21,8 +21,6 @@ Integrality and Deligne's bound remain cited inputs.
 
 noncomputable section
 
-set_option maxSynthPendingDepth 8
-
 namespace Projective.VerifiedAlgorithm
 
 open Projective.Toric Projective.ToricChart

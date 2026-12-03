@@ -12,7 +12,6 @@ inversion with multiplication by `p^(N-1)/A`, where `N = n + 1`.
 -/
 
 noncomputable section
-set_option backward.isDefEq.respectTransparency true
 
 namespace Projective.VerifiedAlgorithm
 

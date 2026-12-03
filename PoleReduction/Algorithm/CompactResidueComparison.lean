@@ -19,9 +19,6 @@ These rational comparisons give no integral lattice bound.
 
 noncomputable section
 
-set_option backward.isDefEq.respectTransparency true
-set_option maxSynthPendingDepth 8
-
 namespace Projective.VerifiedAlgorithm
 
 open Projective.Toric Projective.ToricChart Projective.DifferentialForms

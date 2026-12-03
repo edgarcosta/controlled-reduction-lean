@@ -13,9 +13,6 @@ the twisted product with the interior determinant, with no further Tate factor.
 
 noncomputable section
 
-set_option maxSynthPendingDepth 8
-set_option backward.isDefEq.respectTransparency true
-
 namespace Projective.VerifiedAlgorithm
 
 open Projective.FrobeniusColumn Projective.FrobeniusPrecision

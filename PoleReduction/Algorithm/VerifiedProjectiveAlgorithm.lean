@@ -22,9 +22,6 @@ the search succeeds for S-smooth inputs with `|S| <= d`.
 
 noncomputable section
 
-set_option maxSynthPendingDepth 8
-set_option backward.isDefEq.respectTransparency false
-
 namespace Projective.VerifiedAlgorithm
 
 open MvPolynomial DifferentialForms FrobeniusColumn FrobeniusPrecision FrobeniusSummary Hypersurface
@@ -301,6 +298,8 @@ variable (hfrob : DworkComparison (FractionRing (WittVector C.p C.k))
 
 include h frob hfrob
 
+set_option backward.isDefEq.respectTransparency false in
+-- The precision proof must unfold the selected input and budget definitions.
 private def algorithmColumnApproximation :
     ColumnApproximation L C.p (I.N - 1)
       (computedGriffithsPole C (d := I.d) f) (fun _ => projectiveAlgorithmRelative C I) where

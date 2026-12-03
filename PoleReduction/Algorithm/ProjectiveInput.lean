@@ -60,8 +60,6 @@ end Projective.Hypersurface
 
 namespace Projective.VerifiedAlgorithm
 
-set_option maxSynthPendingDepth 8
-
 open MvPolynomial AlgebraicGeometry CategoryTheory
 open Projective.Hypersurface
 open scoped BigOperators

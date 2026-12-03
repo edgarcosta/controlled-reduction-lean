@@ -18,7 +18,6 @@ remainder zero. The cited regularity and vanishing prove completeness of the che
 -/
 
 noncomputable section
-set_option backward.isDefEq.respectTransparency true
 
 namespace Projective.VerifiedAlgorithm
 

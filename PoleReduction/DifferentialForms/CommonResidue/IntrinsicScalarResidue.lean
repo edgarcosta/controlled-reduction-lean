@@ -5,10 +5,6 @@ import PoleReduction.DifferentialForms.CommonResidue.LogScalarResidue
 
 noncomputable section
 set_option autoImplicit false
-set_option maxSynthPendingDepth 8
-set_option maxRecDepth 2048
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 800000
 open scoped Pointwise TensorProduct BigOperators
 
 namespace Projective.CommonResidue.Intrinsic
@@ -25,6 +21,8 @@ local notation "G" => fun q => (LogForms R (P ⧸ Ideal.span (Singleton.singleto
 local notation "coordinates" => coord R P y hyS t ht A
 local notation "coordinatesK" => coordK R K P A y t hyS ht
 
+set_option maxHeartbeats 800000 in
+-- Comparing the residue section coordinates exceeds the default heartbeat budget.
 omit [Module.Flat R K] in
 theorem coord_logToStage (q m : ℕ) (x : LinearMap.range (logGenerator R P A y t q)) :
     coordinates q (m + 1) (logToStage R P A y t q m x) =
@@ -38,6 +36,8 @@ theorem coord_logToStage (q m : ℕ) (x : LinearMap.range (logGenerator R P A y 
   exact (congrArg (coordinates q (m + 1)) he).trans
     (coord_logStage R P A y t hyS ht q m w)
 
+set_option maxHeartbeats 800000 in
+-- Comparing the residue section coordinates exceeds the default heartbeat budget.
 omit [Module.Flat R K] in
 theorem residue_coordK_logToStage (q m : ℕ)
     (x : K ⊗[R] LinearMap.range (logGenerator R P A y t q)) :
@@ -78,6 +78,8 @@ private theorem resL_baseChange (q : ℕ) (u : K ⊗[R] L R P A y t (q + 1)) :
   exact LinearMap.congr_fun (LinearMap.baseChange_comp (A := K)
     (logClass R P A y t q) (residueEquiv R P A y t hyS ht q).toLinearMap) u
 
+set_option maxRecDepth 2048 in
+-- The base-change residue coefficient comparison exceeds the default recursion depth.
 theorem resK_eq_coefficient (q m : ℕ) (w : LK R K P A y t (q + 1))
     (x : PPK R K P A y t (q + 1) (m + 1))
     (hx : classK R K P A y (q + 1) w.val =

@@ -11,7 +11,6 @@ is proved before division, using the actual Laurent series and its tail.
 -/
 
 noncomputable section
-set_option backward.isDefEq.respectTransparency true
 
 namespace Projective.VerifiedAlgorithm
 

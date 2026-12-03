@@ -13,9 +13,6 @@ and a retraction that preserves every power of this lattice.
 
 noncomputable section
 
-set_option backward.isDefEq.respectTransparency true
-set_option maxSynthPendingDepth 8
-
 namespace Projective.VerifiedAlgorithm
 
 open Matrix Projective.Toric Projective.ToricChart

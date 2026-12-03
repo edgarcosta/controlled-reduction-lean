@@ -9,7 +9,6 @@ logarithmic forms transfer terminal regularity between adapted covers.
 
 noncomputable section
 set_option autoImplicit false
-set_option maxSynthPendingDepth 8
 
 namespace Projective.CommonResidue
 

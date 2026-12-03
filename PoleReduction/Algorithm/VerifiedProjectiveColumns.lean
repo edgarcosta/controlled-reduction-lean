@@ -16,7 +16,6 @@ its error to the finite matrix in the computed Griffiths basis.
 -/
 
 noncomputable section
-set_option backward.isDefEq.respectTransparency true
 
 namespace Projective.VerifiedAlgorithm
 
