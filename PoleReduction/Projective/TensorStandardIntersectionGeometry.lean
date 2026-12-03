@@ -1,6 +1,5 @@
 import PoleReduction.Projective.StandardIntersectionGeometry
 import PoleReduction.Projective.IntrinsicLogarithmicResidue
-import PoleReduction.Projective.LocalizedPresentationBaseChange
 import PoleReduction.Projective.TensorPrincipalPartBaseChange
 import PoleReduction.Projective.DivisorFormScalarExtension
 

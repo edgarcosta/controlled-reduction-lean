@@ -1,6 +1,5 @@
 import PoleReduction.Algorithm.ProjectiveReductionSchedule
 import PoleReduction.Projective.ThesisPublicEndpoints
-import PoleReduction.Projective.WittCharacteristicZero
 
 /-!
 # Factorials in the computed projective reduction

@@ -1,5 +1,4 @@
 import PoleReduction.Algorithm.CoefficientInput
-import PoleReduction.DifferentialForms.HypersurfaceJacobian
 import PoleReduction.DifferentialForms.ChartSupport
 import PoleReduction.DifferentialForms.JacobianIdeal
 import PoleReduction.DifferentialForms.WittJacobianReduction

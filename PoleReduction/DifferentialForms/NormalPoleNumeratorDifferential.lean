@@ -1,4 +1,3 @@
-import PoleReduction.DifferentialForms.NormalJetParameterActions
 import PoleReduction.DifferentialForms.NormalPrincipalPartCoordinates
 import PoleReduction.DifferentialForms.PoleNumeratorDifferential
 import PoleReduction.DifferentialForms.CompletedNormalDeRham

@@ -1,4 +1,3 @@
-import PoleReduction.Algorithm.ComputedToricBasis
 import PoleReduction.Algorithm.ToricFrobeniusSeries
 
 /-!

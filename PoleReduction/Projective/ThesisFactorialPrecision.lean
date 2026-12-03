@@ -1,7 +1,4 @@
 import PoleReduction.Projective.GriffithsPrecision
-import PoleReduction.DifferentialForms.CoarseNumeratorClearing
-import PoleReduction.Projective.LinearHypersurfaceAllPoles
-import PoleReduction.Projective.WittCharacteristicZero
 import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 /-! # Factorial precision in Griffiths coordinates

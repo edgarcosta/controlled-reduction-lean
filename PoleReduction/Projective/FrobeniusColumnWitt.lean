@@ -1,6 +1,5 @@
 import PoleReduction.Projective.GriffithsPrecision
 import PoleReduction.DifferentialForms.FrobeniusColumnPrecision
-import PoleReduction.Projective.InitialNumeratorPoleBound
 
 /-!
 # Frobenius column precision for the specified Witt lattice

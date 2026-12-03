@@ -1,5 +1,4 @@
 import PoleReduction.Algorithm.FiniteProjectiveSparseSum
-import PoleReduction.Projective.DworkFrobeniusCount
 
 /-!
 # Source congruences for finite projective sparse numerators

@@ -1,10 +1,6 @@
 import PoleReduction.DifferentialForms.CoefficientExteriorDerivative
 import PoleReduction.DifferentialForms.CompletedNormalDeRham
-import PoleReduction.DifferentialForms.PolynomialCoefficientExteriorJets
-import PoleReduction.DifferentialForms.PolynomialModuleJetDifferential
-import PoleReduction.DifferentialForms.PolynomialSplitRepresentatives
 import PoleReduction.DifferentialForms.PolynomialSplitDifferential
-import PoleReduction.DifferentialForms.PolynomialFormSequences
 
 /-!
 # The actual shifted normal differential in split coefficient coordinates

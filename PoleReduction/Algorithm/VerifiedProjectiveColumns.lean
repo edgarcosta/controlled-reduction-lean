@@ -1,5 +1,4 @@
 import PoleReduction.Algorithm.ProjectiveColumnNormalization
-import PoleReduction.Projective.ThesisPublicEndpoints
 
 /-!
 # Finite projective Frobenius columns

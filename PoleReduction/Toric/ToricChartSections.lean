@@ -1,6 +1,5 @@
 import PoleReduction.Toric.ToricChartGluing
 import PoleReduction.Toric.ToricWeightPolytope
-import PoleReduction.DifferentialForms.LaurentCoordinates
 import Mathlib.RingTheory.Localization.FractionRing
 import Mathlib.LinearAlgebra.Matrix.Dual
 

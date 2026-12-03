@@ -1,5 +1,4 @@
 import PoleReduction.Algorithm.ToricKoszulMatrices
-import PoleReduction.DifferentialForms.FiniteOrderedCech
 
 /-!
 # The supported toric Koszul complex

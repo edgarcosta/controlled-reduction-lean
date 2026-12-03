@@ -1,6 +1,4 @@
-import PoleReduction.DifferentialForms.NormalJetExterior
 import PoleReduction.DifferentialForms.ScalarJetExteriorDerivative
-import PoleReduction.DifferentialForms.NormalJetCompatibility
 
 /-!
 # The intrinsic shifted differential in normal form coordinates

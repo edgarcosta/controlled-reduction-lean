@@ -1,6 +1,4 @@
 import PoleReduction.Algorithm.ToricRankCheck
-import PoleReduction.Algorithm.LaurentCoefficientMatrices
-import PoleReduction.DifferentialForms.KoszulHilbertFunction
 import Mathlib.RingTheory.Localization.FractionRing
 import Mathlib.LinearAlgebra.Projection
 
