@@ -19,6 +19,8 @@ local infixr:35 " AND " => And
 
 namespace Projective.CommonResidue
 
+set_option maxSynthPendingDepth 8 in
+set_option backward.isDefEq.respectTransparency false in
 theorem formallySmooth_eval_of_split_differentials
     {R B : Type} [CommRing R] [CommRing B] [Algebra R B]
     [Algebra.FormallySmooth R B] {m : Nat}
@@ -82,6 +84,8 @@ theorem formallySmooth_eval_of_split_differentials
   rw [liftOfDerivationToSquareZero_mk_apply]
   exact AlgHom.congr_fun hg b
 
+set_option maxSynthPendingDepth 8 in
+set_option backward.isDefEq.respectTransparency false in
 private theorem formallySmooth_eval_of_independent_differentials
     {R B : Type} [CommRing R] [CommRing B] [Algebra R B]
     [IsLocalRing B] [Algebra.EssFiniteType R B] [Algebra.FormallySmooth R B]
@@ -115,6 +119,8 @@ private theorem formallySmooth_eval_of_independent_differentials
   have hh := LinearMap.congr_fun hpi ((Pi.basisFun B (Fin m)) i)
   simpa [l] using hh
 
+set_option maxSynthPendingDepth 8 in
+set_option backward.isDefEq.respectTransparency false in
 theorem isSmoothAt_eval_of_linearIndependent
     {R B : Type} [CommRing R] [CommRing B] [Algebra R B]
     [Algebra.Smooth R B] (p : Ideal B) [p.IsPrime]
@@ -167,6 +173,8 @@ theorem isSmoothAt_eval_of_linearIndependent
   rw [halg] at hs
   exact hs
 
+set_option maxSynthPendingDepth 8 in
+set_option backward.isDefEq.respectTransparency false in
 theorem exists_smooth_away_of_linearIndependent
     {R B : Type} [CommRing R] [CommRing B] [Algebra R B]
     [Algebra.Smooth R B] (p : Ideal B) [p.IsPrime]

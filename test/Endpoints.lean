@@ -145,6 +145,18 @@ run_cmd do
 
 run_cmd do
   let endpoints := #[
+    ``Projective.CommonResidue.faithfullyFlat_tensorProduct_of_range_subset,
+    ``Projective.CommonResidue.faithfullyFlat_tensorProduct_of_map_span_eq_top,
+    ``Projective.CommonResidue.exists_finitePresentation_faithfullyFlat_refinement,
+    ``Projective.CommonResidue.finitePresentation_of_faithfullyFlat_tensor_equiv,
+    ``Projective.CommonResidue.finitePresentation_of_faithfullyFlat_etale_comp,
+    ``Projective.CommonResidue.smooth_of_faithfullyFlat_etale,
+    ``Projective.CommonResidue.smoothMap_of_faithfullyFlat_etale,
+    ``Projective.CommonResidue.exists_smooth_away_of_etale_point,
+    ``Projective.CommonResidue.exists_smooth_coordinates_away,
+    ``Projective.CommonResidue.etale_coordinates_give_good_localization,
+    ``Projective.CommonResidue.sncAt_exists_good_affine,
+    ``Projective.CommonResidue.snc_finite_adapted_atlas,
     ``Projective.CommonResidue.formallySmooth_eval_of_split_differentials,
     ``Projective.CommonResidue.isSmoothAt_eval_of_linearIndependent,
     ``Projective.CommonResidue.exists_smooth_away_of_linearIndependent,

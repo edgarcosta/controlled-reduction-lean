@@ -66,6 +66,8 @@ structure EtaleCoordinateWitness {R P J : Type} [CommRing R] [CommRing P]
       Ideal.map toQ H = Ideal.span {z k}
 attribute [instance] EtaleCoordinateWitness.ringQ
 
+set_option maxSynthPendingDepth 8 in
+set_option backward.isDefEq.respectTransparency false in
 private theorem exists_basicOpen_subset_etale_image {P Q : Type} [CommRing P] [CommRing Q]
     (phi : RingHom P Q) (het : EtaleMap phi) (q : PrimeSpectrum Q) :
     exists f : P, f NOTIN (PrimeSpectrum.comap phi q).asIdeal AND
@@ -86,11 +88,13 @@ private theorem exists_basicOpen_subset_etale_image {P Q : Type} [CommRing P] [C
   rw [<- hf] at hh
   exact Exists.intro f hh
 
+set_option maxSynthPendingDepth 8 in
+set_option backward.isDefEq.respectTransparency false in
 private theorem faithfullyFlat_away_of_basicOpen_subset_image {P Q : Type} [CommRing P] [CommRing Q]
     (phi : RingHom P Q) (het : EtaleMap phi) (f : P)
     (hf : (PrimeSpectrum.basicOpen f : Set (PrimeSpectrum P)) SUBSET
       Set.range (PrimeSpectrum.comap phi)) :
-    letI : Algebra (Localization.Away f) (Localization.Away (phi f)) :=
+    let : Algebra (Localization.Away f) (Localization.Away (phi f)) :=
       (IsLocalization.Away.map (Localization.Away f) (Localization.Away (phi f)) phi f).toAlgebra
     Module.FaithfullyFlat (Localization.Away f) (Localization.Away (phi f)) := by
   let psi := IsLocalization.Away.map (Localization.Away f) (Localization.Away (phi f)) phi f
@@ -124,6 +128,8 @@ private theorem faithfullyFlat_away_of_basicOpen_subset_image {P Q : Type} [Comm
   rw [IsLocalization.Away.map, IsLocalization.map_comp,
     PrimeSpectrum.comap_comp_apply, hq', hq]
 
+set_option maxSynthPendingDepth 8 in
+set_option backward.isDefEq.respectTransparency false in
 private theorem exists_generator_factor_notMem {P Q : Type} [CommRing P] [CommRing Q]
     (phi : RingHom P Q) (I : Ideal P) (t : Q) (q : PrimeSpectrum Q)
     (hI : Ideal.map phi I = Ideal.span {t})
@@ -159,6 +165,8 @@ private theorem exists_generator_factor_notMem {P Q : Type} [CommRing P] [CommRi
   exact Exists.intro a (And.intro a.property
     (Exists.intro (b a) (And.intro ha.choose_spec (hb a))))
 
+set_option maxSynthPendingDepth 8 in
+set_option backward.isDefEq.respectTransparency false in
 private theorem EtaleCoordinateWitness.coordinate_regular {R P J : Type}
     [CommRing R] [CommRing P]
     {rhoR : RingHom R P} {D : J -> Ideal P} {H : Ideal P} {p : PrimeSpectrum P}
@@ -175,6 +183,8 @@ private theorem EtaleCoordinateWitness.coordinate_regular {R P J : Type}
     psi, evalTwoHom, RingHom.comp_apply, MvPolynomial.map_X, MvPolynomial.eval_X,
     RingHom.id_apply] using hh
 
+set_option maxSynthPendingDepth 8 in
+set_option backward.isDefEq.respectTransparency false in
 private theorem etale_local_principal_regular {P Q I : Type} [CommRing P] [CommRing Q]
     [Finite I] (phi : RingHom P Q) (het : EtaleMap phi) (q : PrimeSpectrum Q)
     (D : I -> Ideal P) (z : I -> Q)
@@ -255,6 +265,8 @@ private theorem etale_local_principal_regular {P Q I : Type} [CommRing P] [CommR
       RingHom.congr_fun hcomp (a i)
     simpa only [map_mul, happ, hab, RingHom.algebraMap_toAlgebra] using hh
 
+set_option maxSynthPendingDepth 8 in
+set_option backward.isDefEq.respectTransparency false in
 theorem EtaleCoordinateWitness.exists_localization_equations {R P J : Type}
     [CommRing R] [CommRing P] {rho : RingHom R P} {D : J -> Ideal P} {H : Ideal P}
     {p : PrimeSpectrum P} (w : EtaleCoordinateWitness rho D H p) :
@@ -324,6 +336,8 @@ theorem EtaleCoordinateWitness.exists_localization_equations {R P J : Type}
         (Exists.intro (algebraMap P (Localization.Away f) (a none))
           (And.intro hD (And.intro hO (ha none))))))
 
+set_option maxSynthPendingDepth 8 in
+set_option backward.isDefEq.respectTransparency false in
 private theorem evalTwoHom_comp {R P Q v : Type}
     [CommRing R] [CommRing P] [CommRing Q]
     (rho : RingHom R P) (phi : RingHom P Q) (y : v -> P) :
@@ -336,6 +350,8 @@ private theorem evalTwoHom_comp {R P Q v : Type}
     intro i
     simp [evalTwoHom]
 
+set_option maxSynthPendingDepth 8 in
+set_option backward.isDefEq.respectTransparency false in
 private theorem etale_quotientMap {P Q : Type} [CommRing P] [CommRing Q]
     (phi : RingHom P Q) (hphi : EtaleMap phi) (I : Ideal P)
     {K : Ideal Q} (hK : Ideal.map phi I = K) :
@@ -349,6 +365,8 @@ private theorem etale_quotientMap {P Q : Type} [CommRing P] [CommRing Q]
   exact (RingHom.etale_algebraMap (R := HasQuotient.Quotient P I)
     (S := HasQuotient.Quotient Q (Ideal.map (algebraMap P Q) I))).mpr inferInstance
 
+set_option maxSynthPendingDepth 8 in
+set_option backward.isDefEq.respectTransparency false in
 theorem adaptedData_map_etale {R P Q J : Type}
     [CommRing R] [CommRing P] [CommRing Q]
     (rho : RingHom R P) (D : J -> Ideal P) (H : Ideal P)
@@ -398,6 +416,8 @@ theorem adaptedData_map_etale {R P Q J : Type}
     rw [<- RingHom.comp_assoc, Ideal.quotientMap_comp_mk, RingHom.comp_assoc] at hs
     exact hs
 
+set_option maxSynthPendingDepth 8 in
+set_option backward.isDefEq.respectTransparency false in
 private theorem smooth_quotientMap {P Q : Type} [CommRing P] [CommRing Q]
     (phi : RingHom P Q) (hphi : SmoothMap phi) (I : Ideal P)
     {K : Ideal Q} (hK : Ideal.map phi I = K) :
@@ -411,6 +431,8 @@ private theorem smooth_quotientMap {P Q : Type} [CommRing P] [CommRing Q]
   exact (RingHom.smooth_algebraMap (R := HasQuotient.Quotient P I)
     (S := HasQuotient.Quotient Q (Ideal.map (algebraMap P Q) I))).mpr inferInstance
 
+set_option maxSynthPendingDepth 8 in
+set_option backward.isDefEq.respectTransparency false in
 private theorem smooth_polynomial_fiber {S B : Type} [CommRing S] [CommRing B]
     (phi : RingHom (Polynomial S) B) (hphi : SmoothMap phi) :
     SmoothMap ((Ideal.Quotient.mk (Ideal.span {phi Polynomial.X})).comp
@@ -429,6 +451,8 @@ private theorem smooth_polynomial_fiber {S B : Type} [CommRing S] [CommRing B]
   rw [heq, <- RingHom.comp_assoc, Ideal.quotientMap_comp_mk, RingHom.comp_assoc] at hs
   exact hs
 
+set_option maxSynthPendingDepth 8 in
+set_option backward.isDefEq.respectTransparency false in
 theorem smoothMap_boundary_and_transverse_of_augmented
     {R B : Type} [CommRing R] [CommRing B]
     (rho : RingHom R B) {r : Nat} (y : Fin r -> B) (t : B)
@@ -496,6 +520,8 @@ def SNCAt {R J : Type} [CommRing R] {X : Scheme}
     Nonempty (EtaleCoordinateWitness (baseOn beta U) (fun j => (D j).ideal U)
       (H.ideal U) (IsAffineOpen.primeIdealOf U.property (Subtype.mk x hx)))
 
+set_option maxSynthPendingDepth 8 in
+set_option backward.isDefEq.respectTransparency false in
 theorem good_basicOpen_of_localization {R J : Type} [CommRing R] {X : Scheme}
     (beta : RingHom R (GlobalSections X))
     (D : J -> X.IdealSheafData) (H : X.IdealSheafData)
@@ -527,6 +553,7 @@ theorem good_basicOpen_of_localization {R J : Type} [CommRing R] {X : Scheme}
     H.map_ideal (U := V) (V := U) (X.basicOpen_le f)
   simpa only [hecomp, hD, hH, Good] using hh
 
+set_option maxSynthPendingDepth 8 in
 set_option backward.isDefEq.respectTransparency false in
 theorem good_restrict {R J : Type} [CommRing R] {X : Scheme}
     (beta : RingHom R (GlobalSections X))
@@ -552,6 +579,8 @@ theorem good_restrict {R J : Type} [CommRing R] {X : Scheme}
     H.map_ideal (U := V) (V := U) hVU
   simpa only [hD, hH, Good] using hh
 
+set_option maxSynthPendingDepth 8 in
+set_option backward.isDefEq.respectTransparency false in
 theorem good_nonempty_intersections {R J : Type} [CommRing R]
     {X : Scheme} [X.IsSeparated] (beta : RingHom R (GlobalSections X))
     (D : J -> X.IdealSheafData) (H : X.IdealSheafData)
@@ -563,5 +592,111 @@ theorem good_nonempty_intersections {R J : Type} [CommRing R]
   refine Exists.intro V (And.intro rfl ?_)
   let j := Classical.choice (inferInstance : Nonempty i)
   exact good_restrict beta D H (iInf_le (fun j => (U j).val) j) (h j)
+
+set_option maxSynthPendingDepth 8 in
+set_option backward.isDefEq.respectTransparency false in
+theorem exists_smooth_away_of_etale_point
+    {A B C : Type} [CommRing A] [CommRing B] [CommRing C]
+    (rho : RingHom A B) (phi : RingHom B C)
+    (het : EtaleMap phi) (q : PrimeSpectrum C)
+    (hcomp : SmoothMap (phi.comp rho)) :
+    exists f : B, f NOTIN (PrimeSpectrum.comap phi q).asIdeal AND
+      (forall K : Ideal B, Ideal.map phi K = Top.top ->
+        Ideal.map (algebraMap B (Localization.Away f)) K = Top.top) AND
+      SmoothMap ((algebraMap B (Localization.Away f)).comp rho) := by
+  have hloc := exists_basicOpen_subset_etale_image phi het q
+  let f := hloc.choose
+  have hf := hloc.choose_spec.1
+  have hsub := hloc.choose_spec.2
+  let T := Localization.Away (phi f)
+  let psi := IsLocalization.Away.map (Localization.Away f) T phi f
+  let : Algebra (Localization.Away f) T := psi.toAlgebra
+  have hff : Module.FaithfullyFlat (Localization.Away f) T :=
+    faithfullyFlat_away_of_basicOpen_subset_image phi het f hsub
+  have he : EtaleMap psi := RingHom.Etale.isStableUnderBaseChange.localizationPreserves.away
+    phi f (Localization.Away f) T het
+  have hc : psi.comp (algebraMap B (Localization.Away f)) =
+      (algebraMap C T).comp phi := by
+    dsimp [psi]
+    rw [IsLocalization.Away.map, IsLocalization.map_comp]
+  refine Exists.intro f (And.intro hf (And.intro ?_ ?_))
+  next =>
+    intro K hK
+    let := hff
+    apply Ideal.map_injective_of_faithfullyFlat (B := T)
+    change Ideal.map psi (Ideal.map (algebraMap B (Localization.Away f)) K) =
+      Ideal.map psi Top.top
+    rw [Ideal.map_map, hc, <- Ideal.map_map, hK, Ideal.map_top, Ideal.map_top]
+  next =>
+    apply smoothMap_of_faithfullyFlat_etale _ psi he hff
+    rw [<- RingHom.comp_assoc, hc, RingHom.comp_assoc]
+    exact RingHom.Smooth.comp hcomp
+      ((RingHom.smooth_algebraMap (R := C) (S := T)).mpr inferInstance)
+
+set_option maxSynthPendingDepth 8 in
+set_option backward.isDefEq.respectTransparency false in
+theorem exists_smooth_coordinates_away
+    {R B C : Type} [CommRing R] [CommRing B] [CommRing C]
+    (rho : RingHom R B) (phi : RingHom B C)
+    (q : PrimeSpectrum C) (het : EtaleMap phi)
+    {n m : Nat} (z : Fin n -> C)
+    (e : Function.Embedding (Fin m) (Fin n)) (a : Fin m -> B)
+    (hcoord : EtaleMap (evalTwoHom (phi.comp rho) z))
+    (hideal : forall i, Ideal.span {phi (a i)} = Ideal.span {z (e i)})
+    (hpoint : forall i, z (e i) IN q.asIdeal) :
+    exists f : B, f NOTIN (PrimeSpectrum.comap phi q).asIdeal AND
+      (forall K : Ideal B, Ideal.map phi K = Top.top ->
+        Ideal.map (algebraMap B (Localization.Away f)) K = Top.top) AND
+      SmoothMap (evalTwoHom ((algebraMap B (Localization.Away f)).comp rho)
+        (fun i => algebraMap B (Localization.Away f) (a i))) := by
+  let : Algebra R C := (phi.comp rho).toAlgebra
+  have hev (v : Type) (b : v -> C) :
+      (MvPolynomial.aeval b).toRingHom = evalTwoHom (phi.comp rho) b := by
+    apply MvPolynomial.ringHom_ext <;> intros <;> simp [evalTwoHom, RingHom.algebraMap_toAlgebra]
+  have het' : let : Algebra (MvPolynomial (Fin n) R) C :=
+      (MvPolynomial.aeval z).toRingHom.toAlgebra
+      Algebra.Etale (MvPolynomial (Fin n) R) C := by
+    rw [hev]
+    exact hcoord
+  have hloc := exists_smooth_away_of_etale_coordinates z het' e
+    (fun i => phi (a i)) hideal q.asIdeal hpoint
+  let g := hloc.choose
+  have hg := hloc.choose_spec.1
+  have hsm := hloc.choose_spec.2
+  let : Algebra (MvPolynomial (Fin m) R) C :=
+    (MvPolynomial.aeval (fun i => phi (a i))).toRingHom.toAlgebra
+  have hsm' : SmoothMap ((algebraMap C (Localization.Away g)).comp
+      (evalTwoHom (phi.comp rho) (fun i => phi (a i)))) := by
+    rw [<- hev]
+    exact (RingHom.smooth_algebraMap (R := MvPolynomial (Fin m) R)
+      (S := Localization.Away g)).mpr hsm
+  have hq : exists q' : PrimeSpectrum (Localization.Away g),
+      PrimeSpectrum.comap (algebraMap C (Localization.Away g)) q' = q := by
+    have hh : q IN (PrimeSpectrum.basicOpen g : Set (PrimeSpectrum C)) := hg
+    rwa [<- PrimeSpectrum.localization_away_comap_range (Localization.Away g) g] at hh
+  let q' := hq.choose
+  have hq' : PrimeSpectrum.comap (algebraMap C (Localization.Away g)) q' = q :=
+    hq.choose_spec
+  let phi' := (algebraMap C (Localization.Away g)).comp phi
+  have he' : EtaleMap phi' := RingHom.Etale.stableUnderComposition _ _ het
+    ((RingHom.etale_algebraMap (R := C) (S := Localization.Away g)).mpr inferInstance)
+  rw [evalTwoHom_comp, <- RingHom.comp_assoc] at hsm'
+  have hloc' := exists_smooth_away_of_etale_point
+    (evalTwoHom rho a) phi' he' q' hsm'
+  let f := hloc'.choose
+  have hf := hloc'.choose_spec.1
+  have htop := hloc'.choose_spec.2.1
+  have hs := hloc'.choose_spec.2.2
+  refine Exists.intro f (And.intro ?_ (And.intro ?_ ?_))
+  next =>
+    change f NOTIN (PrimeSpectrum.comap phi' q').asIdeal at hf
+    simpa only [phi', PrimeSpectrum.comap_comp_apply, hq'] using hf
+  next =>
+    intro K hK
+    apply htop
+    dsimp only [phi']
+    rw [<- Ideal.map_map, hK, Ideal.map_top]
+  next =>
+    rwa [evalTwoHom_comp]
 
 end Projective.CommonResidue
