@@ -1,15 +1,23 @@
+import PoleReduction.Algorithm.CompactResidueComparison
+import PoleReduction.Algorithm.FiniteCutoffs
+import PoleReduction.Algorithm.AllCoefficientBudget
+import PoleReduction.Algorithm.ToricOutputContract
+import PoleReduction.DifferentialForms.ControlledRemark116
+import PoleReduction.Toric.CompactLatticeTransfer
+import PoleReduction.Toric.CartierCharacterData
 import PoleReduction.Toric.NewtonVertices
 import PoleReduction.Toric.FanConstruction.SignRefinement
 import PoleReduction.Toric.FanConstruction.GlobalDescent
 import PoleReduction.Toric.FanConstruction.WeightDescent
 import PoleReduction.Arithmetic
+import PoleReduction.Arithmetic.IntegerReconstruction
 import PoleReduction.Toric.FanConstruction.Basic
 import PoleReduction.Toric.FanConstruction.LocalStar
 import PoleReduction.Toric.FanConstruction.StarIntersections
 import PoleReduction.Toric.FanConstruction.StarCover
 import PoleReduction.DifferentialForms.FrobeniusColumnPrecision
 
-/-! # Boundary cases, the quartic example, and Frobenius precision -/
+/-! # Boundary cases and Frobenius precision -/
 
 open Projective
 
@@ -503,3 +511,269 @@ example {x : ℤ} {omega : ℕ → ℤ}
   · exact coefficient_truncation_of_tail (by decide) (by decide) (fun _ => 0)
       (fun _ _ _ => le_rfl) (fun _ _ _ _ => Submodule.mem_top)
       hexp (by intro i hi; omega) u v hregroup herr
+
+example : frobeniusGap 2 5 17 < frobeniusGap 2 5 16 := by decide
+
+example (L LV : Submodule Int Rat) (V : Submodule Rat Rat)
+    (hcomp : forall x, x ∈ L -> x ∈ V -> x ∈ LV)
+    (x : Rat) (hx : x ∈ V) (hclear : x ∈ L) : x ∈ LV := by
+  simpa using Submodule.pow_smul_mem_of_lattice_comparison L LV V 0 0 0
+    (by simpa using hcomp) x hx (by simpa using hclear)
+
+namespace IntegerReconstructionBoundary
+
+example : Projective.FrobeniusPrecision.centeredRepresentative 5 8 = -2 := by
+  exact Projective.FrobeniusPrecision.centeredRepresentative_eq_of_congr_of_abs_le 5 (by decide) 8 (-2) 2
+    (by decide) (by decide) (by decide) (by decide)
+
+example : Projective.FrobeniusPrecision.centeredRepresentative 4 (-7) = 1 := by
+  exact Projective.FrobeniusPrecision.centeredRepresentative_eq_of_congr_of_abs_le 4 (by decide) (-7) 1 1
+    (by decide) (by decide) (by decide) (by decide)
+
+example : Projective.FrobeniusPrecision.centeredRepresentative 1 (-11) = 0 := by
+  exact Projective.FrobeniusPrecision.centeredRepresentative_eq_of_congr_of_abs_le 1 (by decide) (-11) 0 0
+    (by decide) (by decide) (by decide) (by decide)
+
+end IntegerReconstructionBoundary
+namespace CartierCharacterBoundary
+
+open Projective.ToricChart
+
+variable {R : Type} [CommRing R] {s : Type} [Fintype s] [DecidableEq s]
+  {f : AddMonoidAlgebra R (s -> Int)} (F : SmoothFan f)
+
+example (c : F.Cone) :
+    F.equationCharacter c c (fun _ => (0 : R)) *
+      F.equationCharacter c c (F.transitionPoint c c (fun _ => (0 : R))) =
+        F.equationCharacter c c (fun _ => (0 : R)) := by
+  apply F.equationCharacter_cocycle
+  intro i hi
+  have hm : Membership.mem (F.commonRays c c) i :=
+    F.mem_commonRays.mpr (Exists.intro i rfl)
+  exact False.elim (hi.elim (fun h => h hm) (fun h => h hm))
+
+example (m : Nat) :
+    F.CartierSupportData (f.coeff.support.image (fun u => (fun _ => (m : Int)) * u)) := by
+  refine {
+    q := fun c => (fun _ => (m : Int)) * F.vertex c
+    q_mem := fun c =>
+      Finset.mem_image.mpr (Exists.intro (F.vertex c) (And.intro (F.vertex_mem c) rfl))
+    q_le := ?_
+  }
+  intro c u hu i
+  cases Finset.mem_image.mp hu with
+  | intro v hv =>
+    cases hv with
+    | intro hv heq =>
+      rw [<- heq, <- mul_sub]
+      simp only [dotProduct, Pi.mul_apply, mul_assoc, <- Finset.mul_sum]
+      exact mul_nonneg (Int.natCast_nonneg m) (F.vertex_le c v hv i)
+
+end CartierCharacterBoundary
+
+open Projective.DifferentialForms Projective.DifferentialForms.Remark116 MvPolynomial
+
+example (R : Type*) [CommRing R] (g : Polynomial R 1) :
+    (monomial (controlledShift Finset.univ) (1 : R) ∣
+        monomial (Finsupp.single 0 2) 1 * g ↔
+        monomial (controlledShift ({1, 2} : Finset (Vars 1))) (1 : R) ∣ g) := by
+  have hm : missing (Finset.univ : Finset (Vars 1)) (Finsupp.single 0 2) = {1, 2} := by
+    ext i
+    fin_cases i <;> simp [missing]
+  simpa [hm] using polynomial_domain_iff R 1 Finset.univ (Finsupp.single 0 2) g
+
+example (u : Exponent 1) :
+    (∀ i ∈ missing Finset.univ (Finsupp.single 0 2 : Exponent 1), u i = 0) ↔
+      u 1 = 0 ∧ u 2 = 0 := by
+  have hm : missing (Finset.univ : Finset (Vars 1)) (Finsupp.single 0 2) = {1, 2} := by
+    ext i
+    fin_cases i <;> simp [missing]
+  simp [hm]
+
+example (R : Type*) [CommRing R]
+    (g : Numerators R 0 1 Finset.univ (Finsupp.single 0 1)) : g = 0 :=
+  linear_degree_domain_zero R 0 Finset.univ (Finsupp.single 0 1)
+    (Finsupp.degree_single _ _) (by decide) g
+
+example (p : Nat) [Fact p.Prime] (k : Type*) [Field k] [CharP k p] [PerfectRing k p]
+    (hmac : MacaulayCutoff k) (f : Polynomial (WittVector p k) 1)
+    (hf : f.IsHomogeneous 2)
+    (hT : IsControlledSmooth (map (WittVector.constantCoeff : WittVector p k →+* k) f)
+      Finset.univ) : Nonempty (ControlledSplitting f 2 Finset.univ 1) := by
+  simpa using witt_exact_controlledSplitting p k 1 2 hmac f hf (by decide) Finset.univ hT
+
+example (R : Type*) [CommRing R] (f : Polynomial R 1)
+    (s : ControlledSplitting f 2 Finset.univ 1)
+    (q : SeedMap R 1 2 1 Finset.univ (Finsupp.single 0 2))
+    (c : Vars 1 → R) (h1 : c 1 = 0) (h2 : c 2 = 0)
+    (g : Numerators R 1 2 Finset.univ (Finsupp.single 0 2)) :
+    monomial (controlledShift ({1, 2} : Finset (Vars 1))) (1 : R) ∣ rawMatrix s q c g := by
+  have hm : missing (Finset.univ : Finset (Vars 1)) (Finsupp.single 0 2) = {1, 2} := by
+    ext i
+    fin_cases i <;> simp [missing]
+  have hmem := rawMatrix_mem s q (by simp [baseDegree]) c (by simpa [hm] using And.intro h1 h2) g
+  simpa [hm] using domain_dvd (⟨rawMatrix s q c g, hmem⟩ :
+    Numerators R 1 2 Finset.univ (Finsupp.single 0 2))
+
+section Remark116Boundary
+
+universe uRemark
+variable (p : Nat) [Fact p.Prime] (k S : Type uRemark) [Field k] [CharP k p] [PerfectRing k p]
+  [CommRing S] [Algebra (WittVector p k) S]
+local notation "W" => WittVector p k
+
+example (hmac : MacaulayCutoff k) (f : Polynomial W 1) (hf : f.IsHomogeneous 2)
+    (hT : IsControlledSmooth (map (WittVector.constantCoeff : W →+* k) f) Finset.univ) :
+    ∃ (A : Module.End W (Numerators W 1 2 Finset.univ (Finsupp.single 0 2)))
+      (B : Vars 1 → Module.End W (Numerators W 1 2 Finset.univ (Finsupp.single 0 2))),
+      ∀ u : Exponent 1, u 1 = 0 → u 2 = 0 → ∀ m : Nat,
+      u.degree + 4 = (m + 1) * 2 →
+      ∀ (g : Numerators W 1 2 Finset.univ (Finsupp.single 0 2))
+        (b : complementNumeratorSpace W 1 2 (m + 1)),
+      b.val * monomial (controlledShift Finset.univ) 1 =
+        monomial (u + Finsupp.single 0 2) 1 * g.val →
+      ∃ b' : complementNumeratorSpace W 1 2 m,
+        b'.val * monomial (controlledShift Finset.univ) 1 =
+          monomial u 1 * (A g + ∑ i, (u i : W) • B i g).val ∧
+        m • complementNumeratorClass W S f hf (by decide) (m + 1) b =
+          complementNumeratorClass W S f hf (by decide) m b' := by
+  obtain ⟨A, B, h⟩ := witt_remark116 p k S 1 2 hmac f hf (by decide) Finset.univ hT
+    (Finsupp.single 0 2) (Finsupp.degree_single _ _) (by decide)
+  refine ⟨A, B, ?_⟩
+  intro u h1 h2 m hm g b hb
+  apply h u ?_ m ?_ g b hb
+  · intro i hi
+    fin_cases i <;> simp_all [missing]
+  · simpa [baseDegree, Nat.add_assoc] using hm
+
+end Remark116Boundary
+
+namespace ToricOutputBoundary
+open Projective.VerifiedAlgorithm
+
+local instance {C : CoefficientInput} : CharZero (FractionRing (WittVector C.p C.k)) :=
+  Projective.wittFractionField_charZero (p := C.p) (k := C.k) _
+
+theorem conjugation_does_not_supply_dwork {C : CoefficientInput} (I : ToricInput C)
+    (T : ToricOutputContract I)
+    (G : Module.End (FractionRing (WittVector C.p C.k)) (ToricOpenCohomology I))
+    {V : Type} [AddCommGroup V] [Module (FractionRing (WittVector C.p C.k)) V]
+    (e : ToricOpenCohomology I ≃ₗ[FractionRing (WittVector C.p C.k)] V)
+    (x : ToricOpenCohomology I) (hx : x ∈ toricInteriorSpace I)
+    (hne : T.openFrobenius x ≠ G x) :
+    (forall y, e (G y) = (e.conj G) (e y)) /\ Not (ToricDworkComparison I G) := by
+  refine ⟨?_, ?_⟩
+  · intro y
+    simp
+  · intro hG
+    exact hne (toricDworkComparison_interior_unique I T.dwork_separated
+      T.dwork_frobenius hG x hx)
+
+open scoped RatFunc
+
+theorem one_is_not_zeta_when_has_point {C : CoefficientInput} (I : ToricInput C)
+    (hcount : 0 < toricCompactPointCount I C.k (RingHom.id C.k)) :
+    Not (ToricZetaFunction I 1) := by
+  intro hZ
+  have h := hZ.2.2 0 C.k (RingHom.id C.k) (by simpa using C.card)
+  have hz : (toricCompactPointCount I C.k (RingHom.id C.k) :
+      FractionRing (WittVector C.p C.k)) = 0 := by
+    simpa [LaurentSeries.derivative, LaurentSeries.hasseDeriv_coeff] using h.symm
+  exact (Nat.cast_ne_zero.mpr (Nat.ne_of_gt hcount)) hz
+
+end ToricOutputBoundary
+
+namespace AllCoefficientBudgetBoundary
+
+open Projective.VerifiedAlgorithm
+
+theorem zero_bound_needs_one_digit {p : Nat} (hp : 2 ≤ p) :
+    coefficientPrecision p 0 = 1 := by
+  obtain ⟨hpos, hle, _⟩ := coefficientPrecision_valid (c := 0) hp
+  omega
+
+theorem exact_threshold_needs_more_digits {p c s : Nat} (hp : 2 ≤ p)
+    (heq : p ^ s = 2 * c) : s < coefficientPrecision p c := by
+  by_contra h
+  have hle := Nat.pow_le_pow_right (by omega : 0 < p) (Nat.le_of_not_gt h)
+  have hstrict := (coefficientPrecision_valid (c := c) hp).2.2
+  omega
+
+theorem odd_weight_rounds_up (N k q i t : Nat) (hodd : (N - 1) * i = 2 * t + 1) :
+    coefficientBound N k q i = k.choose i * q ^ (t + 1) := by
+  have he : ((N - 1) * i + 1) / 2 = t + 1 := by omega
+  simp only [coefficientBound, he]
+
+end AllCoefficientBudgetBoundary
+
+namespace FiniteCutoffsBoundary
+
+open Projective.VerifiedAlgorithm
+
+theorem zero_relative_cutoff {p N : Nat} (hp : p.Prime) (hNp : N < p) (m : Nat) :
+    columnCutoff p N 0 m = 1 := by
+  obtain ⟨hpos, hbound, _⟩ := columnCutoff_spec (R := 0) hp hNp m
+  simp only [pow_zero] at hbound
+  omega
+
+theorem cutoff_at_search_endpoint : columnCutoff 3 2 1 0 = 3 := by decide
+
+theorem cutoff_before_search_endpoint : columnCutoff 5 3 1 1 = 3 := by decide
+
+end FiniteCutoffsBoundary
+
+namespace ControlledRankBoundary
+
+open Projective.VerifiedAlgorithm Projective.Koszul MvPolynomial
+
+theorem zero_generators_fail (C : CoefficientInput) :
+    homogeneousRankCheck C (fun _ : Fin 1 => (0 : MvPolynomial (Fin 1) (WittVector C.p C.k)))
+      (fun _ => 1) 0 = false := by
+  apply Bool.eq_false_iff.mpr
+  intro h
+  have hm := (homogeneousRankCheck_iff C (fun _ : Fin 1 => 0) (fun _ => 1)
+    (fun _ => isHomogeneous_zero _ _ _) 0).mp h
+      ⟨1, by simpa using homogeneous_int_of_nat (isHomogeneous_one (Fin 1) C.k)⟩
+  simp [map_zero, Set.range_const] at hm
+
+theorem constant_generator_passes (C : CoefficientInput) :
+    homogeneousRankCheck C (fun _ : Fin 1 => (1 : MvPolynomial (Fin 1) (WittVector C.p C.k)))
+      (fun _ => 0) 0 = true := by
+  apply (homogeneousRankCheck_iff C _ _ (fun _ => isHomogeneous_one _ _) _).mpr
+  intro b
+  have htop : Ideal.span (Set.range fun _ : Fin 1 =>
+      map WittVector.constantCoeff (1 : MvPolynomial (Fin 1) (WittVector C.p C.k))) = ⊤ := by
+    simp [Ideal.span_singleton_one]
+  rw [htop]
+  trivial
+
+theorem negative_degree_passes (C : CoefficientInput) :
+    homogeneousRankCheck C (fun _ : Fin 1 => (0 : MvPolynomial (Fin 1) (WittVector C.p C.k)))
+      (fun _ => 1) (-1) = true := by
+  apply (homogeneousRankCheck_iff C _ _ (fun _ => isHomogeneous_zero _ _ _) _).mpr
+  intro b
+  have hz : b.val = 0 := by
+    ext u
+    by_contra h
+    have hd := b.property h
+    rw [weight_one_int] at hd
+    omega
+  rw [hz]
+  exact Ideal.zero_mem _
+
+end ControlledRankBoundary
+
+namespace CompactInteriorBoundary
+
+open Projective.VerifiedAlgorithm
+
+theorem zero_pole_map {C : CoefficientInput} (I : ToricInput C)
+    (c : Fin (interiorMonomials I 0).length -> FractionRing (WittVector C.p C.k)) :
+    compactInteriorPoleMap I 0 c = 0 := by
+  rw [compactInteriorPoleMap_apply]
+  apply Finset.sum_eq_zero
+  intro j _
+  have hj := j.isLt
+  simp [interiorMonomials] at hj
+
+end CompactInteriorBoundary

@@ -354,12 +354,15 @@ variable (S : Type u) [CommRing S] [Algebra (WittVector p k) S] {n d : ℕ}
 
 local notation "W" => WittVector p k
 
-/-- Macaulay's theorem (thesis Theorem 1.4) in the cutoff form used by
-Proposition 1.15, as a hypothesis: over the field `K`, if homogeneous `g i` of
-degrees `e i >= 1` in `r` variables generate an ideal containing a power of each
-variable, then that ideal contains every homogeneous polynomial of degree
-greater than `sum (e i - 1)`. The equal-degree case is
-`Projective.Koszul.homogeneous_mem_ideal_above`. -/
+/-- The mixed-degree Macaulay cutoff is a hypothesis over the residue field.
+Costa, Theorem 1.4 (thesis p. 7), gives the Hilbert series for a regular sequence.
+The coordinate-power premise makes these generators a parameter ideal;
+the regular-sequence argument and the resulting cutoff are separate steps.
+
+Over the field `K`, if homogeneous `g i` of degrees `e i >= 1` in `r` variables
+generate an ideal containing a power of each variable, then that ideal contains
+every homogeneous polynomial of degree greater than `sum (e i - 1)`.
+The equal-degree case is `Projective.Koszul.homogeneous_mem_ideal_above`. -/
 def MacaulayCutoff (K : Type*) [Field K] : Prop :=
   ∀ (r : ℕ) (g : Fin r → MvPolynomial (Fin r) K) (e : Fin r → ℕ),
     (∀ i, (g i).IsHomogeneous (e i)) → (∀ i, 1 ≤ e i) →
