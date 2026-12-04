@@ -44,4 +44,59 @@ example {M : F.schemeGlueData.glued.Modules} (g : M ⟶ F.lineSheaf a) (c d : F.
   simpa only [Category.assoc] using
     congrArg (fun h => g ≫ h) (F.lineCoefficientProjection_compatibility a c d)
 
+example (c d e : F.Cone) :
+    F.lineLocalCoefficientExtension a c d ≫
+        (Scheme.Modules.restrictFunctor (F.schemeGlueData.ι c)).map
+          (F.lineLeftRestriction d e) =
+      F.lineLocalCoefficientExtension a c e ≫
+        (Scheme.Modules.restrictFunctor (F.schemeGlueData.ι c)).map
+          (F.lineRightRestriction d e ≫ F.lineOverlapScalar a d e) :=
+  F.lineLocalCoefficientExtension_compatibility a c d e
+
+example (c : F.Cone) : F.lineLocalCoefficientExtension a c c = 𝟙 _ :=
+  F.lineLocalCoefficientExtension_self a c
+
+example (c : F.Cone) :
+    (F.lineSheaf a).restrict (F.schemeGlueData.ι c) ≅
+      SheafOfModules.unit (F.schemeGlueData.U c).ringCatSheaf :=
+  F.lineChartTrivialization a c
+
+example (c : F.Cone) :
+    (F.lineChartTrivialization a c).hom = F.lineChartCoefficientMap a c := rfl
+
+example (c : F.Cone) :
+    F.lineChartCoefficientInverse a c ≫ F.lineChartCoefficientMap a c = 𝟙 _ :=
+  F.lineChartCoefficientInverse_coefficientMap a c
+
+example (c : F.Cone) :
+    F.lineChartCoefficientMap a c ≫ F.lineChartCoefficientInverse a c = 𝟙 _ :=
+  F.lineChartCoefficientMap_coefficientInverse a c
+
+example (c d : F.Cone) :
+    (Scheme.Modules.restrictAdjunction (F.schemeGlueData.ι c)).homEquiv _ _
+        (F.lineChartTrivialization a c).hom ≫ F.lineLeftRestriction c d =
+      (Scheme.Modules.restrictAdjunction (F.schemeGlueData.ι d)).homEquiv _ _
+        (F.lineChartTrivialization a d).hom ≫
+          F.lineRightRestriction c d ≫ F.lineOverlapScalar a c d :=
+  F.lineChartTrivialization_transition a c d
+
+example (c d e : F.Cone) :
+    F.lineCharacterScalar a c d (CategoryTheory.Limits.pullback.fst _ _) ≫
+        F.lineCharacterScalar a d e
+          (F.schemeGlueData.t' c d e ≫ CategoryTheory.Limits.pullback.fst _ _) =
+      F.lineCharacterScalar a c e (CategoryTheory.Limits.pullback.snd _ _) :=
+  F.lineTripleScalar_cocycle a c d e
+
+example (c : F.Cone) :
+    SheafOfModules.free (R := F.schemeGlueData.glued.ringCatSheaf.over
+      (F.schemeGlueData.ι c).opensRange) PUnit ≅
+        (F.lineSheaf a).over (F.schemeGlueData.ι c).opensRange :=
+  F.lineChartRankOneIso a c
+
+example (c : F.Cone) : ((F.lineLocalGeneratorsData a).generators c).I = PUnit := rfl
+
+example : (F.lineSheaf a).IsLocallyFree := inferInstance
+
+example : (F.lineSheaf a).IsQuasicoherent := inferInstance
+
 end Projective.ToricChart.SmoothFan
