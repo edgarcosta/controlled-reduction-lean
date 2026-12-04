@@ -142,3 +142,54 @@ example (r q : Nat) :
   change (1 : Intˣ) • _ + _ = _
   rw [one_smul]
   rfl
+
+example
+    (B C : HomologicalComplex₂ (ModuleCat R) (ComplexShape.up Nat) (ComplexShape.up Nat))
+    (phi : B ⟶ C) (hphi : ∀ r : Nat, QuasiIso (phi.f r)) :
+    QuasiIso (HomologicalComplex₂.total.map phi (ComplexShape.up Nat)) :=
+  totalMap_quasiIso_of_vertical B C phi hphi
+
+example [QuasiIso f] : QuasiIso ((RGammaFunctor R T).map f) :=
+  RGamma_map_quasiIso f
+
+example [QuasiIso f] (n : Nat) :
+    IsIso (HomologicalComplex.homologyMap ((RGammaFunctor R T).map f) n) :=
+  hyperHMap_isIso f n
+
+example [QuasiIso f] (n : Nat) :
+    letI := hyperHMap_isIso f n
+    (asIso (HomologicalComplex.homologyMap ((RGammaFunctor R T).map f) n)).hom =
+      HomologicalComplex.homologyMap ((RGammaFunctor R T).map f) n := rfl
+
+example : QuasiIso ((RGammaFunctor R T).map
+    (𝟙 (HomologicalComplex.zero : RSheafComplex R T))) :=
+  RGamma_map_quasiIso _
+
+example (M : RSheaf R T) :
+    QuasiIso ((RGammaFunctor R T).map (resolutionAugmentation M)) :=
+  RGamma_map_quasiIso _
+
+example (M : RSheaf R T) :
+    IsIso (HomologicalComplex.homologyMap
+      ((RGammaFunctor R T).map (resolutionAugmentation M)) 0) :=
+  hyperHMap_isIso _ 0
+
+example (M : RSheaf R T) (n : Nat) :
+    IsIso (HomologicalComplex.homologyMap
+      ((RGammaFunctor R T).map (resolutionAugmentation M)) (n + 1)) :=
+  hyperHMap_isIso _ _
+
+example (M N : RSheaf R T) (g : M ⟶ N) [IsIso g] (m n : Nat) :
+    IsIso (HomologicalComplex.homologyMap
+      ((RGammaFunctor R T).map ((HomologicalComplex.single _ _ m).map g)) n) :=
+  hyperHMap_isIso _ _
+
+example (M : RSheaf R T) (n : Nat) :
+    HomologicalComplex.homologyMap ((RGammaFunctor R T).map (𝟙 (degreeZero M))) n = 𝟙 _ := by
+  simp
+
+example {J : RSheafComplex R T} (g : L ⟶ J) (n : Nat) :
+    HomologicalComplex.homologyMap ((RGammaFunctor R T).map (f ≫ g)) n =
+      HomologicalComplex.homologyMap ((RGammaFunctor R T).map f) n ≫
+        HomologicalComplex.homologyMap ((RGammaFunctor R T).map g) n := by
+  simp [HomologicalComplex.homologyMap_comp]
