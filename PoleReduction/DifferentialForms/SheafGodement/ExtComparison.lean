@@ -1,5 +1,7 @@
 import PoleReduction.DifferentialForms.SheafGodement.Core
 import Mathlib.Algebra.Homology.SingleHomology
+import Mathlib.Algebra.Homology.Linear
+import Mathlib.Algebra.Homology.ShortComplex.Linear
 
 /-!
 # Godement sections and Ext dimension shifting
@@ -8,6 +10,8 @@ The total-complex inclusions identify a degree-zero sheaf's totalization with it
 section resolution. The germ unit identifies its zeroth cohomology with sections.
 Forgetting coefficients preserves exactness through the stalk colimit comparison.
 The resulting cycle sequences give the connecting maps for Ext dimension shifting.
+Section cycles modulo boundaries then identify with Ext in every degree.
+The comparison is natural in sheaf maps and intertwines every scalar endomorphism.
 -/
 
 noncomputable section
@@ -594,3 +598,482 @@ theorem cycleConnecting_naturality {M N : RSheaf R T} (f : M ⟶ N) (j n : Nat)
     (forgottenCycleShortComplex_shortExact M j) (forgottenCycleShortComplex_shortExact N j)
     ((rSheafToAbelian R T).mapShortComplex.map (cycleShortComplexMap f j)) x
 end Projective.GeometricCohomology.Godement
+
+open CategoryTheory CategoryTheory.Limits CategoryTheory.Preadditive Opposite TopologicalSpace
+noncomputable section
+attribute [local instance] Classical.propDecidable
+namespace Projective.GeometricCohomology
+variable {R : Type} [CommRing R] {T : TopCat.{0}}
+
+theorem rSheafScalar_naturality (a : R) {M N : RSheaf R T} (f : M ⟶ N) :
+    f ≫ rSheafScalar a N = rSheafScalar a M ≫ f := by
+  apply CategoryTheory.Sheaf.hom_ext
+  ext U s
+  exact (map_smul (f.hom.app U).hom a s).symm
+
+namespace Godement
+
+theorem stalk_map_scalar (a : R) (M : RSheaf R T) (x : T) :
+    (TopCat.Presheaf.stalkFunctor (ModuleCat R) x).map (rSheafScalar a M).hom =
+      a • 𝟙 _ := by
+  apply TopCat.Presheaf.stalk_hom_ext
+  intro U hx
+  rw [TopCat.Presheaf.stalkFunctor_map_germ]
+  ext s
+  exact map_smul (TopCat.Presheaf.germ M.obj U x hx).hom a s
+
+theorem skyscraper_map_scalar (a : R) (A : ModuleCat R) (x : T) :
+    (skyscraperSheafFunctor x).map (a • 𝟙 A) =
+      rSheafScalar a ((skyscraperSheafFunctor x).obj A) := by
+  classical
+  apply CategoryTheory.Sheaf.hom_ext
+  apply NatTrans.ext
+  funext U
+  change (SkyscraperPresheafFunctor.map' x (a • 𝟙 A)).app U = _
+  rw [SkyscraperPresheafFunctor.map'_app]
+  by_cases h : x ∈ U.unop
+  · erw [dite_eq_left h]
+    change (eqToHom (ite_eq_left h) ≫ (a • 𝟙 A) ≫
+      eqToHom (ite_eq_left h).symm) = a • 𝟙 _
+    simp only [Linear.comp_smul, Linear.smul_comp, Category.id_comp, eqToHom_trans]
+    rfl
+  · erw [dite_eq_right h]
+    apply ((ite_eq_right h).symm.ndrec terminalIsTerminal).hom_ext
+
+theorem stalkProduct_map_scalar (a : R) (M : RSheaf R T) :
+    (stalkProduct (ModuleCat R) T).map (rSheafScalar a M) =
+      rSheafScalar a ((stalkProduct (ModuleCat R) T).obj M) := by
+  classical
+  change (Limits.Pi.map (fun x : T => (skyscraperSheafFunctor x).map
+    ((TopCat.Presheaf.stalkFunctor (ModuleCat R) x).map (rSheafScalar a M).hom))) = _
+  apply Pi.hom_ext
+  intro x
+  rw [Limits.Pi.map_π]
+  rw [stalk_map_scalar, skyscraper_map_scalar]
+  exact rSheafScalar_naturality a _
+
+theorem iterate_map_scalar (a : R) (M : RSheaf R T) (n : Nat) :
+    (MonadResolution.iterate (stalkMonad (ModuleCat R) T) n).map (rSheafScalar a M) =
+      rSheafScalar a ((MonadResolution.iterate (stalkMonad (ModuleCat R) T) n).obj M) := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    change (stalkProduct (ModuleCat R) T).map
+      ((MonadResolution.iterate (stalkMonad (ModuleCat R) T) n).map (rSheafScalar a M)) = _
+    rw [ih, stalkProduct_map_scalar]
+    rfl
+
+theorem sectionResolution_map_scalar (a : R) (M : RSheaf R T) :
+    (sectionResolutionFunctor R T).map (rSheafScalar a M) =
+      a • 𝟙 ((sectionResolutionFunctor R T).obj M) := by
+  ext n : 1
+  change (rSections R T).map
+    ((MonadResolution.iterate (stalkMonad (ModuleCat R) T) (n + 1)).map (rSheafScalar a M)) = _
+  rw [iterate_map_scalar]
+  rfl
+
+theorem degreeZeroTotal_map_scalar (a : R) (M : RSheaf R T) :
+    (RGammaFunctor R T).map ((CochainComplex.single₀ _).map (rSheafScalar a M)) =
+      a • 𝟙 (RGamma (degreeZero M)) := by
+  apply (cancel_epi (degreeZeroTotalInclusion M)).mp
+  erw [← degreeZeroTotalInclusion_naturality, sectionResolution_map_scalar]
+  ext n : 1
+  dsimp only [HomologicalComplex.comp_f, HomologicalComplex.smul_f_apply,
+    HomologicalComplex.id_f]
+  erw [Linear.smul_comp, Linear.comp_smul, Category.id_comp, Category.comp_id]
+  rfl
+
+end Godement
+
+theorem moduleHomologyMap_scalar (K : CochainComplex (ModuleCat R) Nat) (a : R) (n : Nat) :
+    HomologicalComplex.homologyMap (a • 𝟙 K) n = a • 𝟙 (K.homology n) := by
+  change ShortComplex.homologyMap (a • 𝟙 (K.sc n)) = _
+  rw [ShortComplex.homologyMap_smul, ShortComplex.homologyMap_id]
+  rfl
+
+theorem godementSheafHMap_scalar (M : RSheaf R T) (a : R) (n : Nat) (x : SheafH M n) :
+    HomologicalComplex.homologyMap
+        ((RGammaFunctor R T).map ((CochainComplex.single₀ _).map (rSheafScalar a M))) n x =
+      a • x := by
+  erw [Godement.degreeZeroTotal_map_scalar]
+  erw [moduleHomologyMap_scalar]
+  rfl
+end Projective.GeometricCohomology
+
+open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
+noncomputable section
+namespace Projective.GeometricCohomology.Godement
+variable {R : Type} [CommRing R] {T : TopCat.{0}}
+
+def augmentationCycleIso (M : RSheaf R T) : M ≅ (resolution M).cycles 0 := by
+  have : Mono (augmentedShortComplex M 0).f := by
+    change Mono ((stalkMonad (ModuleCat R) T).η.app M)
+    rw [show (stalkMonad (ModuleCat R) T).η = unit T from adjunction_unit T]
+    exact godementUnit_mono M
+  exact (augmented_exact M 0).fIsKernel.conePointUniqueUpToIso
+    ((resolution M).cyclesIsKernel 0 1 (by simp))
+
+@[simp] theorem augmentationCycleIso_hom_i (M : RSheaf R T) :
+    (augmentationCycleIso M).hom ≫ (resolution M).iCycles 0 = (unit T).app M := by
+  have : Mono (augmentedShortComplex M 0).f := by
+    change Mono ((stalkMonad (ModuleCat R) T).η.app M)
+    rw [show (stalkMonad (ModuleCat R) T).η = unit T from adjunction_unit T]
+    exact godementUnit_mono M
+  dsimp only [augmentationCycleIso]
+  have h := IsLimit.conePointUniqueUpToIso_hom_comp
+    (augmented_exact M 0).fIsKernel
+    ((resolution M).cyclesIsKernel 0 1 (by simp)) WalkingParallelPair.zero
+  calc
+    _ = (augmentedShortComplex M 0).f := h
+    _ = _ := by
+      change (stalkMonad (ModuleCat R) T).η.app M = _
+      rw [show (stalkMonad (ModuleCat R) T).η = unit T from adjunction_unit T]
+
+local instance : PreservesFiniteLimits (rSections R T) := by
+  have : PreservesFiniteLimits (TopCat.Sheaf.forget (ModuleCat R) T) :=
+    inferInstanceAs (PreservesFiniteLimits
+      (sheafToPresheaf (Opens.grothendieckTopology T) (ModuleCat R)))
+  have : PreservesFiniteLimits ((evaluation (Opens T)ᵒᵖ (ModuleCat R)).obj (op ⊤)) :=
+    ⟨fun _ => evaluation_preservesLimitsOfShape (op ⊤)⟩
+  exact comp_preservesFiniteLimits _ _
+
+def sectionCyclesIso (M : RSheaf R T) (n : Nat) :
+    ((sectionResolutionFunctor R T).obj M).cycles n ≅
+      (rSections R T).obj ((resolution M).cycles n) := by
+  exact (isLimitForkMapOfIsLimit' (rSections R T)
+    ((resolution M).iCycles_d n (n + 1)) ((resolution M).cyclesIsKernel n (n + 1)
+    (by simp))).conePointUniqueUpToIso
+    (((sectionResolutionFunctor R T).obj M).cyclesIsKernel n (n + 1) (by simp)) |>.symm
+
+@[simp] theorem sectionCyclesIso_hom_i (M : RSheaf R T) (n : Nat) :
+    (sectionCyclesIso M n).hom ≫ (rSections R T).map ((resolution M).iCycles n) =
+      ((sectionResolutionFunctor R T).obj M).iCycles n := by
+  dsimp only [sectionCyclesIso, Iso.symm_hom]
+  exact IsLimit.conePointUniqueUpToIso_inv_comp _ _ WalkingParallelPair.zero
+
+theorem augmentationCycleIso_naturality {M N : RSheaf R T} (f : M ⟶ N) :
+    f ≫ (augmentationCycleIso N).hom = (augmentationCycleIso M).hom ≫
+      HomologicalComplex.cyclesMap
+        ((MonadResolution.complexFunctor (stalkMonad (ModuleCat R) T)).map f) 0 := by
+  apply (cancel_mono ((resolution N).iCycles 0)).mp
+  erw [Category.assoc, augmentationCycleIso_hom_i, Category.assoc,
+    HomologicalComplex.cyclesMap_i, ← Category.assoc, augmentationCycleIso_hom_i]
+  exact (unit T).naturality f
+
+theorem sectionCyclesIso_toCycles (M : RSheaf R T) (n : Nat) :
+    ((sectionResolutionFunctor R T).obj M).toCycles n (n + 1) ≫
+        (sectionCyclesIso M (n + 1)).hom =
+      (rSections R T).map ((resolution M).toCycles n (n + 1)) := by
+  apply (cancel_mono ((rSections R T).map ((resolution M).iCycles (n + 1)))).mp
+  erw [Category.assoc, sectionCyclesIso_hom_i, HomologicalComplex.toCycles_i,
+    ← Functor.map_comp, HomologicalComplex.toCycles_i]
+  rfl
+
+theorem sectionCyclesIso_naturality {M N : RSheaf R T} (f : M ⟶ N) (n : Nat) :
+    HomologicalComplex.cyclesMap ((sectionResolutionFunctor R T).map f) n ≫
+        (sectionCyclesIso N n).hom = (sectionCyclesIso M n).hom ≫
+      (rSections R T).map (HomologicalComplex.cyclesMap
+        ((MonadResolution.complexFunctor (stalkMonad (ModuleCat R) T)).map f) n) := by
+  apply (cancel_mono ((rSections R T).map ((resolution N).iCycles n))).mp
+  erw [Category.assoc, sectionCyclesIso_hom_i, HomologicalComplex.cyclesMap_i,
+    Category.assoc, ← Functor.map_comp, HomologicalComplex.cyclesMap_i,
+    Functor.map_comp, ← Category.assoc, sectionCyclesIso_hom_i]
+  rfl
+
+end Projective.GeometricCohomology.Godement
+
+namespace Projective.GeometricCohomology.Godement
+variable {R : Type} [CommRing R] {T : TopCat.{0}}
+set_option backward.isDefEq.respectTransparency false
+variable [HasExt.{0} (Sheaf (Opens.grothendieckTopology T) AddCommGrpCat.{0})]
+
+def sheafHDegreeEquiv (F : TopCat.Sheaf AddCommGrpCat.{0} T) {n m : Nat} (h : n = m) :
+    Sheaf.H F n ≃+ Sheaf.H F m := h ▸ AddEquiv.refl _
+
+theorem sheafHDegreeEquiv_naturality {F G : TopCat.Sheaf AddCommGrpCat.{0} T}
+    (f : F ⟶ G) {n m : Nat} (h : n = m) (x : Sheaf.H F n) :
+    sheafHDegreeEquiv G h (Sheaf.H.map f n x) =
+      Sheaf.H.map f m (sheafHDegreeEquiv F h x) := by
+  subst m
+  rfl
+
+def cycleShift (M : RSheaf R T) : (j n : Nat) →
+    Sheaf.H ((rSheafToAbelian R T).obj ((resolution M).cycles j)) (n + 1) ≃+
+      Sheaf.H ((rSheafToAbelian R T).obj ((resolution M).cycles 0)) (n + j+1)
+  | 0, n => (sheafHDegreeEquiv _ (by omega))
+  | j + 1, n => (cycleConnectingEquiv M j n).trans
+      ((cycleShift M j (n + 1)).trans (sheafHDegreeEquiv _ (by omega)))
+
+theorem cycleShift_naturality {M N : RSheaf R T} (f : M ⟶ N) (j n : Nat)
+    (x : Sheaf.H ((rSheafToAbelian R T).obj ((resolution M).cycles j)) (n + 1)) :
+    cycleShift N j n (Sheaf.H.map ((rSheafToAbelian R T).map
+      (HomologicalComplex.cyclesMap
+        ((MonadResolution.complexFunctor (stalkMonad (ModuleCat R) T)).map f) j)) (n + 1) x) =
+      Sheaf.H.map ((rSheafToAbelian R T).map (HomologicalComplex.cyclesMap
+        ((MonadResolution.complexFunctor (stalkMonad (ModuleCat R) T)).map f) 0)) (n + j+1)
+        (cycleShift M j n x) := by
+  induction j generalizing n with
+  | zero => exact sheafHDegreeEquiv_naturality _ _ _
+  | succ j ih =>
+    change sheafHDegreeEquiv _ _ (cycleShift N j (n + 1)
+      (Sheaf.H.δ (forgottenCycleShortComplex_shortExact N j) (n + 1) (n + 2) rfl
+        (Sheaf.H.map _ (n + 1) x))) = _
+    erw [cycleConnecting_naturality f j (n + 1), ih, sheafHDegreeEquiv_naturality]
+    rfl
+
+theorem sheafHMap_square
+    {A B C D : Sheaf (Opens.grothendieckTopology T) AddCommGrpCat.{0}}
+    {f : A ⟶ B} {g : B ⟶ D} {h : A ⟶ C} {i : C ⟶ D}
+    (w : f ≫ g = h ≫ i) (n : Nat) (x : Sheaf.H A n) :
+    Sheaf.H.map g n (Sheaf.H.map f n x) =
+      Sheaf.H.map i n (Sheaf.H.map h n x) := by
+  rw [← Sheaf.H.map_comp_apply, ← Sheaf.H.map_comp_apply, w]
+
+
+def cycleAugmentationEquiv (M : RSheaf R T) (n : Nat) :
+    Sheaf.H ((rSheafToAbelian R T).obj ((resolution M).cycles 0)) n ≃+
+      Sheaf.H ((rSheafToAbelian R T).obj M) n :=
+  Iso.addCommGroupIsoToAddEquiv
+    ((Sheaf.functorH (Opens.grothendieckTopology T) n).mapIso
+      ((rSheafToAbelian R T).mapIso (augmentationCycleIso M).symm))
+
+@[simp] theorem cycleAugmentationEquiv_apply (M : RSheaf R T) (n : Nat)
+    (x : Sheaf.H ((rSheafToAbelian R T).obj ((resolution M).cycles 0)) n) :
+    cycleAugmentationEquiv M n x =
+      Sheaf.H.map ((rSheafToAbelian R T).map (augmentationCycleIso M).inv) n x := rfl
+
+
+omit [HasExt.{0} (Sheaf (Opens.grothendieckTopology T) AddCommGrpCat.{0})] in
+theorem augmentationCycleIso_inv_naturality {M N : RSheaf R T} (f : M ⟶ N) :
+    HomologicalComplex.cyclesMap
+        ((MonadResolution.complexFunctor (stalkMonad (ModuleCat R) T)).map f) 0 ≫
+      (augmentationCycleIso N).inv = (augmentationCycleIso M).inv ≫ f := by
+  apply (cancel_mono (augmentationCycleIso N).hom).mp
+  erw [Category.assoc, Iso.inv_hom_id, Category.comp_id,
+    Category.assoc, augmentationCycleIso_naturality, Iso.inv_hom_id_assoc]
+
+theorem cycleAugmentationEquiv_naturality {M N : RSheaf R T} (f : M ⟶ N) (n : Nat)
+    (x : Sheaf.H ((rSheafToAbelian R T).obj ((resolution M).cycles 0)) n) :
+    cycleAugmentationEquiv N n (Sheaf.H.map ((rSheafToAbelian R T).map
+      (HomologicalComplex.cyclesMap
+        ((MonadResolution.complexFunctor (stalkMonad (ModuleCat R) T)).map f) 0)) n x) =
+      Sheaf.H.map ((rSheafToAbelian R T).map f) n (cycleAugmentationEquiv M n x) := by
+  rw [cycleAugmentationEquiv_apply, cycleAugmentationEquiv_apply]
+  have h := congrArg (rSheafToAbelian R T).map (augmentationCycleIso_inv_naturality f)
+  simp only [Functor.map_comp] at h
+  exact sheafHMap_square h n x
+
+
+def positiveCycleEquiv (M : RSheaf R T) (n : Nat) :
+    Sheaf.H ((rSheafToAbelian R T).obj ((resolution M).cycles n)) 1 ≃+
+      Sheaf.H ((rSheafToAbelian R T).obj M) (n + 1) :=
+  ((cycleShift M n 0).trans (sheafHDegreeEquiv _ (by omega))).trans
+    (cycleAugmentationEquiv M (n + 1))
+
+
+theorem positiveCycleEquiv_naturality {M N : RSheaf R T} (f : M ⟶ N) (n : Nat)
+    (x : Sheaf.H ((rSheafToAbelian R T).obj ((resolution M).cycles n)) 1) :
+    positiveCycleEquiv N n (Sheaf.H.map ((rSheafToAbelian R T).map
+      (HomologicalComplex.cyclesMap
+        ((MonadResolution.complexFunctor (stalkMonad (ModuleCat R) T)).map f) n)) 1 x) =
+      Sheaf.H.map ((rSheafToAbelian R T).map f) (n + 1) (positiveCycleEquiv M n x) := by
+  change cycleAugmentationEquiv N _ (sheafHDegreeEquiv _ _ (cycleShift N n 0
+    (Sheaf.H.map _ 1 x))) = _
+  erw [cycleShift_naturality, sheafHDegreeEquiv_naturality,
+    cycleAugmentationEquiv_naturality]
+  rfl
+
+
+def cycleExtMap (M : RSheaf R T) (n : Nat) :
+    ((sectionResolutionFunctor R T).obj M).cycles (n + 1) →+
+      Sheaf.H ((rSheafToAbelian R T).obj M) (n + 1) :=
+  (positiveCycleEquiv M n).toAddMonoidHom.comp
+    ((Sheaf.H.δ (forgottenCycleShortComplex_shortExact M n) 0 1 rfl).comp
+      ((Sheaf.H.equiv₀ _ isTerminalTop).symm.toAddMonoidHom.comp
+        (sectionCyclesIso M (n + 1)).hom.hom.toAddMonoidHom))
+
+theorem cycleExtMap_zero_iff (M : RSheaf R T) (n : Nat)
+    (x : ((sectionResolutionFunctor R T).obj M).cycles (n + 1)) :
+    cycleExtMap M n x = 0 ↔ ∃ t : ((sectionResolutionFunctor R T).obj M).X n,
+      ((sectionResolutionFunctor R T).obj M).toCycles n (n + 1) t = x := by
+  change positiveCycleEquiv M n
+    (Sheaf.H.δ (forgottenCycleShortComplex_shortExact M n) 0 1 rfl
+      ((Sheaf.H.equiv₀ (forgottenCycleShortComplex M n).X₃ isTerminalTop).symm
+        ((sectionCyclesIso M (n + 1)).hom x))) = 0 ↔ _
+  rw [AddEquiv.map_eq_zero_iff]
+  erw [cycleConnecting_zero_iff]
+  constructor
+  · rintro ⟨t, ht⟩
+    refine ⟨t, (sectionCyclesIso M (n + 1)).toLinearEquiv.injective ?_⟩
+    exact (ConcreteCategory.congr_hom (sectionCyclesIso_toCycles M n) t).trans ht
+  · rintro ⟨t, rfl⟩
+    exact ⟨t, (ConcreteCategory.congr_hom (sectionCyclesIso_toCycles M n) t).symm⟩
+
+theorem cycleExtMap_boundary (M : RSheaf R T) (n : Nat)
+    (t : ((sectionResolutionFunctor R T).obj M).X n) :
+    cycleExtMap M n (((sectionResolutionFunctor R T).obj M).toCycles n (n + 1) t) = 0 :=
+  (cycleExtMap_zero_iff M n _).mpr ⟨t, rfl⟩
+
+theorem cycleExtMap_surjective (M : RSheaf R T) (n : Nat) :
+    Function.Surjective (cycleExtMap M n) := by
+  exact (positiveCycleEquiv M n).surjective.comp
+    ((cycleConnecting_surjective M n 0).comp
+      ((Sheaf.H.equiv₀ _ isTerminalTop).symm.surjective.comp
+        (sectionCyclesIso M (n + 1)).toLinearEquiv.surjective))
+
+
+theorem cycleExtMap_naturality {M N : RSheaf R T} (f : M ⟶ N) (n : Nat)
+    (x : ((sectionResolutionFunctor R T).obj M).cycles (n + 1)) :
+    cycleExtMap N n (HomologicalComplex.cyclesMap
+      ((sectionResolutionFunctor R T).map f) (n + 1) x) =
+      Sheaf.H.map ((rSheafToAbelian R T).map f) (n + 1) (cycleExtMap M n x) := by
+  let s := (sectionCyclesIso M (n + 1)).hom x
+  let g := (rSheafToAbelian R T).map (cycleShortComplexMap f n).τ₃
+  have h := ConcreteCategory.congr_hom (sectionCyclesIso_naturality f (n + 1)) x
+  have h0 : (Sheaf.H.equiv₀ (forgottenCycleShortComplex N n).X₃ isTerminalTop).symm
+        ((sectionCyclesIso N (n + 1)).hom
+          (HomologicalComplex.cyclesMap ((sectionResolutionFunctor R T).map f) (n + 1) x)) =
+      Sheaf.H.map g 0 ((Sheaf.H.equiv₀ (forgottenCycleShortComplex M n).X₃ isTerminalTop).symm s) :=
+    (congrArg (Sheaf.H.equiv₀ (forgottenCycleShortComplex N n).X₃ isTerminalTop).symm h).trans
+      (Sheaf.H.equiv₀_symm_naturality isTerminalTop g s).symm
+  exact (congrArg (fun z => positiveCycleEquiv N n
+      (Sheaf.H.δ (forgottenCycleShortComplex_shortExact N n) 0 1 rfl z)) h0).trans
+    ((congrArg (positiveCycleEquiv N n) (cycleConnecting_naturality f n 0
+      ((Sheaf.H.equiv₀ (forgottenCycleShortComplex M n).X₃ isTerminalTop).symm s))).trans
+        (positiveCycleEquiv_naturality f n _))
+
+
+def comparisonShortComplex (M : RSheaf R T) (n : Nat) : ShortComplex AddCommGrpCat :=
+  ShortComplex.mk
+    ((forget₂ (ModuleCat R) AddCommGrpCat).map
+      (((sectionResolutionFunctor R T).obj M).toCycles n (n + 1)))
+    (AddCommGrpCat.ofHom (cycleExtMap M n)) (by
+      ext t
+      exact cycleExtMap_boundary M n t)
+
+theorem comparisonShortComplex_exact (M : RSheaf R T) (n : Nat) :
+    (comparisonShortComplex M n).Exact := by
+  rw [ShortComplex.ab_exact_iff]
+  intro x hx
+  exact (cycleExtMap_zero_iff M n x).mp hx
+
+instance comparisonShortComplex_epi (M : RSheaf R T) (n : Nat) :
+    Epi (comparisonShortComplex M n).g :=
+  (AddCommGrpCat.epi_iff_surjective _).mpr (cycleExtMap_surjective M n)
+
+def sectionExtIso (M : RSheaf R T) (n : Nat) :
+    (forget₂ (ModuleCat R) AddCommGrpCat).obj
+        (((sectionResolutionFunctor R T).obj M).homology (n + 1)) ≅
+      AddCommGrpCat.of (Sheaf.H ((rSheafToAbelian R T).obj M) (n + 1)) :=
+  (CokernelCofork.mapIsColimit _
+    (((sectionResolutionFunctor R T).obj M).homologyIsCokernel n (n + 1) (by simp))
+    (forget₂ (ModuleCat R) AddCommGrpCat)).coconePointUniqueUpToIso
+      (comparisonShortComplex_exact M n).gIsCokernel
+
+@[simp] theorem sectionExtIso_π_hom (M : RSheaf R T) (n : Nat) :
+    (forget₂ (ModuleCat R) AddCommGrpCat).map
+        (((sectionResolutionFunctor R T).obj M).homologyπ (n + 1)) ≫
+      (sectionExtIso M n).hom = AddCommGrpCat.ofHom (cycleExtMap M n) := by
+  dsimp only [sectionExtIso]
+  exact IsColimit.comp_coconePointUniqueUpToIso_hom
+    (CokernelCofork.mapIsColimit _
+      (((sectionResolutionFunctor R T).obj M).homologyIsCokernel n (n + 1) (by simp))
+      (forget₂ (ModuleCat R) AddCommGrpCat))
+    (comparisonShortComplex_exact M n).gIsCokernel WalkingParallelPair.one
+
+theorem sectionExtIso_naturality {M N : RSheaf R T} (f : M ⟶ N) (n : Nat) :
+    (forget₂ (ModuleCat R) AddCommGrpCat).map
+        (HomologicalComplex.homologyMap ((sectionResolutionFunctor R T).map f) (n + 1)) ≫
+      (sectionExtIso N n).hom = (sectionExtIso M n).hom ≫
+        AddCommGrpCat.ofHom (Sheaf.H.map ((rSheafToAbelian R T).map f) (n + 1)) := by
+  ext y
+  obtain ⟨x, rfl⟩ := (ModuleCat.epi_iff_surjective
+    (((sectionResolutionFunctor R T).obj M).homologyπ (n + 1))).mp inferInstance y
+  have h := ConcreteCategory.congr_hom
+    (HomologicalComplex.homologyπ_naturality ((sectionResolutionFunctor R T).map f) (n + 1)) x
+  have hM := ConcreteCategory.congr_hom (sectionExtIso_π_hom M n) x
+  have hN := ConcreteCategory.congr_hom (sectionExtIso_π_hom N n)
+    (HomologicalComplex.cyclesMap ((sectionResolutionFunctor R T).map f) (n + 1) x)
+  exact (congrArg ((sectionExtIso N n).hom) h).trans
+    (hN.trans ((cycleExtMap_naturality f n x).trans
+      (congrArg (Sheaf.H.map ((rSheafToAbelian R T).map f) (n + 1)) hM.symm)))
+
+end Projective.GeometricCohomology.Godement
+
+namespace Projective.GeometricCohomology.Godement
+variable {R : Type} [CommRing R] {T : TopCat.{0}}
+
+theorem degreeZeroTotal_homology_naturality {M N : RSheaf R T} (f : M ⟶ N) (n : Nat) :
+    HomologicalComplex.homologyMap
+        ((RGammaFunctor R T).map ((CochainComplex.single₀ _).map f)) n ≫
+      (HomologicalComplex.homologyMapIso (degreeZeroTotalIso N) n).hom =
+    (HomologicalComplex.homologyMapIso (degreeZeroTotalIso M) n).hom ≫
+      HomologicalComplex.homologyMap ((sectionResolutionFunctor R T).map f) n := by
+  let H := HomologicalComplex.homologyFunctor (ModuleCat R) (ComplexShape.up Nat) n
+  exact (H.map_comp _ _).symm.trans
+    ((congrArg H.map (degreeZeroTotalIso_naturality f)).trans (H.map_comp _ _))
+
+
+end Projective.GeometricCohomology.Godement
+
+namespace Projective.GeometricCohomology
+variable {R : Type} [CommRing R] {T : TopCat.{0}}
+set_option backward.isDefEq.respectTransparency false
+variable [HasExt.{0} (Sheaf (Opens.grothendieckTopology T) AddCommGrpCat.{0})]
+
+def godementSheafHComparison (M : RSheaf R T) : (n : Nat) →
+    SheafH M n ≃+ Sheaf.H ((rSheafToAbelian R T).obj M) n
+  | 0 => godementSheafHComparisonZero M
+  | n + 1 => Iso.addCommGroupIsoToAddEquiv
+      ((forget₂ (ModuleCat R) AddCommGrpCat).mapIso
+        (HomologicalComplex.homologyMapIso (Godement.degreeZeroTotalIso M) (n + 1)) ≪≫
+          Godement.sectionExtIso M n)
+
+@[simp] theorem godementSheafHComparison_zero (M : RSheaf R T) :
+    godementSheafHComparison M 0 = godementSheafHComparisonZero M := rfl
+
+theorem godementSheafHComparison_cycle (M : RSheaf R T) (n : Nat)
+    (x : ((sectionResolutionFunctor R T).obj M).cycles (n + 1)) :
+    godementSheafHComparison M (n + 1)
+      ((HomologicalComplex.homologyMapIso (Godement.degreeZeroTotalIso M) (n + 1)).inv
+        (((sectionResolutionFunctor R T).obj M).homologyπ (n + 1) x)) =
+      Godement.cycleExtMap M n x := by
+  let e := HomologicalComplex.homologyMapIso (Godement.degreeZeroTotalIso M) (n + 1)
+  change (Godement.sectionExtIso M n).hom (e.hom (e.inv _)) = _
+  erw [ConcreteCategory.congr_hom e.inv_hom_id]
+  exact ConcreteCategory.congr_hom (Godement.sectionExtIso_π_hom M n) x
+
+
+theorem godementSheafHComparison_naturality {M N : RSheaf R T} (f : M ⟶ N)
+    (n : Nat) (x : SheafH M n) :
+    godementSheafHComparison N n
+        (HomologicalComplex.homologyMap
+          ((RGammaFunctor R T).map ((CochainComplex.single₀ _).map f)) n x) =
+      Sheaf.H.map ((rSheafToAbelian R T).map f) n (godementSheafHComparison M n x) := by
+  cases n with
+  | zero => exact godementSheafHComparisonZero_naturality f x
+  | succ n =>
+    have h := ConcreteCategory.congr_hom
+      (Godement.degreeZeroTotal_homology_naturality f (n + 1)) x
+    exact (congrArg ((Godement.sectionExtIso N n).hom) h).trans
+      (ConcreteCategory.congr_hom (Godement.sectionExtIso_naturality f n) _)
+
+theorem godementSheafHComparison_sections (M : RSheaf R T) (s : M.obj.obj (op ⊤)) :
+    Sheaf.H.equiv₀ ((rSheafToAbelian R T).obj M) isTerminalTop
+      (godementSheafHComparison M 0 (Godement.germClass M s)) = s :=
+  godementSheafHComparisonZero_sections M s
+
+theorem godementSheafHComparison_trans_equiv0 (M : RSheaf R T) :
+    (godementSheafHComparison M 0).trans
+        (Sheaf.H.equiv₀ ((rSheafToAbelian R T).obj M) isTerminalTop) =
+      godementSheafHZeroSections M := godementSheafHComparisonZero_trans_equiv0 M
+
+theorem godementSheafHComparison_smul (M : RSheaf R T) (a : R) (n : Nat)
+    (x : SheafH M n) :
+    godementSheafHComparison M n (a • x) =
+      Sheaf.H.map ((rSheafToAbelian R T).map (rSheafScalar a M)) n
+        (godementSheafHComparison M n x) := by
+  rw [← godementSheafHMap_scalar M a n x]
+  exact godementSheafHComparison_naturality _ n x
+
+end Projective.GeometricCohomology

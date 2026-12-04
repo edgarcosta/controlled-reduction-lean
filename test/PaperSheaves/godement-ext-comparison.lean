@@ -126,3 +126,86 @@ example (M : RSheaf R T) :
         (Sheaf.H.equiv₀ ((rSheafToAbelian R T).obj M) isTerminalTop) =
       godementSheafHZeroSections M :=
   godementSheafHComparisonZero_trans_equiv0 M
+
+
+example (M : RSheaf R T) (n : Nat) :
+    SheafH M n ≃+ Sheaf.H ((rSheafToAbelian R T).obj M) n :=
+  godementSheafHComparison M n
+
+example (M : RSheaf R T) (n : Nat) :
+    SheafH M (n + 1) ≃+ Sheaf.H ((rSheafToAbelian R T).obj M) (n + 1) :=
+  godementSheafHComparison M (n + 1)
+
+example {M N : RSheaf R T} (f : M ⟶ N) (n : Nat) (x : SheafH M n) :
+    godementSheafHComparison N n
+        (HomologicalComplex.homologyMap
+          ((RGammaFunctor R T).map ((CochainComplex.single₀ _).map f)) n x) =
+      Sheaf.H.map ((rSheafToAbelian R T).map f) n (godementSheafHComparison M n x) :=
+  godementSheafHComparison_naturality f n x
+
+example (M : RSheaf R T) (a : R) (n : Nat) (x : SheafH M n) :
+    godementSheafHComparison M n (a • x) =
+      Sheaf.H.map ((rSheafToAbelian R T).map (rSheafScalar a M)) n
+        (godementSheafHComparison M n x) :=
+  godementSheafHComparison_smul M a n x
+
+example (M : RSheaf R T) (a : R) (n : Nat) (x : SheafH M (n + 1)) :
+    HomologicalComplex.homologyMap
+        ((RGammaFunctor R T).map ((CochainComplex.single₀ _).map (rSheafScalar a M))) (n + 1) x =
+      a • x := godementSheafHMap_scalar M a (n + 1) x
+
+example (M : RSheaf R T) : godementSheafHComparison M 0 = godementSheafHComparisonZero M :=
+  godementSheafHComparison_zero M
+
+example (M : RSheaf R T) (s : M.obj.obj (op ⊤)) :
+    (godementSheafHComparison M 0).symm ((Sheaf.H.equiv₀ _ isTerminalTop).symm s) =
+      Godement.germClass M s := by
+  change (godementSheafHComparisonZero M).symm _ = _
+  simp [godementSheafHComparisonZero, godementSheafHZeroSections_symm]
+  exact congrArg (Godement.germClass M)
+    ((Sheaf.H.equiv₀ ((rSheafToAbelian R T).obj M) isTerminalTop).apply_symm_apply s)
+
+example (M : RSheaf R T) (s : M.obj.obj (op ⊤)) :
+    Sheaf.H.equiv₀ ((rSheafToAbelian R T).obj M) isTerminalTop
+      (godementSheafHComparison M 0 (Godement.germClass M s)) = s :=
+  godementSheafHComparison_sections M s
+
+example (M : RSheaf R T) :
+    (godementSheafHComparison M 0).trans (Sheaf.H.equiv₀ _ isTerminalTop) =
+      godementSheafHZeroSections M := godementSheafHComparison_trans_equiv0 M
+
+example (M : RSheaf R T) : M ≅ (Godement.resolution M).cycles 0 :=
+  Godement.augmentationCycleIso M
+
+example (M : RSheaf R T) (n : Nat) :
+    ((sectionResolutionFunctor R T).obj M).cycles n ≅
+      (rSections R T).obj ((Godement.resolution M).cycles n) := Godement.sectionCyclesIso M n
+
+example (M : RSheaf R T) (n : Nat)
+    (x : ((sectionResolutionFunctor R T).obj M).cycles (n + 1)) :
+    Godement.cycleExtMap M n x = 0 ↔ ∃ t : ((sectionResolutionFunctor R T).obj M).X n,
+      ((sectionResolutionFunctor R T).obj M).toCycles n (n + 1) t = x :=
+  Godement.cycleExtMap_zero_iff M n x
+
+example (M : RSheaf R T) (n : Nat) :
+    (forget₂ (ModuleCat R) AddCommGrpCat).map
+        (((sectionResolutionFunctor R T).obj M).homologyπ (n + 1)) ≫
+      (Godement.sectionExtIso M n).hom = AddCommGrpCat.ofHom (Godement.cycleExtMap M n) :=
+  Godement.sectionExtIso_π_hom M n
+
+example (M : RSheaf R T) (n : Nat)
+    (x : ((sectionResolutionFunctor R T).obj M).cycles (n + 1)) :
+    godementSheafHComparison M (n + 1)
+      ((HomologicalComplex.homologyMapIso (Godement.degreeZeroTotalIso M) (n + 1)).inv
+        (((sectionResolutionFunctor R T).obj M).homologyπ (n + 1) x)) =
+      Godement.cycleExtMap M n x := godementSheafHComparison_cycle M n x
+
+example (M : RSheaf R T) :
+    (Godement.augmentationCycleIso M).hom ≫ (Godement.resolution M).iCycles 0 =
+      (Godement.unit T).app M := Godement.augmentationCycleIso_hom_i M
+
+example (M : RSheaf R T) (n : Nat) :
+    ((sectionResolutionFunctor R T).obj M).toCycles n (n + 1) ≫
+        (Godement.sectionCyclesIso M (n + 1)).hom =
+      (rSections R T).map ((Godement.resolution M).toCycles n (n + 1)) :=
+  Godement.sectionCyclesIso_toCycles M n
