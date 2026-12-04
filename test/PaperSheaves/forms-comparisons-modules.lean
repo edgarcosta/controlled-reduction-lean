@@ -154,7 +154,274 @@ example : (sheafUnitPullbackIso (f ≫ g)).hom =
       (Scheme.Modules.pullback f).map (sheafUnitPullbackIso g).hom ≫
         (sheafUnitPullbackIso f).hom := sheafUnitPullbackIso_comp f g
 
+example (j : Y ⟶ X) [IsOpenImmersion j] :
+    (sheafTensor M N).restrict j ≅ sheafTensor (M.restrict j) (N.restrict j) :=
+  sheafTensorRestrictIso j M N
+
+example (j : Y ⟶ X) [IsOpenImmersion j] :
+    (sheafExterior M q).restrict j ≅ sheafExterior (M.restrict j) q :=
+  sheafExteriorRestrictIso j M q
+
 end ArbitrarySheaves
+
+section OpenRestrictions
+variable {X Y : Scheme.{0}}
+
+example (g : Y ⟶ X) [IsOpenImmersion g] (M N : X.Modules) :
+    (sheafTensorRestrictIso g M N).hom =
+      (Scheme.Modules.restrictFunctorIsoPullback g).hom.app (sheafTensor M N) ≫
+        sheafTensorPullbackHom g M N ≫
+          sheafTensorMap ((Scheme.Modules.restrictFunctorIsoPullback g).inv.app M)
+            ((Scheme.Modules.restrictFunctorIsoPullback g).inv.app N) := by
+  apply sheafTensorRestrictIso_hom_pullback
+
+example (g : Y ⟶ X) [IsOpenImmersion g]
+    (M : X.Modules) (q : Nat) :
+    (sheafExteriorRestrictIso g M q).hom =
+      (Scheme.Modules.restrictFunctorIsoPullback g).hom.app (sheafExterior M q) ≫
+        sheafExteriorPullbackHom g M q ≫
+          sheafExteriorMap ((Scheme.Modules.restrictFunctorIsoPullback g).inv.app M) q := by
+  apply sheafExteriorRestrictIso_hom_pullback
+
+example (g : Y ⟶ X) [IsOpenImmersion g]
+    (M N : X.Modules) (U : Y.Opens)
+    (m : M.val.obj (op (g ''ᵁ U))) (n : N.val.obj (op (g ''ᵁ U))) :
+    (sheafTensorRestrictIso g M N).hom.val.app (op U)
+      (((sheafTensor M N).restrictAppIso g U).inv
+        (sheafTensorSection M N (op (g ''ᵁ U)) m n)) =
+      sheafTensorSection (M.restrict g) (N.restrict g) (op U)
+        ((M.restrictAppIso g U).inv m) ((N.restrictAppIso g U).inv n) := by
+  apply sheafTensorRestrictIso_hom_section
+
+example (g : Y ⟶ X) [IsOpenImmersion g]
+    (M N : X.Modules) (U : Y.Opens)
+    (m : (M.restrict g).val.obj (op U)) (n : (N.restrict g).val.obj (op U)) :
+    ((sheafTensor M N).restrictAppIso g U).hom
+      ((sheafTensorRestrictIso g M N).inv.val.app (op U)
+        (sheafTensorSection (M.restrict g) (N.restrict g) (op U) m n)) =
+      sheafTensorSection M N (op (g ''ᵁ U))
+        ((M.restrictAppIso g U).hom m) ((N.restrictAppIso g U).hom n) := by
+  apply sheafTensorRestrictIso_inv_section
+
+example (g : Y ⟶ X) [IsOpenImmersion g]
+    (M : X.Modules) (q : Nat) (U : Y.Opens) (v : Fin q → M.val.obj (op (g ''ᵁ U))) :
+    (sheafExteriorRestrictIso g M q).hom.val.app (op U)
+      (((sheafExterior M q).restrictAppIso g U).inv
+        (sheafExteriorSection M q (op (g ''ᵁ U)) v)) =
+      sheafExteriorSection (M.restrict g) q (op U)
+        (fun i => (M.restrictAppIso g U).inv (v i)) := by
+  apply sheafExteriorRestrictIso_hom_section
+
+example (g : Y ⟶ X) [IsOpenImmersion g]
+    (M : X.Modules) (q : Nat) (U : Y.Opens)
+    (v : Fin q → (M.restrict g).val.obj (op U)) :
+    ((sheafExterior M q).restrictAppIso g U).hom
+      ((sheafExteriorRestrictIso g M q).inv.val.app (op U)
+        (sheafExteriorSection (M.restrict g) q (op U) v)) =
+      sheafExteriorSection M q (op (g ''ᵁ U))
+        (fun i => (M.restrictAppIso g U).hom (v i)) := by
+  apply sheafExteriorRestrictIso_inv_section
+
+example (g : Y ⟶ X) [IsOpenImmersion g]
+    {M M' N N' : X.Modules} (a : M ⟶ M') (b : N ⟶ N') :
+    sheafTensorMap ((Scheme.Modules.restrictFunctor g).map a)
+        ((Scheme.Modules.restrictFunctor g).map b) ≫ (sheafTensorRestrictIso g M' N').inv =
+      (sheafTensorRestrictIso g M N).inv ≫
+        (Scheme.Modules.restrictFunctor g).map (sheafTensorMap a b) := by
+  apply sheafTensorRestrictIso_inv_natural
+
+example (g : Y ⟶ X) [IsOpenImmersion g]
+    {M N : X.Modules} (a : M ⟶ N) (q : Nat) :
+    sheafExteriorMap ((Scheme.Modules.restrictFunctor g).map a) q ≫
+        (sheafExteriorRestrictIso g N q).inv =
+      (sheafExteriorRestrictIso g M q).inv ≫
+        (Scheme.Modules.restrictFunctor g).map (sheafExteriorMap a q) := by
+  apply sheafExteriorRestrictIso_inv_natural
+
+example (g : Y ⟶ X) [IsOpenImmersion g]
+    {M M' N N' : X.Modules} (a : M ⟶ M') (b : N ⟶ N') :
+    (Scheme.Modules.restrictFunctor g).map (sheafTensorMap a b) ≫
+        (sheafTensorRestrictIso g M' N').hom =
+      (sheafTensorRestrictIso g M N).hom ≫
+        sheafTensorMap ((Scheme.Modules.restrictFunctor g).map a)
+          ((Scheme.Modules.restrictFunctor g).map b) := by
+  apply sheafTensorRestrictIso_natural
+
+example (g : Y ⟶ X) [IsOpenImmersion g]
+    {M N : X.Modules} (a : M ⟶ N) (q : Nat) :
+    (Scheme.Modules.restrictFunctor g).map (sheafExteriorMap a q) ≫
+        (sheafExteriorRestrictIso g N q).hom =
+      (sheafExteriorRestrictIso g M q).hom ≫
+        sheafExteriorMap ((Scheme.Modules.restrictFunctor g).map a) q := by
+  apply sheafExteriorRestrictIso_natural
+
+example (M N : X.Modules) :
+    (sheafTensorRestrictIso (𝟙 X) M N).inv ≫
+        Scheme.Modules.restrictFunctorId.hom.app (sheafTensor M N) =
+      sheafTensorMap (Scheme.Modules.restrictFunctorId.hom.app M)
+        (Scheme.Modules.restrictFunctorId.hom.app N) := by
+  apply sheafTensorRestrictIso_inv_id
+
+example (M : X.Modules) (q : Nat) :
+    (sheafExteriorRestrictIso (𝟙 X) M q).inv ≫
+        Scheme.Modules.restrictFunctorId.hom.app (sheafExterior M q) =
+      sheafExteriorMap (Scheme.Modules.restrictFunctorId.hom.app M) q := by
+  apply sheafExteriorRestrictIso_inv_id
+
+example (M N : X.Modules) :
+    (sheafTensorRestrictIso (𝟙 X) M N).hom ≫
+        sheafTensorMap (Scheme.Modules.restrictFunctorId.hom.app M)
+          (Scheme.Modules.restrictFunctorId.hom.app N) =
+      Scheme.Modules.restrictFunctorId.hom.app (sheafTensor M N) := by
+  apply sheafTensorRestrictIso_id
+
+example (M : X.Modules) (q : Nat) :
+    (sheafExteriorRestrictIso (𝟙 X) M q).hom ≫
+        sheafExteriorMap (Scheme.Modules.restrictFunctorId.hom.app M) q =
+      Scheme.Modules.restrictFunctorId.hom.app (sheafExterior M q) := by
+  apply sheafExteriorRestrictIso_id
+
+example {Z : Scheme.{0}} (f : Z ⟶ Y) (g : Y ⟶ X)
+    [IsOpenImmersion f] [IsOpenImmersion g] (M N : X.Modules) :
+    (sheafTensorRestrictIso f (M.restrict g) (N.restrict g)).inv ≫
+        (Scheme.Modules.restrictFunctor f).map (sheafTensorRestrictIso g M N).inv ≫
+          (Scheme.Modules.restrictFunctorComp f g).inv.app (sheafTensor M N) =
+      sheafTensorMap ((Scheme.Modules.restrictFunctorComp f g).inv.app M)
+          ((Scheme.Modules.restrictFunctorComp f g).inv.app N) ≫
+        (sheafTensorRestrictIso (f ≫ g) M N).inv := by
+  apply sheafTensorRestrictIso_inv_comp
+
+example {Z : Scheme.{0}} (f : Z ⟶ Y) (g : Y ⟶ X)
+    [IsOpenImmersion f] [IsOpenImmersion g] (M : X.Modules) (q : Nat) :
+    (sheafExteriorRestrictIso f (M.restrict g) q).inv ≫
+        (Scheme.Modules.restrictFunctor f).map (sheafExteriorRestrictIso g M q).inv ≫
+          (Scheme.Modules.restrictFunctorComp f g).inv.app (sheafExterior M q) =
+      sheafExteriorMap ((Scheme.Modules.restrictFunctorComp f g).inv.app M) q ≫
+        (sheafExteriorRestrictIso (f ≫ g) M q).inv := by
+  apply sheafExteriorRestrictIso_inv_comp
+
+example {Z : Scheme.{0}} (f : Z ⟶ Y) (g : Y ⟶ X)
+    [IsOpenImmersion f] [IsOpenImmersion g] (M N : X.Modules) :
+    (Scheme.Modules.restrictFunctorComp f g).hom.app (sheafTensor M N) ≫
+        (Scheme.Modules.restrictFunctor f).map (sheafTensorRestrictIso g M N).hom ≫
+          (sheafTensorRestrictIso f (M.restrict g) (N.restrict g)).hom =
+      (sheafTensorRestrictIso (f ≫ g) M N).hom ≫
+        sheafTensorMap ((Scheme.Modules.restrictFunctorComp f g).hom.app M)
+          ((Scheme.Modules.restrictFunctorComp f g).hom.app N) := by
+  apply sheafTensorRestrictIso_comp
+
+example {Z : Scheme.{0}} (f : Z ⟶ Y) (g : Y ⟶ X)
+    [IsOpenImmersion f] [IsOpenImmersion g] (M : X.Modules) (q : Nat) :
+    (Scheme.Modules.restrictFunctorComp f g).hom.app (sheafExterior M q) ≫
+        (Scheme.Modules.restrictFunctor f).map (sheafExteriorRestrictIso g M q).hom ≫
+          (sheafExteriorRestrictIso f (M.restrict g) q).hom =
+      (sheafExteriorRestrictIso (f ≫ g) M q).hom ≫
+        sheafExteriorMap ((Scheme.Modules.restrictFunctorComp f g).hom.app M) q := by
+  apply sheafExteriorRestrictIso_comp
+
+example (g : Y ⟶ X) [IsOpenImmersion g] (M : X.Modules) :
+    (sheafExteriorRestrictIso g M 0).inv ≫
+        (Scheme.Modules.restrictFunctor g).map (sheafExteriorZeroIso M).hom ≫
+          (Scheme.Modules.restrictUnitIso g).hom =
+      (sheafExteriorZeroIso (M.restrict g)).hom := by
+  apply sheafExteriorRestrictIso_inv_zero
+
+example (g : Y ⟶ X) [IsOpenImmersion g] (M : X.Modules) :
+    (sheafExteriorRestrictIso g M 0).hom ≫ (sheafExteriorZeroIso (M.restrict g)).hom =
+      (Scheme.Modules.restrictFunctor g).map (sheafExteriorZeroIso M).hom ≫
+        (Scheme.Modules.restrictUnitIso g).hom := by
+  apply sheafExteriorRestrictIso_zero
+
+example (g : Y ⟶ X) [IsOpenImmersion g] (M : X.Modules) :
+    (sheafExteriorRestrictIso g M 1).inv ≫
+        (Scheme.Modules.restrictFunctor g).map (sheafExteriorOneIso M).hom =
+      (sheafExteriorOneIso (M.restrict g)).hom := by
+  apply sheafExteriorRestrictIso_inv_one
+
+example (g : Y ⟶ X) [IsOpenImmersion g] (M : X.Modules) :
+    (sheafExteriorRestrictIso g M 1).hom ≫ (sheafExteriorOneIso (M.restrict g)).hom =
+      (Scheme.Modules.restrictFunctor g).map (sheafExteriorOneIso M).hom := by
+  apply sheafExteriorRestrictIso_one
+
+example (g : Y ⟶ X) [IsOpenImmersion g] :
+    (Scheme.Modules.restrictUnitIso g).hom =
+      (Scheme.Modules.restrictFunctorIsoPullback g).hom.app (SheafOfModules.unit X.ringCatSheaf) ≫
+        (sheafUnitPullbackIso g).hom := by
+  apply sheafUnitPullbackIso_restrict
+
+example (g : Y ⟶ X) [IsOpenImmersion g] :
+    (Scheme.Modules.restrictUnitIso g).inv =
+      (sheafUnitPullbackIso g).inv ≫
+        (Scheme.Modules.restrictFunctorIsoPullback g).inv.app
+          (SheafOfModules.unit X.ringCatSheaf) := by
+  apply sheafUnitPullbackIso_restrict_inv
+
+example (g : Y ⟶ X) [IsOpenImmersion g]
+    (M N : X.Modules) : IsIso (sheafTensorPullbackHom g M N) := by
+  apply sheafTensorPullbackHom_isIso_of_isOpenImmersion
+
+example (g : Y ⟶ X) [IsOpenImmersion g]
+    (M : X.Modules) (q : Nat) : IsIso (sheafExteriorPullbackHom g M q) := by
+  apply sheafExteriorPullbackHom_isIso_of_isOpenImmersion
+
+example (g : Y ⟶ X) [IsOpenImmersion g] (M N : X.Modules) :
+    (sheafTensorRestrictIso g M N).hom ≫ (sheafTensorRestrictIso g M N).inv = 𝟙 _ :=
+  Iso.hom_inv_id _
+example (g : Y ⟶ X) [IsOpenImmersion g] (M N : X.Modules) :
+    (sheafTensorRestrictIso g M N).inv ≫ (sheafTensorRestrictIso g M N).hom = 𝟙 _ :=
+  Iso.inv_hom_id _
+example (g : Y ⟶ X) [IsOpenImmersion g] (M : X.Modules) (q : Nat) :
+    (sheafExteriorRestrictIso g M q).hom ≫ (sheafExteriorRestrictIso g M q).inv = 𝟙 _ :=
+  Iso.hom_inv_id _
+example (g : Y ⟶ X) [IsOpenImmersion g] (M : X.Modules) (q : Nat) :
+    (sheafExteriorRestrictIso g M q).inv ≫ (sheafExteriorRestrictIso g M q).hom = 𝟙 _ :=
+  Iso.inv_hom_id _
+local instance (P : Y.Modules) (V : Y.Opensᵒᵖ) :
+    Module (Y.presheaf.obj V) (P.val.obj V) := (P.val.obj V).isModule
+
+example (g : Y ⟶ X) [IsOpenImmersion g] (M N : X.Modules) (U : Y.Opens)
+    (b : Y.presheaf.obj (op U))
+    (s : (sheafTensor (M.restrict g) (N.restrict g)).val.obj (op U)) :
+    (sheafTensorRestrictIso g M N).inv.val.app (op U) (b • s) =
+      b • (sheafTensorRestrictIso g M N).inv.val.app (op U) s :=
+  ((sheafTensorRestrictIso g M N).inv.val.app (op U)).hom.map_smul b s
+
+example (g : Y ⟶ X) [IsOpenImmersion g] (M : X.Modules) (q : Nat) (U : Y.Opens)
+    (b : Y.presheaf.obj (op U)) (s : (sheafExterior (M.restrict g) q).val.obj (op U)) :
+    (sheafExteriorRestrictIso g M q).inv.val.app (op U) (b • s) =
+      b • (sheafExteriorRestrictIso g M q).inv.val.app (op U) s :=
+  ((sheafExteriorRestrictIso g M q).inv.val.app (op U)).hom.map_smul b s
+
+example (g : Y ⟶ X) [IsOpenImmersion g] (M N : X.Modules) (U : X.Opens)
+    (m : M.val.obj (op U)) (n : N.val.obj (op U)) :
+    (inv (sheafTensorPullbackHom g M N)).val.app (op (g ⁻¹ᵁ U))
+      (sheafTensorSection ((Scheme.Modules.pullback g).obj M)
+        ((Scheme.Modules.pullback g).obj N) (op (g ⁻¹ᵁ U))
+        (((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app M).val.app (op U) m)
+        (((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app N).val.app (op U) n)) =
+      ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app
+        (sheafTensor M N)).val.app (op U) (sheafTensorSection M N (op U) m n) := by
+  rw [← sheafTensorPullbackHom_unit_section]
+  exact congrArg (fun k => k.val.app (op (g ⁻¹ᵁ U))
+    (((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app (sheafTensor M N)).val.app
+      (op U) (sheafTensorSection M N (op U) m n)))
+    (IsIso.hom_inv_id (sheafTensorPullbackHom g M N))
+
+example (g : Y ⟶ X) [IsOpenImmersion g] (M : X.Modules) (q : Nat) (U : X.Opens)
+    (v : Fin q → M.val.obj (op U)) :
+    (inv (sheafExteriorPullbackHom g M q)).val.app (op (g ⁻¹ᵁ U))
+      (sheafExteriorSection ((Scheme.Modules.pullback g).obj M) q (op (g ⁻¹ᵁ U))
+        (fun i => ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app M).val.app
+          (op U) (v i))) =
+      ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app
+        (sheafExterior M q)).val.app (op U) (sheafExteriorSection M q (op U) v) := by
+  rw [← sheafExteriorPullbackHom_unit_section]
+  exact congrArg (fun k => k.val.app (op (g ⁻¹ᵁ U))
+    (((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app (sheafExterior M q)).val.app
+      (op U) (sheafExteriorSection M q (op U) v)))
+    (IsIso.hom_inv_id (sheafExteriorPullbackHom g M q))
+
+end OpenRestrictions
 
 open Lean Elab Command Meta in
 run_cmd do
@@ -204,7 +471,35 @@ run_cmd do
     `Projective.GeometricCohomology.sheafExteriorPullbackHom_comp,
     `Projective.GeometricCohomology.sheafTensorPullbackHom_comp,
     `Projective.GeometricCohomology.sheafUnitPullbackIso_id,
-    `Projective.GeometricCohomology.sheafUnitPullbackIso_comp
+    `Projective.GeometricCohomology.sheafUnitPullbackIso_comp,
+    `Projective.GeometricCohomology.sheafTensorRestrictIso,
+    `Projective.GeometricCohomology.sheafExteriorRestrictIso,
+    `Projective.GeometricCohomology.sheafTensorRestrictIso_hom_pullback,
+    `Projective.GeometricCohomology.sheafExteriorRestrictIso_hom_pullback,
+    `Projective.GeometricCohomology.sheafTensorRestrictIso_hom_section,
+    `Projective.GeometricCohomology.sheafTensorRestrictIso_inv_section,
+    `Projective.GeometricCohomology.sheafExteriorRestrictIso_hom_section,
+    `Projective.GeometricCohomology.sheafExteriorRestrictIso_inv_section,
+    `Projective.GeometricCohomology.sheafTensorRestrictIso_inv_natural,
+    `Projective.GeometricCohomology.sheafExteriorRestrictIso_inv_natural,
+    `Projective.GeometricCohomology.sheafTensorRestrictIso_natural,
+    `Projective.GeometricCohomology.sheafExteriorRestrictIso_natural,
+    `Projective.GeometricCohomology.sheafTensorRestrictIso_inv_id,
+    `Projective.GeometricCohomology.sheafExteriorRestrictIso_inv_id,
+    `Projective.GeometricCohomology.sheafTensorRestrictIso_id,
+    `Projective.GeometricCohomology.sheafExteriorRestrictIso_id,
+    `Projective.GeometricCohomology.sheafTensorRestrictIso_inv_comp,
+    `Projective.GeometricCohomology.sheafExteriorRestrictIso_inv_comp,
+    `Projective.GeometricCohomology.sheafTensorRestrictIso_comp,
+    `Projective.GeometricCohomology.sheafExteriorRestrictIso_comp,
+    `Projective.GeometricCohomology.sheafExteriorRestrictIso_inv_zero,
+    `Projective.GeometricCohomology.sheafExteriorRestrictIso_zero,
+    `Projective.GeometricCohomology.sheafExteriorRestrictIso_inv_one,
+    `Projective.GeometricCohomology.sheafExteriorRestrictIso_one,
+    `Projective.GeometricCohomology.sheafUnitPullbackIso_restrict,
+    `Projective.GeometricCohomology.sheafUnitPullbackIso_restrict_inv,
+    `Projective.GeometricCohomology.sheafTensorPullbackHom_isIso_of_isOpenImmersion,
+    `Projective.GeometricCohomology.sheafExteriorPullbackHom_isIso_of_isOpenImmersion
   ]
   let audit := fun (entries : Array Name) => do
     if entries.isEmpty || !(required.all entries.contains) then return false
