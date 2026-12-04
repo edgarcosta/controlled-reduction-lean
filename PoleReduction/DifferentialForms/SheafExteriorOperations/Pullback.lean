@@ -1653,4 +1653,454 @@ theorem sheafExteriorSheafificationHomEquiv_symm_apply
   exact (sheafExteriorSheafificationHomEquiv_apply M P q _ U v).symm.trans
     (congrArg (fun t => t.1 U v) h)
 end SheafificationDescent
+
+section TensorPullbackDescent
+variable {X Y : Scheme.{0}}
+local instance (M : X.PresheafOfModules) (U : X.Opensᵒᵖ) :
+    Module (X.presheaf.obj U) (M.obj U) := (M.obj U).isModule
+local instance (g : Y ⟶ X) :
+    (PresheafOfModules.pushforward.{0} g.toRingCatSheafHom.hom).IsRightAdjoint :=
+  PresheafOfModules.instIsRightAdjointPushforward _
+private abbrev pt (M N : X.PresheafOfModules) :=
+  PresheafOfModulesOfCommRing.Monoidal.tensorObj (R := X.presheaf) M N
+private abbrev pth {M M' N N' : X.PresheafOfModules} (a : M ⟶ M') (b : N ⟶ N') :=
+  PresheafOfModulesOfCommRing.Monoidal.tensorHom (R := X.presheaf) a b
+private abbrev pb (g : Y ⟶ X) := PresheafOfModules.pullback.{0} g.toRingCatSheafHom.hom
+private abbrev pf (g : Y ⟶ X) := PresheafOfModules.pushforward.{0} g.toRingCatSheafHom.hom
+private abbrev pa (g : Y ⟶ X) :=
+  PresheafOfModules.pullbackPushforwardAdjunction.{0} g.toRingCatSheafHom.hom
+private def pbTensorPush (g : Y ⟶ X) {M N : X.PresheafOfModules} {P Q : Y.PresheafOfModules}
+    (a : M ⟶ (pf g).obj P) (b : N ⟶ (pf g).obj Q) : pt M N ⟶ (pf g).obj (pt P Q) where
+  app U := ModuleCat.MonoidalCategory.tensorLift
+    (fun m n => a.app U m ⊗ₜ[Y.presheaf.obj (op (g ⁻¹ᵁ U.unop))] b.app U n)
+    (by intro m m' n; rw [map_add, TensorProduct.add_tmul])
+    (by
+      intro r m n
+      rw [(a.app U).hom.map_smul]
+      change ((g.app U.unop r) • (show P.obj (op (g ⁻¹ᵁ U.unop)) from a.app U m)) ⊗ₜ[Y.presheaf.obj
+          (op (g ⁻¹ᵁ U.unop))] (show Q.obj (op (g ⁻¹ᵁ U.unop)) from b.app U n) =
+        (g.app U.unop r) • ((show P.obj (op (g ⁻¹ᵁ U.unop)) from a.app U m) ⊗ₜ[Y.presheaf.obj
+          (op (g ⁻¹ᵁ U.unop))] (show Q.obj (op (g ⁻¹ᵁ U.unop)) from b.app U n))
+      exact TensorProduct.smul_tmul' _ _ _)
+    (by intro m n n'; rw [map_add, TensorProduct.tmul_add])
+    (by
+      intro r m n
+      rw [(b.app U).hom.map_smul]
+      change (show P.obj (op (g ⁻¹ᵁ U.unop)) from a.app U m) ⊗ₜ[Y.presheaf.obj
+          (op (g ⁻¹ᵁ U.unop))] ((g.app U.unop r) •
+            (show Q.obj (op (g ⁻¹ᵁ U.unop)) from b.app U n)) =
+        (g.app U.unop r) • ((show P.obj (op (g ⁻¹ᵁ U.unop)) from a.app U m) ⊗ₜ[Y.presheaf.obj
+          (op (g ⁻¹ᵁ U.unop))] (show Q.obj (op (g ⁻¹ᵁ U.unop)) from b.app U n))
+      exact TensorProduct.tmul_smul _ _ _)
+  naturality {U V} i := by
+    apply ModuleCat.MonoidalCategory.tensor_ext
+    intro m n
+    change (show P.obj (op (g ⁻¹ᵁ V.unop)) from a.app V (M.map i m)) ⊗ₜ
+        (show Q.obj (op (g ⁻¹ᵁ V.unop)) from b.app V (N.map i n)) =
+      (pt P Q).map ((TopologicalSpace.Opens.map g.base).map i.unop).op
+        ((show P.obj (op (g ⁻¹ᵁ U.unop)) from a.app U m) ⊗ₜ[Y.presheaf.obj (op (g ⁻¹ᵁ U.unop))]
+          (show Q.obj (op (g ⁻¹ᵁ U.unop)) from b.app U n))
+    erw [PresheafOfModulesOfCommRing.Monoidal.tensorObj_map_tmul]
+    rw [PresheafOfModules.naturality_apply, PresheafOfModules.naturality_apply]
+    rfl
+private def pbTensorHom (g : Y ⟶ X) (M N : X.PresheafOfModules) :
+    (pb g).obj (pt M N) ⟶ pt ((pb g).obj M) ((pb g).obj N) :=
+  ((pa g).homEquiv _ _).symm (pbTensorPush g ((pa g).unit.app M) ((pa g).unit.app N))
+private theorem pbTensorHom_unit (g : Y ⟶ X) (M N : X.PresheafOfModules)
+    (U : X.Opens) (m : M.obj (op U)) (n : N.obj (op U)) :
+    (pbTensorHom g M N).app (op (g ⁻¹ᵁ U))
+      (((pa g).unit.app (pt M N)).app (op U) (m ⊗ₜ n)) =
+      (show ((pb g).obj M).obj (op (g ⁻¹ᵁ U)) from ((pa g).unit.app M).app (op U) m) ⊗ₜ
+      (show ((pb g).obj N).obj (op (g ⁻¹ᵁ U)) from ((pa g).unit.app N).app (op U) n) := by
+  have h : (pa g).unit.app (pt M N) ≫ (pf g).map (pbTensorHom g M N) =
+      pbTensorPush g ((pa g).unit.app M) ((pa g).unit.app N) :=
+    ((pa g).homEquiv _ _).apply_symm_apply _
+  exact congrArg (fun f => f.app (op U) (m ⊗ₜ n)) h
+private theorem pbTensorHom_natural (g : Y ⟶ X) {M M' N N' : X.PresheafOfModules}
+    (a : M ⟶ M') (b : N ⟶ N') :
+    (pb g).map (pth a b) ≫ pbTensorHom g M' N' =
+      pbTensorHom g M N ≫ (pth ((pb g).map a) ((pb g).map b)) := by
+  apply ((pa g).homEquiv _ _).injective
+  rw [Adjunction.homEquiv_naturality_left, Adjunction.homEquiv_naturality_right]
+  simp only [pbTensorHom, Equiv.apply_symm_apply]
+  apply PresheafOfModules.hom_ext
+  intro U
+  apply ModuleCat.MonoidalCategory.tensor_ext
+  intro m n
+  change (show ((pb g).obj M').obj (op (g ⁻¹ᵁ U.unop)) from
+      ((pa g).unit.app M').app U (a.app U m)) ⊗ₜ
+      (show ((pb g).obj N').obj (op (g ⁻¹ᵁ U.unop)) from
+        ((pa g).unit.app N').app U (b.app U n)) =
+    ((pb g).map a).app _ (((pa g).unit.app M).app U m) ⊗ₜ[Y.presheaf.obj (op (g ⁻¹ᵁ U.unop))]
+      ((pb g).map b).app _ (((pa g).unit.app N).app U n)
+  exact congrArg₂ (fun (x : ((pb g).obj M').obj (op (g ⁻¹ᵁ U.unop)))
+      (y : ((pb g).obj N').obj (op (g ⁻¹ᵁ U.unop))) => x ⊗ₜ[Y.presheaf.obj (op (g ⁻¹ᵁ U.unop))] y)
+    (congrArg (fun f => f.app U m) ((pa g).unit.naturality a))
+    (congrArg (fun f => f.app U n) ((pa g).unit.naturality b))
+local instance (U : X.Opensᵒᵖ) : Module (X.presheaf.obj U) (X.ringCatSheaf.obj.obj U) :=
+  inferInstanceAs (Module (X.presheaf.obj U) (X.presheaf.obj U))
+private abbrev fy (X : Scheme.{0}) (U : X.Opens) : X.PresheafOfModules :=
+  (PresheafOfModules.free X.ringCatSheaf.obj).obj (yoneda.obj U)
+private def fyTensorApp (U V : X.Opens) (W : X.Opensᵒᵖ) :
+    (pt (fy X U) (fy X V)).obj W ≅ (fy X (U ⊓ V)).obj W := by
+  let e : ((W.unop ⟶ U) × (W.unop ⟶ V)) ≃ (W.unop ⟶ U ⊓ V) :=
+    { toFun := fun h => homOfLE (le_inf (leOfHom h.1) (leOfHom h.2))
+      invFun := fun h => (homOfLE ((leOfHom h).trans inf_le_left),
+        homOfLE ((leOfHom h).trans inf_le_right))
+      left_inv := fun _ => Subsingleton.elim _ _
+      right_inv := fun _ => Subsingleton.elim _ _ }
+  exact ModuleCat.FreeMonoidal.μIso (X.presheaf.obj W) _ _ ≪≫
+    (ModuleCat.free (X.presheaf.obj W)).mapIso e.toIso
+private theorem fyTensorApp_mk (U V : X.Opens) (W : X.Opensᵒᵖ)
+    (h : W.unop ⟶ U) (k : W.unop ⟶ V) :
+    (fyTensorApp U V W).hom (ModuleCat.freeMk h ⊗ₜ ModuleCat.freeMk k) =
+      ModuleCat.freeMk (homOfLE (le_inf (leOfHom h) (leOfHom k))) := by
+  change (ModuleCat.free (X.presheaf.obj W)).map _
+    ((ModuleCat.FreeMonoidal.μIso (X.presheaf.obj W) _ _).hom _) = _
+  rw [ModuleCat.FreeMonoidal.μIso_hom_freeMk_tmul_freeMk, ModuleCat.free_map_apply]
+  rfl
+private theorem fy_map_mk (U : X.Opens) {W W' : X.Opensᵒᵖ}
+    (i : W ⟶ W') (h : W.unop ⟶ U) :
+    (fy X U).map i (ModuleCat.freeMk h) = ModuleCat.freeMk (i.unop ≫ h) := by
+  exact ModuleCat.freeDesc_apply _ _
+private def fyTensorIso (U V : X.Opens) : pt (fy X U) (fy X V) ≅ fy X (U ⊓ V) := by
+  refine PresheafOfModules.isoMk (fyTensorApp U V) ?_
+  intro W W' i
+  apply ModuleCat.hom_ext
+  apply TensorProduct.ext (R := X.presheaf.obj W) (R₂ := X.presheaf.obj W)
+  apply Finsupp.lhom_ext'
+  intro h
+  apply LinearMap.ext_ring
+  apply Finsupp.lhom_ext'
+  intro k
+  apply LinearMap.ext_ring
+  change (fyTensorApp U V W').hom ((pt (fy X U) (fy X V)).map i
+    (ModuleCat.freeMk h ⊗ₜ ModuleCat.freeMk k)) =
+    (fy X (U ⊓ V)).map i ((fyTensorApp U V W).hom
+      (ModuleCat.freeMk h ⊗ₜ ModuleCat.freeMk k))
+  erw [PresheafOfModulesOfCommRing.Monoidal.tensorObj_map_tmul]
+  erw [fy_map_mk, fy_map_mk, fyTensorApp_mk, fyTensorApp_mk, fy_map_mk]
+  rfl
+private def pbFyIso (g : Y ⟶ X) (U : X.Opens) :
+    (pb g).obj (fy X U) ≅ fy Y (g ⁻¹ᵁ U) :=
+  ((pa g).corepresentableBy (fy X U)).uniqueUpToIso
+    (PresheafOfModules.pushforwardCompCoyonedaFreeYonedaCorepresentableBy
+      g.toRingCatSheafHom.hom U)
+private theorem pbFyIso_unit (g : Y ⟶ X) (U : X.Opens) :
+    (pbFyIso g U).hom.app (op (g ⁻¹ᵁ U))
+      (((pa g).unit.app (fy X U)).app (op U) (ModuleCat.freeMk (𝟙 U))) =
+        ModuleCat.freeMk (𝟙 (g ⁻¹ᵁ U)) := by
+  have h : (pa g).homEquiv _ _ (pbFyIso g U).hom =
+      PresheafOfModules.freeYonedaEquiv.symm
+        (ModuleCat.freeMk (𝟙 (g ⁻¹ᵁ U))) := by
+    simp [pbFyIso, Functor.CorepresentableBy.uniqueUpToIso_hom,
+      Adjunction.corepresentableBy,
+      PresheafOfModules.pushforwardCompCoyonedaFreeYonedaCorepresentableBy,
+      Coyoneda.fullyFaithful]
+    rfl
+  exact (congrArg (fun f => f.app (op U) (ModuleCat.freeMk (𝟙 U))) h).trans
+    (PresheafOfModules.freeYonedaEquiv_symm_app _ _ _)
+private theorem pbFyIso_unit_map (g : Y ⟶ X) (U W : X.Opens) (h : W ⟶ U) :
+    (pbFyIso g U).hom.app (op (g ⁻¹ᵁ W))
+      (((pa g).unit.app (fy X U)).app (op W) (ModuleCat.freeMk h)) =
+      ModuleCat.freeMk ((TopologicalSpace.Opens.map g.base).map h) := by
+  let a := (pa g).unit.app (fy X U) ≫ (pf g).map (pbFyIso g U).hom
+  have hn := PresheafOfModules.naturality_apply a h.op (ModuleCat.freeMk (𝟙 U))
+  erw [fy_map_mk] at hn
+  change a.app (op W) (ModuleCat.freeMk h) = _ at hn
+  refine hn.trans ?_
+  change (fy Y (g ⁻¹ᵁ U)).map ((TopologicalSpace.Opens.map g.base).map h).op
+    ((pbFyIso g U).hom.app (op (g ⁻¹ᵁ U))
+      (((pa g).unit.app (fy X U)).app (op U) (ModuleCat.freeMk (𝟙 U)))) = _
+  rw [pbFyIso_unit, fy_map_mk]
+  rfl
+private theorem pbTensorHom_fy_square (g : Y ⟶ X) (U V : X.Opens) :
+    (pb g).map (fyTensorIso U V).hom ≫ (pbFyIso g (U ⊓ V)).hom =
+      pbTensorHom g (fy X U) (fy X V) ≫
+        pth (pbFyIso g U).hom (pbFyIso g V).hom ≫
+          (fyTensorIso (g ⁻¹ᵁ U) (g ⁻¹ᵁ V)).hom := by
+  apply ((pa g).homEquiv _ _).injective
+  rw [Adjunction.homEquiv_naturality_left]
+  simp only [Adjunction.homEquiv_naturality_right, pbTensorHom, Equiv.apply_symm_apply]
+  apply PresheafOfModules.hom_ext
+  intro W
+  apply ModuleCat.hom_ext
+  apply TensorProduct.ext (R := X.presheaf.obj W) (R₂ := X.presheaf.obj W)
+  apply Finsupp.lhom_ext'
+  intro h
+  apply LinearMap.ext_ring
+  apply Finsupp.lhom_ext'
+  intro k
+  apply LinearMap.ext_ring
+  change (pbFyIso g (U ⊓ V)).hom.app (op (g ⁻¹ᵁ W.unop))
+      (((pa g).unit.app (fy X (U ⊓ V))).app W
+        ((fyTensorApp U V W).hom (ModuleCat.freeMk h ⊗ₜ ModuleCat.freeMk k))) =
+    (fyTensorApp (g ⁻¹ᵁ U) (g ⁻¹ᵁ V) (op (g ⁻¹ᵁ W.unop))).hom
+      ((pbFyIso g U).hom.app (op (g ⁻¹ᵁ W.unop))
+        (((pa g).unit.app (fy X U)).app W (ModuleCat.freeMk h)) ⊗ₜ
+      (pbFyIso g V).hom.app (op (g ⁻¹ᵁ W.unop))
+        (((pa g).unit.app (fy X V)).app W (ModuleCat.freeMk k)))
+  rw [fyTensorApp_mk, pbFyIso_unit_map, pbFyIso_unit_map, pbFyIso_unit_map, fyTensorApp_mk]
+  rfl
+private theorem pbTensorHom_fy_isIso (g : Y ⟶ X) (U V : X.Opens) :
+    IsIso (pbTensorHom g (fy X U) (fy X V)) := by
+  have h := pbTensorHom_fy_square g U V
+  have : IsIso (pth (pbFyIso g U).hom (pbFyIso g V).hom) := by
+    change IsIso (MonoidalCategory.tensorHom
+      (C := PresheafOfModulesOfCommRing.{0} Y.presheaf) (pbFyIso g U).hom (pbFyIso g V).hom)
+    infer_instance
+  have : IsIso (pbTensorHom g (fy X U) (fy X V) ≫
+      pth (pbFyIso g U).hom (pbFyIso g V).hom ≫
+        (fyTensorIso (g ⁻¹ᵁ U) (g ⁻¹ᵁ V)).hom) := by rw [← h]; infer_instance
+  exact IsIso.of_isIso_comp_right (pbTensorHom g (fy X U) (fy X V))
+    (pth (pbFyIso g U).hom (pbFyIso g V).hom ≫
+      (fyTensorIso (g ⁻¹ᵁ U) (g ⁻¹ᵁ V)).hom)
+local instance (g : Y ⟶ X) : (pb g).IsLeftAdjoint := (pa g).isLeftAdjoint
+private def pbTensorNatRight (g : Y ⟶ X) (M : X.PresheafOfModules) :
+    MonoidalCategory.tensorLeft (C := PresheafOfModulesOfCommRing.{0} X.presheaf) M ⋙ pb g ⟶
+      pb g ⋙ MonoidalCategory.tensorLeft
+        (C := PresheafOfModulesOfCommRing.{0} Y.presheaf) ((pb g).obj M) where
+  app N := pbTensorHom g M N
+  naturality {N N'} b := by
+    change (pb g).map (pth (𝟙 M) b) ≫ pbTensorHom g M N' =
+      pbTensorHom g M N ≫ pth (𝟙 ((pb g).obj M)) ((pb g).map b)
+    have h := pbTensorHom_natural g (𝟙 M) b
+    rw [show (pb g).map (𝟙 M) = 𝟙 _ from (pb g).map_id M] at h
+    exact h
+private def pbTensorNatLeft (g : Y ⟶ X) (N : X.PresheafOfModules) :
+    MonoidalCategory.tensorRight (C := PresheafOfModulesOfCommRing.{0} X.presheaf) N ⋙ pb g ⟶
+      pb g ⋙ MonoidalCategory.tensorRight
+        (C := PresheafOfModulesOfCommRing.{0} Y.presheaf) ((pb g).obj N) where
+  app M := pbTensorHom g M N
+  naturality {M M'} a := by
+    change (pb g).map (pth a (𝟙 N)) ≫ pbTensorHom g M' N =
+      pbTensorHom g M N ≫ pth ((pb g).map a) (𝟙 ((pb g).obj N))
+    have h := pbTensorHom_natural g a (𝟙 N)
+    rw [show (pb g).map (𝟙 N) = 𝟙 _ from (pb g).map_id N] at h
+    exact h
+private theorem presheafIsoOfFreeYoneda {C : Type*} [Category C]
+    {F G : X.PresheafOfModules ⥤ C}
+    [Limits.PreservesColimitsOfSize.{0, 0} F] [Limits.PreservesColimitsOfSize.{0, 0} G]
+    (a : F ⟶ G) (h : ∀ U : X.Opens, IsIso (a.app (fy X U))) (M : X.PresheafOfModules) :
+    IsIso (a.app M) := by
+  have hc (N : X.PresheafOfModules) : IsIso (a.app N.freeYonedaCoproduct) := by
+    let K := Discrete.functor (PresheafOfModules.Elements.freeYoneda (M := N))
+    have (j : Discrete N.Elements) : IsIso ((Functor.whiskerLeft K a).app j) := h j.as.1.unop
+    have : IsIso (Functor.whiskerLeft K a) := NatIso.isIso_of_isIso_app _
+    exact Limits.isIso_app_coconePt_of_preservesColimit K a _ (Limits.colimit.isColimit K)
+  let K := Limits.parallelPair M.toFreeYonedaCoproduct 0
+  have (j : Limits.WalkingParallelPair) : IsIso ((Functor.whiskerLeft K a).app j) := by
+    cases j <;> apply hc
+  have : IsIso (Functor.whiskerLeft K a) := NatIso.isIso_of_isIso_app _
+  exact Limits.isIso_app_coconePt_of_preservesColimit K a _
+    M.isColimitFreeYonedaCoproductsCokernelCofork
+private theorem pbTensorHom_isIso (g : Y ⟶ X) (M N : X.PresheafOfModules) :
+    IsIso (pbTensorHom g M N) := by
+  have (K : X.PresheafOfModules) : Limits.PreservesColimitsOfSize.{0, 0}
+      (MonoidalCategory.tensorLeft (C := PresheafOfModulesOfCommRing.{0} X.presheaf) K) :=
+    inferInstance
+  have (K : X.PresheafOfModules) : Limits.PreservesColimitsOfSize.{0, 0}
+      (MonoidalCategory.tensorRight (C := PresheafOfModulesOfCommRing.{0} X.presheaf) K) :=
+    inferInstance
+  have (K : Y.PresheafOfModules) : Limits.PreservesColimitsOfSize.{0, 0}
+      (MonoidalCategory.tensorLeft (C := PresheafOfModulesOfCommRing.{0} Y.presheaf) K) :=
+    inferInstance
+  have (K : Y.PresheafOfModules) : Limits.PreservesColimitsOfSize.{0, 0}
+      (MonoidalCategory.tensorRight (C := PresheafOfModulesOfCommRing.{0} Y.presheaf) K) :=
+    inferInstance
+  have : Limits.PreservesColimitsOfSize.{0, 0} (pb g) :=
+    (pa g).leftAdjoint_preservesColimits
+  have h (V : X.Opens) : IsIso (pbTensorHom g M (fy X V)) :=
+    presheafIsoOfFreeYoneda (pbTensorNatLeft g (fy X V))
+      (fun U => pbTensorHom_fy_isIso g U V) M
+  exact presheafIsoOfFreeYoneda (pbTensorNatRight g M) h N
+local instance (T : Scheme.{0}) :
+    Presheaf.IsLocallyInjective (Opens.grothendieckTopology T) (𝟙 T.ringCatSheaf.obj) :=
+  Presheaf.isLocallyInjective_of_injective _ _ (fun _ => Function.injective_id)
+local instance (T : Scheme.{0}) :
+    Presheaf.IsLocallySurjective (Opens.grothendieckTopology T) (𝟙 T.ringCatSheaf.obj) :=
+  inferInstance
+private abbrev sha (T : Scheme.{0}) :=
+  PresheafOfModules.sheafificationAdjunction.{0} (𝟙 T.ringCatSheaf.obj)
+private abbrev shf (T : Scheme.{0}) :=
+  PresheafOfModules.sheafification.{0} (𝟙 T.ringCatSheaf.obj)
+private abbrev pbi (g : Y ⟶ X) := SheafOfModules.pullbackIso.{0} g.toRingCatSheafHom
+private abbrev sci (g : Y ⟶ X) :=
+  SheafOfModules.sheafificationCompPullback.{0} g.toRingCatSheafHom
+private theorem pbi_unit (g : Y ⟶ X) (M : X.Modules) (U : X.Opens) (m : M.val.obj (op U)) :
+    ((pbi g).hom.app M).val.app (op (g ⁻¹ᵁ U))
+      (((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app M).val.app (op U) m) =
+    ((sha Y).unit.app ((pb g).obj M.val)).app (op (g ⁻¹ᵁ U))
+      (((pa g).unit.app M.val).app (op U) m) := by
+  have h := Adjunction.homEquiv_leftAdjointUniq_hom_app
+    (SheafOfModules.pullbackPushforwardAdjunction.{0} g.toRingCatSheafHom)
+    (SheafOfModules.PullbackConstruction.adjunction.{0} g.toRingCatSheafHom) M
+  exact congrArg (fun f => f.val.app (op U) m) h
+private theorem sci_unit (g : Y ⟶ X) (M : X.PresheafOfModules) (U : X.Opens)
+    (m : M.obj (op U)) :
+    ((sci g).hom.app M).val.app (op (g ⁻¹ᵁ U))
+      (((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app ((shf X).obj M)).val.app
+        (op U) (((sha X).unit.app M).app (op U) m)) =
+    ((sha Y).unit.app ((pb g).obj M)).app (op (g ⁻¹ᵁ U))
+      (((pa g).unit.app M).app (op U) m) := by
+  have h := Adjunction.homEquiv_leftAdjointUniq_hom_app
+    ((sha X).comp (SheafOfModules.pullbackPushforwardAdjunction.{0} g.toRingCatSheafHom))
+    ((pa g).comp (sha Y)) M
+  exact congrArg (fun f => f.app (op U) m) h
+private def tensorSheafMapIso {M M' N N' : Y.Modules} (a : M ≅ M') (b : N ≅ N') :
+    sheafTensor M N ≅ sheafTensor M' N' where
+  hom := sheafTensorMap a.hom b.hom
+  inv := sheafTensorMap a.inv b.inv
+  hom_inv_id := by rw [← sheafTensorMap_comp, Iso.hom_inv_id, Iso.hom_inv_id, sheafTensorMap_id]
+  inv_hom_id := by rw [← sheafTensorMap_comp, Iso.inv_hom_id, Iso.inv_hom_id, sheafTensorMap_id]
+private def tensorPullbackBridge (g : Y ⟶ X) (M N : X.Modules) :
+    (Scheme.Modules.pullback g).obj (sheafTensor M N) ≅
+      sheafTensor ((Scheme.Modules.pullback g).obj M) ((Scheme.Modules.pullback g).obj N) := by
+  have := pbTensorHom_isIso g M.val N.val
+  exact (sci g).app (pt M.val N.val) ≪≫
+    (shf Y).mapIso (asIso (pbTensorHom g M.val N.val)) ≪≫
+      sheafTensorSheafificationIso ((pb g).obj M.val) ((pb g).obj N.val) ≪≫
+        tensorSheafMapIso ((pbi g).app M).symm ((pbi g).app N).symm
+private theorem shf_map_unit {P Q : Y.PresheafOfModules} (a : P ⟶ Q)
+    (V : Y.Opensᵒᵖ) (x : P.obj V) :
+    ((shf Y).map a).val.app V (((sha Y).unit.app P).app V x) =
+      ((sha Y).unit.app Q).app V (a.app V x) :=
+  (congrArg (fun f => f.app V x) ((sha Y).unit.naturality a)).symm
+private theorem pbi_inv_unit (g : Y ⟶ X) (M : X.Modules) (U : X.Opens)
+    (m : M.val.obj (op U)) :
+    ((pbi g).inv.app M).val.app (op (g ⁻¹ᵁ U))
+      (((sha Y).unit.app ((pb g).obj M.val)).app (op (g ⁻¹ᵁ U))
+        (((pa g).unit.app M.val).app (op U) m)) =
+      ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app M).val.app (op U) m := by
+  erw [← pbi_unit]
+  exact congrArg (fun f => f.val.app (op (g ⁻¹ᵁ U))
+    (((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app M).val.app (op U) m))
+    (((pbi g).app M).hom_inv_id)
+private theorem tensorPullbackBridge_unit (g : Y ⟶ X) (M N : X.Modules)
+    (U : X.Opens) (m : M.val.obj (op U)) (n : N.val.obj (op U)) :
+    (tensorPullbackBridge g M N).hom.val.app (op (g ⁻¹ᵁ U))
+      (((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app (sheafTensor M N)).val.app
+        (op U) (sheafTensorSection M N (op U) m n)) =
+    sheafTensorSection ((Scheme.Modules.pullback g).obj M) ((Scheme.Modules.pullback g).obj N)
+      (op (g ⁻¹ᵁ U))
+      (((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app M).val.app (op U) m)
+      (((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app N).val.app (op U) n) := by
+  change (sheafTensorMap ((pbi g).inv.app M) ((pbi g).inv.app N)).val.app _
+    ((sheafTensorSheafificationIso ((pb g).obj M.val) ((pb g).obj N.val)).hom.val.app _
+      (((shf Y).map (pbTensorHom g M.val N.val)).val.app _
+        (((sci g).hom.app (pt M.val N.val)).val.app _
+          (((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app (sheafTensor M N)).val.app
+            (op U) (((sha X).unit.app (pt M.val N.val)).app (op U) (m ⊗ₜ n)))))) = _
+  erw [sci_unit g (pt M.val N.val) U (m ⊗ₜ n)]
+  erw [shf_map_unit (pbTensorHom g M.val N.val) (op (g ⁻¹ᵁ U))
+    (((pa g).unit.app (pt M.val N.val)).app (op U) (m ⊗ₜ n))]
+  erw [pbTensorHom_unit g M.val N.val U m n]
+  erw [sheafTensorSheafificationIso_hom_unit_section ((pb g).obj M.val) ((pb g).obj N.val)
+    (op (g ⁻¹ᵁ U)) (((pa g).unit.app M.val).app (op U) m)
+      (((pa g).unit.app N.val).app (op U) n)]
+  erw [sheafTensorMap_section ((pbi g).inv.app M) ((pbi g).inv.app N)]
+  exact congrArg₂ (sheafTensorSection ((Scheme.Modules.pullback g).obj M)
+    ((Scheme.Modules.pullback g).obj N) (op (g ⁻¹ᵁ U)))
+      (pbi_inv_unit g M U m) (pbi_inv_unit g N U n)
+private theorem tensorPullbackBridge_eq (g : Y ⟶ X) (M N : X.Modules) :
+    (tensorPullbackBridge g M N).hom = sheafTensorPullbackHom g M N := by
+  apply ((Scheme.Modules.pullbackPushforwardAdjunction g).homEquiv _ _).injective
+  rw [show (Scheme.Modules.pullbackPushforwardAdjunction g).homEquiv _ _
+      (sheafTensorPullbackHom g M N) = _ from sheafTensorPullbackHom_adjoint g M N]
+  apply sheafTensor_hom_ext
+  intro U m n
+  change (tensorPullbackBridge g M N).hom.val.app (op (g ⁻¹ᵁ U.unop))
+    (((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app (sheafTensor M N)).val.app U
+      (sheafTensorSection M N U m n)) = _
+  rw [tensorPullbackBridge_unit]
+  exact (sheafTensorPushforward_section g _ _ U m n).symm
+instance sheafTensorPullbackHom_isIso (g : Y ⟶ X) (M N : X.Modules) :
+    IsIso (sheafTensorPullbackHom g M N) := by
+  rw [← tensorPullbackBridge_eq]
+  infer_instance
+def sheafTensorPullbackIso (g : Y ⟶ X) (M N : X.Modules) :
+    (Scheme.Modules.pullback g).obj (sheafTensor M N) ≅
+      sheafTensor ((Scheme.Modules.pullback g).obj M) ((Scheme.Modules.pullback g).obj N) :=
+  asIso (sheafTensorPullbackHom g M N)
+theorem sheafTensorPullbackIso_hom_unit_section (g : Y ⟶ X) (M N : X.Modules)
+    (U : X.Opens) (m : M.val.obj (op U)) (n : N.val.obj (op U)) :
+    (sheafTensorPullbackIso g M N).hom.val.app (op (g ⁻¹ᵁ U))
+      (((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app (sheafTensor M N)).val.app
+        (op U) (sheafTensorSection M N (op U) m n)) =
+      sheafTensorSection ((Scheme.Modules.pullback g).obj M) ((Scheme.Modules.pullback g).obj N)
+        (op (g ⁻¹ᵁ U))
+        (((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app M).val.app (op U) m)
+        (((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app N).val.app (op U) n) :=
+  sheafTensorPullbackHom_unit_section g M N U m n
+theorem sheafTensorPullbackIso_inv_unit_section (g : Y ⟶ X) (M N : X.Modules)
+    (U : X.Opens) (m : M.val.obj (op U)) (n : N.val.obj (op U)) :
+    (sheafTensorPullbackIso g M N).inv.val.app (op (g ⁻¹ᵁ U))
+      (sheafTensorSection ((Scheme.Modules.pullback g).obj M) ((Scheme.Modules.pullback g).obj N)
+        (op (g ⁻¹ᵁ U))
+        (((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app M).val.app (op U) m)
+        (((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app N).val.app (op U) n)) =
+      ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app (sheafTensor M N)).val.app
+        (op U) (sheafTensorSection M N (op U) m n) := by
+  rw [← sheafTensorPullbackIso_hom_unit_section]
+  exact congrArg (fun f => f.val.app (op (g ⁻¹ᵁ U))
+    (((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app (sheafTensor M N)).val.app
+      (op U) (sheafTensorSection M N (op U) m n))) (sheafTensorPullbackIso g M N).hom_inv_id
+theorem sheafTensorPullbackIso_inv_natural (g : Y ⟶ X) {M M' N N' : X.Modules}
+    (a : M ⟶ M') (b : N ⟶ N') :
+    sheafTensorMap ((Scheme.Modules.pullback g).map a) ((Scheme.Modules.pullback g).map b) ≫
+        (sheafTensorPullbackIso g M' N').inv =
+      (sheafTensorPullbackIso g M N).inv ≫
+        (Scheme.Modules.pullback g).map (sheafTensorMap a b) := by
+  apply (cancel_epi (sheafTensorPullbackIso g M N).hom).1
+  have h := congrArg (fun k => k ≫ (sheafTensorPullbackIso g M' N').inv)
+    (sheafTensorPullbackHom_natural g a b)
+  change (Scheme.Modules.pullback g).map (sheafTensorMap a b) ≫
+      (sheafTensorPullbackIso g M' N').hom ≫ (sheafTensorPullbackIso g M' N').inv =
+    ((sheafTensorPullbackIso g M N).hom ≫
+      sheafTensorMap ((Scheme.Modules.pullback g).map a) ((Scheme.Modules.pullback g).map b)) ≫
+        (sheafTensorPullbackIso g M' N').inv at h
+  simpa only [Category.assoc, Iso.hom_inv_id_assoc, Iso.hom_inv_id, Category.comp_id] using h.symm
+theorem sheafTensorPullbackIso_inv_id (M N : X.Modules) :
+    sheafTensorMap ((Scheme.Modules.pullbackId X).hom.app M)
+        ((Scheme.Modules.pullbackId X).hom.app N) ≫
+      (Scheme.Modules.pullbackId X).inv.app (sheafTensor M N) =
+        (sheafTensorPullbackIso (𝟙 X) M N).inv := by
+  apply (cancel_epi (sheafTensorPullbackIso (𝟙 X) M N).hom).1
+  rw [← Category.assoc, show (sheafTensorPullbackIso (𝟙 X) M N).hom ≫
+      sheafTensorMap ((Scheme.Modules.pullbackId X).hom.app M)
+        ((Scheme.Modules.pullbackId X).hom.app N) = _ from sheafTensorPullbackHom_id M N]
+  simp
+theorem sheafTensorPullbackIso_inv_comp {Z : Scheme.{0}} (f : Z ⟶ Y) (g : Y ⟶ X)
+    (M N : X.Modules) :
+    (sheafTensorPullbackIso f ((Scheme.Modules.pullback g).obj M)
+        ((Scheme.Modules.pullback g).obj N)).inv ≫
+      (Scheme.Modules.pullback f).map (sheafTensorPullbackIso g M N).inv ≫
+        (Scheme.Modules.pullbackComp f g).hom.app (sheafTensor M N) =
+    sheafTensorMap ((Scheme.Modules.pullbackComp f g).hom.app M)
+      ((Scheme.Modules.pullbackComp f g).hom.app N) ≫
+        (sheafTensorPullbackIso (f ≫ g) M N).inv := by
+  let a := (sheafTensorPullbackIso g M N)
+  let b := sheafTensorPullbackIso f ((Scheme.Modules.pullback g).obj M)
+    ((Scheme.Modules.pullback g).obj N)
+  let c := sheafTensorPullbackIso (f ≫ g) M N
+  let t := tensorSheafMapIso ((Scheme.Modules.pullbackComp f g).app M)
+    ((Scheme.Modules.pullbackComp f g).app N)
+  have h : (Scheme.Modules.pullback f).map a.hom ≫ b.hom =
+      (Scheme.Modules.pullbackComp f g).hom.app (sheafTensor M N) ≫ c.hom ≫ t.inv :=
+    sheafTensorPullbackHom_comp f g M N
+  have hi := congrArg (fun k => b.inv ≫ (Scheme.Modules.pullback f).map a.inv ≫ k ≫
+    t.hom ≫ c.inv) h
+  have hm : (Scheme.Modules.pullback f).map a.inv ≫
+      (Scheme.Modules.pullback f).map a.hom = 𝟙 _ := by
+    rw [← Functor.map_comp, a.inv_hom_id]
+    exact (Scheme.Modules.pullback f).map_id _
+  have hma (k : (Scheme.Modules.pullback f).obj
+      (sheafTensor ((Scheme.Modules.pullback g).obj M) ((Scheme.Modules.pullback g).obj N)) ⟶
+      (Scheme.Modules.pullback (f ≫ g)).obj (sheafTensor M N)) :
+      (Scheme.Modules.pullback f).map a.inv ≫ (Scheme.Modules.pullback f).map a.hom ≫ k = k := by
+    rw [← Category.assoc, hm, Category.id_comp]
+  simp only [Category.assoc, t.inv_hom_id_assoc, c.hom_inv_id, Category.comp_id, hma,
+    b.inv_hom_id_assoc] at hi
+  exact hi.symm
+end TensorPullbackDescent
 end Projective.GeometricCohomology

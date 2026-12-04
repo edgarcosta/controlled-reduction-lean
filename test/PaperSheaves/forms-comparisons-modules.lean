@@ -498,6 +498,82 @@ example (g : Y ⟶ X) (M : X.Modules) (P : Y.Modules) (q : Nat)
   (sheafExteriorSheafificationHomEquiv _ P q).symm a
 end SheafificationDescent
 
+noncomputable section GeneralTensorInverse
+variable {X Y Z : Scheme.{0}} (g : Y ⟶ X) (f : Z ⟶ Y) (M N : X.Modules)
+  (U : X.Opens) (m : M.val.obj (op U)) (n : N.val.obj (op U))
+example : IsIso (sheafTensorPullbackHom g M N) := inferInstance
+example : (sheafTensorPullbackIso g M N).hom = sheafTensorPullbackHom g M N := rfl
+example : (sheafTensorPullbackIso g M N).hom ≫ (sheafTensorPullbackIso g M N).inv = 𝟙 _ :=
+  Iso.hom_inv_id _
+example : (sheafTensorPullbackIso g M N).inv ≫ (sheafTensorPullbackIso g M N).hom = 𝟙 _ :=
+  Iso.inv_hom_id _
+example :
+    (sheafTensorPullbackIso g M N).hom.val.app (op (g ⁻¹ᵁ U))
+      (((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app (sheafTensor M N)).val.app
+        (op U) (sheafTensorSection M N (op U) m n)) =
+    sheafTensorSection ((Scheme.Modules.pullback g).obj M) ((Scheme.Modules.pullback g).obj N)
+      (op (g ⁻¹ᵁ U))
+      (((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app M).val.app (op U) m)
+      (((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app N).val.app (op U) n) :=
+  sheafTensorPullbackIso_hom_unit_section g M N U m n
+example :
+    (sheafTensorPullbackIso g M N).inv.val.app (op (g ⁻¹ᵁ U))
+      (sheafTensorSection ((Scheme.Modules.pullback g).obj M) ((Scheme.Modules.pullback g).obj N)
+        (op (g ⁻¹ᵁ U))
+        (((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app M).val.app (op U) m)
+        (((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app N).val.app (op U) n)) =
+      ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app (sheafTensor M N)).val.app
+        (op U) (sheafTensorSection M N (op U) m n) :=
+  sheafTensorPullbackIso_inv_unit_section g M N U m n
+local instance (P : Y.Modules) (V : Y.Opensᵒᵖ) :
+    Module (Y.presheaf.obj V) (P.val.obj V) := (P.val.obj V).isModule
+example (V : Y.Opensᵒᵖ) (b : Y.presheaf.obj V) (s : (sheafTensor
+    ((Scheme.Modules.pullback g).obj M) ((Scheme.Modules.pullback g).obj N)).val.obj V) :
+    (sheafTensorPullbackIso g M N).inv.val.app V (b • s) =
+      b • (sheafTensorPullbackIso g M N).inv.val.app V s :=
+  ((sheafTensorPullbackIso g M N).inv.val.app V).hom.map_smul b s
+example {M' N' : X.Modules} (a : M ⟶ M') (b : N ⟶ N') :
+    sheafTensorMap ((Scheme.Modules.pullback g).map a) ((Scheme.Modules.pullback g).map b) ≫
+        (sheafTensorPullbackIso g M' N').inv =
+      (sheafTensorPullbackIso g M N).inv ≫ (Scheme.Modules.pullback g).map (sheafTensorMap a b) :=
+  sheafTensorPullbackIso_inv_natural g a b
+example :
+    sheafTensorMap ((Scheme.Modules.pullbackId X).hom.app M)
+        ((Scheme.Modules.pullbackId X).hom.app N) ≫
+      (Scheme.Modules.pullbackId X).inv.app (sheafTensor M N) =
+        (sheafTensorPullbackIso (𝟙 X) M N).inv :=
+  sheafTensorPullbackIso_inv_id M N
+example :
+    (sheafTensorPullbackIso f ((Scheme.Modules.pullback g).obj M)
+        ((Scheme.Modules.pullback g).obj N)).inv ≫
+      (Scheme.Modules.pullback f).map (sheafTensorPullbackIso g M N).inv ≫
+        (Scheme.Modules.pullbackComp f g).hom.app (sheafTensor M N) =
+    sheafTensorMap ((Scheme.Modules.pullbackComp f g).hom.app M)
+      ((Scheme.Modules.pullbackComp f g).hom.app N) ≫
+        (sheafTensorPullbackIso (f ≫ g) M N).inv :=
+  sheafTensorPullbackIso_inv_comp f g M N
+example [IsOpenImmersion g] :
+    sheafTensorMap ((Scheme.Modules.restrictFunctorIsoPullback g).hom.app M)
+        ((Scheme.Modules.restrictFunctorIsoPullback g).hom.app N) ≫
+      (sheafTensorPullbackIso g M N).inv ≫
+        (Scheme.Modules.restrictFunctorIsoPullback g).inv.app (sheafTensor M N) =
+      (sheafTensorRestrictIso g M N).inv := by
+  let a := (Scheme.Modules.restrictFunctorIsoPullback g).app (sheafTensor M N)
+  let b := (Scheme.Modules.restrictFunctorIsoPullback g).app M
+  let c := (Scheme.Modules.restrictFunctorIsoPullback g).app N
+  let t : sheafTensor ((Scheme.Modules.pullback g).obj M) ((Scheme.Modules.pullback g).obj N) ≅
+      sheafTensor (M.restrict g) (N.restrict g) :=
+    { hom := sheafTensorMap b.inv c.inv
+      inv := sheafTensorMap b.hom c.hom
+      hom_inv_id := by rw [← sheafTensorMap_comp, Iso.inv_hom_id, Iso.inv_hom_id,
+        sheafTensorMap_id]
+      inv_hom_id := by rw [← sheafTensorMap_comp, Iso.hom_inv_id, Iso.hom_inv_id,
+        sheafTensorMap_id] }
+  have h : a ≪≫ sheafTensorPullbackIso g M N ≪≫ t = sheafTensorRestrictIso g M N :=
+    Iso.ext (sheafTensorRestrictIso_hom_pullback g M N).symm
+  exact congrArg Iso.inv h
+end GeneralTensorInverse
+
 open Lean Elab Command Meta in
 run_cmd do
   let env ← getEnv
@@ -510,6 +586,13 @@ run_cmd do
   unless scanned.size == names.size && scanned.all names.contains do
     throwError "Module inventory disagrees with the full environment scan"
   let required : Array Name := #[
+    `Projective.GeometricCohomology.sheafTensorPullbackHom_isIso,
+    `Projective.GeometricCohomology.sheafTensorPullbackIso,
+    `Projective.GeometricCohomology.sheafTensorPullbackIso_hom_unit_section,
+    `Projective.GeometricCohomology.sheafTensorPullbackIso_inv_unit_section,
+    `Projective.GeometricCohomology.sheafTensorPullbackIso_inv_natural,
+    `Projective.GeometricCohomology.sheafTensorPullbackIso_inv_id,
+    `Projective.GeometricCohomology.sheafTensorPullbackIso_inv_comp,
     `Projective.GeometricCohomology.sheafPushforward_isRightAdjoint,
     `Projective.GeometricCohomology.sheafPullbackSite_final,
     `Projective.GeometricCohomology.sheafUnitPullbackIso,
