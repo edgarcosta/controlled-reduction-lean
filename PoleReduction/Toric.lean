@@ -5,6 +5,7 @@ import PoleReduction.Toric.ToricChartGluing
 import PoleReduction.Toric.CartierCharacterData
 import PoleReduction.Toric.ToricSchemeGluing
 import PoleReduction.Toric.ToricProperAtlas
+import PoleReduction.Toric.ToricOriginSection
 import PoleReduction.Toric.ToricLogFrames
 import PoleReduction.Toric.ToricAdaptedCover
 import PoleReduction.Toric.ToricFaceFibers
