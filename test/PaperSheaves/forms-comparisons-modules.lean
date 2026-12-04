@@ -423,6 +423,81 @@ example (g : Y ⟶ X) [IsOpenImmersion g] (M : X.Modules) (q : Nat) (U : X.Opens
 
 end OpenRestrictions
 
+noncomputable section SheafificationDescent
+variable {X Y : Scheme.{0}}
+private abbrev associated (M : X.PresheafOfModules) : X.Modules :=
+  (PresheafOfModules.sheafification (𝟙 X.ringCatSheaf.obj)).obj M
+private abbrev associatedUnit (M : X.PresheafOfModules) : M ⟶ (associated M).val :=
+  (PresheafOfModules.sheafificationAdjunction (𝟙 X.ringCatSheaf.obj)).unit.app M
+local instance (M : X.PresheafOfModules) (U : X.Opensᵒᵖ) :
+    Module (X.presheaf.obj U) (M.obj U) := (M.obj U).isModule
+open scoped TensorProduct
+variable (A B : X.PresheafOfModules) (P : X.Modules) (q : Nat) (U : X.Opensᵒᵖ)
+example :
+    (sheafTensorSheafificationIso A B).hom ≫ (sheafTensorSheafificationIso A B).inv = 𝟙 _ :=
+  Iso.hom_inv_id _
+example :
+    (sheafTensorSheafificationIso A B).inv ≫ (sheafTensorSheafificationIso A B).hom = 𝟙 _ :=
+  Iso.inv_hom_id _
+example (a : A.obj U) (b : B.obj U) :
+    (sheafTensorSheafificationIso A B).hom.val.app U
+      ((associatedUnit (PresheafOfModulesOfCommRing.Monoidal.tensorObj
+        (R := X.presheaf) A B)).app U (a ⊗ₜ b)) =
+      sheafTensorSection (associated A) (associated B) U
+        ((associatedUnit A).app U a) ((associatedUnit B).app U b) :=
+  sheafTensorSheafificationIso_hom_unit_section A B U a b
+example (a : A.obj U) (b : B.obj U) :
+    (sheafTensorSheafificationIso A B).inv.val.app U
+      (sheafTensorSection (associated A) (associated B) U
+        ((associatedUnit A).app U a) ((associatedUnit B).app U b)) =
+      (associatedUnit (PresheafOfModulesOfCommRing.Monoidal.tensorObj
+        (R := X.presheaf) A B)).app U (a ⊗ₜ b) :=
+  sheafTensorSheafificationIso_inv_unit_section A B U a b
+example (r : X.presheaf.obj U)
+    (s : (sheafTensor (associated A) (associated B)).val.obj U) :
+    (sheafTensorSheafificationIso A B).inv.val.app U (r • s) =
+      r • (sheafTensorSheafificationIso A B).inv.val.app U s :=
+  ((sheafTensorSheafificationIso A B).inv.val.app U).hom.map_smul r s
+example (h : sheafExterior (associated A) q ⟶ P) (v : Fin q → A.obj U) :
+    (sheafExteriorSheafificationHomEquiv A P q h).1 U v =
+      h.val.app U (sheafExteriorSection (associated A) q U
+        (fun i => (associatedUnit A).app U (v i))) :=
+  sheafExteriorSheafificationHomEquiv_apply A P q h U v
+example (a : CompatiblePresheafAlternating A P q) (v : Fin q → A.obj U) :
+    ((sheafExteriorSheafificationHomEquiv A P q).symm a).val.app U
+      (sheafExteriorSection (associated A) q U
+        (fun i => (associatedUnit A).app U (v i))) = a.1 U v :=
+  sheafExteriorSheafificationHomEquiv_symm_apply A P q a U v
+example (a : CompatiblePresheafAlternating A P q) :
+    sheafExteriorSheafificationHomEquiv A P q
+      ((sheafExteriorSheafificationHomEquiv A P q).symm a) = a :=
+  Equiv.apply_symm_apply _ _
+example (h : sheafExterior (associated A) q ⟶ P) :
+    (sheafExteriorSheafificationHomEquiv A P q).symm
+      (sheafExteriorSheafificationHomEquiv A P q h) = h :=
+  Equiv.symm_apply_apply _ _
+example (a : CompatiblePresheafAlternating A P 0) :
+    ((sheafExteriorSheafificationHomEquiv A P 0).symm a).val.app U
+      (sheafExteriorSection (associated A) 0 U Fin.elim0) = a.1 U Fin.elim0 := by
+  simpa only [show (fun i : Fin 0 => (associatedUnit A).app U (Fin.elim0 i)) = Fin.elim0
+    from funext fun i => i.elim0] using
+    sheafExteriorSheafificationHomEquiv_symm_apply A P 0 a U Fin.elim0
+example (a : CompatiblePresheafAlternating A P 1) (m : A.obj U) :
+    ((sheafExteriorSheafificationHomEquiv A P 1).symm a).val.app U
+      (sheafExteriorSection (associated A) 1 U (fun _ => (associatedUnit A).app U m)) =
+      a.1 U (fun _ => m) :=
+  sheafExteriorSheafificationHomEquiv_symm_apply A P 1 a U (fun _ => m)
+local instance (g : Y ⟶ X) :
+    (PresheafOfModules.pushforward.{0} g.toRingCatSheafHom.hom).IsRightAdjoint :=
+  PresheafOfModules.instIsRightAdjointPushforward _
+example (g : Y ⟶ X) (M : X.Modules) (P : Y.Modules) (q : Nat)
+    (a : CompatiblePresheafAlternating
+      ((PresheafOfModules.pullback.{0} g.toRingCatSheafHom.hom).obj M.val) P q) :
+    sheafExterior (associated ((PresheafOfModules.pullback.{0}
+      g.toRingCatSheafHom.hom).obj M.val)) q ⟶ P :=
+  (sheafExteriorSheafificationHomEquiv _ P q).symm a
+end SheafificationDescent
+
 open Lean Elab Command Meta in
 run_cmd do
   let env ← getEnv
@@ -499,7 +574,14 @@ run_cmd do
     `Projective.GeometricCohomology.sheafUnitPullbackIso_restrict,
     `Projective.GeometricCohomology.sheafUnitPullbackIso_restrict_inv,
     `Projective.GeometricCohomology.sheafTensorPullbackHom_isIso_of_isOpenImmersion,
-    `Projective.GeometricCohomology.sheafExteriorPullbackHom_isIso_of_isOpenImmersion
+    `Projective.GeometricCohomology.sheafExteriorPullbackHom_isIso_of_isOpenImmersion,
+    `Projective.GeometricCohomology.sheafTensorSheafificationIso,
+    `Projective.GeometricCohomology.sheafTensorSheafificationIso_hom_unit_section,
+    `Projective.GeometricCohomology.sheafTensorSheafificationIso_inv_unit_section,
+    `Projective.GeometricCohomology.CompatiblePresheafAlternating,
+    `Projective.GeometricCohomology.sheafExteriorSheafificationHomEquiv,
+    `Projective.GeometricCohomology.sheafExteriorSheafificationHomEquiv_apply,
+    `Projective.GeometricCohomology.sheafExteriorSheafificationHomEquiv_symm_apply
   ]
   let audit := fun (entries : Array Name) => do
     if entries.isEmpty || !(required.all entries.contains) then return false

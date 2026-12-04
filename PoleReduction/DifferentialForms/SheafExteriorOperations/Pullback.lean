@@ -1,5 +1,7 @@
 import PoleReduction.DifferentialForms.SheafFormsPullback.Core
 import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackFree
+import Mathlib.CategoryTheory.Sites.Monoidal
+import Mathlib.CategoryTheory.Monoidal.Closed.Types
 
 /-! Pullback maps induced by tensor and exterior universal properties. -/
 
@@ -1124,4 +1126,531 @@ instance sheafExteriorPullbackHom_isIso_of_isOpenImmersion (g : Y ⟶ X) [IsOpen
     IsIso.of_isIso_comp_left (e.hom.app (sheafExterior M q)) _
   exact IsIso.of_isIso_comp_right _ t
 
+/- Sheafification units are locally bijective. Finite products of units
+allow bilinear and alternating maps to descend into a sheaf. -/
+open MonoidalCategory
+
+section SheafificationDescent
+private abbrev types (M : X.PresheafOfModules) : X.Opensᵒᵖ ⥤ Type :=
+  M.presheaf ⋙ forget Ab
+private abbrev typesMap {M N : X.PresheafOfModules} (f : M ⟶ N) :
+    types M ⟶ types N :=
+  Functor.whiskerRight ((PresheafOfModules.toPresheaf _).map f) (forget Ab)
+private abbrev sh (M : X.PresheafOfModules) : X.Modules :=
+  (PresheafOfModules.sheafification (𝟙 X.ringCatSheaf.obj)).obj M
+private abbrev unit (M : X.PresheafOfModules) : M ⟶ (sh M).val :=
+  (PresheafOfModules.sheafificationAdjunction (𝟙 X.ringCatSheaf.obj)).unit.app M
+private abbrev ringTypes (X : Scheme.{0}) : X.Opensᵒᵖ ⥤ Type :=
+  X.presheaf ⋙ forget CommRingCat
+local instance (M : X.PresheafOfModules) (U : X.Opensᵒᵖ) :
+    Module ((ringTypes X).obj U) ((types M).obj U) := (M.obj U).isModule
+local instance (M : X.PresheafOfModules) (U : X.Opensᵒᵖ) :
+    Module (X.presheaf.obj U) ((types M).obj U) := (M.obj U).isModule
+private theorem unitW (M : X.PresheafOfModules) :
+    (Opens.grothendieckTopology X).W (typesMap (unit M)) := by
+  let : Presheaf.IsLocallyInjective (Opens.grothendieckTopology X) (typesMap (unit M)) := by
+    change Presheaf.IsLocallyInjective _
+      (Functor.whiskerRight (toSheafify _ M.presheaf) (forget Ab))
+    infer_instance
+  let : Presheaf.IsLocallySurjective (Opens.grothendieckTopology X) (typesMap (unit M)) := by
+    change Presheaf.IsLocallySurjective _
+      (Functor.whiskerRight (toSheafify _ M.presheaf) (forget Ab))
+    infer_instance
+  exact GrothendieckTopology.W_of_isLocallyBijective _ _
+private theorem typesSheaf (P : X.Modules) :
+    Presheaf.IsSheaf (Opens.grothendieckTopology X) (types P.val) :=
+  ((sheafCompose _ (forget Ab)).obj ((SheafOfModules.toSheaf _).obj P)).property
+private theorem prodUnitW (M N : X.PresheafOfModules) :
+    (Opens.grothendieckTopology X).W (typesMap (unit M) ⊗ₘ typesMap (unit N)) :=
+  (Opens.grothendieckTopology X).W.tensorHom_mem _ _ (unitW M) (unitW N)
+
+local instance (M : X.PresheafOfModules) (U : X.Opensᵒᵖ) :
+    Module (X.presheaf.obj U) (M.obj U) := (M.obj U).isModule
+private def PresheafBilinear (M N : X.PresheafOfModules) (P : X.Modules) :=
+  { b : ∀ U : X.Opensᵒᵖ,
+      M.obj U →ₗ[X.presheaf.obj U] N.obj U →ₗ[X.presheaf.obj U] P.val.obj U //
+    ∀ {U V : X.Opensᵒᵖ} (i : U ⟶ V) m n,
+      P.val.map i (b U m n) = b V (M.map i m) (N.map i n) }
+private def bilinearTypes {M N : X.PresheafOfModules} {P : X.Modules}
+    (b : PresheafBilinear M N P) : types M ⊗ types N ⟶ types P.val where
+  app U := ↾fun x => b.1 U x.1 x.2
+  naturality {U V} i := by ext x; exact (b.2 i x.1 x.2).symm
+private def bilinearDesc {M N : X.PresheafOfModules} {P : X.Modules}
+    (b : PresheafBilinear M N P) : types (sh M).val ⊗ types (sh N).val ⟶ types P.val :=
+  ((prodUnitW M N (types P.val) (typesSheaf P)).surjective (bilinearTypes b)).choose
+private theorem bilinearDesc_fac {M N : X.PresheafOfModules} {P : X.Modules}
+    (b : PresheafBilinear M N P) :
+    (typesMap (unit M) ⊗ₘ typesMap (unit N)) ≫ bilinearDesc b = bilinearTypes b :=
+  ((prodUnitW M N (types P.val) (typesSheaf P)).surjective (bilinearTypes b)).choose_spec
+private theorem bilinearDesc_unit {M N : X.PresheafOfModules} {P : X.Modules}
+    (b : PresheafBilinear M N P) (U : X.Opensᵒᵖ) (m : M.obj U) (n : N.obj U) :
+    (bilinearDesc b).app U ((unit M).app U m, (unit N).app U n) = b.1 U m n :=
+  congrArg (fun t => t.app U (m,n)) (bilinearDesc_fac b)
+private def typesAdd (M : X.PresheafOfModules) : types M ⊗ types M ⟶ types M where
+  app U := ↾fun x => x.1 + x.2
+  naturality {U V} i := by
+    ext x
+    change M.map i x.1 + M.map i x.2 = M.map i (x.1 + x.2)
+    exact ((M.map i).hom.map_add x.1 x.2).symm
+private def typesSum {F : X.Opensᵒᵖ ⥤ Type} {P : X.Modules}
+    (f g : F ⟶ types P.val) : F ⟶ types P.val where
+  app U := ↾fun x => f.app U x + g.app U x
+  naturality {U V} i := by
+    ext x
+    change f.app V (F.map i x) + g.app V (F.map i x) =
+      P.val.map i (f.app U x + g.app U x)
+    rw [map_add]
+    exact congrArg₂ (· + ·) (NatTrans.naturality_apply f i x) (NatTrans.naturality_apply g i x)
+private theorem bilinearDesc_add_left {M N : X.PresheafOfModules} {P : X.Modules}
+    (b : PresheafBilinear M N P) (U : X.Opensᵒᵖ)
+    (m m' : (sh M).val.obj U) (n : (sh N).val.obj U) :
+    (bilinearDesc b).app U (m + m', n) =
+      (bilinearDesc b).app U (m,n) + (bilinearDesc b).app U (m',n) := by
+  let L : (types (sh M).val ⊗ types (sh M).val) ⊗ types (sh N).val ⟶ types P.val :=
+    (typesAdd (sh M).val ⊗ₘ 𝟙 _) ≫ bilinearDesc b
+  let R : (types (sh M).val ⊗ types (sh M).val) ⊗ types (sh N).val ⟶ types P.val :=
+    typesSum ((CartesianMonoidalCategory.fst _ _ ⊗ₘ 𝟙 _) ≫ bilinearDesc b)
+      ((CartesianMonoidalCategory.snd _ _ ⊗ₘ 𝟙 _) ≫ bilinearDesc b)
+  have hW := (Opens.grothendieckTopology X).W.tensorHom_mem _ _ (prodUnitW M M) (unitW N)
+  have h : L = R := (hW _ (typesSheaf P)).injective (by
+    ext U ⟨⟨a,a'⟩,c⟩
+    change (bilinearDesc b).app _ ((unit M).app _ a + (unit M).app _ a', (unit N).app _ c) =
+      (bilinearDesc b).app _ ((unit M).app _ a, (unit N).app _ c) +
+      (bilinearDesc b).app _ ((unit M).app _ a', (unit N).app _ c)
+    rw [← map_add, bilinearDesc_unit, bilinearDesc_unit, bilinearDesc_unit, map_add]
+    rfl)
+  exact congrArg (fun t => t.app U ((m,m'),n)) h
+
+private theorem bilinearDesc_add_right {M N : X.PresheafOfModules} {P : X.Modules}
+    (b : PresheafBilinear M N P) (U : X.Opensᵒᵖ)
+    (m : (sh M).val.obj U) (n n' : (sh N).val.obj U) :
+    (bilinearDesc b).app U (m, n + n') =
+      (bilinearDesc b).app U (m,n) + (bilinearDesc b).app U (m,n') := by
+  let L : types (sh M).val ⊗ (types (sh N).val ⊗ types (sh N).val) ⟶ types P.val :=
+    (𝟙 _ ⊗ₘ typesAdd (sh N).val) ≫ bilinearDesc b
+  let R : types (sh M).val ⊗ (types (sh N).val ⊗ types (sh N).val) ⟶ types P.val :=
+    typesSum ((𝟙 _ ⊗ₘ CartesianMonoidalCategory.fst _ _) ≫ bilinearDesc b)
+      ((𝟙 _ ⊗ₘ CartesianMonoidalCategory.snd _ _) ≫ bilinearDesc b)
+  have hW := (Opens.grothendieckTopology X).W.tensorHom_mem _ _ (unitW M) (prodUnitW N N)
+  have h : L = R := (hW _ (typesSheaf P)).injective (by
+    ext U ⟨a,⟨c,c'⟩⟩
+    change (bilinearDesc b).app U ((unit M).app U a, (unit N).app U c + (unit N).app U c') =
+      (bilinearDesc b).app U ((unit M).app U a, (unit N).app U c) +
+      (bilinearDesc b).app U ((unit M).app U a, (unit N).app U c')
+    rw [← map_add, bilinearDesc_unit, bilinearDesc_unit, bilinearDesc_unit, map_add])
+  exact congrArg (fun t => t.app U (m,(n,n'))) h
+private def typesSmul (M : X.PresheafOfModules) : ringTypes X ⊗ types M ⟶ types M where
+  app U := ↾fun x => x.1 • x.2
+  naturality {U V} i := by
+    ext x
+    change (X.presheaf.map i x.1) • M.map i x.2 = M.map i (x.1 • x.2)
+    exact (M.map_smul i x.1 x.2).symm
+private theorem bilinearDesc_smul_left {M N : X.PresheafOfModules} {P : X.Modules}
+    (b : PresheafBilinear M N P) (U : X.Opensᵒᵖ) (r : X.presheaf.obj U)
+    (m : (sh M).val.obj U) (n : (sh N).val.obj U) :
+    (bilinearDesc b).app U (r • m, n) = r • (bilinearDesc b).app U (m,n) := by
+  let L : (ringTypes X ⊗ types (sh M).val) ⊗ types (sh N).val ⟶ types P.val :=
+    (typesSmul (sh M).val ⊗ₘ 𝟙 _) ≫ bilinearDesc b
+  let R : (ringTypes X ⊗ types (sh M).val) ⊗ types (sh N).val ⟶ types P.val :=
+    (α_ _ _ _).hom ≫ (𝟙 _ ⊗ₘ bilinearDesc b) ≫ typesSmul P.val
+  have hW := (Opens.grothendieckTopology X).W.tensorHom_mem _ _
+    ((Opens.grothendieckTopology X).W.tensorHom_mem _ _
+      ((Opens.grothendieckTopology X).W.id_mem (ringTypes X)) (unitW M)) (unitW N)
+  have h : L = R := (hW _ (typesSheaf P)).injective (by
+    ext U ⟨⟨r,a⟩,c⟩
+    change (bilinearDesc b).app U (r • (unit M).app U a, (unit N).app U c) =
+      r • (bilinearDesc b).app U ((unit M).app U a, (unit N).app U c)
+    rw [← map_smul, bilinearDesc_unit, bilinearDesc_unit]
+    exact LinearMap.congr_fun ((b.1 U).map_smul r a) c)
+  exact congrArg (fun t => t.app U ((r,m),n)) h
+private theorem bilinearDesc_smul_right {M N : X.PresheafOfModules} {P : X.Modules}
+    (b : PresheafBilinear M N P) (U : X.Opensᵒᵖ) (r : X.presheaf.obj U)
+    (m : (sh M).val.obj U) (n : (sh N).val.obj U) :
+    (bilinearDesc b).app U (m, r • n) = r • (bilinearDesc b).app U (m,n) := by
+  let L : ringTypes X ⊗ (types (sh M).val ⊗ types (sh N).val) ⟶ types P.val :=
+    { app V := ↾fun x => (bilinearDesc b).app V (x.2.1, x.1 • x.2.2)
+      naturality {U V} i := by
+        ext x
+        change (bilinearDesc b).app V
+          ((sh M).val.map i x.2.1, (X.presheaf.map i x.1) • (sh N).val.map i x.2.2) = _
+        change (bilinearDesc b).app V
+          ((sh M).val.map i x.2.1, (X.ringCatSheaf.obj.map i x.1) • (sh N).val.map i x.2.2) = _
+        rw [← (sh N).val.map_smul]
+        exact congrArg (fun t => t (x.2.1, x.1 • x.2.2)) ((bilinearDesc b).naturality i) }
+  let R : ringTypes X ⊗ (types (sh M).val ⊗ types (sh N).val) ⟶ types P.val :=
+    (𝟙 _ ⊗ₘ bilinearDesc b) ≫ typesSmul P.val
+  have hW := (Opens.grothendieckTopology X).W.tensorHom_mem _ _
+    ((Opens.grothendieckTopology X).W.id_mem (ringTypes X)) (prodUnitW M N)
+  have h : L = R := (hW _ (typesSheaf P)).injective (by
+    ext U ⟨r,⟨a,c⟩⟩
+    change (bilinearDesc b).app U ((unit M).app U a, r • (unit N).app U c) =
+      r • (bilinearDesc b).app U ((unit M).app U a, (unit N).app U c)
+    rw [← map_smul, bilinearDesc_unit, bilinearDesc_unit, map_smul])
+  exact congrArg (fun t => t.app U (r,(m,n))) h
+private def bilinearSheafify {M N : X.PresheafOfModules} {P : X.Modules}
+    (b : PresheafBilinear M N P) : SheafBilinear (sh M) (sh N) P :=
+  ⟨fun U =>
+    { toFun := fun m =>
+        { toFun := fun n => (bilinearDesc b).app U (m,n)
+          map_add' := bilinearDesc_add_right b U m
+          map_smul' := fun r n => bilinearDesc_smul_right b U r m n }
+      map_add' := fun m m' => LinearMap.ext (bilinearDesc_add_left b U m m')
+      map_smul' := fun r m => LinearMap.ext (bilinearDesc_smul_left b U r m) },
+    by
+      intro U V i m n
+      exact (congrArg (fun t => t (m,n)) ((bilinearDesc b).naturality i)).symm⟩
+private theorem bilinearSheafify_unit {M N : X.PresheafOfModules} {P : X.Modules}
+    (b : PresheafBilinear M N P) (U : X.Opensᵒᵖ) (m : M.obj U) (n : N.obj U) :
+    (bilinearSheafify b).1 U ((unit M).app U m) ((unit N).app U n) = b.1 U m n :=
+  bilinearDesc_unit b U m n
+
+private abbrev tensorPresheaf (M N : X.PresheafOfModules) :=
+  PresheafOfModulesOfCommRing.Monoidal.tensorObj (R := X.presheaf) M N
+private def tensorSheafifyHom (M N : X.PresheafOfModules) :
+    sh (tensorPresheaf M N) ⟶ sheafTensor (sh M) (sh N) :=
+  (PresheafOfModules.sheafification (𝟙 X.ringCatSheaf.obj)).map
+    (PresheafOfModulesOfCommRing.Monoidal.tensorHom (unit M) (unit N))
+private theorem tensorSheafifyHom_unit (M N : X.PresheafOfModules) (U : X.Opensᵒᵖ)
+    (m : M.obj U) (n : N.obj U) :
+    (tensorSheafifyHom M N).val.app U ((unit (tensorPresheaf M N)).app U (m ⊗ₜ n)) =
+      sheafTensorSection (sh M) (sh N) U ((unit M).app U m) ((unit N).app U n) := by
+  exact (congrArg (fun t => t.app U (m ⊗ₜ n))
+    ((PresheafOfModules.sheafificationAdjunction (𝟙 X.ringCatSheaf.obj)).unit.naturality
+      (PresheafOfModulesOfCommRing.Monoidal.tensorHom (unit M) (unit N)))).symm
+private def tensorPresheafBilinear (M N : X.PresheafOfModules) :
+    PresheafBilinear M N (sh (tensorPresheaf M N)) :=
+  ⟨fun U => (TensorProduct.mk _ _ _).compr₂ ((unit (tensorPresheaf M N)).app U).hom,
+    fun {_U _V} i m n =>
+      (PresheafOfModules.naturality_apply (unit (tensorPresheaf M N)) i (m ⊗ₜ n)).symm⟩
+private def tensorSheafifyInv (M N : X.PresheafOfModules) :
+    sheafTensor (sh M) (sh N) ⟶ sh (tensorPresheaf M N) :=
+  (sheafTensorBilinearEquiv (sh M) (sh N) _).symm
+    (bilinearSheafify (tensorPresheafBilinear M N))
+private theorem tensorSheafifyInv_unit (M N : X.PresheafOfModules) (U : X.Opensᵒᵖ)
+    (m : M.obj U) (n : N.obj U) :
+    (tensorSheafifyInv M N).val.app U
+      (sheafTensorSection (sh M) (sh N) U ((unit M).app U m) ((unit N).app U n)) =
+      (unit (tensorPresheaf M N)).app U (m ⊗ₜ n) := by
+  rw [← sheafTensorBilinearEquiv_apply]
+  change (sheafTensorBilinearEquiv _ _ _ ((sheafTensorBilinearEquiv _ _ _).symm _)).1 _ _ _ = _
+  rw [Equiv.apply_symm_apply]
+  exact bilinearSheafify_unit (tensorPresheafBilinear M N) U m n
+private theorem tensorSheafifyHom_inv_id (M N : X.PresheafOfModules) :
+    tensorSheafifyHom M N ≫ tensorSheafifyInv M N = 𝟙 _ := by
+  apply (PresheafOfModules.sheafificationHomEquiv (𝟙 X.ringCatSheaf.obj)).injective
+  apply PresheafOfModules.hom_ext
+  intro U
+  apply ModuleCat.MonoidalCategory.tensor_ext
+  intro m n
+  change (tensorSheafifyInv M N).val.app U
+    ((tensorSheafifyHom M N).val.app U ((unit (tensorPresheaf M N)).app U (m ⊗ₜ n))) = _
+  rw [tensorSheafifyHom_unit, tensorSheafifyInv_unit]
+  rfl
+private theorem tensorSheafifyInv_hom_id (M N : X.PresheafOfModules) :
+    tensorSheafifyInv M N ≫ tensorSheafifyHom M N = 𝟙 _ := by
+  apply (sheafTensorBilinearEquiv (sh M) (sh N) _).injective
+  apply Subtype.ext
+  let L := bilinearTypes (M := (sh M).val) (N := (sh N).val)
+    (show PresheafBilinear _ _ _ from
+      sheafTensorBilinearEquiv (sh M) (sh N) _ (tensorSheafifyInv M N ≫ tensorSheafifyHom M N))
+  let R := bilinearTypes (M := (sh M).val) (N := (sh N).val)
+    (show PresheafBilinear _ _ _ from
+      sheafTensorBilinearEquiv (sh M) (sh N) _ (𝟙 _))
+  have h : L = R := (prodUnitW M N _ (typesSheaf (sheafTensor (sh M) (sh N)))).injective (by
+    ext U ⟨m,n⟩
+    change (tensorSheafifyHom M N).val.app U ((tensorSheafifyInv M N).val.app U
+      (sheafTensorSection (sh M) (sh N) U ((unit M).app U m) ((unit N).app U n))) = _
+    rw [tensorSheafifyInv_unit, tensorSheafifyHom_unit]
+    rfl)
+  funext U
+  ext m n
+  exact congrArg (fun t => t.app U (m,n)) h
+
+def sheafTensorSheafificationIso (M N : X.PresheafOfModules) :
+    (PresheafOfModules.sheafification (𝟙 X.ringCatSheaf.obj)).obj
+      (PresheafOfModulesOfCommRing.Monoidal.tensorObj (R := X.presheaf) M N) ≅
+      sheafTensor ((PresheafOfModules.sheafification (𝟙 X.ringCatSheaf.obj)).obj M)
+        ((PresheafOfModules.sheafification (𝟙 X.ringCatSheaf.obj)).obj N) where
+  hom := tensorSheafifyHom M N
+  inv := tensorSheafifyInv M N
+  hom_inv_id := tensorSheafifyHom_inv_id M N
+  inv_hom_id := tensorSheafifyInv_hom_id M N
+
+
+theorem sheafTensorSheafificationIso_hom_unit_section (M N : X.PresheafOfModules)
+    (U : X.Opensᵒᵖ) (m : M.obj U) (n : N.obj U) :
+    (sheafTensorSheafificationIso M N).hom.val.app U
+      ((unit (tensorPresheaf M N)).app U (m ⊗ₜ n)) =
+      sheafTensorSection (sh M) (sh N) U ((unit M).app U m) ((unit N).app U n) :=
+  tensorSheafifyHom_unit M N U m n
+
+theorem sheafTensorSheafificationIso_inv_unit_section (M N : X.PresheafOfModules)
+    (U : X.Opensᵒᵖ) (m : M.obj U) (n : N.obj U) :
+    (sheafTensorSheafificationIso M N).inv.val.app U
+      (sheafTensorSection (sh M) (sh N) U ((unit M).app U m) ((unit N).app U n)) =
+      (unit (tensorPresheaf M N)).app U (m ⊗ₜ n) :=
+  tensorSheafifyInv_unit M N U m n
+
+private def tupleTypes (M : X.PresheafOfModules) (q : Nat) : X.Opensᵒᵖ ⥤ Type where
+  obj U := Fin q → M.obj U
+  map i := ↾fun v j => M.map i (v j)
+  map_id U := by ext v j; exact congrArg (fun t => t (v j)) (M.presheaf.map_id U)
+  map_comp i k := by ext v j; exact M.map_comp_apply i k (v j)
+private def tupleMap {M N : X.PresheafOfModules} (f : M ⟶ N) (q : Nat) :
+    tupleTypes M q ⟶ tupleTypes N q where
+  app U := ↾fun v j => f.app U (v j)
+  naturality {U V} i := by
+    apply ConcreteCategory.hom_ext
+    intro v
+    funext j
+    exact PresheafOfModules.naturality_apply f i (v j)
+private def tupleSuccIso (M : X.PresheafOfModules) (q : Nat) :
+    tupleTypes M (q+1) ≅ types M ⊗ tupleTypes M q :=
+  NatIso.ofComponents (fun U =>
+    { hom := ↾fun v => (v 0, Fin.tail v)
+      inv := ↾fun x => Fin.cons x.1 x.2
+      hom_inv_id := by
+        apply ConcreteCategory.hom_ext
+        intro v
+        exact Fin.cons_self_tail v
+      inv_hom_id := by ext x; rfl })
+    (fun i => by ext v; rfl)
+private theorem tupleUnitW (M : X.PresheafOfModules) (q : Nat) :
+    (Opens.grothendieckTopology X).W (tupleMap (unit M) q) := by
+  induction q with
+  | zero =>
+    have : IsIso (tupleMap (unit M) 0) := by
+      rw [NatTrans.isIso_iff_isIso_app]
+      intro U
+      apply (CategoryTheory.isIso_iff_bijective _).2
+      constructor
+      · intro a b _; funext i; exact Fin.elim0 i
+      · intro v; exact ⟨Fin.elim0, by funext i; exact Fin.elim0 i⟩
+    exact (Opens.grothendieckTopology X).W.of_isIso _
+  | succ q hq =>
+    have hW := (Opens.grothendieckTopology X).W.tensorHom_mem _ _ (unitW M) hq
+    exact ((Opens.grothendieckTopology X).W.arrow_mk_iso_iff
+      (Arrow.isoMk (tupleSuccIso M q) (tupleSuccIso (sh M).val q) (by ext U v; rfl))).2 hW
+
+private theorem tupleMap_update {M N : X.PresheafOfModules} (f : M ⟶ N) (q : Nat)
+    (U : X.Opensᵒᵖ) (v : Fin q → M.obj U) (i : Fin q) (x : M.obj U) :
+    (tupleMap f q).app U (Function.update v i x) =
+      Function.update ((tupleMap f q).app U v) i (f.app U x) := by
+  classical
+  funext j
+  by_cases h : j = i
+  · subst j; simp [tupleMap]
+  · simp [tupleMap, Function.update_of_ne h]
+private theorem tupleTypes_map_update (M : X.PresheafOfModules) (q : Nat)
+    {U V : X.Opensᵒᵖ} (k : U ⟶ V) (v : Fin q → M.obj U) (i : Fin q) (x : M.obj U) :
+    (tupleTypes M q).map k (Function.update v i x) =
+      Function.update ((tupleTypes M q).map k v) i (M.map k x) := by
+  classical
+  funext j
+  by_cases h : j = i
+  · subst j; simp [tupleTypes]
+  · simp [tupleTypes, Function.update_of_ne h]
+private def tupleUpdate (M : X.PresheafOfModules) (q : Nat) (i : Fin q) :
+    tupleTypes M q ⊗ types M ⟶ tupleTypes M q where
+  app U := ↾fun x => Function.update x.1 i x.2
+  naturality {U V} k := by
+    apply ConcreteCategory.hom_ext
+    intro x
+    exact (tupleTypes_map_update M q k x.1 i x.2).symm
+private def tupleAddUpdate (M : X.PresheafOfModules) (q : Nat) (i : Fin q) :
+    tupleTypes M q ⊗ types M ⟶ tupleTypes M q where
+  app U := ↾fun (x : (Fin q → M.obj U) × M.obj U) => Function.update x.1 i (x.1 i + x.2)
+  naturality {U V} k := by
+    apply ConcreteCategory.hom_ext
+    intro x
+    change Function.update ((tupleTypes M q).map k x.1) i (M.map k (x.1 i) + M.map k x.2) = _
+    rw [← map_add]
+    exact (tupleTypes_map_update M q k x.1 i _).symm
+private def tupleSmulUpdate (M : X.PresheafOfModules) (q : Nat) (i : Fin q) :
+    ringTypes X ⊗ tupleTypes M q ⟶ tupleTypes M q where
+  app U := ↾fun x => Function.update x.2 i (x.1 • x.2 i)
+  naturality {U V} k := by
+    apply ConcreteCategory.hom_ext
+    intro x
+    change Function.update ((tupleTypes M q).map k x.2) i
+      ((X.ringCatSheaf.obj.map k x.1) • M.map k (x.2 i)) = _
+    rw [← M.map_smul]
+    exact (tupleTypes_map_update M q k x.2 i _).symm
+private def tupleRepeat (M : X.PresheafOfModules) (q : Nat) (i j : Fin q) :
+    tupleTypes M q ⟶ tupleTypes M q where
+  app U := ↾fun v => Function.update v i (v j)
+  naturality {U V} k := by
+    apply ConcreteCategory.hom_ext
+    intro v
+    exact (tupleTypes_map_update M q k v i _).symm
+private def typesZero (F : X.Opensᵒᵖ ⥤ Type) (P : X.Modules) : F ⟶ types P.val where
+  app U := ↾fun _ => 0
+  naturality {U V} i := by ext x; exact (P.val.map i).hom.map_zero.symm
+def CompatiblePresheafAlternating (M : X.PresheafOfModules) (P : X.Modules) (q : Nat) :=
+  { a : ∀ U : X.Opensᵒᵖ, (M.obj U) [⋀^Fin q]→ₗ[X.presheaf.obj U] (P.val.obj U) //
+    ∀ {U V : X.Opensᵒᵖ} (i : U ⟶ V) v,
+      P.val.map i (a U v) = a V (fun j => M.map i (v j)) }
+private def alternatingTypes {M : X.PresheafOfModules} {P : X.Modules} {q : Nat}
+    (a : CompatiblePresheafAlternating M P q) : tupleTypes M q ⟶ types P.val where
+  app U := ↾fun v => a.1 U v
+  naturality {U V} i := by ext v; exact (a.2 i v).symm
+private def alternatingDesc {M : X.PresheafOfModules} {P : X.Modules} {q : Nat}
+    (a : CompatiblePresheafAlternating M P q) : tupleTypes (sh M).val q ⟶ types P.val :=
+  ((tupleUnitW M q _ (typesSheaf P)).surjective (alternatingTypes a)).choose
+private theorem alternatingDesc_fac {M : X.PresheafOfModules} {P : X.Modules} {q : Nat}
+    (a : CompatiblePresheafAlternating M P q) :
+    tupleMap (unit M) q ≫ alternatingDesc a = alternatingTypes a :=
+  ((tupleUnitW M q _ (typesSheaf P)).surjective (alternatingTypes a)).choose_spec
+private theorem alternatingDesc_unit {M : X.PresheafOfModules} {P : X.Modules} {q : Nat}
+    (a : CompatiblePresheafAlternating M P q) (U : X.Opensᵒᵖ) (v : Fin q → M.obj U) :
+    (alternatingDesc a).app U ((tupleMap (unit M) q).app U v) = a.1 U v :=
+  congrArg (fun t => t.app U v) (alternatingDesc_fac a)
+private theorem alternatingDesc_add {M : X.PresheafOfModules} {P : X.Modules} {q : Nat}
+    (a : CompatiblePresheafAlternating M P q) (U : X.Opensᵒᵖ)
+    (v : Fin q → (sh M).val.obj U) (i : Fin q) (x : (sh M).val.obj U) :
+    (alternatingDesc a).app U (Function.update v i (v i + x)) =
+      (alternatingDesc a).app U v + (alternatingDesc a).app U (Function.update v i x) := by
+  let L := tupleAddUpdate (sh M).val q i ≫ alternatingDesc a
+  let R := typesSum ((CartesianMonoidalCategory.fst _ _) ≫ alternatingDesc a)
+    (tupleUpdate (sh M).val q i ≫ alternatingDesc a)
+  have hW := (Opens.grothendieckTopology X).W.tensorHom_mem _ _ (tupleUnitW M q) (unitW M)
+  have h : L = R := (hW _ (typesSheaf P)).injective (by
+    apply NatTrans.ext
+    funext U
+    apply ConcreteCategory.hom_ext
+    intro p
+    change (Fin q → M.obj U) × M.obj U at p
+    rcases p with ⟨v,x⟩
+    change (alternatingDesc a).app U
+        (Function.update ((tupleMap (unit M) q).app U v) i
+          ((unit M).app U (v i) + (unit M).app U x)) =
+      (alternatingDesc a).app U ((tupleMap (unit M) q).app U v) +
+      (alternatingDesc a).app U
+        (Function.update ((tupleMap (unit M) q).app U v) i ((unit M).app U x))
+    rw [← map_add, ← tupleMap_update, ← tupleMap_update]
+    rw [alternatingDesc_unit, alternatingDesc_unit, alternatingDesc_unit]
+    exact (a.1 U).map_update_add v i (v i) x |>.trans (by rw [Function.update_eq_self]))
+  exact congrArg (fun t => t.app U (v,x)) h
+private theorem alternatingDesc_smul {M : X.PresheafOfModules} {P : X.Modules} {q : Nat}
+    (a : CompatiblePresheafAlternating M P q) (U : X.Opensᵒᵖ)
+    (v : Fin q → (sh M).val.obj U) (i : Fin q) (r : X.presheaf.obj U) :
+    (alternatingDesc a).app U (Function.update v i (r • v i)) =
+      r • (alternatingDesc a).app U v := by
+  let L := tupleSmulUpdate (sh M).val q i ≫ alternatingDesc a
+  let R := (𝟙 (ringTypes X) ⊗ₘ alternatingDesc a) ≫ typesSmul P.val
+  have hW := (Opens.grothendieckTopology X).W.tensorHom_mem _ _
+    ((Opens.grothendieckTopology X).W.id_mem (ringTypes X)) (tupleUnitW M q)
+  have h : L = R := (hW _ (typesSheaf P)).injective (by
+    apply NatTrans.ext
+    funext U
+    apply ConcreteCategory.hom_ext
+    intro p
+    change (X.presheaf.obj U) × (Fin q → M.obj U) at p
+    rcases p with ⟨r,v⟩
+    change (alternatingDesc a).app U
+        (Function.update ((tupleMap (unit M) q).app U v) i (r • (unit M).app U (v i))) =
+      r • (alternatingDesc a).app U ((tupleMap (unit M) q).app U v)
+    rw [← map_smul, ← tupleMap_update]
+    rw [alternatingDesc_unit, alternatingDesc_unit]
+    exact (a.1 U).map_update_smul v i r (v i) |>.trans (by rw [Function.update_eq_self]))
+  exact congrArg (fun t => t.app U (r,v)) h
+private theorem alternatingDesc_repeat {M : X.PresheafOfModules} {P : X.Modules} {q : Nat}
+    (a : CompatiblePresheafAlternating M P q) (U : X.Opensᵒᵖ)
+    (v : Fin q → (sh M).val.obj U) (i j : Fin q) (hij : i ≠ j) :
+    (alternatingDesc a).app U (Function.update v i (v j)) = 0 := by
+  classical
+  let L := tupleRepeat (sh M).val q i j ≫ alternatingDesc a
+  let R := typesZero (tupleTypes (sh M).val q) P
+  have h : L = R := (tupleUnitW M q _ (typesSheaf P)).injective (by
+    apply NatTrans.ext
+    funext U
+    apply ConcreteCategory.hom_ext
+    intro v
+    change (alternatingDesc a).app U
+      (Function.update ((tupleMap (unit M) q).app U v) i ((unit M).app U (v j))) = 0
+    rw [← tupleMap_update]
+    rw [alternatingDesc_unit]
+    exact (a.1 U).map_eq_zero_of_eq _ (by simp [hij.symm]) hij)
+  exact congrArg (fun t => t.app U v) h
+private def alternatingSheafify {M : X.PresheafOfModules} {P : X.Modules} {q : Nat}
+    (a : CompatiblePresheafAlternating M P q) : SheafAlternating (sh M) P q := by
+  classical
+  refine ⟨fun U =>
+    { toMultilinearMap := MultilinearMap.mk' (fun v => (alternatingDesc a).app U v) ?_ ?_
+      map_eq_zero_of_eq' := ?_ }, ?_⟩
+  · intro v i x y
+    simpa only [Function.update_self, Function.update_idem] using
+      alternatingDesc_add a U (Function.update v i x) i y
+  · intro v i r x
+    simpa only [Function.update_self, Function.update_idem] using
+      alternatingDesc_smul a U (Function.update v i x) i r
+  · intro v i j hv hij
+    have h : Function.update v i (v j) = v := by rw [← hv, Function.update_eq_self]
+    rw [← h]
+    exact alternatingDesc_repeat a U v i j hij
+  · intro U V i v
+    exact (congrArg (fun t => t v) ((alternatingDesc a).naturality i)).symm
+
+
+private def alternatingRestrict {M : X.PresheafOfModules} {P : X.Modules} {q : Nat}
+    (a : SheafAlternating (sh M) P q) : CompatiblePresheafAlternating M P q :=
+  ⟨fun U => (a.1 U).compLinearMap ((unit M).app U).hom,
+    fun {U V} i v => by
+      change P.val.map i (a.1 U (fun j => (unit M).app U (v j))) =
+        a.1 V (fun j => (unit M).app V (M.map i (v j)))
+      rw [a.2]
+      congr 1
+      funext j
+      exact (PresheafOfModules.naturality_apply (unit M) i (v j)).symm⟩
+private theorem alternatingRestrict_sheafify {M : X.PresheafOfModules} {P : X.Modules} {q : Nat}
+    (a : CompatiblePresheafAlternating M P q) :
+    alternatingRestrict (alternatingSheafify a) = a := by
+  apply Subtype.ext
+  funext U
+  apply AlternatingMap.ext
+  intro v
+  exact alternatingDesc_unit a U v
+private theorem alternatingSheafify_restrict {M : X.PresheafOfModules} {P : X.Modules} {q : Nat}
+    (a : SheafAlternating (sh M) P q) : alternatingSheafify (alternatingRestrict a) = a := by
+  apply Subtype.ext
+  let L := alternatingTypes (M := (sh M).val)
+    (show CompatiblePresheafAlternating _ _ q from alternatingSheafify (alternatingRestrict a))
+  let R := alternatingTypes (M := (sh M).val)
+    (show CompatiblePresheafAlternating _ _ q from a)
+  have h : L = R := (tupleUnitW M q _ (typesSheaf P)).injective (by
+    apply NatTrans.ext
+    funext U
+    apply ConcreteCategory.hom_ext
+    intro v
+    exact alternatingDesc_unit (alternatingRestrict a) U v)
+  funext U
+  apply AlternatingMap.ext
+  intro v
+  exact congrArg (fun t => t.app U v) h
+
+def sheafExteriorSheafificationHomEquiv (M : X.PresheafOfModules) (P : X.Modules) (q : Nat) :
+    (sheafExterior ((PresheafOfModules.sheafification (𝟙 X.ringCatSheaf.obj)).obj M) q ⟶ P) ≃
+      CompatiblePresheafAlternating M P q :=
+  (sheafExteriorAlternatingEquiv (sh M) P q).trans
+    { toFun := alternatingRestrict
+      invFun := alternatingSheafify
+      left_inv := alternatingSheafify_restrict
+      right_inv := alternatingRestrict_sheafify }
+
+theorem sheafExteriorSheafificationHomEquiv_apply
+    (M : X.PresheafOfModules) (P : X.Modules) (q : Nat)
+    (f : sheafExterior (sh M) q ⟶ P) (U : X.Opensᵒᵖ) (v : Fin q → M.obj U) :
+    (sheafExteriorSheafificationHomEquiv M P q f).1 U v =
+      f.val.app U (sheafExteriorSection (sh M) q U (fun j => (unit M).app U (v j))) :=
+  sheafExteriorAlternatingEquiv_apply (sh M) P q f U _
+
+theorem sheafExteriorSheafificationHomEquiv_symm_apply
+    (M : X.PresheafOfModules) (P : X.Modules) (q : Nat)
+    (a : CompatiblePresheafAlternating M P q) (U : X.Opensᵒᵖ) (v : Fin q → M.obj U) :
+    ((sheafExteriorSheafificationHomEquiv M P q).symm a).val.app U
+      (sheafExteriorSection (sh M) q U (fun j => (unit M).app U (v j))) = a.1 U v := by
+  have h := (sheafExteriorSheafificationHomEquiv M P q).apply_symm_apply a
+  exact (sheafExteriorSheafificationHomEquiv_apply M P q _ U v).symm.trans
+    (congrArg (fun t => t.1 U v) h)
+end SheafificationDescent
 end Projective.GeometricCohomology
