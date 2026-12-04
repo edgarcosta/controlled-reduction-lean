@@ -1,6 +1,5 @@
 import PoleReduction.Projective.IntegralStandardCechTotalComplex
 import PoleReduction.Projective.StandardCechTotalComplex
-import PoleReduction.Projective.FormsScalarExtensionDifferential
 import PoleReduction.Projective.RelativeFormCoefficientAction
 import PoleReduction.Projective.FiniteCechCoefficientChange
 

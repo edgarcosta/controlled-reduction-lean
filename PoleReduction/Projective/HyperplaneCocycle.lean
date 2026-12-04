@@ -7,9 +7,6 @@ This identifies its Cech differential with a second contraction, which vanishes 
 
 noncomputable section
 set_option autoImplicit false
-set_option maxSynthPendingDepth 8
-set_option maxRecDepth 2048
-set_option backward.isDefEq.respectTransparency false
 open scoped BigOperators
 open Projective Projective.Hypersurface Projective.DifferentialForms
 
@@ -188,6 +185,8 @@ theorem horizontalWedge_lift (q : Nat) :
   rw [horizontalFormLift_toLaurent, logarithmicWedge_laurent]
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
+-- The closedness rewrite must unfold the ambient Cech chain map.
 theorem logarithmicWedge_closed (q : Nat) :
     ambientStandardCechDelta R (n + 1) (q + 1) (q + 1)
       (logarithmicWedge R (n + 1) q) = 0 := by

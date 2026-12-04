@@ -13,9 +13,6 @@ already belong to the unscaled target.
 
 noncomputable section
 
-set_option maxSynthPendingDepth 8
-set_option backward.isDefEq.respectTransparency true
-
 namespace Projective.VerifiedAlgorithm
 
 open Projective.FrobeniusPrecision

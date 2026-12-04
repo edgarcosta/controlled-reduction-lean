@@ -1,3 +1,4 @@
+import Mathlib.Algebra.BigOperators.Field
 import PoleReduction.Algorithm.ToricAlgorithmBudget
 import PoleReduction.Algorithm.FiniteFrobeniusProduct
 
@@ -11,9 +12,6 @@ the twisted product with the interior determinant, with no further Tate factor.
 -/
 
 noncomputable section
-
-set_option maxSynthPendingDepth 8
-set_option backward.isDefEq.respectTransparency true
 
 namespace Projective.VerifiedAlgorithm
 

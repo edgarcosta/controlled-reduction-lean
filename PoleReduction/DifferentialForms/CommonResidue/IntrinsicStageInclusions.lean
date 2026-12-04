@@ -5,10 +5,6 @@ import PoleReduction.DifferentialForms.CommonResidue.LogStageInclusions
 
 noncomputable section
 set_option autoImplicit false
-set_option maxSynthPendingDepth 8
-set_option maxRecDepth 2048
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 800000
 open scoped Pointwise TensorProduct BigOperators
 
 namespace Projective.CommonResidue.Intrinsic
@@ -50,6 +46,8 @@ theorem coord_incLE (q : ℕ) {s n : ℕ} (h : s ≤ n) (x : PP R P A y t (q + 1
         · exact PolarStageInclusions.extend_extendLE R (G (q + 1)) h (coordinates q s x).1
         · exact PolarStageInclusions.extend_extendLE R (G q) h (coordinates q s x).2
 
+set_option maxHeartbeats 800000 in
+-- Comparing the stage inclusion coordinates exceeds the default heartbeat budget.
 theorem coordZero_incLE {s n : ℕ} (h : s ≤ n) (x : PP R P A y t 0 s) :
     coordinatesZero n (incLE R P A y t 0 h x) =
       PolarStageInclusions.extendLE R (G 0) h (coordinatesZero s x) := by
@@ -62,6 +60,8 @@ theorem coordZero_incLE {s n : ℕ} (h : s ≤ n) (x : PP R P A y t 0 s) :
     exact PolarStageInclusions.extend_extendLE R (G 0) h _
 
 variable [Module.Flat R K]
+set_option maxHeartbeats 800000 in
+-- Comparing the stage inclusion coordinates exceeds the default heartbeat budget.
 omit [Module.Flat R K] in
 theorem coordK_incLE (q : ℕ) {s n : ℕ} (h : s ≤ n) (x : PPK R K P A y t (q + 1) s) :
     coordK R K P A y t hyS ht q n (incKLE R K P A y t (q + 1) h x) =

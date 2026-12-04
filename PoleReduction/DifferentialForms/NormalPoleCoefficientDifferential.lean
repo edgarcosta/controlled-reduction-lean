@@ -32,13 +32,6 @@ attribute [local instance 100] formsScalarModule formsScalarTower formsTower
 attribute [local instance 2100] NormalJetExterior.formCoefficientTower
 attribute [local instance 2100] NormalJetExterior.formIntermediateTower
 
-private theorem nsmul_sub_of_le {M : Type*} [AddCommGroup M]
-    (n m : ℕ) (h : n ≤ m) (x : M) : n • x - m • x = -((m - n) • x) := by
-  have h' := congrArg (fun k : ℕ => k • x) (Nat.add_sub_of_le h)
-  simp only [add_nsmul] at h'
-  rw [← h']
-  abel
-
 section PolynomialCoordinates
 
 variable (R B : Type*) [CommRing R] [CommRing B] [Algebra R B]
@@ -154,7 +147,8 @@ theorem coefficientFiniteEquiv_correctedNormal (q m : ℕ) (a : CoefficientForms
         m • (PolynomialModule.polynomialTensorProductLEquivPolynomialModule B
           (Forms R B q) a).coeff i.val = _
     rw [polynomialNormalDerivative_euler_coefficient]
-    exact nsmul_sub_of_le i.val m (Nat.le_of_lt i.isLt) _
+    rw [sub_nsmul _ i.isLt.le]
+    abel
 
 end Euler
 

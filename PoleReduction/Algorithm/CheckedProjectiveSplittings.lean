@@ -10,7 +10,6 @@ truncation, with no geometric cutoff hypothesis.
 -/
 
 noncomputable section
-set_option backward.isDefEq.respectTransparency true
 
 namespace Projective.VerifiedAlgorithm
 

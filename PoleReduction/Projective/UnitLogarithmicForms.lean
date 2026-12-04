@@ -1,5 +1,4 @@
 import PoleReduction.DifferentialForms.GeneralFormMaps
-import PoleReduction.DifferentialForms.ClosedExactForms
 
 /-!
 # Actual logarithmic differentials of units

@@ -1,5 +1,4 @@
 import PoleReduction.DifferentialForms.GradedMonomialBasis
-import PoleReduction.DifferentialForms.WittJacobianReduction
 import PoleReduction.DifferentialForms.SmoothWittReduction
 
 /-! # Integral lifts of actual residue quotient monomial bases

@@ -1,4 +1,3 @@
-import PoleReduction.DifferentialForms.KoszulGradedComplex
 import PoleReduction.DifferentialForms.KoszulMonomialQuotient
 
 /-! # Hilbert functions computed by the homogeneous Koszul complex -/
