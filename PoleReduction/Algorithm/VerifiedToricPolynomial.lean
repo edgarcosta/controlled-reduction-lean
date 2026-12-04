@@ -57,9 +57,10 @@ theorem interiorToricPolynomial_degree :
 
 section Intrinsic
 
-variable [Module.Finite (FractionRing (WittVector C.p C.k)) (toricInteriorSpace I)]
-  (Q : Module.End (FractionRing (WittVector C.p C.k)) (toricInteriorSpace I)) (D : Polynomial Int)
-  (hD : D.map (Int.castRingHom (FractionRing (WittVector C.p C.k))) = toricReciprocalDeterminant Q)
+variable (Q : Module.End (FractionRing (WittVector C.p C.k)) (toricInteriorSpace I))
+  (D : Polynomial Int)
+  (hD : letI := toricInterior_finite I hint
+    D.map (Int.castRingHom (FractionRing (WittVector C.p C.k))) = toricReciprocalDeterminant Q)
   (hbound : ∀ i, |D.coeff i| <= (coefficientBound I.N (compactRank I) (C.p ^ C.a) i : Int))
   (hiterate : ∀ x : compactInteriorSpace I,
     Q (LinearEquiv.ofEq _ _ (compactInteriorSpace_eq I) x) =
@@ -70,6 +71,7 @@ include hD hbound hiterate in
 private theorem interiorToricPolynomial_eq :
     interiorToricPolynomial I hcheck hcomp hint L = D := by
   classical
+  let := toricInterior_finite I hint
   let := Projective.wittVector_charZero (p := C.p) (k := C.k)
   obtain ⟨F, hF, hprec⟩ := interiorToricProduct_precision I hcheck hcomp hint L
   obtain ⟨G, hG, hdet⟩ := interiorToricProduct_determinant I hcheck hcomp hint L Q D hiterate hD
@@ -125,23 +127,24 @@ private theorem interiorToricPolynomial_eq :
 
 include hD hbound hiterate in
 /-- The recovered polynomial equals the supplied intrinsic interior determinant.
-Finiteness, integral coefficients, coefficient bounds, and p-to-q iteration
-are explicit inputs. Deligne's smooth-projective theorem does not by itself
+Integral coefficients, coefficient bounds, and p-to-q iteration are explicit inputs.
+Finiteness follows from the interior comparison.
+Deligne's smooth-projective theorem does not by itself
 identify this Laurent interior subspace for every normal Newton polytope. -/
 theorem interiorToricPolynomial_correct :
+    letI := toricInterior_finite I hint
     (interiorToricPolynomial I hcheck hcomp hint L).map (Int.castRingHom K) =
       toricReciprocalDeterminant Q := by
+  let := toricInterior_finite I hint
   rw [interiorToricPolynomial_eq I hcheck hcomp hint L Q D hD hbound hiterate]
   exact hD
 
-omit [Module.Finite (FractionRing (WittVector C.p C.k)) (toricInteriorSpace I)] in
 /-- Run the finite residue-rank check before reconstructing the polynomial. -/
 def checkedToricAlgorithm : Option (Polynomial Int) :=
   if h : toricRankCheck I = true then
     some (interiorToricPolynomial I h hcomp hint L)
   else none
 
-omit [Module.Finite (FractionRing (WittVector C.p C.k)) (toricInteriorSpace I)] in
 /-- Comparison witnesses certify the computation without changing its value. -/
 theorem checkedToricAlgorithm_comparison_independent
     (hcomp' : ToricFilteredComparison I) (hint' : CompactInteriorComparison I)
@@ -149,14 +152,12 @@ theorem checkedToricAlgorithm_comparison_independent
     checkedToricAlgorithm I hcomp hint L = checkedToricAlgorithm I hcomp' hint' L' := by
   rfl
 
-omit [Module.Finite (FractionRing (WittVector C.p C.k)) (toricInteriorSpace I)] in
 theorem checkedToricAlgorithm_eq_none_iff :
     checkedToricAlgorithm I hcomp hint L = none ↔ toricRankCheck I = false := by
   classical
   simp only [checkedToricAlgorithm]
   split_ifs <;> simp_all
 
-omit [Module.Finite (FractionRing (WittVector C.p C.k)) (toricInteriorSpace I)] in
 theorem checkedToricAlgorithm_some_check {result : Polynomial Int}
     (hout : checkedToricAlgorithm I hcomp hint L = some result) :
     toricRankCheck I = true := by
@@ -165,7 +166,6 @@ theorem checkedToricAlgorithm_some_check {result : Polynomial Int}
   split_ifs at hout with h
   exact h
 
-omit [Module.Finite (FractionRing (WittVector C.p C.k)) (toricInteriorSpace I)] in
 theorem checkedToricAlgorithm_some_eq {result : Polynomial Int}
     (hout : checkedToricAlgorithm I hcomp hint L = some result) :
     result = interiorToricPolynomial I
@@ -173,7 +173,6 @@ theorem checkedToricAlgorithm_some_eq {result : Polynomial Int}
   have h := checkedToricAlgorithm_some_check I hcomp hint L hout
   simpa only [checkedToricAlgorithm, dite_eq_left h, Option.some.injEq] using hout.symm
 
-omit [Module.Finite (FractionRing (WittVector C.p C.k)) (toricInteriorSpace I)] in
 /-- The residue and terminal vanishing citations guarantee that the check succeeds. -/
 theorem checkedToricAlgorithm_complete
     (hres : ToricKoszulExactness I I.equation) (hmac : ToricMacaulayVanishing I) :
@@ -188,8 +187,10 @@ Deligne's smooth-projective theorem does not by itself
 identify this Laurent interior subspace for every normal Newton polytope. -/
 theorem checkedToricAlgorithm_correct {result : Polynomial Int}
     (hout : checkedToricAlgorithm I hcomp hint L = some result) :
+    letI := toricInterior_finite I hint
     result.map (Int.castRingHom K) = toricReciprocalDeterminant Q ∧
     result.natDegree <= d ∧ result.coeff 0 = 1 ∧ (d = 0 -> result = 1) := by
+  let := toricInterior_finite I hint
   rw [checkedToricAlgorithm_some_eq I hcomp hint L hout]
   exact ⟨interiorToricPolynomial_correct I _ hcomp hint L Q D hD hbound hiterate,
     interiorToricPolynomial_degree I _ hcomp hint L⟩
