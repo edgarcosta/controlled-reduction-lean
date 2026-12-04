@@ -46,3 +46,44 @@ example (U : (TopologicalSpace.Opens T)ᵒᵖ) (r : R) (s : M.obj.obj U) :
     (((Godement.unit T).app M).hom.app U) (r • s) =
       r • (((Godement.unit T).app M).hom.app U) s :=
   ((((Godement.unit T).app M).hom.app U).hom).map_smul r s
+
+example (n : Nat) : (Godement.augmentedShortComplex M n).Exact :=
+  Godement.augmented_exact M n
+
+example (n : Nat) : (Godement.resolution M).ExactAt (n + 1) :=
+  Godement.resolution_exactAt M n
+
+example (n : Nat) : TopCat.Sheaf.IsFlasque ((Godement.resolution M).X n) :=
+  Godement.resolution_isFlasque M n
+
+example : QuasiIso (Godement.resolutionAugmentation M) := inferInstance
+
+example : (Godement.resolutionAugmentation M).f 0 = (Godement.unit T).app M :=
+  Godement.resolutionAugmentation_f_zero M
+
+example (K : RSheafComplex R T) : CochainComplex (ModuleCat R) Nat := RGamma K
+
+example (K : RSheafComplex R T) (n : Nat) : ModuleCat R := HyperH K n
+
+example (n : Nat) : ModuleCat R := SheafH M n
+
+example (K : RSheafComplex R T) (r q : Nat) :
+    ((godementBicomplex K).X r).X q =
+      (rSections R T).obj
+        ((Godement.MonadResolution.iterate (Godement.stalkMonad (ModuleCat R) T) (r + 1)).obj
+          (K.X q)) := rfl
+
+example (K : RSheafComplex R T) :
+    RGamma K = (godementBicomplex K).total (ComplexShape.up Nat) := rfl
+
+example (r q : Nat) :
+    ComplexShape.ε₂ (ComplexShape.up Nat) (ComplexShape.up Nat) (ComplexShape.up Nat) (r, q) =
+      (-1 : Intˣ) ^ r := rfl
+
+example (n : Nat) : Finite {p : Nat × Nat // p.1 + p.2 = n} := inferInstance
+
+example (n : Nat) :
+    (Godement.MonadResolution.cosimplicialPresentation
+      (Godement.stalkMonad (ModuleCat R) T) M).obj (.mk n) =
+      (Godement.MonadResolution.iterate (Godement.stalkMonad (ModuleCat R) T) (n + 1)).obj M :=
+  Godement.MonadResolution.cosimplicialPresentation_obj _ M n
