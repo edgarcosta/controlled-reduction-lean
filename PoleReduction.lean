@@ -9,6 +9,7 @@ import PoleReduction.Toric
 import PoleReduction.CommonResidue
 import PoleReduction.DifferentialForms.ModularRounding
 import PoleReduction.DifferentialForms.FiniteAffineAtlas
+import PoleReduction.DifferentialForms.SheafBaseLinear
 import PoleReduction.DifferentialForms.CommonResidue.IntrinsicLogDifferential
 import PoleReduction.DifferentialForms.CommonResidue.IntrinsicResidue
 import PoleReduction.DifferentialForms.CommonResidue.IntrinsicLocalReduction
