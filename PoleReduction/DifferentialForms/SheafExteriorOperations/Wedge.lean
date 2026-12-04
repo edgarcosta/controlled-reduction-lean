@@ -9,16 +9,11 @@ open CategoryTheory AlgebraicGeometry Opposite
 open scoped TensorProduct
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.defeqAttrib.useBackward true
 
 namespace Projective.GeometricCohomology
 
 variable {X : Scheme.{0}}
 
-private abbrev sectionModule (M : X.Modules) (U : X.Opensᵒᵖ) :
-    Module (X.presheaf.obj U) (M.val.obj U) := (M.val.obj U).isModule
-
-attribute [local instance] sectionModule
 
 private abbrev underlying (M : X.PresheafOfModules) := M.presheaf ⋙ forget AddCommGrpCat.{0}
 

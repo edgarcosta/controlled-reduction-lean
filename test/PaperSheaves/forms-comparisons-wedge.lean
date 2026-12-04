@@ -14,9 +14,6 @@ namespace FormsComparisonsWedgeEndpoint
 
 variable {X : Scheme} (M : X.Modules) (p q r : Nat)
 
-local instance (P : X.Modules) (U : X.Opensᵒᵖ) :
-    Module (X.presheaf.obj U) (P.val.obj U) := (P.val.obj U).isModule
-
 example : sheafTensor (sheafExterior M p) (sheafExterior M q) ⟶
     sheafExterior M (p + q) := sheafExteriorWedge M p q
 
