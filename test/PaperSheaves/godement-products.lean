@@ -74,3 +74,67 @@ example {a b c : Nat} (e : a = b) (f : b = c) (x : HyperH K a) :
 example {a b : Nat} (e : a = b) (x : HyperH K a) :
     hyperHDegreeTransport K e.symm (hyperHDegreeTransport K e x) = x :=
   hyperHDegreeTransport_symm K e x
+
+open Godement.MonadResolution in
+example {M N P : RSheaf R T} (mu : SectionBilinear M N P) (n : Nat) (i : Fin (n + 1))
+    (V : Opens T)
+    (a : ((Godement.MonadResolution.iterate (Godement.stalkMonad (ModuleCat R) T) n).obj M).obj.obj (op V))
+    (b : ((Godement.MonadResolution.iterate (Godement.stalkMonad (ModuleCat R) T) n).obj N).obj.obj (op V)) :
+    ((coface (Godement.stalkMonad (ModuleCat R) T) n i).app P).hom.app (op V)
+      ((mu.iterate n).app V a b) =
+    (mu.iterate (n + 1)).app V
+      (((coface (Godement.stalkMonad (ModuleCat R) T) n i).app M).hom.app (op V) a)
+      (((coface (Godement.stalkMonad (ModuleCat R) T) n i).app N).hom.app (op V) b) :=
+  mu.iterate_coface n i V a b
+
+example {M N P : RSheaf R T} (mu : SectionBilinear M N P)
+    {a b : SimplexCategory} (f : a ⟶ b) (V : Opens T)
+    (x : ((godement M).obj a).obj.obj (op V))
+    (y : ((godement N).obj a).obj.obj (op V)) :
+    ((godement P).map f).hom.app (op V)
+      ((mu.iterate (a.len + 1)).app V x y) =
+    (mu.iterate (b.len + 1)).app V
+      (((godement M).map f).hom.app (op V) x)
+      (((godement N).map f).hom.app (op V) y) :=
+  mu.godement_map_pairing f V x y
+
+example (mu : SectionPairing K L P) (r q s t : Nat)
+    (x : ((godementBicomplex K).X r).X q) (y : ((godementBicomplex L).X s).X t) :
+    (((godementBicomplex P).d (r + s) (r + s + 1)).f (q + t))
+        (godementBidegreePairing mu r q s t x y) =
+      (eqToHom (congrArg (fun n => ((godementBicomplex P).X n).X (q + t))
+        (by omega : r + 1 + s = r + s + 1)))
+        (godementBidegreePairing mu (r + 1) q s t
+          ((((godementBicomplex K).d r (r + 1)).f q) x) y) +
+      (-1 : R) ^ (r + q) •
+        (eqToHom (congrArg (fun n => ((godementBicomplex P).X n).X (q + t))
+          (by omega : r + (s + 1) = r + s + 1)))
+          (godementBidegreePairing mu r q (s + 1) t x
+            ((((godementBicomplex L).d s (s + 1)).f t) y)) :=
+  godementBidegreePairing_horizontal_leibniz mu r q s t x y
+
+example {K L P : RSheafComplex R T}
+    (mu : SectionPairing K L P) (a b : Nat)
+    (x : (RGamma K).X a) (y : (RGamma L).X b) :
+    (RGamma P).d (a + b) (a + b + 1) (godementPairing mu a b x y) =
+    eqToHom (congrArg (RGamma P).X (by omega : a + 1 + b = a + b + 1))
+      (godementPairing mu (a + 1) b ((RGamma K).d a (a + 1) x) y) +
+    (-1 : R) ^ a •
+      eqToHom (congrArg (RGamma P).X (by omega : a + (b + 1) = a + b + 1))
+        (godementPairing mu a (b + 1) x ((RGamma L).d b (b + 1) y)) :=
+  godementPairing_leibniz mu a b x y
+
+example (mu : SectionPairing K L P) (a b : Nat) :
+    HyperH K a →ₗ[R] HyperH L b →ₗ[R] HyperH P (a + b) := hyperHCup mu a b
+
+example (A : SectionDGA K) (d : Nat) (x : HyperH K d) :
+    cupPower A d x 0 = hyperHDegreeTransport K (Nat.zero_mul d).symm (hyperHUnit A) :=
+  cupPower_zero A d x
+
+example (A : SectionDGA K) (d j : Nat) (x : HyperH K d) :
+    cupPower A d x (j + 1) = hyperHDegreeTransport K (Nat.succ_mul j d).symm
+      (hyperHCup A.toSectionPairing (j * d) d (cupPower A d x j) x) :=
+  cupPower_succ A d x j
+
+example (A : SectionDGA K) (x : HyperH K 2) (j : Nat) :
+    cupPowerTwo A x j = hyperHDegreeTransport K (Nat.mul_comm j 2) (cupPower A 2 x j) := rfl
