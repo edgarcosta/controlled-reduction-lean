@@ -6,7 +6,6 @@ import PoleReduction.Toric.ToricFixedPointEvaluation
 noncomputable section
 
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
 
 open CategoryTheory AlgebraicGeometry MvPolynomial
 
@@ -19,6 +18,7 @@ def originSection (c : F.Cone) : Spec (CommRingCat.of R) ⟶ F.schemeGlueData.gl
   Spec.map (CommRingCat.ofHom (constantCoeff : MvPolynomial s R →+* R)) ≫
     F.schemeGlueData.ι c
 
+set_option backward.isDefEq.respectTransparency false in
 @[reassoc (attr := simp)]
 theorem originSection_comp_base (c : F.Cone) :
     F.originSection c ≫ F.schemeBase = 𝟙 _ := by
@@ -35,6 +35,7 @@ def originNeighborhoodι (c : F.Cone) : F.originNeighborhood c ⟶ F.schemeGlueD
     (algebraMap (MvPolynomial s R) (Localization.Away (F.equation c)))) ≫
       F.schemeGlueData.ι c
 
+set_option backward.isDefEq.respectTransparency false in
 instance (c : F.Cone) : IsOpenImmersion (F.originNeighborhoodι c) := by
   dsimp [originNeighborhoodι, originNeighborhood]
   infer_instance
@@ -45,6 +46,7 @@ def originInNeighborhood (c : F.Cone) (hu : IsUnit (f.coeff (F.vertex c))) :
     (Projective.ToricFixedPoint.atOrigin (F.equation c)
       (isUnit_constantCoeff_chartPolynomial f (F.basis c) (F.vertex c) (F.vertex_le c) hu)))
 
+set_option backward.isDefEq.respectTransparency false in
 @[reassoc (attr := simp)]
 theorem originInNeighborhood_comp_ι (c : F.Cone)
     (hu : IsUnit (f.coeff (F.vertex c))) :
