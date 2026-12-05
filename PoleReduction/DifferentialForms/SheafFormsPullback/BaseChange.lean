@@ -1973,3 +1973,169 @@ by
   rfl
 
 end Projective.GeometricCohomology
+
+set_option backward.isDefEq.respectTransparency true
+namespace Projective.GeometricCohomology
+variable {R : Type} (S T : Type) [CommRing R] [CommRing S] [CommRing T]
+  [Algebra R S] [Algebra S T] [Algebra R T] [IsScalarTower R S T]
+  [Module.Flat R S] [Module.Flat S T] {X : Scheme}
+variable (pX : X ⟶ Spec (CommRingCat.of R))
+local notation "fRS" => Spec.map (CommRingCat.ofHom (algebraMap R S))
+local notation "fST" => Spec.map (CommRingCat.ofHom (algebraMap S T))
+local notation "fRT" => Spec.map (CommRingCat.ofHom (algebraMap R T))
+local notation "prS" => pullback.fst pX fRS
+local notation "psS" => pullback.snd pX fRS
+local notation "prST" => pullback.fst psS fST
+local notation "psST" => pullback.snd psS fST
+local notation "prT" => pullback.fst pX fRT
+local notation "psT" => pullback.snd pX fRT
+theorem omegaFlatBaseChange_inv_comp (q : Nat) :
+    letI : Module.Flat R T := Module.Flat.trans R S T
+    let e := omegaBaseChangeCompSpecIso S T pX
+    omegaPullback psT psST e.hom (omegaBaseChangeCompSpecIso_snd S T pX) q ≫
+      (omegaFlatBaseChange psS T q).inv ≫
+      (Scheme.Modules.pullback prST).map (omegaFlatBaseChange pX S q).inv =
+    (Scheme.Modules.pullback e.hom).map (omegaFlatBaseChange pX T q).inv ≫
+      (Scheme.Modules.pullbackComp e.hom prT).hom.app (omega pX q) ≫
+      (Scheme.Modules.pullbackCongr (omegaBaseChangeCompSpecIso_fst S T pX).symm).inv.app
+        (omega pX q) ≫
+      (Scheme.Modules.pullbackComp prST prS).inv.app (omega pX q) :=
+by
+  let : Module.Flat R T := Module.Flat.trans R S T
+  let e := omegaBaseChangeCompSpecIso S T pX
+  let U := (Scheme.Modules.pullbackComp prST prS).hom.app (omega pX q) ≫
+    (Scheme.Modules.pullbackCongr (omegaBaseChangeCompSpecIso_fst S T pX).symm).hom.app
+      (omega pX q) ≫
+    (Scheme.Modules.pullbackComp e.hom prT).inv.app (omega pX q) ≫
+    (Scheme.Modules.pullback e.hom).map (omegaFlatBaseChange pX T q).hom
+  have : IsIso U := by dsimp only [U, e]; infer_instance
+  apply (cancel_epi U).mp
+  have h := omegaBaseChangeHom_comp S T pX q
+  change (Scheme.Modules.pullback prST).map (omegaFlatBaseChange pX S q).hom ≫
+    (omegaFlatBaseChange psS T q).hom = U ≫
+      omegaPullback psT psST e.hom (omegaBaseChangeCompSpecIso_snd S T pX) q at h
+  calc
+    _ = ((Scheme.Modules.pullback prST).map (omegaFlatBaseChange pX S q).hom ≫
+        (omegaFlatBaseChange psS T q).hom) ≫ (omegaFlatBaseChange psS T q).inv ≫
+          (Scheme.Modules.pullback prST).map (omegaFlatBaseChange pX S q).inv := by
+      rw [h]; simp only [Category.assoc, e]
+    _ = 𝟙 _ := by
+      simp only [Category.assoc, Iso.hom_inv_id_assoc, ← Functor.map_comp,
+        Iso.hom_inv_id]
+      exact (Scheme.Modules.pullback prST).map_id _
+    _ = _ := by
+      dsimp only [U, e]
+      simp only [Category.assoc, ← Functor.map_comp_assoc, Iso.hom_inv_id,
+        CategoryTheory.Functor.map_id, Category.id_comp, Iso.inv_hom_id_app_assoc,
+        Iso.hom_inv_id_app, Iso.hom_inv_id_app_assoc]
+      rfl
+end Projective.GeometricCohomology
+
+set_option backward.isDefEq.respectTransparency true
+namespace Projective.GeometricCohomology
+open Projective.DifferentialForms
+attribute [local instance 100] formsScalarModule formsScalarTower formsTower
+variable (R S T A B C : Type*) [CommRing R] [CommRing S] [CommRing T]
+  [CommRing A] [CommRing B] [CommRing C]
+  [Algebra R S] [Algebra S T] [Algebra R T]
+  [Algebra R A] [Algebra R B] [Algebra R C]
+  [Algebra S B] [Algebra S C] [Algebra T C]
+  [Algebra A B] [Algebra B C] [Algebra A C]
+  [IsScalarTower R A B] [IsScalarTower R S B]
+  [IsScalarTower S B C] [IsScalarTower S T C]
+  [IsScalarTower R A C] [IsScalarTower R T C] [IsScalarTower A B C]
+  [Algebra.IsPushout R S A B] [Algebra.IsPushout S T B C]
+include S B in
+private theorem formsCompositePushout [IsScalarTower R S T] : Algebra.IsPushout R T A C := by
+  let : IsScalarTower R B C := IsScalarTower.of_algebraMap_eq (fun r => by
+    rw [IsScalarTower.algebraMap_apply R A B,
+      ← IsScalarTower.algebraMap_apply A B C, ← IsScalarTower.algebraMap_apply R A C])
+  exact (Algebra.IsPushout.comp_iff R S A B (T := T) (T' := C)).mpr inferInstance
+
+theorem relativeFormsBaseChangeEquiv_comp [IsScalarTower R S T]
+    (q : Nat) (c : C) (b : B) (w : Forms R A q) :
+    letI : Algebra.IsPushout R T A C := formsCompositePushout R S T A B C
+    relativeFormsBaseChangeEquiv S T B C q
+      (c ⊗ₜ[B] relativeFormsBaseChangeEquiv R S A B q (b ⊗ₜ[A] w)) =
+    relativeFormsBaseChangeEquiv R T A C q
+      ((c * algebraMap B C b) ⊗ₜ[A] w) :=
+by
+  let : Algebra.IsPushout R T A C := formsCompositePushout R S T A B C
+  have hw : w ∈ Submodule.span A (Set.range (fun t : Fin q → A =>
+      exteriorPower.ιMulti A q (fun i => KaehlerDifferential.D R A (t i)))) := by
+    rw [span_exactWedges R A]; trivial
+  have h : ∀ (a : A) (c : C) (b : B),
+      relativeFormsBaseChangeEquiv S T B C q
+        (c ⊗ₜ[B] relativeFormsBaseChangeEquiv R S A B q (b ⊗ₜ[A] (a • w))) =
+      relativeFormsBaseChangeEquiv R T A C q
+        ((c * algebraMap B C b) ⊗ₜ[A] (a • w)) := by
+    induction hw using Submodule.span_induction with
+    | mem w hw =>
+      obtain ⟨t, rfl⟩ := hw
+      intro a c b
+      rw [relativeFormsBaseChangeEquiv_tmul, relativeFormsBaseChangeEquiv_tmul,
+        relativeFormsBaseChangeEquiv_tmul]
+      simp only [map_mul, ← IsScalarTower.algebraMap_apply A B C, mul_assoc]
+    | zero => intro a c b; simp only [smul_zero, TensorProduct.tmul_zero, map_zero]
+    | add x y _ _ hx hy =>
+      intro a c b
+      simp only [smul_add, TensorProduct.tmul_add, map_add, hx, hy]
+    | smul d x _ hx => intro a c b; simpa only [smul_smul] using hx (a * d) c b
+  simpa only [one_smul] using h 1 c b
+
+theorem relativeFormsBaseChangeEquiv_comp_iso [IsScalarTower R S T] (q : Nat) :
+    letI : Algebra.IsPushout R T A C := formsCompositePushout R S T A B C
+    ((relativeFormsBaseChangeEquiv R S A B q).baseChange B C _ _).trans
+      (relativeFormsBaseChangeEquiv S T B C q) =
+    (TensorProduct.AlgebraTensorModule.cancelBaseChange A B C C (Forms R A q)).trans
+      (relativeFormsBaseChangeEquiv R T A C q) :=
+by
+  let : Algebra.IsPushout R T A C := formsCompositePushout R S T A B C
+  apply LinearEquiv.ext
+  intro z
+  induction z using TensorProduct.inductionOn with
+  | add x y hx hy => simpa only [map_add] using congrArg₂ (· + ·) hx hy
+  | tmul c v =>
+    induction v using TensorProduct.inductionOn with
+    | add x y hx hy =>
+      simpa only [TensorProduct.tmul_add, map_add] using congrArg₂ (· + ·) hx hy
+    | tmul b w =>
+      simpa only [LinearEquiv.trans_apply, LinearEquiv.baseChange_tmul,
+        TensorProduct.AlgebraTensorModule.cancelBaseChange_tmul, Algebra.smul_def,
+        mul_comm] using relativeFormsBaseChangeEquiv_comp R S T A B C q c b w
+end Projective.GeometricCohomology
+
+set_option backward.isDefEq.respectTransparency false
+namespace Projective.GeometricCohomology
+variable {R : Type} [CommRing R] {X : Scheme} (pX : X ⟶ Spec (CommRingCat.of R))
+theorem omegaFlatBaseChange_inv_self_unit (q : Nat) :
+    let e := omegaBaseChangeSelfSpecIso pX
+    let pr := pullback.fst pX (Spec.map (CommRingCat.ofHom (algebraMap R R)))
+    let ps := pullback.snd pX (Spec.map (CommRingCat.ofHom (algebraMap R R)))
+    omegaPullback ps pX e.inv (omegaBaseChangeSelfSpecIso_inv_snd pX) q ≫
+      (Scheme.Modules.pullbackId X).inv.app (omega pX q) ≫
+      (Scheme.Modules.pullbackCongr e.inv_hom_id).inv.app (omega pX q) ≫
+      (Scheme.Modules.pullbackComp e.inv pr).inv.app (omega pX q) =
+    (Scheme.Modules.pullback e.inv).map (omegaFlatBaseChange pX R q).inv :=
+by
+  dsimp only
+  let e := omegaBaseChangeSelfSpecIso pX
+  let pr := pullback.fst pX (Spec.map (CommRingCat.ofHom (algebraMap R R)))
+  let ps := pullback.snd pX (Spec.map (CommRingCat.ofHom (algebraMap R R)))
+  apply (cancel_epi ((Scheme.Modules.pullback e.inv).map
+    (omegaFlatBaseChange pX R q).hom)).mp
+  have h := omegaBaseChangeHom_self_unit pX q
+  dsimp only at h
+  change (Scheme.Modules.pullback e.inv).map (omegaFlatBaseChange pX R q).hom ≫
+    omegaPullback ps pX e.inv (omegaBaseChangeSelfSpecIso_inv_snd pX) q = _ at h
+  simp only [← Category.assoc]
+  rw [h]
+  simp only [Category.assoc, Category.comp_id, Iso.hom_inv_id_app]
+  change (Scheme.Modules.pullbackComp e.inv pr).hom.app (omega pX q) ≫
+    𝟙 ((Scheme.Modules.pullback (e.inv ≫ pr)).obj (omega pX q)) ≫
+    (Scheme.Modules.pullbackComp e.inv pr).inv.app (omega pX q) = _
+  rw [Category.id_comp, Iso.hom_inv_id_app]
+  dsimp only [e]
+  rw [← Functor.map_comp, Iso.hom_inv_id]
+  exact ((Scheme.Modules.pullback (omegaBaseChangeSelfSpecIso pX).inv).map_id _).symm
+end Projective.GeometricCohomology

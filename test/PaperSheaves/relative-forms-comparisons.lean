@@ -577,7 +577,7 @@ run_cmd do
   unless retainedRequired.map Array.size == #[23, 11, 63] && retained.size == 97 &&
       replaceable.size == 4 && retained.all (fun n => !replaceable.contains n) do
     throwError "The original inventory must partition into 97 required and four replaceable names"
-  let expectedCounts := #[23, 11, 71, 141, 407, 117, 181, 121, 245]
+  let expectedCounts := #[23, 11, 71, 141, 407, 117, 181, 121, 280]
   let moduleOK := fun (count : Nat) (stored scanned : Array Name) =>
     count > 0 && stored.size == count && scanned.size == count &&
       stored.all scanned.contains && scanned.all stored.contains
@@ -599,6 +599,10 @@ run_cmd do
     all := all ++ scanned
     logInfo (s!"MODULE {m} {scanned.size}")
   let required : Array Name := retained ++ #[
+    `Projective.GeometricCohomology.omegaFlatBaseChange_inv_comp,
+    `Projective.GeometricCohomology.relativeFormsBaseChangeEquiv_comp,
+    `Projective.GeometricCohomology.relativeFormsBaseChangeEquiv_comp_iso,
+    `Projective.GeometricCohomology.omegaFlatBaseChange_inv_self_unit,
     `Projective.GeometricCohomology.omegaBaseChangeHom_eq_exterior,
     `Projective.GeometricCohomology.omegaRestrictBase_pullback,
     `Projective.GeometricCohomology.omegaBaseChangeHom_natural,
@@ -1067,3 +1071,107 @@ example (a : A) (ha : D R A a ≠ 0) :
   apply ha
   rw [← hL, ← mul_one a, ← smul_eq_mul, L.map_smul, h1, smul_zero]
 end DifferentialScalarBoundary
+
+open Projective.DifferentialForms
+open scoped TensorProduct
+
+set_option backward.isDefEq.respectTransparency true
+namespace Projective.GeometricCohomology
+variable {R : Type} (S T : Type) [CommRing R] [CommRing S] [CommRing T]
+  [Algebra R S] [Algebra S T] [Algebra R T] [IsScalarTower R S T]
+  [Module.Flat R S] [Module.Flat S T] {X : Scheme}
+variable (pX : X ⟶ Spec (CommRingCat.of R))
+local notation "fRS" => Spec.map (CommRingCat.ofHom (algebraMap R S))
+local notation "fST" => Spec.map (CommRingCat.ofHom (algebraMap S T))
+local notation "fRT" => Spec.map (CommRingCat.ofHom (algebraMap R T))
+local notation "prS" => pullback.fst pX fRS
+local notation "psS" => pullback.snd pX fRS
+local notation "prST" => pullback.fst psS fST
+local notation "psST" => pullback.snd psS fST
+local notation "prT" => pullback.fst pX fRT
+local notation "psT" => pullback.snd pX fRT
+example (q : Nat) :
+    letI : Module.Flat R T := Module.Flat.trans R S T
+    let e := omegaBaseChangeCompSpecIso S T pX
+    omegaPullback psT psST e.hom (omegaBaseChangeCompSpecIso_snd S T pX) q ≫
+      (omegaFlatBaseChange psS T q).inv ≫
+      (Scheme.Modules.pullback prST).map (omegaFlatBaseChange pX S q).inv =
+    (Scheme.Modules.pullback e.hom).map (omegaFlatBaseChange pX T q).inv ≫
+      (Scheme.Modules.pullbackComp e.hom prT).hom.app (omega pX q) ≫
+      (Scheme.Modules.pullbackCongr (omegaBaseChangeCompSpecIso_fst S T pX).symm).inv.app
+        (omega pX q) ≫
+      (Scheme.Modules.pullbackComp prST prS).inv.app (omega pX q) :=
+  omegaFlatBaseChange_inv_comp S T pX q
+end Projective.GeometricCohomology
+
+set_option backward.isDefEq.respectTransparency true
+namespace Projective.GeometricCohomology
+attribute [local instance 100] formsScalarModule formsScalarTower formsTower
+variable (R S T A B C : Type*) [CommRing R] [CommRing S] [CommRing T]
+  [CommRing A] [CommRing B] [CommRing C]
+  [Algebra R S] [Algebra S T] [Algebra R T]
+  [Algebra R A] [Algebra R B] [Algebra R C]
+  [Algebra S B] [Algebra S C] [Algebra T C]
+  [Algebra A B] [Algebra B C] [Algebra A C]
+  [IsScalarTower R S T] [IsScalarTower R A B] [IsScalarTower R S B]
+  [IsScalarTower S B C] [IsScalarTower S T C]
+  [IsScalarTower R A C] [IsScalarTower R T C] [IsScalarTower A B C]
+  [Algebra.IsPushout R S A B] [Algebra.IsPushout S T B C]
+include S B in
+private theorem consumerCompositePushout : Algebra.IsPushout R T A C := by
+  let : IsScalarTower R B C := IsScalarTower.of_algebraMap_eq (fun r => by
+    rw [IsScalarTower.algebraMap_apply R A B,
+      ← IsScalarTower.algebraMap_apply A B C, ← IsScalarTower.algebraMap_apply R A C])
+  exact (Algebra.IsPushout.comp_iff R S A B (T := T) (T' := C)).mpr inferInstance
+example (q : Nat) (c : C) (b : B) (w : Forms R A q) :
+    letI : Algebra.IsPushout R T A C := consumerCompositePushout R S T A B C
+    relativeFormsBaseChangeEquiv S T B C q
+      (c ⊗ₜ[B] relativeFormsBaseChangeEquiv R S A B q (b ⊗ₜ[A] w)) =
+    relativeFormsBaseChangeEquiv R T A C q
+      ((c * algebraMap B C b) ⊗ₜ[A] w) :=
+  relativeFormsBaseChangeEquiv_comp R S T A B C q c b w
+end Projective.GeometricCohomology
+
+set_option backward.isDefEq.respectTransparency true
+namespace Projective.GeometricCohomology
+attribute [local instance 100] formsScalarModule formsScalarTower formsTower
+variable (R S T A B C : Type*) [CommRing R] [CommRing S] [CommRing T]
+  [CommRing A] [CommRing B] [CommRing C]
+  [Algebra R S] [Algebra S T] [Algebra R T]
+  [Algebra R A] [Algebra R B] [Algebra R C]
+  [Algebra S B] [Algebra S C] [Algebra T C]
+  [Algebra A B] [Algebra B C] [Algebra A C]
+  [IsScalarTower R S T] [IsScalarTower R A B] [IsScalarTower R S B]
+  [IsScalarTower S B C] [IsScalarTower S T C]
+  [IsScalarTower R A C] [IsScalarTower R T C] [IsScalarTower A B C]
+  [Algebra.IsPushout R S A B] [Algebra.IsPushout S T B C]
+example (q : Nat) :
+    letI : Algebra.IsPushout R T A C := consumerCompositePushout R S T A B C
+    ((relativeFormsBaseChangeEquiv R S A B q).baseChange B C _ _).trans
+      (relativeFormsBaseChangeEquiv S T B C q) =
+    (TensorProduct.AlgebraTensorModule.cancelBaseChange A B C C (Forms R A q)).trans
+      (relativeFormsBaseChangeEquiv R T A C q) :=
+  relativeFormsBaseChangeEquiv_comp_iso R S T A B C q
+example (q : Nat) :
+    letI : Algebra.IsPushout R T A C := consumerCompositePushout R S T A B C
+    (((relativeFormsBaseChangeEquiv R S A B q).baseChange B C _ _).trans
+      (relativeFormsBaseChangeEquiv S T B C q)).symm =
+    ((TensorProduct.AlgebraTensorModule.cancelBaseChange A B C C (Forms R A q)).trans
+      (relativeFormsBaseChangeEquiv R T A C q)).symm :=
+  congrArg LinearEquiv.symm (relativeFormsBaseChangeEquiv_comp_iso R S T A B C q)
+end Projective.GeometricCohomology
+
+set_option backward.isDefEq.respectTransparency false
+namespace Projective.GeometricCohomology
+variable {R : Type} [CommRing R] {X : Scheme} (pX : X ⟶ Spec (CommRingCat.of R))
+example (q : Nat) :
+    let e := omegaBaseChangeSelfSpecIso pX
+    let pr := pullback.fst pX (Spec.map (CommRingCat.ofHom (algebraMap R R)))
+    let ps := pullback.snd pX (Spec.map (CommRingCat.ofHom (algebraMap R R)))
+    omegaPullback ps pX e.inv (omegaBaseChangeSelfSpecIso_inv_snd pX) q ≫
+      (Scheme.Modules.pullbackId X).inv.app (omega pX q) ≫
+      (Scheme.Modules.pullbackCongr e.inv_hom_id).inv.app (omega pX q) ≫
+      (Scheme.Modules.pullbackComp e.inv pr).inv.app (omega pX q) =
+    (Scheme.Modules.pullback e.inv).map (omegaFlatBaseChange pX R q).inv :=
+  omegaFlatBaseChange_inv_self_unit pX q
+end Projective.GeometricCohomology
