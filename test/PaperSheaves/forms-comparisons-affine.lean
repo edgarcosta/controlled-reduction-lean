@@ -91,6 +91,15 @@ example (q : Nat) : IsLocalizedModule T
   omega_affine_localizedModule R A B T q
 end Localization
 
+example (f : A) (q : Nat) :
+    (omega (Spec.map (CommRingCat.ofHom (algebraMap R A))) q).restrict
+        (Scheme.Opens.ι (PrimeSpectrum.basicOpen f)) ≅
+      (Scheme.Modules.restrictFunctor (basicOpenIsoSpecAway (R := CommRingCat.of A) f).hom).obj
+        (omega (Spec.map (CommRingCat.ofHom (algebraMap R (Localization.Away f)))) q) :=
+  omegaAffineBasicChartIso R A f q ≪≫
+    (Scheme.Modules.restrictFunctor (basicOpenIsoSpecAway (R := CommRingCat.of A) f).hom).mapIso
+      (omega_affine_iso R (Localization.Away f) q).symm
+
 example (q : Nat) :
     (omegaAffineBasicChartIso R A (0 : A) q).hom ≫
       (omegaAffineBasicChartIso R A (0 : A) q).inv = 𝟙 _ :=

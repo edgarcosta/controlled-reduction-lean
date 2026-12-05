@@ -722,17 +722,16 @@ theorem omega_affine_sections_id (q : Nat) (s : SecR pA (omega pA q) ⊤) :
   rw [omegaPullbackTopSections_id]
   rfl
 
+set_option backward.isDefEq.respectTransparency true in
 def omegaAffineBasicChartIso (f : A) (q : Nat) := by
   let L := Localization.Away f
-  letI : Algebra R L := ((algebraMap A L).comp (algebraMap R A)).toAlgebra
   let e := basicOpenIsoSpecAway (R := CommRingCat.of A) f
   let pL := Spec.map (CommRingCat.ofHom (algebraMap R L))
-  have hs : Spec.map (CommRingCat.ofHom (algebraMap A L)) ≫ pA = pL := by
-    rw [← Spec.map_comp, ← CommRingCat.ofHom_comp]
-    rfl
   have he : e.hom ≫ pL =
       (Scheme.Opens.ι (X := Spec (CommRingCat.of A)) (PrimeSpectrum.basicOpen f)) ≫ pA := by
-    rw [← hs, ← Category.assoc, basicOpenIsoSpecAway_hom_SpecMap]
+    dsimp only [pL]
+    rw [← omega_affine_structure R A L, ← Category.assoc,
+      basicOpenIsoSpecAway_hom_SpecMap]
   exact omegaRestrictIso pA (Scheme.Opens.ι (PrimeSpectrum.basicOpen f)) q ≪≫
     eqToIso (congrArg (fun p => omega p q) he.symm) ≪≫
     (omegaRestrictIso pL e.hom q).symm ≪≫
