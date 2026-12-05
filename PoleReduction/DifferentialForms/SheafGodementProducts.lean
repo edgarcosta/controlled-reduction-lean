@@ -5,14 +5,21 @@ import PoleReduction.DifferentialForms.SheafGodement.Cosimplicial
 import PoleReduction.DifferentialForms.SheafGodement.Pullback
 
 /-!
-# Bilinear Godement pairings on the finite total complex
+# Godement cup products from section pairings
 
-Section pairings pass to stalks by the neighborhood-colimit universal property.
-Pointwise stalk multiplication then gives bilinear pairings on each Godement iterate.
-The front and back simplex inclusions give Alexander-Whitney components with sign (-1)^(q*s).
-The coproduct universal property extends them to the existing finite total diagonals.
+Natural section pairings satisfying the Leibniz rule induce Godement cup products on nonnegative
+sheaf complexes over a commutative ring.
+The stalk pairings extend to the Godement iterates.
+The front and back simplex inclusions give Alexander-Whitney components.
+The sign `(-1)^(q*s)` accounts for internal degree `q` crossing resolution degree `s`.
+It agrees with the existing total differential `d_G + (-1)^r*d_K`.
 
-The cohomology associativity law remains unproved.
+The cochain Leibniz identity sends products of cycles to cycles.
+A product of a cycle and a boundary is a boundary in either order.
+The resulting quotient product lies in the existing hypercohomology modules.
+`SectionDGA` units and associativity descend with explicit degree transports.
+Compatible section maps induce multiplicative pullbacks; compatible unital section maps also
+preserve units and cup powers.
 -/
 
 noncomputable section
@@ -2001,7 +2008,8 @@ theorem unitSection_succ (u : ∀ V : Opens T, M.obj.obj (op V)) (n : Nat) (V : 
     unitSection u (n + 1) V =
       ((Godement.unit T).app ((Iter n).obj M)).hom.app (op V) (unitSection u n V) := by
   unfold unitSection
-  have hunit : (Godement.stalkMonad (ModuleCat R) T).η = Godement.unit T := Godement.adjunction_unit T
+  have hunit : (Godement.stalkMonad (ModuleCat R) T).η = Godement.unit T :=
+    Godement.adjunction_unit T
   erw [iterateUnit_succ, hunit]
   rfl
 
@@ -2190,7 +2198,8 @@ theorem unitSection_map (u : ∀ V : Opens T, M.obj.obj (op V))
     ((godement M).map f).hom.app (op V) (unitSection u (a.len + 1) V) =
       unitSection u (b.len + 1) V :=
   congrArg (fun k => k.hom.app (op V) (u V))
-    (Godement.MonadResolution.presentation_unit A M (Godement.SimplexPresentation.fromSimplex.map f))
+    (Godement.MonadResolution.presentation_unit A M
+      (Godement.SimplexPresentation.fromSimplex.map f))
 
 theorem alexanderWhitney_unit_left (mu : SectionBilinear M N P)
     (u : ∀ V : Opens T, M.obj.obj (op V))
@@ -2861,4 +2870,190 @@ theorem hyperHCup_openRestriction (U : Opens S)
       hyperHCup nu a b (hyperHPullback U.inclusion' alpha a x)
         (hyperHPullback U.inclusion' beta b y) :=
   hyperHPullback_cup mu nu U.inclusion' alpha beta gamma hc a b x y
+end Projective.GeometricCohomology
+
+namespace Projective.GeometricCohomology
+variable {R : Type} [CommRing R] {T : TopCat.{0}} {K : RSheafComplex R T}
+local notation "Iter" => Godement.MonadResolution.iterate (Godement.stalkMonad (ModuleCat R) T)
+
+private theorem godementAW_assoc (A : SectionDGA K) (r q s t v u : Nat)
+    (x : ((godementBicomplex K).X r).X q) (y : ((godementBicomplex K).X s).X t)
+    (z : ((godementBicomplex K).X v).X u) :
+    sectionDegreeTransport (Godement.resolution (K.X (q + (t + u)))) (Nat.add_assoc r s v) ⊤
+      (sectionDegreeTransport
+        (((Iter ((r + s) + v + 1)).mapHomologicalComplex (ComplexShape.up Nat)).obj K)
+        (Nat.add_assoc q t u) ⊤
+        ((A.pairing (q + t) u).alexanderWhitney (r + s) v
+          ((A.pairing q t).alexanderWhitney r s x y) z)) =
+      (A.pairing q (t + u)).alexanderWhitney r (s + v) x
+        ((A.pairing t u).alexanderWhitney s v y z) := by
+  have hc (V : Opens T) (a : (K.X q).obj.obj (op V)) (b : (K.X t).obj.obj (op V))
+      (c : (K.X u).obj.obj (op V)) :
+      (eqToHom (congrArg K.X (Nat.add_assoc q t u))).hom.app (op V)
+        ((A.pairing (q + t) u).app V ((A.pairing q t).app V a b) c) =
+      (A.pairing q (t + u)).app V a ((A.pairing t u).app V b c) := by
+    have ht : (eqToHom (congrArg K.X (Nat.add_assoc q t u))).hom.app (op V) =
+        ModuleCat.ofHom (sectionDegreeTransport K (Nat.add_assoc q t u) V) :=
+      iterate_transport K 0 (Nat.add_assoc q t u) V
+    rw [ht]
+    exact A.assoc q t u V a b c
+  have h := (A.pairing q t).alexanderWhitney_assoc_into (A.pairing (q + t) u)
+    (A.pairing t u) (A.pairing q (t + u))
+    (eqToHom (congrArg K.X (Nat.add_assoc q t u))) hc r s v ((r + s) + v)
+    le_rfl x y z
+  rw [godement_full_range _ ((r + s) + v) ((r + s) + v) rfl,
+    godement_full_range _ (r + (s + v)) ((r + s) + v) (Nat.add_assoc r s v).symm] at h
+  erw [iterate_transport K ((r + s) + v + 1) (Nat.add_assoc q t u) ⊤] at h
+  have hh := congrArg (sectionDegreeTransport (Godement.resolution (K.X (q + (t + u))))
+    (Nat.add_assoc r s v) ⊤) h
+  rw [sectionDegreeTransport_symm] at hh
+  exact hh
+
+theorem godementBidegreePairing_assoc (A : SectionDGA K) (r q s t v u : Nat)
+    (x : ((godementBicomplex K).X r).X q) (y : ((godementBicomplex K).X s).X t)
+    (z : ((godementBicomplex K).X v).X u) :
+    sectionDegreeTransport (Godement.resolution (K.X (q + (t + u)))) (Nat.add_assoc r s v) ⊤
+      (sectionDegreeTransport
+        (((Iter ((r + s) + v + 1)).mapHomologicalComplex (ComplexShape.up Nat)).obj K)
+        (Nat.add_assoc q t u) ⊤
+        (godementBidegreePairing A.toSectionPairing (r + s) (q + t) v u
+          (godementBidegreePairing A.toSectionPairing r q s t x y) z)) =
+      godementBidegreePairing A.toSectionPairing r q (s + v) (t + u) x
+        (godementBidegreePairing A.toSectionPairing s t v u y z) := by
+  simp only [godementBidegreePairing_eq_aw]
+  simp only [_root_.map_smul, LinearMap.smul_apply, smul_smul]
+  rw [godementAW_assoc]
+  congr 1
+  rw [← pow_add, ← pow_add]
+  congr 1
+  ring
+end Projective.GeometricCohomology
+
+namespace Projective.GeometricCohomology
+variable {R : Type} [CommRing R] {T : TopCat.{0}} {K : RSheafComplex R T}
+local notation "Iter" => Godement.MonadResolution.iterate (Godement.stalkMonad (ModuleCat R) T)
+
+private lemma assoc_total_cast (K : RSheafComplex R T)
+    {r s q t a b : Nat} (er : r = s) (eq : q = t) (e : a = b)
+    (hrq : r + q = a) (hst : s + t = b) (x : ((godementBicomplex K).X r).X q) :
+    eqToHom (congrArg (RGamma K).X e)
+      ((godementBicomplex K).ιTotal (ComplexShape.up Nat) r q a hrq x) =
+    (godementBicomplex K).ιTotal (ComplexShape.up Nat) s t b hst
+      (sectionDegreeTransport (Godement.resolution (K.X t)) er ⊤
+        (sectionDegreeTransport
+          (((Iter (r + 1)).mapHomologicalComplex (ComplexShape.up Nat)).obj K) eq ⊤ x)) := by
+  subst s
+  subst t
+  subst b
+  rfl
+
+private lemma godementTotal_linear_ext (K : RSheafComplex R T) (a : Nat)
+    {M : ModuleCat.{0} R} (f g : (RGamma K).X a →ₗ[R] M)
+    (H : ∀ r q (h : r + q = a) (x : ((godementBicomplex K).X r).X q),
+      f ((godementBicomplex K).ιTotal (ComplexShape.up Nat) r q a h x) =
+        g ((godementBicomplex K).ιTotal (ComplexShape.up Nat) r q a h x)) : f = g := by
+  have hh : ModuleCat.ofHom f = ModuleCat.ofHom g := by
+    apply HomologicalComplex₂.total.hom_ext (K := godementBicomplex K)
+    intro r q h
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro x
+    exact H r q h x
+  exact congrArg ModuleCat.Hom.hom hh
+
+private def godementPairing_assoc_left (A : SectionDGA K) (a b c : Nat) :
+    (RGamma K).X a →ₗ[R] (RGamma K).X b →ₗ[R]
+      (RGamma K).X c →ₗ[R] (RGamma K).X (a + (b + c)) :=
+  LinearMap.mk₂ R (fun x y =>
+    (eqToHom (congrArg (RGamma K).X (Nat.add_assoc a b c))).hom.comp
+      (godementPairing A.toSectionPairing (a + b) c
+        (godementPairing A.toSectionPairing a b x y)))
+    (by
+      intro x x' y
+      ext z
+      simp only [LinearMap.comp_apply, _root_.map_add, LinearMap.add_apply])
+    (by
+      intro d x y
+      ext z
+      simp only [LinearMap.comp_apply, _root_.map_smul, LinearMap.smul_apply])
+    (by
+      intro x y y'
+      ext z
+      simp only [LinearMap.comp_apply, _root_.map_add, LinearMap.add_apply])
+    (by
+      intro d x y
+      ext z
+      simp only [LinearMap.comp_apply, _root_.map_smul, LinearMap.smul_apply])
+
+private def godementPairing_assoc_right (A : SectionDGA K) (a b c : Nat) :
+    (RGamma K).X a →ₗ[R] (RGamma K).X b →ₗ[R]
+      (RGamma K).X c →ₗ[R] (RGamma K).X (a + (b + c)) :=
+  LinearMap.mk₂ R (fun x y => (godementPairing A.toSectionPairing a (b + c) x).comp
+    (godementPairing A.toSectionPairing b c y))
+    (by
+      intro x x' y
+      ext z
+      simp only [LinearMap.comp_apply, _root_.map_add, LinearMap.add_apply])
+    (by
+      intro d x y
+      ext z
+      simp only [LinearMap.comp_apply, _root_.map_smul, LinearMap.smul_apply])
+    (by
+      intro x y y'
+      ext z
+      simp only [LinearMap.comp_apply, _root_.map_add, LinearMap.add_apply])
+    (by
+      intro d x y
+      ext z
+      simp only [LinearMap.comp_apply, _root_.map_smul, LinearMap.smul_apply])
+
+theorem godementPairing_assoc (A : SectionDGA K) (a b c : Nat)
+    (x : (RGamma K).X a) (y : (RGamma K).X b) (z : (RGamma K).X c) :
+    eqToHom (congrArg (RGamma K).X (Nat.add_assoc a b c))
+      (godementPairing A.toSectionPairing (a + b) c
+        (godementPairing A.toSectionPairing a b x y) z) =
+    godementPairing A.toSectionPairing a (b + c) x
+      (godementPairing A.toSectionPairing b c y z) := by
+  have h : godementPairing_assoc_left A a b c = godementPairing_assoc_right A a b c := by
+    apply godementTotal_linear_ext K a (M := ModuleCat.of R ((RGamma K).X b →ₗ[R]
+      (RGamma K).X c →ₗ[R] (RGamma K).X (a + (b + c))))
+    intro r q hrq x'
+    apply godementTotal_linear_ext K b (M := ModuleCat.of R ((RGamma K).X c →ₗ[R]
+      (RGamma K).X (a + (b + c))))
+    intro s t hst y'
+    apply godementTotal_linear_ext K c
+    intro u v huv z'
+    change eqToHom (congrArg (RGamma K).X (Nat.add_assoc a b c))
+      (godementPairing A.toSectionPairing (a + b) c
+        (godementPairing A.toSectionPairing a b
+          ((godementBicomplex K).ιTotal (ComplexShape.up Nat) r q a hrq x')
+          ((godementBicomplex K).ιTotal (ComplexShape.up Nat) s t b hst y'))
+        ((godementBicomplex K).ιTotal (ComplexShape.up Nat) u v c huv z')) =
+      godementPairing A.toSectionPairing a (b + c)
+        ((godementBicomplex K).ιTotal (ComplexShape.up Nat) r q a hrq x')
+        (godementPairing A.toSectionPairing b c
+          ((godementBicomplex K).ιTotal (ComplexShape.up Nat) s t b hst y')
+          ((godementBicomplex K).ιTotal (ComplexShape.up Nat) u v c huv z'))
+    rw [godementPairing_ιTotal, godementPairing_ιTotal,
+      godementPairing_ιTotal, godementPairing_ιTotal]
+    rw [assoc_total_cast K (Nat.add_assoc r s u) (Nat.add_assoc q t v)
+      (Nat.add_assoc a b c) _ (by omega), godementBidegreePairing_assoc]
+  exact congrArg (fun f => f x y z) h
+
+theorem hyperHCup_assoc (A : SectionDGA K) (a b c : Nat)
+    (x : HyperH K a) (y : HyperH K b) (z : HyperH K c) :
+    hyperHDegreeTransport K (Nat.add_assoc a b c)
+      (hyperHCup A.toSectionPairing (a + b) c
+        (hyperHCup A.toSectionPairing a b x y) z) =
+    hyperHCup A.toSectionPairing a (b + c) x
+      (hyperHCup A.toSectionPairing b c y z) := by
+  obtain ⟨x, rfl⟩ := cochainClass_surjective K a x
+  obtain ⟨y, rfl⟩ := cochainClass_surjective K b y
+  obtain ⟨z, rfl⟩ := cochainClass_surjective K c z
+  rw [hyperHCup_cochainClass, hyperHCup_cochainClass, cochainClass_degreeTransport,
+    hyperHCup_cochainClass, hyperHCup_cochainClass]
+  congr 1
+  apply Subtype.ext
+  rw [cochainCycleDegreeTransport_val]
+  exact godementPairing_assoc A a b c x.val y.val z.val
 end Projective.GeometricCohomology

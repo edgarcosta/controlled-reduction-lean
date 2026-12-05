@@ -1,6 +1,6 @@
 import PoleReduction.DifferentialForms.SheafGodementProducts
 
-/-! Public assertions for the constructed section, stalk, total pairing, and unit data. -/
+/-! Public assertions for Godement cup products, units, powers, and compatible pullbacks. -/
 
 open CategoryTheory Opposite TopologicalSpace TopCat.Presheaf
 open Projective.GeometricCohomology
@@ -237,3 +237,22 @@ example (A : SectionDGA K) (x : HyperH K 2) (j : Nat) :
       hyperHDegreeTransport K (by omega : 2 * j + 2 = 2 * (j + 1))
         (hyperHCup A.toSectionPairing (2 * j) 2 (cupPowerTwo A x j) x) :=
   cupPowerTwo_succ A x j
+
+
+example (A : SectionDGA K) (a b c : Nat)
+    (x : (RGamma K).X a) (y : (RGamma K).X b) (z : (RGamma K).X c) :
+    eqToHom (congrArg (RGamma K).X (Nat.add_assoc a b c))
+      (godementPairing A.toSectionPairing (a + b) c
+        (godementPairing A.toSectionPairing a b x y) z) =
+    godementPairing A.toSectionPairing a (b + c) x
+      (godementPairing A.toSectionPairing b c y z) :=
+  godementPairing_assoc A a b c x y z
+
+example (A : SectionDGA K) (a b c : Nat)
+    (x : HyperH K a) (y : HyperH K b) (z : HyperH K c) :
+    hyperHDegreeTransport K (Nat.add_assoc a b c)
+      (hyperHCup A.toSectionPairing (a + b) c
+        (hyperHCup A.toSectionPairing a b x y) z) =
+    hyperHCup A.toSectionPairing a (b + c) x
+      (hyperHCup A.toSectionPairing b c y z) :=
+  hyperHCup_assoc A a b c x y z
