@@ -12,7 +12,7 @@ Pointwise stalk multiplication then gives bilinear pairings on each Godement ite
 The front and back simplex inclusions give Alexander-Whitney components with sign (-1)^(q*s).
 The coproduct universal property extends them to the existing finite total diagonals.
 
-The cohomology unit and associativity laws remain unproved.
+The cohomology associativity law remains unproved.
 -/
 
 noncomputable section
@@ -1447,26 +1447,145 @@ theorem godementPairing_leibniz {K L P : RSheafComplex R T}
 end Projective.GeometricCohomology
 
 namespace Projective.GeometricCohomology
+variable {R : Type} [CommRing R]
+
+private abbrev explicitSC (C : CochainComplex (ModuleCat R) Nat) (n : Nat) :=
+  C.sc' (n - 1) n (n + 1)
+
+private def explicitScIso (C : CochainComplex (ModuleCat R) Nat) (n : Nat) :
+    C.sc n ≅ explicitSC C n := by
+  have hp : (ComplexShape.up Nat).prev n = n - 1 := by
+    cases n with
+    | zero =>
+      apply (ComplexShape.up Nat).prev_eq_self'
+      intro j
+      change ¬j + 1 = 0
+      omega
+    | succ n => exact (ComplexShape.up Nat).prev_eq' (show n + 1 = n + 1 from rfl)
+  exact C.isoSc' (i := n - 1) (j := n) (k := n + 1) hp
+    ((ComplexShape.up Nat).next_eq' rfl)
+
+def cochainHomologyQuotientIso (C : CochainComplex (ModuleCat R) Nat) (n : Nat) :
+    C.homology n ≅ (explicitSC C n).moduleCatLeftHomologyData.H :=
+  (ShortComplex.homologyFunctor (ModuleCat R)).mapIso (explicitScIso C n) ≪≫
+    (explicitSC C n).moduleCatHomologyIso
+
+def cochainClass (C : CochainComplex (ModuleCat R) Nat) (n : Nat)
+    (x : LinearMap.ker (C.d n (n + 1)).hom) : C.homology n :=
+  (cochainHomologyQuotientIso C n).inv (Submodule.Quotient.mk x)
+
+lemma cochain_cycles_closed (C : CochainComplex (ModuleCat R) Nat) (n : Nat) (x : C.cycles n) :
+    C.d n (n + 1) (C.iCycles n x) = 0 :=
+  congrArg (fun f => f x) (C.iCycles_d n (n + 1))
+
+private lemma explicitCycles_val (C : CochainComplex (ModuleCat R) Nat) (n : Nat) :
+    ShortComplex.cyclesMap (explicitScIso C n).hom ≫
+      (explicitSC C n).moduleCatCyclesIso.hom ≫
+        (explicitSC C n).moduleCatLeftHomologyData.i = C.iCycles n := by
+  erw [ShortComplex.moduleCatCyclesIso_hom_i, ShortComplex.cyclesMap_i]
+  change C.iCycles n ≫ 𝟙 _ = C.iCycles n
+  rw [Category.comp_id]
+
+lemma cochainClass_of_cycles (C : CochainComplex (ModuleCat R) Nat) (n : Nat)
+    (x : C.cycles n) :
+    cochainClass C n ⟨C.iCycles n x, cochain_cycles_closed C n x⟩ = C.homologyπ n x := by
+  apply (cochainHomologyQuotientIso C n).toLinearEquiv.injective
+  change (cochainHomologyQuotientIso C n).hom
+    ((cochainHomologyQuotientIso C n).inv _) = _
+  rw [ModuleCat.hom_inv_apply]
+  have hp : C.homologyπ n ≫ (cochainHomologyQuotientIso C n).hom =
+      ShortComplex.cyclesMap (explicitScIso C n).hom ≫
+        (explicitSC C n).moduleCatCyclesIso.hom ≫
+          (explicitSC C n).moduleCatLeftHomologyData.π := by
+    change (C.sc n).homologyπ ≫
+      ShortComplex.homologyMap (explicitScIso C n).hom ≫
+        (explicitSC C n).moduleCatHomologyIso.hom = _
+    rw [ShortComplex.homologyπ_naturality_assoc,
+      ShortComplex.π_moduleCatCyclesIso_hom]
+  have hv := congrArg (fun f => f x) (explicitCycles_val C n)
+  have hv' : (explicitSC C n).moduleCatCyclesIso.hom
+      (ShortComplex.cyclesMap (explicitScIso C n).hom x) =
+      (⟨C.iCycles n x, cochain_cycles_closed C n x⟩ : LinearMap.ker (C.d n (n + 1)).hom) :=
+    Subtype.ext hv
+  have h := congrArg (fun f => f x) hp
+  change (cochainHomologyQuotientIso C n).hom (C.homologyπ n x) =
+    Submodule.Quotient.mk ((explicitSC C n).moduleCatCyclesIso.hom
+      (ShortComplex.cyclesMap (explicitScIso C n).hom x)) at h
+  rw [hv'] at h
+  exact h.symm
+
+def cochainCyclesIso (C : CochainComplex (ModuleCat R) Nat) (n : Nat) :
+    C.cycles n ≅ ModuleCat.of R (LinearMap.ker (C.d n (n + 1)).hom) :=
+  (ShortComplex.cyclesFunctor (ModuleCat R)).mapIso (explicitScIso C n) ≪≫
+    (explicitSC C n).moduleCatCyclesIso
+
+lemma cochainCyclesIso_val (C : CochainComplex (ModuleCat R) Nat) (n : Nat) (x : C.cycles n) :
+    ((cochainCyclesIso C n).hom x).val = C.iCycles n x :=
+  congrArg (fun f => f x) (explicitCycles_val C n)
+
+def cochainCycleMap {C D : CochainComplex (ModuleCat R) Nat} (f : C ⟶ D) (n : Nat) :
+    LinearMap.ker (C.d n (n + 1)).hom →ₗ[R] LinearMap.ker (D.d n (n + 1)).hom :=
+  ((f.f n).hom.comp (LinearMap.ker (C.d n (n + 1)).hom).subtype).codRestrict _ (fun x => by
+    have h := congrArg (fun g => g x.val) (f.comm n (n + 1))
+    change D.d n (n + 1) (f.f n x.val) = f.f (n + 1) (C.d n (n + 1) x.val) at h
+    rw [x.property, map_zero] at h
+    exact h)
+
+@[simp] lemma cochainCycleMap_val {C D : CochainComplex (ModuleCat R) Nat}
+    (f : C ⟶ D) (n : Nat) (x : LinearMap.ker (C.d n (n + 1)).hom) :
+    (cochainCycleMap f n x).val = f.f n x.val := rfl
+
+lemma cochainClass_naturality {C D : CochainComplex (ModuleCat R) Nat}
+    (f : C ⟶ D) (n : Nat) (x : LinearMap.ker (C.d n (n + 1)).hom) :
+    HomologicalComplex.homologyMap f n (cochainClass C n x) =
+      cochainClass D n (cochainCycleMap f n x) := by
+  let z := (cochainCyclesIso C n).inv x
+  have hx : (⟨C.iCycles n z, cochain_cycles_closed C n z⟩ :
+      LinearMap.ker (C.d n (n + 1)).hom) = x := by
+    apply Subtype.ext
+    change C.iCycles n z = x.val
+    exact (cochainCyclesIso_val C n z).symm.trans
+      (congrArg Subtype.val (ModuleCat.hom_inv_apply (cochainCyclesIso C n) x))
+  rw [← hx, cochainClass_of_cycles]
+  have hy : cochainCycleMap f n ⟨C.iCycles n z, cochain_cycles_closed C n z⟩ =
+      (⟨D.iCycles n (HomologicalComplex.cyclesMap f n z),
+        cochain_cycles_closed D n _⟩ : LinearMap.ker (D.d n (n + 1)).hom) := by
+    apply Subtype.ext
+    change f.f n (C.iCycles n z) = D.iCycles n (HomologicalComplex.cyclesMap f n z)
+    exact (congrArg (fun g => g z) (HomologicalComplex.cyclesMap_i f n)).symm
+  rw [hy, cochainClass_of_cycles]
+  exact congrArg (fun g => g z) (HomologicalComplex.homologyπ_naturality f n)
+
+def cochainCycleDegreeTransport (C : CochainComplex (ModuleCat R) Nat) {a b : Nat}
+    (e : a = b) : LinearMap.ker (C.d a (a + 1)).hom ≃ₗ[R]
+      LinearMap.ker (C.d b (b + 1)).hom := by
+  subst b
+  exact LinearEquiv.refl R _
+
+@[simp] lemma cochainCycleDegreeTransport_val (C : CochainComplex (ModuleCat R) Nat)
+    {a b : Nat} (e : a = b) (x : LinearMap.ker (C.d a (a + 1)).hom) :
+    (cochainCycleDegreeTransport C e x).val = eqToHom (congrArg C.X e) x.val := by
+  subst b
+  rfl
+
+lemma cochainClass_degreeTransport {T : TopCat.{0}} (K : RSheafComplex R T)
+    {a b : Nat} (e : a = b) (x : LinearMap.ker ((RGamma K).d a (a + 1)).hom) :
+    hyperHDegreeTransport K e (cochainClass (RGamma K) a x) =
+      cochainClass (RGamma K) b (cochainCycleDegreeTransport (RGamma K) e x) := by
+  subst b
+  rfl
+
+end Projective.GeometricCohomology
+
+namespace Projective.GeometricCohomology
 variable {R : Type} [CommRing R] {T : TopCat.{0}}
 
 private abbrev productShortComplex (K : RSheafComplex R T) (a : Nat) :=
   (RGamma K).sc' (a - 1) a (a + 1)
 
 private def productHomologyIso (K : RSheafComplex R T) (a : Nat) :
-    HyperH K a ≅ (productShortComplex K a).moduleCatLeftHomologyData.H := by
-  have hp : (ComplexShape.up Nat).prev a = a - 1 := by
-    cases a with
-    | zero =>
-      apply (ComplexShape.up Nat).prev_eq_self'
-      intro j
-      change ¬j + 1 = 0
-      omega
-    | succ a => exact (ComplexShape.up Nat).prev_eq' (show a + 1 = a + 1 from rfl)
-  have hn : (ComplexShape.up Nat).next a = a + 1 :=
-    (ComplexShape.up Nat).next_eq' rfl
-  exact (ShortComplex.homologyFunctor (ModuleCat R)).mapIso
-    ((RGamma K).isoSc' (i := a - 1) (j := a) (k := a + 1) hp hn) ≪≫
-      (productShortComplex K a).moduleCatHomologyIso
+    HyperH K a ≅ (productShortComplex K a).moduleCatLeftHomologyData.H :=
+  cochainHomologyQuotientIso (RGamma K) a
 
 private abbrev productCycles (K : RSheafComplex R T) (a : Nat) :=
   LinearMap.ker ((RGamma K).d a (a + 1)).hom
@@ -1635,6 +1754,23 @@ private lemma productClass_surjective (K : RSheafComplex R T) (a : Nat) :
   refine ⟨z, ?_⟩
   change (productHomologyIso K a).inv (Submodule.Quotient.mk z) = x
   rw [hz, ModuleCat.inv_hom_apply]
+
+lemma hyperHCup_cochainClass {K L P : RSheafComplex R T}
+    (mu : SectionPairing K L P) (a b : Nat)
+    (x : LinearMap.ker ((RGamma K).d a (a + 1)).hom)
+    (y : LinearMap.ker ((RGamma L).d b (b + 1)).hom) :
+    hyperHCup mu a b (cochainClass (RGamma K) a x) (cochainClass (RGamma L) b y) =
+      cochainClass (RGamma P) (a + b)
+        ⟨godementPairing mu a b x.val y.val,
+          godementPairing_closed mu a b x.val y.val x.property y.property⟩ := by
+  calc
+    _ = productClass P (a + b) (productCyclePairing mu a b x y) :=
+      hyperHCup_class mu a b x y
+    _ = _ := congrArg (cochainClass (RGamma P) (a + b))
+      (Subtype.ext (productCyclePairing_val mu a b x y))
+
+lemma cochainClass_surjective (K : RSheafComplex R T) (a : Nat) :
+    Function.Surjective (cochainClass (RGamma K) a) := productClass_surjective K a
 
 end Projective.GeometricCohomology
 
@@ -1968,3 +2104,761 @@ theorem iterate_assoc (mu : SectionBilinear A B D) (nu : SectionBilinear D C F)
     exact (mu.iterate n).stalkProduct_assoc
       (nu.iterate n) (xi.iterate n) (zi.iterate n) _ ih V a b c
 end Projective.GeometricCohomology.SectionBilinear
+
+namespace Projective.GeometricCohomology
+open scoped Simplicial
+variable {R : Type} [CommRing R] {T : TopCat.{0}}
+
+private lemma subinterval_comp {m n : Nat} (j l k : Nat)
+    (h : j + l ≤ n) (h' : k + n ≤ m) :
+    SimplexCategory.subinterval j l h ≫ SimplexCategory.subinterval k n h' =
+      SimplexCategory.subinterval (j + k) l (by omega : j + k + l ≤ m) := by
+  apply SimplexCategory.Hom.ext
+  ext i
+  simp [SimplexCategory.subinterval]
+  omega
+
+namespace SectionBilinear
+variable {A B C D E F G : RSheaf R T}
+local notation "Iter" => Godement.MonadResolution.iterate (Godement.stalkMonad (ModuleCat R) T)
+
+lemma godement_map_alexanderWhitney (mu : SectionBilinear A B D) (r s n : Nat)
+    (f : ⦋r + s⦌ ⟶ ⦋n⦌)
+    (x : ((godement A).obj ⦋r⦌).obj.obj (op ⊤))
+    (y : ((godement B).obj ⦋s⦌).obj.obj (op ⊤)) :
+    ((godement D).map f).hom.app (op ⊤) (mu.alexanderWhitney r s x y) =
+    (mu.iterate (n + 1)).app ⊤
+      (((godement A).map (SimplexCategory.subinterval 0 r (by omega) ≫ f)).hom.app (op ⊤) x)
+      (((godement B).map (SimplexCategory.subinterval r s (le_refl (r + s)) ≫ f)).hom.app
+        (op ⊤) y) := by
+  rw [Functor.map_comp, Functor.map_comp]
+  exact mu.godement_map_pairing f ⊤ _ _
+
+lemma alexanderWhitney_assoc_into (mu : SectionBilinear A B D) (nu : SectionBilinear D C F)
+    (xi : SectionBilinear B C E) (zi : SectionBilinear A E G) (h : F ⟶ G)
+    (hc : ∀ (V : Opens T) (a : A.obj.obj (op V)) (b : B.obj.obj (op V))
+      (c : C.obj.obj (op V)), h.hom.app (op V) (nu.app V (mu.app V a b) c) =
+        zi.app V a (xi.app V b c)) (r s t n : Nat)
+    (hn : (r + s) + t ≤ n)
+    (x : ((godement A).obj ⦋r⦌).obj.obj (op ⊤))
+    (y : ((godement B).obj ⦋s⦌).obj.obj (op ⊤))
+    (z : ((godement C).obj ⦋t⦌).obj.obj (op ⊤)) :
+    ((Iter (n + 1)).map h).hom.app (op ⊤)
+      (((godement F).map (SimplexCategory.subinterval 0 ((r + s) + t) (by omega))).hom.app
+        (op ⊤) (nu.alexanderWhitney (r + s) t (mu.alexanderWhitney r s x y) z)) =
+    ((godement G).map (SimplexCategory.subinterval 0 (r + (s + t)) (by omega))).hom.app
+      (op ⊤) (zi.alexanderWhitney r (s + t) x (xi.alexanderWhitney s t y z)) := by
+  rw [nu.godement_map_alexanderWhitney, zi.godement_map_alexanderWhitney]
+  simp only [subinterval_comp, Nat.add_zero]
+  rw [mu.godement_map_alexanderWhitney, xi.godement_map_alexanderWhitney]
+  simp only [subinterval_comp, Nat.add_zero, Nat.zero_add]
+  simp only [Nat.add_comm s r]
+  exact mu.iterate_assoc nu xi zi h hc (n + 1) ⊤ _ _ _
+end SectionBilinear
+end Projective.GeometricCohomology
+
+namespace Projective.GeometricCohomology
+variable {R : Type} [CommRing R] {T : TopCat.{0}}
+
+@[simp] theorem sectionDegreeTransport_symm (K : RSheafComplex R T) {a b : Nat}
+    (e : a = b) (V : Opens T) (x : (K.X a).obj.obj (op V)) :
+    sectionDegreeTransport K e.symm V (sectionDegreeTransport K e V x) = x := by
+  subst b
+  rfl
+
+private lemma subinterval_full (n : Nat) :
+    SimplexCategory.subinterval 0 n (by omega : 0 + n ≤ n) = 𝟙 ⦋n⦌ := by
+  apply SimplexCategory.Hom.ext
+  ext i
+  simp [SimplexCategory.subinterval]
+
+private lemma godement_full_range (M : RSheaf R T) (r n : Nat) (e : r = n) (V : Opens T)
+    (x : ((godement M).obj ⦋r⦌).obj.obj (op V)) :
+    ((godement M).map (SimplexCategory.subinterval 0 r (by omega : 0 + r ≤ n))).hom.app
+      (op V) x = sectionDegreeTransport (Godement.resolution M) e V x := by
+  subst n
+  rw [subinterval_full, CategoryTheory.Functor.map_id]
+  rfl
+
+namespace SectionBilinear
+variable {M N P : RSheaf R T}
+local notation "A" => Godement.stalkMonad (ModuleCat R) T
+local notation "Iter" => Godement.MonadResolution.iterate A
+
+theorem unitSection_map (u : ∀ V : Opens T, M.obj.obj (op V))
+    {a b : SimplexCategory} (f : a ⟶ b) (V : Opens T) :
+    ((godement M).map f).hom.app (op V) (unitSection u (a.len + 1) V) =
+      unitSection u (b.len + 1) V :=
+  congrArg (fun k => k.hom.app (op V) (u V))
+    (Godement.MonadResolution.presentation_unit A M (Godement.SimplexPresentation.fromSimplex.map f))
+
+theorem alexanderWhitney_unit_left (mu : SectionBilinear M N P)
+    (u : ∀ V : Opens T, M.obj.obj (op V))
+    (hu : ∀ {V W : Opens T} (i : V ⟶ W), M.obj.map i.op (u W) = u V)
+    (h : P ⟶ N)
+    (hc : ∀ (V : Opens T) (b : N.obj.obj (op V)), h.hom.app (op V) (mu.app V (u V) b) = b)
+    (r : Nat) (x : ((godement N).obj ⦋r⦌).obj.obj (op ⊤)) :
+    sectionDegreeTransport (Godement.resolution N) (Nat.zero_add r) ⊤
+      (((Iter (0 + r + 1)).map h).hom.app (op ⊤)
+        (mu.alexanderWhitney 0 r (unitSection u 1 ⊤) x)) = x := by
+  have hraw : ((Iter (0 + r + 1)).map h).hom.app (op ⊤)
+      (mu.alexanderWhitney 0 r (unitSection u 1 ⊤) x) =
+      ((godement N).map (SimplexCategory.subinterval 0 r (le_refl (0 + r)))).hom.app
+        (op ⊤) x := by
+    change ((Iter (0 + r + 1)).map h).hom.app (op ⊤)
+      ((mu.iterate (0 + r + 1)).app ⊤
+        (((godement M).map (SimplexCategory.subinterval 0 0 (by omega))).hom.app (op ⊤)
+          (unitSection u 1 ⊤))
+        (((godement N).map (SimplexCategory.subinterval 0 r (le_refl (0 + r)))).hom.app
+          (op ⊤) x)) = _
+    rw [unitSection_map]
+    exact mu.iterate_unit_left u hu h hc (0 + r + 1) ⊤ _
+  rw [hraw, godement_full_range N r (0 + r) (Nat.zero_add r).symm ⊤ x]
+  exact sectionDegreeTransport_symm (Godement.resolution N) (Nat.zero_add r).symm ⊤ x
+
+theorem alexanderWhitney_unit_right (mu : SectionBilinear M N P)
+    (u : ∀ V : Opens T, N.obj.obj (op V))
+    (hu : ∀ {V W : Opens T} (i : V ⟶ W), N.obj.map i.op (u W) = u V)
+    (h : P ⟶ M)
+    (hc : ∀ (V : Opens T) (a : M.obj.obj (op V)), h.hom.app (op V) (mu.app V a (u V)) = a)
+    (r : Nat) (x : ((godement M).obj ⦋r⦌).obj.obj (op ⊤)) :
+    sectionDegreeTransport (Godement.resolution M) (Nat.add_zero r) ⊤
+      (((Iter (r + 0 + 1)).map h).hom.app (op ⊤)
+        (mu.alexanderWhitney r 0 x (unitSection u 1 ⊤))) = x := by
+  have hraw : ((Iter (r + 0 + 1)).map h).hom.app (op ⊤)
+      (mu.alexanderWhitney r 0 x (unitSection u 1 ⊤)) =
+      ((godement M).map (SimplexCategory.subinterval 0 r (by omega : 0 + r ≤ r + 0))).hom.app
+        (op ⊤) x := by
+    change ((Iter (r + 0 + 1)).map h).hom.app (op ⊤)
+      ((mu.iterate (r + 0 + 1)).app ⊤
+        (((godement M).map (SimplexCategory.subinterval 0 r (by omega))).hom.app (op ⊤) x)
+        (((godement N).map (SimplexCategory.subinterval r 0 (le_refl (r + 0)))).hom.app
+          (op ⊤) (unitSection u 1 ⊤))) = _
+    rw [unitSection_map]
+    exact mu.iterate_unit_right u hu h hc (r + 0 + 1) ⊤ _
+  rw [hraw, godement_full_range M r (r + 0) (Nat.add_zero r).symm ⊤ x]
+  exact sectionDegreeTransport_symm (Godement.resolution M) (Nat.add_zero r).symm ⊤ x
+end SectionBilinear
+end Projective.GeometricCohomology
+
+namespace Projective.GeometricCohomology
+variable {R : Type} [CommRing R] {T : TopCat.{0}} {K : RSheafComplex R T}
+local notation "Iter" => Godement.MonadResolution.iterate (Godement.stalkMonad (ModuleCat R) T)
+
+theorem godementBidegreePairing_unit_left (A : SectionDGA K) (r q : Nat)
+    (x : ((godementBicomplex K).X r).X q) :
+    sectionDegreeTransport (Godement.resolution (K.X q)) (Nat.zero_add r) ⊤
+      (sectionDegreeTransport
+        (((Iter (0 + r + 1)).mapHomologicalComplex (ComplexShape.up Nat)).obj K)
+        (Nat.zero_add q) ⊤
+        (godementBidegreePairing A.toSectionPairing 0 0 r q
+          (SectionBilinear.unitSection A.unit 1 ⊤) x)) = x := by
+  have hc (V : Opens T) (b : (K.X q).obj.obj (op V)) :
+      (eqToHom (congrArg K.X (Nat.zero_add q))).hom.app (op V)
+        (A.toSectionPairing.app 0 q V (A.unit V) b) = b := by
+    have ht : (eqToHom (congrArg K.X (Nat.zero_add q))).hom.app (op V) =
+        ModuleCat.ofHom (sectionDegreeTransport K (Nat.zero_add q) V) :=
+      iterate_transport K 0 (Nat.zero_add q) V
+    rw [ht]
+    exact A.unit_left q V b
+  have h := (A.pairing 0 q).alexanderWhitney_unit_left A.unit A.unit_naturality
+    (eqToHom (congrArg K.X (Nat.zero_add q))) hc r x
+  erw [iterate_transport K (0 + r + 1) (Nat.zero_add q) ⊤] at h
+  change sectionDegreeTransport (Godement.resolution (K.X q)) (Nat.zero_add r) ⊤
+    (sectionDegreeTransport
+      (((Iter (0 + r + 1)).mapHomologicalComplex (ComplexShape.up Nat)).obj K)
+      (Nat.zero_add q) ⊤
+      (((-1 : R) ^ (0 * r)) • (A.pairing 0 q).alexanderWhitney 0 r
+        (SectionBilinear.unitSection A.unit 1 ⊤) x)) = x
+  rw [Nat.zero_mul, pow_zero, one_smul]
+  exact h
+
+theorem godementBidegreePairing_unit_right (A : SectionDGA K) (r q : Nat)
+    (x : ((godementBicomplex K).X r).X q) :
+    sectionDegreeTransport (Godement.resolution (K.X q)) (Nat.add_zero r) ⊤
+      (sectionDegreeTransport
+        (((Iter (r + 0 + 1)).mapHomologicalComplex (ComplexShape.up Nat)).obj K)
+        (Nat.add_zero q) ⊤
+        (godementBidegreePairing A.toSectionPairing r q 0 0 x
+          (SectionBilinear.unitSection A.unit 1 ⊤))) = x := by
+  have hc (V : Opens T) (b : (K.X q).obj.obj (op V)) :
+      (eqToHom (congrArg K.X (Nat.add_zero q))).hom.app (op V)
+        (A.toSectionPairing.app q 0 V b (A.unit V)) = b := by
+    have ht : (eqToHom (congrArg K.X (Nat.add_zero q))).hom.app (op V) =
+        ModuleCat.ofHom (sectionDegreeTransport K (Nat.add_zero q) V) :=
+      iterate_transport K 0 (Nat.add_zero q) V
+    rw [ht]
+    exact A.unit_right q V b
+  have h := (A.pairing q 0).alexanderWhitney_unit_right A.unit A.unit_naturality
+    (eqToHom (congrArg K.X (Nat.add_zero q))) hc r x
+  erw [iterate_transport K (r + 0 + 1) (Nat.add_zero q) ⊤] at h
+  change sectionDegreeTransport (Godement.resolution (K.X q)) (Nat.add_zero r) ⊤
+    (sectionDegreeTransport
+      (((Iter (r + 0 + 1)).mapHomologicalComplex (ComplexShape.up Nat)).obj K)
+      (Nat.add_zero q) ⊤
+      (((-1 : R) ^ (q * 0)) • (A.pairing q 0).alexanderWhitney r 0 x
+        (SectionBilinear.unitSection A.unit 1 ⊤))) = x
+  rw [Nat.mul_zero, pow_zero, one_smul]
+  exact h
+end Projective.GeometricCohomology
+
+namespace Projective.GeometricCohomology
+variable {R : Type} [CommRing R] {T : TopCat.{0}} {K : RSheafComplex R T}
+local notation "Iter" => Godement.MonadResolution.iterate (Godement.stalkMonad (ModuleCat R) T)
+
+private lemma total_bidegree_cast (K : RSheafComplex R T) (r q r' q' n : Nat)
+    (er : r = r') (eq : q = q') (h : r' + q' = n)
+    (x : ((godementBicomplex K).X r).X q) :
+    (godementBicomplex K).ιTotal (ComplexShape.up Nat) r' q' n h
+      (sectionDegreeTransport (Godement.resolution (K.X q')) er ⊤
+        (sectionDegreeTransport
+          (((Iter (r + 1)).mapHomologicalComplex (ComplexShape.up Nat)).obj K) eq ⊤ x)) =
+      (godementBicomplex K).ιTotal (ComplexShape.up Nat) r q n (by
+        change r + q = n; omega) x := by
+  subst r'; subst q'
+  rfl
+
+def godementUnitCochain (A : SectionDGA K) : (RGamma K).X 0 :=
+  (godementBicomplex K).ιTotal (ComplexShape.up Nat) 0 0 0 rfl
+    (SectionBilinear.unitSection A.unit 1 ⊤)
+
+lemma godementUnitCochain_augmentation (A : SectionDGA K) :
+    godementUnitCochain A = Godement.zeroSectionsToTotal K
+      ⟨A.unit ⊤, A.unit_closed ⊤⟩ := by
+  unfold godementUnitCochain
+  rw [SectionBilinear.unitSection_succ A.unit 0]
+  rfl
+
+lemma godementUnitCochain_closed (A : SectionDGA K) :
+    (RGamma K).d 0 1 (godementUnitCochain A) = 0 := by
+  rw [godementUnitCochain_augmentation]
+  exact congrArg (fun f => f ⟨A.unit ⊤, A.unit_closed ⊤⟩)
+    (Godement.zeroSectionsToTotal_closed K)
+
+theorem godementPairing_unit_left (A : SectionDGA K) (a : Nat) (y : (RGamma K).X a) :
+    eqToHom (congrArg (RGamma K).X (Nat.zero_add a))
+      (godementPairing A.toSectionPairing 0 a (godementUnitCochain A) y) = y := by
+  let f : (RGamma K).X a →ₗ[R] (RGamma K).X a :=
+    (eqToHom (congrArg (RGamma K).X (Nat.zero_add a))).hom.comp
+      (godementPairing A.toSectionPairing 0 a (godementUnitCochain A))
+  suffices he : ModuleCat.ofHom f = 𝟙 ((RGamma K).X a) from congrArg (fun u => u y) he
+  apply HomologicalComplex₂.total.hom_ext (K := godementBicomplex K)
+  intro r q h
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro x
+  change eqToHom (congrArg (RGamma K).X (Nat.zero_add a))
+    (godementPairing A.toSectionPairing 0 a
+      ((godementBicomplex K).ιTotal (ComplexShape.up Nat) 0 0 0 rfl
+        (SectionBilinear.unitSection A.unit 1 ⊤))
+      ((godementBicomplex K).ιTotal (ComplexShape.up Nat) r q a h x)) = _
+  rw [godementPairing_ιTotal, total_ι_cast K _ _ _ a (Nat.zero_add a)]
+  rw [← total_bidegree_cast K (0 + r) (0 + q) r q a
+    (Nat.zero_add r) (Nat.zero_add q) h]
+  rw [godementBidegreePairing_unit_left]
+  rfl
+
+theorem godementPairing_unit_right (A : SectionDGA K) (a : Nat) (x : (RGamma K).X a) :
+    eqToHom (congrArg (RGamma K).X (Nat.add_zero a))
+      (godementPairing A.toSectionPairing a 0 x (godementUnitCochain A)) = x := by
+  let f : (RGamma K).X a →ₗ[R] (RGamma K).X a :=
+    (eqToHom (congrArg (RGamma K).X (Nat.add_zero a))).hom.comp
+      ((godementPairing A.toSectionPairing a 0).flip (godementUnitCochain A))
+  suffices he : ModuleCat.ofHom f = 𝟙 ((RGamma K).X a) from congrArg (fun u => u x) he
+  apply HomologicalComplex₂.total.hom_ext (K := godementBicomplex K)
+  intro r q h
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro y
+  change eqToHom (congrArg (RGamma K).X (Nat.add_zero a))
+    (godementPairing A.toSectionPairing a 0
+      ((godementBicomplex K).ιTotal (ComplexShape.up Nat) r q a h y)
+      ((godementBicomplex K).ιTotal (ComplexShape.up Nat) 0 0 0 rfl
+        (SectionBilinear.unitSection A.unit 1 ⊤))) = _
+  rw [godementPairing_ιTotal, total_ι_cast K _ _ _ a (Nat.add_zero a)]
+  rw [← total_bidegree_cast K (r + 0) (q + 0) r q a
+    (Nat.add_zero r) (Nat.add_zero q) h]
+  rw [godementBidegreePairing_unit_right]
+  rfl
+lemma hyperHUnit_cochainClass (A : SectionDGA K) :
+    hyperHUnit A = cochainClass (RGamma K) 0
+      ⟨godementUnitCochain A, godementUnitCochain_closed A⟩ := by
+  rw [hyperHUnit, Godement.hyperHZeroCyclesEquiv_symm]
+  have h : (⟨godementUnitCochain A, godementUnitCochain_closed A⟩ :
+      LinearMap.ker ((RGamma K).d 0 1).hom) =
+      ⟨(RGamma K).iCycles 0 (Godement.zeroSectionsToCycles K
+        ⟨A.unit ⊤, A.unit_closed ⊤⟩), cochain_cycles_closed _ _ _⟩ := by
+    apply Subtype.ext
+    change godementUnitCochain A = (RGamma K).iCycles 0
+      (Godement.zeroSectionsToCycles K ⟨A.unit ⊤, A.unit_closed ⊤⟩)
+    rw [godementUnitCochain_augmentation]
+    exact (congrArg (fun f => f ⟨A.unit ⊤, A.unit_closed ⊤⟩)
+      ((RGamma K).liftCycles_i (Godement.zeroSectionsToTotal K) 1
+        (by simp) (Godement.zeroSectionsToTotal_closed K))).symm
+  rw [h, cochainClass_of_cycles]
+
+theorem hyperHCup_unit_left (A : SectionDGA K) (a : Nat) (x : HyperH K a) :
+    hyperHDegreeTransport K (Nat.zero_add a)
+      (hyperHCup A.toSectionPairing 0 a (hyperHUnit A) x) = x := by
+  obtain ⟨y, rfl⟩ := cochainClass_surjective K a x
+  rw [hyperHUnit_cochainClass, hyperHCup_cochainClass, cochainClass_degreeTransport]
+  congr 1
+  apply Subtype.ext
+  rw [cochainCycleDegreeTransport_val]
+  exact godementPairing_unit_left A a y.val
+
+theorem hyperHCup_unit_right (A : SectionDGA K) (a : Nat) (x : HyperH K a) :
+    hyperHDegreeTransport K (Nat.add_zero a)
+      (hyperHCup A.toSectionPairing a 0 x (hyperHUnit A)) = x := by
+  obtain ⟨y, rfl⟩ := cochainClass_surjective K a x
+  rw [hyperHUnit_cochainClass, hyperHCup_cochainClass, cochainClass_degreeTransport]
+  congr 1
+  apply Subtype.ext
+  rw [cochainCycleDegreeTransport_val]
+  exact godementPairing_unit_right A a y.val
+
+end Projective.GeometricCohomology
+
+namespace Projective.GeometricCohomology.SectionBilinear
+variable {R : Type} [CommRing R] {T S : TopCat.{0}}
+variable {M N P : RSheaf R T}
+
+def pushforward (mu : SectionBilinear M N P) (g : T ⟶ S) :
+    SectionBilinear ((TopCat.Sheaf.pushforward (ModuleCat R) g).obj M)
+      ((TopCat.Sheaf.pushforward (ModuleCat R) g).obj N)
+      ((TopCat.Sheaf.pushforward (ModuleCat R) g).obj P) where
+  app V := mu.app ((Opens.map g).obj V)
+  naturality i a b := mu.naturality ((Opens.map g).map i) a b
+
+lemma stalk_pushforward (mu : SectionBilinear M N P) (g : T ⟶ S) (x : T)
+    (a : (stalkFunctor (ModuleCat R) (g x)).obj
+      ((TopCat.Sheaf.pushforward (ModuleCat R) g).obj M).obj)
+    (b : (stalkFunctor (ModuleCat R) (g x)).obj
+      ((TopCat.Sheaf.pushforward (ModuleCat R) g).obj N).obj) :
+    stalkPushforward (ModuleCat R) g P.obj x ((mu.pushforward g).stalk (g x) a b) =
+      mu.stalk x (stalkPushforward (ModuleCat R) g M.obj x a)
+        (stalkPushforward (ModuleCat R) g N.obj x b) := by
+  obtain ⟨V, hxV, a, rfl⟩ := exists_germ_eq
+    ((TopCat.Sheaf.pushforward (ModuleCat R) g).obj M).obj a
+  obtain ⟨W, hWV, hxW, b, rfl⟩ := exists_le_germ_eq
+    ((TopCat.Sheaf.pushforward (ModuleCat R) g).obj N).obj b hxV
+  rw [← germ_res_apply ((TopCat.Sheaf.pushforward (ModuleCat R) g).obj M).obj
+    (homOfLE hWV) (g x) hxW a, stalk_germ_same]
+  erw [stalkPushforward_germ_apply, stalkPushforward_germ_apply,
+    stalkPushforward_germ_apply]
+  exact (mu.stalk_germ_same x ((Opens.map g).obj W) hxW _ _).symm
+
+lemma stalkProduct_pushforward (mu : SectionBilinear M N P) (g : T ⟶ S) (V : Opens S)
+    (a : ((Godement.stalkProduct (ModuleCat R) S).obj
+      ((TopCat.Sheaf.pushforward (ModuleCat R) g).obj M)).obj.obj (op V))
+    (b : ((Godement.stalkProduct (ModuleCat R) S).obj
+      ((TopCat.Sheaf.pushforward (ModuleCat R) g).obj N)).obj.obj (op V)) :
+    (Godement.godementPushforwardStepApp g P).hom.app (op V)
+      ((mu.pushforward g).stalkProduct.app V a b) =
+      mu.stalkProduct.app ((Opens.map g).obj V)
+        ((Godement.godementPushforwardStepApp g M).hom.app (op V) a)
+        ((Godement.godementPushforwardStepApp g N).hom.app (op V) b) := by
+  apply stalkProduct_ext P ((Opens.map g).obj V)
+  intro x hx
+  have he (Q : RSheaf R T)
+      (z : ((Godement.stalkProduct (ModuleCat R) S).obj
+        ((TopCat.Sheaf.pushforward (ModuleCat R) g).obj Q)).obj.obj (op V)) :
+      Godement.stalkProductEvaluation Q ((Opens.map g).obj V) x hx
+        ((Godement.godementPushforwardStepApp g Q).hom.app (op V) z) =
+      stalkPushforward (ModuleCat R) g Q.obj x
+        (Godement.stalkProductEvaluation
+          ((TopCat.Sheaf.pushforward (ModuleCat R) g).obj Q) V (g x) hx z) :=
+    congrArg (fun f => f z) (Godement.godementPushforwardStepApp_evaluation g Q V x hx)
+  rw [he]
+  change stalkPushforward (ModuleCat R) g P.obj x
+    (Godement.stalkProductEvaluation _ V (g x) hx ((mu.pushforward g).stalkProductApp V a b)) =
+    Godement.stalkProductEvaluation P ((Opens.map g).obj V) x hx
+      (mu.stalkProductApp ((Opens.map g).obj V) _ _)
+  rw [stalkProductApp_evaluation, stalkProductApp_evaluation, he, he]
+  exact mu.stalk_pushforward g x _ _
+
+lemma iterate_pushforward (mu : SectionBilinear M N P) (g : T ⟶ S) (n : Nat) (V : Opens S)
+    (a : ((Godement.MonadResolution.iterate (Godement.stalkMonad (ModuleCat R) S) n).obj
+      ((TopCat.Sheaf.pushforward (ModuleCat R) g).obj M)).obj.obj (op V))
+    (b : ((Godement.MonadResolution.iterate (Godement.stalkMonad (ModuleCat R) S) n).obj
+      ((TopCat.Sheaf.pushforward (ModuleCat R) g).obj N)).obj.obj (op V)) :
+    ((Godement.godementPushforwardIterate g n).app P).hom.app (op V)
+      (((mu.pushforward g).iterate n).app V a b) =
+      (mu.iterate n).app ((Opens.map g).obj V)
+        (((Godement.godementPushforwardIterate g n).app M).hom.app (op V) a)
+        (((Godement.godementPushforwardIterate g n).app N).hom.app (op V) b) := by
+  induction n generalizing V with
+  | zero => rfl
+  | succ n ih =>
+    simp only [Godement.godementPushforwardIterate_succ]
+    change (Godement.godementPushforwardStepApp g _).hom.app (op V)
+      ((((Godement.stalkProduct (ModuleCat R) S).map
+        ((Godement.godementPushforwardIterate g n).app P)).hom.app (op V))
+        ((((mu.pushforward g).iterate n).stalkProduct).app V a b)) = _
+    erw [stalkProduct_naturality _ ((mu.iterate n).pushforward g)
+      ((Godement.godementPushforwardIterate g n).app M)
+      ((Godement.godementPushforwardIterate g n).app N)
+      ((Godement.godementPushforwardIterate g n).app P) ih V a b]
+    exact (mu.iterate n).stalkProduct_pushforward g V _ _
+end Projective.GeometricCohomology.SectionBilinear
+
+namespace Projective.GeometricCohomology.Godement
+open MonadResolution
+variable {R : Type} [CommRing R] {T S : TopCat.{0}}
+
+namespace MonadResolution
+variable {D E : Type*} [Category* D] [Category* E]
+    (A : Monad D) (B : Monad E) (P : D ⥤ E)
+    (b : P ⋙ B.toFunctor ⟶ A.toFunctor ⋙ P)
+
+lemma iterateComparison_presentation
+    (hunit : ∀ X, B.η.app (P.obj X) ≫ b.app X = P.map (A.η.app X))
+    (hmul : ∀ X, B.μ.app (P.obj X) ≫ b.app X =
+      B.map (b.app X) ≫ b.app (A.obj X) ≫ P.map (A.μ.app X))
+    (N : D) {a c : SimplexCategoryGenRel} (f : a ⟶ c) :
+    (cosimplicialPresentation B (P.obj N)).map f ≫
+      (iterateComparison A B P b (c.len + 1)).app N =
+    (iterateComparison A B P b (a.len + 1)).app N ≫
+      P.map ((cosimplicialPresentation A N).map f) := by
+  induction f with
+  | id => simp
+  | @comp_δ n m f i ih =>
+    simp only [Functor.map_comp, cosimplicialPresentation_map_coface, Category.assoc]
+    erw [iterateComparison_coface A B P b hunit (m + 1) i N]
+    erw [← Category.assoc, ih, Category.assoc]
+  | @comp_σ n m f i ih =>
+    simp only [Functor.map_comp, cosimplicialPresentation_map_codegeneracy, Category.assoc]
+    erw [iterateComparison_codegeneracy A B P b hmul m i N]
+    erw [← Category.assoc, ih, Category.assoc]
+end MonadResolution
+
+lemma pushforward_presentation (g : T ⟶ S) (N : RSheaf R T)
+    {a b : SimplexCategoryGenRel} (f : a ⟶ b) :
+    (cosimplicialPresentation (stalkMonad (ModuleCat R) S)
+        ((TopCat.Sheaf.pushforward (ModuleCat R) g).obj N)).map f ≫
+      (godementPushforwardIterate g (b.len + 1)).app N =
+    (godementPushforwardIterate g (a.len + 1)).app N ≫
+      (TopCat.Sheaf.pushforward (ModuleCat R) g).map
+        ((cosimplicialPresentation (stalkMonad (ModuleCat R) T) N).map f) :=
+  iterateComparison_presentation _ _ _ _ (godementPushforwardStep_unit g)
+    (godementPushforwardStep_multiplication g) N f
+
+lemma pushforward_simplex (g : T ⟶ S) (N : RSheaf R T)
+    {a b : SimplexCategory} (f : a ⟶ b) :
+    (godement ((TopCat.Sheaf.pushforward (ModuleCat R) g).obj N)).map f ≫
+      (godementPushforwardIterate g (b.len + 1)).app N =
+    (godementPushforwardIterate g (a.len + 1)).app N ≫
+      (TopCat.Sheaf.pushforward (ModuleCat R) g).map ((godement N).map f) :=
+  pushforward_presentation g N (SimplexPresentation.fromSimplex.map f)
+
+lemma pullback_simplex (g : T ⟶ S) {M : RSheaf R S} {N : RSheaf R T}
+    (alpha : M ⟶ (TopCat.Sheaf.pushforward (ModuleCat R) g).obj N)
+    {a b : SimplexCategory} (f : a ⟶ b) :
+    (godement M).map f ≫
+      (iterate (stalkMonad (ModuleCat R) S) (b.len + 1)).map alpha ≫
+        (godementPushforwardIterate g (b.len + 1)).app N =
+    (iterate (stalkMonad (ModuleCat R) S) (a.len + 1)).map alpha ≫
+      (godementPushforwardIterate g (a.len + 1)).app N ≫
+        (TopCat.Sheaf.pushforward (ModuleCat R) g).map ((godement N).map f) := by
+  have hn : (godement M).map f ≫
+      (iterate (stalkMonad (ModuleCat R) S) (b.len + 1)).map alpha =
+      (iterate (stalkMonad (ModuleCat R) S) (a.len + 1)).map alpha ≫
+        (godement ((TopCat.Sheaf.pushforward (ModuleCat R) g).obj N)).map f :=
+    presentation_naturality (stalkMonad (ModuleCat R) S) alpha
+      (SimplexPresentation.fromSimplex.map f)
+  rw [← Category.assoc, hn, Category.assoc, pushforward_simplex]
+end Projective.GeometricCohomology.Godement
+
+namespace Projective.GeometricCohomology.Godement
+open MonadResolution
+variable {R : Type} [CommRing R] {T S : TopCat.{0}}
+
+def godementIteratePullback (g : T ⟶ S) {M : RSheaf R S} {N : RSheaf R T}
+    (alpha : M ⟶ (TopCat.Sheaf.pushforward (ModuleCat R) g).obj N) (n : Nat) :
+    (iterate (stalkMonad (ModuleCat R) S) n).obj M ⟶
+      (TopCat.Sheaf.pushforward (ModuleCat R) g).obj
+        ((iterate (stalkMonad (ModuleCat R) T) n).obj N) :=
+  (iterate (stalkMonad (ModuleCat R) S) n).map alpha ≫
+    (godementPushforwardIterate g n).app N
+
+lemma godementIteratePullback_simplex (g : T ⟶ S) {M : RSheaf R S} {N : RSheaf R T}
+    (alpha : M ⟶ (TopCat.Sheaf.pushforward (ModuleCat R) g).obj N)
+    {a b : SimplexCategory} (f : a ⟶ b) (V : Opens S)
+    (x : ((godement M).obj a).obj.obj (op V)) :
+    (godementIteratePullback g alpha (b.len + 1)).hom.app (op V)
+        (((godement M).map f).hom.app (op V) x) =
+      ((godement N).map f).hom.app (op ((Opens.map g).obj V))
+        ((godementIteratePullback g alpha (a.len + 1)).hom.app (op V) x) :=
+  congrArg (fun k => k.hom.app (op V) x) (pullback_simplex g alpha f)
+end Projective.GeometricCohomology.Godement
+
+namespace Projective.GeometricCohomology.SectionBilinear
+open scoped Simplicial
+open Godement
+variable {R : Type} [CommRing R] {T S : TopCat.{0}}
+variable {M N P : RSheaf R S} {M' N' P' : RSheaf R T}
+
+lemma iterate_pullback (mu : SectionBilinear M N P) (nu : SectionBilinear M' N' P')
+    (g : T ⟶ S)
+    (alpha : M ⟶ (TopCat.Sheaf.pushforward (ModuleCat R) g).obj M')
+    (beta : N ⟶ (TopCat.Sheaf.pushforward (ModuleCat R) g).obj N')
+    (gamma : P ⟶ (TopCat.Sheaf.pushforward (ModuleCat R) g).obj P')
+    (hc : ∀ (V : Opens S) (a : M.obj.obj (op V)) (b : N.obj.obj (op V)),
+      gamma.hom.app (op V) (mu.app V a b) =
+        nu.app ((Opens.map g).obj V) (alpha.hom.app (op V) a) (beta.hom.app (op V) b))
+    (n : Nat) (V : Opens S)
+    (a : ((MonadResolution.iterate (stalkMonad (ModuleCat R) S) n).obj M).obj.obj (op V))
+    (b : ((MonadResolution.iterate (stalkMonad (ModuleCat R) S) n).obj N).obj.obj (op V)) :
+    (godementIteratePullback g gamma n).hom.app (op V) ((mu.iterate n).app V a b) =
+      (nu.iterate n).app ((Opens.map g).obj V)
+        ((godementIteratePullback g alpha n).hom.app (op V) a)
+        ((godementIteratePullback g beta n).hom.app (op V) b) := by
+  change ((godementPushforwardIterate g n).app P').hom.app (op V)
+    (((MonadResolution.iterate (stalkMonad (ModuleCat R) S) n).map gamma).hom.app
+      (op V) ((mu.iterate n).app V a b)) = _
+  erw [mu.iterate_naturality (nu.pushforward g) alpha beta gamma hc n V a b]
+  exact nu.iterate_pushforward g n V _ _
+
+lemma alexanderWhitney_pullback (mu : SectionBilinear M N P)
+    (nu : SectionBilinear M' N' P') (g : T ⟶ S)
+    (alpha : M ⟶ (TopCat.Sheaf.pushforward (ModuleCat R) g).obj M')
+    (beta : N ⟶ (TopCat.Sheaf.pushforward (ModuleCat R) g).obj N')
+    (gamma : P ⟶ (TopCat.Sheaf.pushforward (ModuleCat R) g).obj P')
+    (hc : ∀ (V : Opens S) (a : M.obj.obj (op V)) (b : N.obj.obj (op V)),
+      gamma.hom.app (op V) (mu.app V a b) =
+        nu.app ((Opens.map g).obj V) (alpha.hom.app (op V) a) (beta.hom.app (op V) b))
+    (r s : Nat) (a : ((godement M).obj ⦋r⦌).obj.obj (op ⊤))
+    (b : ((godement N).obj ⦋s⦌).obj.obj (op ⊤)) :
+    (godementIteratePullback g gamma (r + s + 1)).hom.app (op ⊤)
+        (mu.alexanderWhitney r s a b) =
+      nu.alexanderWhitney r s
+        ((godementIteratePullback g alpha (r + 1)).hom.app (op ⊤) a)
+        ((godementIteratePullback g beta (s + 1)).hom.app (op ⊤) b) := by
+  change (godementIteratePullback g gamma (r + s + 1)).hom.app (op ⊤)
+    ((mu.iterate (r + s + 1)).app ⊤
+      (((godement M).map (SimplexCategory.subinterval 0 r (by omega))).hom.app (op ⊤) a)
+      (((godement N).map (SimplexCategory.subinterval r s (le_refl (r + s)))).hom.app
+        (op ⊤) b)) = _
+  erw [iterate_pullback mu nu g alpha beta gamma hc]
+  erw [godementIteratePullback_simplex g alpha
+    (SimplexCategory.subinterval 0 r (by omega : 0 + r ≤ r + s)) ⊤ a]
+  erw [godementIteratePullback_simplex g beta
+    (SimplexCategory.subinterval r s (le_refl (r + s))) ⊤ b]
+  rfl
+end Projective.GeometricCohomology.SectionBilinear
+
+namespace Projective.GeometricCohomology
+open Godement
+variable {R : Type} [CommRing R] {T S : TopCat.{0}}
+variable {K L P : RSheafComplex R S} {K' L' P' : RSheafComplex R T}
+
+private lemma godementBicomplexPullback_apply (g : T ⟶ S)
+    (alpha : K ⟶ (rSheafComplexPushforward R g).obj K') (r q : Nat)
+    (x : ((godementBicomplex K).X r).X q) :
+    ((godementBicomplexPullback g alpha).f r).f q x =
+      (godementIteratePullback g (alpha.f q) (r + 1)).hom.app (op ⊤) x := by
+  rw [godementBicomplexPullback_f_f]
+  change (((Godement.MonadResolution.iterate (stalkMonad (ModuleCat R) T) (r + 1)).obj
+    (K'.X q)).obj.map (𝟙 (op (⊤ : Opens T))))
+    ((godementIteratePullback g (alpha.f q) (r + 1)).hom.app (op ⊤) x) = _
+  rw [CategoryTheory.Functor.map_id]
+  rfl
+
+def SectionPairing.PullbackCompatible (mu : SectionPairing K L P)
+    (nu : SectionPairing K' L' P') (g : T ⟶ S)
+    (alpha : K ⟶ (rSheafComplexPushforward R g).obj K')
+    (beta : L ⟶ (rSheafComplexPushforward R g).obj L')
+    (gamma : P ⟶ (rSheafComplexPushforward R g).obj P') : Prop :=
+  ∀ (q t : Nat) (V : Opens S) (a : (K.X q).obj.obj (op V))
+    (b : (L.X t).obj.obj (op V)),
+    (gamma.f (q + t)).hom.app (op V) (mu.app q t V a b) =
+      nu.app q t ((Opens.map g).obj V)
+        ((alpha.f q).hom.app (op V) a) ((beta.f t).hom.app (op V) b)
+
+private lemma godementBidegreePairing_eq_aw (mu : SectionPairing K L P) (r q s t : Nat)
+    (x : ((godementBicomplex K).X r).X q) (y : ((godementBicomplex L).X s).X t) :
+    godementBidegreePairing mu r q s t x y =
+      (-1 : R) ^ (q * s) • (mu.pairing q t).alexanderWhitney r s x y := rfl
+
+theorem godementBidegreePairing_pullback (mu : SectionPairing K L P)
+    (nu : SectionPairing K' L' P') (g : T ⟶ S)
+    (alpha : K ⟶ (rSheafComplexPushforward R g).obj K')
+    (beta : L ⟶ (rSheafComplexPushforward R g).obj L')
+    (gamma : P ⟶ (rSheafComplexPushforward R g).obj P')
+    (hc : mu.PullbackCompatible nu g alpha beta gamma) (r q s t : Nat)
+    (x : ((godementBicomplex K).X r).X q) (y : ((godementBicomplex L).X s).X t) :
+    ((godementBicomplexPullback g gamma).f (r + s)).f (q + t)
+      (godementBidegreePairing mu r q s t x y) =
+    godementBidegreePairing nu r q s t
+      (((godementBicomplexPullback g alpha).f r).f q x)
+      (((godementBicomplexPullback g beta).f s).f t y) := by
+  rw [godementBicomplexPullback_apply, godementBicomplexPullback_apply,
+    godementBicomplexPullback_apply, godementBidegreePairing_eq_aw,
+    godementBidegreePairing_eq_aw, _root_.map_smul]
+  congr 1
+  exact (mu.pairing q t).alexanderWhitney_pullback (nu.pairing q t) g
+    (alpha.f q) (beta.f t) (gamma.f (q + t)) (hc q t) r s x y
+
+lemma rGammaPullback_ιTotal (g : T ⟶ S)
+    (alpha : K ⟶ (rSheafComplexPushforward R g).obj K') (r q a : Nat)
+    (h : r + q = a) (x : ((godementBicomplex K).X r).X q) :
+    (rGammaPullback g alpha).f a
+      ((godementBicomplex K).ιTotal (ComplexShape.up Nat) r q a h x) =
+    (godementBicomplex K').ιTotal (ComplexShape.up Nat) r q a h
+      (((godementBicomplexPullback g alpha).f r).f q x) :=
+  congrArg (fun f => f x)
+    (HomologicalComplex₂.ιTotal_map (K := godementBicomplex K)
+      (L := godementBicomplex K') (φ := godementBicomplexPullback g alpha)
+      (c₁₂ := ComplexShape.up Nat) r q a h)
+
+theorem godementPairing_pullback (mu : SectionPairing K L P)
+    (nu : SectionPairing K' L' P') (g : T ⟶ S)
+    (alpha : K ⟶ (rSheafComplexPushforward R g).obj K')
+    (beta : L ⟶ (rSheafComplexPushforward R g).obj L')
+    (gamma : P ⟶ (rSheafComplexPushforward R g).obj P')
+    (hc : mu.PullbackCompatible nu g alpha beta gamma) (a b : Nat)
+    (x : (RGamma K).X a) (y : (RGamma L).X b) :
+    (rGammaPullback g gamma).f (a + b) (godementPairing mu a b x y) =
+    godementPairing nu a b ((rGammaPullback g alpha).f a x)
+      ((rGammaPullback g beta).f b y) := by
+  let f := (godementPairing mu a b).compr₂ ((rGammaPullback g gamma).f (a + b)).hom
+  let h := (godementPairing nu a b).compl₁₂
+    ((rGammaPullback g alpha).f a).hom ((rGammaPullback g beta).f b).hom
+  change f x y = h x y
+  suffices he : ModuleCat.ofHom f = ModuleCat.ofHom h from congrArg (fun k => k.hom x y) he
+  apply HomologicalComplex₂.total.hom_ext (K := godementBicomplex K)
+  intro r q hrq
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro z
+  suffices he : ModuleCat.ofHom
+      (f ((godementBicomplex K).ιTotal (ComplexShape.up Nat) r q a hrq z)) =
+      ModuleCat.ofHom (h ((godementBicomplex K).ιTotal (ComplexShape.up Nat) r q a hrq z))
+      from congrArg ModuleCat.Hom.hom he
+  apply HomologicalComplex₂.total.hom_ext (K := godementBicomplex L)
+  intro s t hst
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro w
+  change (rGammaPullback g gamma).f (a + b)
+    (godementPairing mu a b
+      ((godementBicomplex K).ιTotal (ComplexShape.up Nat) r q a hrq z)
+      ((godementBicomplex L).ιTotal (ComplexShape.up Nat) s t b hst w)) =
+    godementPairing nu a b
+      ((rGammaPullback g alpha).f a
+        ((godementBicomplex K).ιTotal (ComplexShape.up Nat) r q a hrq z))
+      ((rGammaPullback g beta).f b
+        ((godementBicomplex L).ιTotal (ComplexShape.up Nat) s t b hst w))
+  rw [godementPairing_ιTotal, rGammaPullback_ιTotal,
+    rGammaPullback_ιTotal, rGammaPullback_ιTotal, godementPairing_ιTotal,
+    godementBidegreePairing_pullback mu nu g alpha beta gamma hc]
+
+theorem hyperHPullback_cup (mu : SectionPairing K L P)
+    (nu : SectionPairing K' L' P') (g : T ⟶ S)
+    (alpha : K ⟶ (rSheafComplexPushforward R g).obj K')
+    (beta : L ⟶ (rSheafComplexPushforward R g).obj L')
+    (gamma : P ⟶ (rSheafComplexPushforward R g).obj P')
+    (hc : mu.PullbackCompatible nu g alpha beta gamma) (a b : Nat)
+    (x : HyperH K a) (y : HyperH L b) :
+    hyperHPullback g gamma (a + b) (hyperHCup mu a b x y) =
+      hyperHCup nu a b (hyperHPullback g alpha a x) (hyperHPullback g beta b y) := by
+  obtain ⟨z, rfl⟩ := cochainClass_surjective K a x
+  obtain ⟨w, rfl⟩ := cochainClass_surjective L b y
+  change HomologicalComplex.homologyMap (rGammaPullback g gamma) (a + b) _ =
+    hyperHCup nu a b (HomologicalComplex.homologyMap (rGammaPullback g alpha) a _)
+      (HomologicalComplex.homologyMap (rGammaPullback g beta) b _)
+  rw [hyperHCup_cochainClass, cochainClass_naturality, cochainClass_naturality,
+    cochainClass_naturality, hyperHCup_cochainClass]
+  congr 1
+  apply Subtype.ext
+  exact godementPairing_pullback mu nu g alpha beta gamma hc a b z.val w.val
+end Projective.GeometricCohomology
+
+namespace Projective.GeometricCohomology
+open Godement
+variable {R : Type} [CommRing R] {T S : TopCat.{0}}
+
+theorem hyperHCup_naturality {K L P K' L' P' : RSheafComplex R T}
+    (mu : SectionPairing K L P) (nu : SectionPairing K' L' P')
+    (alpha : K ⟶ K') (beta : L ⟶ L') (gamma : P ⟶ P')
+    (hc : ∀ (q t : Nat) (V : Opens T) (a : (K.X q).obj.obj (op V))
+      (b : (L.X t).obj.obj (op V)),
+      (gamma.f (q + t)).hom.app (op V) (mu.app q t V a b) =
+        nu.app q t V ((alpha.f q).hom.app (op V) a) ((beta.f t).hom.app (op V) b))
+    (a b : Nat) (x : HyperH K a) (y : HyperH L b) :
+    HomologicalComplex.homologyMap ((RGammaFunctor R T).map gamma) (a + b)
+      (hyperHCup mu a b x y) =
+    hyperHCup nu a b
+      (HomologicalComplex.homologyMap ((RGammaFunctor R T).map alpha) a x)
+      (HomologicalComplex.homologyMap ((RGammaFunctor R T).map beta) b y) := by
+  have h := hyperHPullback_cup mu nu (𝟙 T)
+    (alpha ≫ (pushforwardComplexIdIso R T).inv.app K')
+    (beta ≫ (pushforwardComplexIdIso R T).inv.app L')
+    (gamma ≫ (pushforwardComplexIdIso R T).inv.app P')
+    (fun q t V z w => hc q t V z w) a b x y
+  rw [hyperHPullback_sameSpace, hyperHPullback_sameSpace, hyperHPullback_sameSpace] at h
+  exact h
+
+theorem hyperHPullback_unit {K : RSheafComplex R S} {L : RSheafComplex R T}
+    (A : SectionDGA K) (B : SectionDGA L) (g : T ⟶ S)
+    (alpha : K ⟶ (rSheafComplexPushforward R g).obj L)
+    (hu : ∀ V : Opens S, (alpha.f 0).hom.app (op V) (A.unit V) =
+      B.unit ((Opens.map g).obj V)) :
+    hyperHPullback g alpha 0 (hyperHUnit A) = hyperHUnit B := by
+  apply (hyperHZeroCyclesEquiv L).injective
+  rw [hyperHPullback_zero_sections, hyperHUnit_sections, hyperHUnit_sections]
+  apply Subtype.ext
+  rw [zeroSectionCyclesMap_val]
+  change (L.X 0).obj.map (𝟙 (op (⊤ : Opens T)))
+    ((alpha.f 0).hom.app (op ⊤) (A.unit ⊤)) = B.unit ⊤
+  rw [CategoryTheory.Functor.map_id]
+  exact hu ⊤
+
+lemma hyperHPullback_degreeTransport {K : RSheafComplex R S} {L : RSheafComplex R T}
+    (g : T ⟶ S) (alpha : K ⟶ (rSheafComplexPushforward R g).obj L) {a b : Nat}
+    (e : a = b) (x : HyperH K a) :
+    hyperHPullback g alpha b (hyperHDegreeTransport K e x) =
+      hyperHDegreeTransport L e (hyperHPullback g alpha a x) := by
+  subst b
+  rfl
+
+theorem cupPower_pullback {K : RSheafComplex R S} {L : RSheafComplex R T}
+    (A : SectionDGA K) (B : SectionDGA L) (g : T ⟶ S)
+    (alpha : K ⟶ (rSheafComplexPushforward R g).obj L)
+    (hc : A.toSectionPairing.PullbackCompatible B.toSectionPairing g alpha alpha alpha)
+    (hu : ∀ V : Opens S, (alpha.f 0).hom.app (op V) (A.unit V) =
+      B.unit ((Opens.map g).obj V)) (d : Nat) (x : HyperH K d) (j : Nat) :
+    hyperHPullback g alpha (j * d) (cupPower A d x j) =
+      cupPower B d (hyperHPullback g alpha d x) j := by
+  induction j with
+  | zero => rw [cupPower_zero, cupPower_zero, hyperHPullback_degreeTransport,
+      hyperHPullback_unit A B g alpha hu]
+  | succ j ih =>
+    rw [cupPower_succ, cupPower_succ, hyperHPullback_degreeTransport,
+      hyperHPullback_cup A.toSectionPairing B.toSectionPairing g alpha alpha alpha hc, ih]
+
+theorem cupPowerTwo_pullback {K : RSheafComplex R S} {L : RSheafComplex R T}
+    (A : SectionDGA K) (B : SectionDGA L) (g : T ⟶ S)
+    (alpha : K ⟶ (rSheafComplexPushforward R g).obj L)
+    (hc : A.toSectionPairing.PullbackCompatible B.toSectionPairing g alpha alpha alpha)
+    (hu : ∀ V : Opens S, (alpha.f 0).hom.app (op V) (A.unit V) =
+      B.unit ((Opens.map g).obj V)) (x : HyperH K 2) (j : Nat) :
+    hyperHPullback g alpha (2 * j) (cupPowerTwo A x j) =
+      cupPowerTwo B (hyperHPullback g alpha 2 x) j := by
+  unfold cupPowerTwo
+  rw [hyperHPullback_degreeTransport, cupPower_pullback A B g alpha hc hu]
+
+theorem hyperHCup_openRestriction (U : Opens S)
+    {K L P : RSheafComplex R S}
+    {K' L' P' : RSheafComplex R ((Opens.toTopCat S).obj U)}
+    (mu : SectionPairing K L P) (nu : SectionPairing K' L' P')
+    (alpha : K ⟶ (rSheafComplexPushforward R U.inclusion').obj K')
+    (beta : L ⟶ (rSheafComplexPushforward R U.inclusion').obj L')
+    (gamma : P ⟶ (rSheafComplexPushforward R U.inclusion').obj P')
+    (hc : mu.PullbackCompatible nu U.inclusion' alpha beta gamma) (a b : Nat)
+    (x : HyperH K a) (y : HyperH L b) :
+    hyperHPullback U.inclusion' gamma (a + b) (hyperHCup mu a b x y) =
+      hyperHCup nu a b (hyperHPullback U.inclusion' alpha a x)
+        (hyperHPullback U.inclusion' beta b y) :=
+  hyperHPullback_cup mu nu U.inclusion' alpha beta gamma hc a b x y
+end Projective.GeometricCohomology
