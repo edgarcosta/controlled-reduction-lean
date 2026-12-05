@@ -577,7 +577,7 @@ run_cmd do
   unless retainedRequired.map Array.size == #[23, 11, 63] && retained.size == 97 &&
       replaceable.size == 4 && retained.all (fun n => !replaceable.contains n) do
     throwError "The original inventory must partition into 97 required and four replaceable names"
-  let expectedCounts := #[23, 11, 71, 141, 407, 117, 181, 121, 494]
+  let expectedCounts := #[23, 11, 71, 141, 407, 117, 181, 121, 510]
   let moduleOK := fun (count : Nat) (stored scanned : Array Name) =>
     count > 0 && stored.size == count && scanned.size == count &&
       stored.all scanned.contains && scanned.all stored.contains
@@ -599,6 +599,9 @@ run_cmd do
     all := all ++ scanned
     logInfo (s!"MODULE {m} {scanned.size}")
   let required : Array Name := retained ++ #[
+    `Projective.GeometricCohomology.sheafExteriorTildeIso_open,
+    `Projective.GeometricCohomology.sheafExteriorTildeIso_inv_open,
+    `Projective.GeometricCohomology.sheafTildeRestrictIso_natural,
     `Projective.GeometricCohomology.sheafTildeRestrictIso,
     `Projective.GeometricCohomology.sheafTildeRestrictIso_hom_toOpen,
     `Projective.GeometricCohomology.sheafTildeRestrictIso_inv_toOpen,
@@ -748,6 +751,7 @@ run_cmd do
       let some ci := env.find? n | return false
       unless (env.checked.get.find? n).isSome do return false
       if ci.isUnsafe || ci.isPartial then return false
+      if (env.find? (Compiler.mkUnsafeRecName n)).isSome then return false
       if ci matches .axiomInfo _ then return false
       if (Compiler.getImplementedBy? env n).isSome || isExtern env n then return false
       let axioms ← liftCoreM <| collectAxioms n
@@ -761,6 +765,13 @@ run_cmd do
   unless !(← standard #[``sorryAx]) do throwError "Existing sorryAx accepted"
   unless !(← standard #[``Lean.ofReduceBool]) do throwError "Native reduction axiom accepted"
   unless !(← standard #[``unsafeCast]) do throwError "Unsafe constant accepted"
+  let some partialControl := env.find? ``Lean.Syntax.reprint |
+    throwError "Missing partial-wrapper control"
+  unless !partialControl.isUnsafe && !partialControl.isPartial &&
+      (env.find? (Compiler.mkUnsafeRecName ``Lean.Syntax.reprint)).isSome do
+    throwError "Partial-wrapper control metadata changed"
+  unless !(← standard #[``Lean.Syntax.reprint]) do
+    throwError "Partial recursive wrapper accepted"
   unless !(← standard #[`AbsentComparisonControl]) do throwError "Missing constant accepted"
   unless !(← standard #[]) do throwError "Empty axiom audit accepted"
   for m in modules do
@@ -1964,4 +1975,49 @@ example (M N : ModuleCat A) [IsOpenImmersion g] :
   sheafTensorTildeIso_inv_open A B M N
 end Projective.GeometricCohomology
 
+end
+
+noncomputable section
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
+open scoped TensorProduct
+namespace Projective.GeometricCohomology
+set_option backward.isDefEq.respectTransparency false
+variable (A B : Type) [CommRing A] [CommRing B] [Algebra A B]
+local notation "g" => Spec.map (CommRingCat.ofHom (algebraMap A B))
+example (M : ModuleCat A) [IsOpenImmersion g] (q : Nat) :
+    (Scheme.Modules.restrictFunctor g).map (sheafExteriorTildeIso M q).hom ≫
+      (sheafTildeRestrictIso A B (M.exteriorPower q)).hom =
+    (sheafExteriorRestrictIso g (tilde (R := CommRingCat.of A) M) q).hom ≫
+    sheafExteriorMap (sheafTildeRestrictIso A B M).hom q ≫
+    (sheafExteriorTildeIso (ModuleCat.of B (B ⊗[A] M)) q).hom ≫
+    tilde.map (R := CommRingCat.of B) (ExteriorBaseChange.equiv A B M q).toModuleIso.hom :=
+  sheafExteriorTildeIso_open A B M q
+example (M : ModuleCat A) [IsOpenImmersion g] (q : Nat) :
+    (sheafTildeRestrictIso A B (M.exteriorPower q)).inv ≫
+      (Scheme.Modules.restrictFunctor g).map (sheafExteriorTildeIso M q).inv =
+    tilde.map (R := CommRingCat.of B)
+      (ExteriorBaseChange.equiv A B M q).symm.toModuleIso.hom ≫
+    (sheafExteriorTildeIso (ModuleCat.of B (B ⊗[A] M)) q).inv ≫
+    sheafExteriorMap (sheafTildeRestrictIso A B M).inv q ≫
+    (sheafExteriorRestrictIso g (tilde (R := CommRingCat.of A) M) q).inv :=
+  sheafExteriorTildeIso_inv_open A B M q
+end Projective.GeometricCohomology
+
+end
+
+noncomputable section
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
+open scoped TensorProduct
+namespace Projective.GeometricCohomology
+set_option backward.isDefEq.respectTransparency false
+variable (A B : Type) [CommRing A] [CommRing B] [Algebra A B]
+local notation "g" => Spec.map (CommRingCat.ofHom (algebraMap A B))
+example {M N : ModuleCat A} [IsOpenImmersion g] (a : M ⟶ N) :
+    (Scheme.Modules.restrictFunctor g).map (tilde.map (R := CommRingCat.of A) a) ≫
+      (sheafTildeRestrictIso A B N).hom =
+    (sheafTildeRestrictIso A B M).hom ≫
+      tilde.map (R := CommRingCat.of B) (ModuleCat.ofHom
+        (TensorProduct.AlgebraTensorModule.map (LinearMap.id : B →ₗ[B] B) a.hom)) :=
+  sheafTildeRestrictIso_natural A B a
+end Projective.GeometricCohomology
 end

@@ -3404,3 +3404,165 @@ theorem sheafTensorTildeIso_inv_open (M N : ModuleCat A) [IsOpenImmersion g] :
     sheafTensorMap_id, Category.comp_id] at h
   simpa only [Category.assoc] using h
 end Projective.GeometricCohomology
+
+namespace Projective.GeometricCohomology
+set_option backward.isDefEq.respectTransparency false
+variable (A B : Type) [CommRing A] [CommRing B] [Algebra A B]
+local notation "g" => Spec.map (CommRingCat.ofHom (algebraMap A B))
+private def exteriorRestrictTildeLeft (M : ModuleCat A) [IsOpenImmersion g] (q : Nat) :=
+    (sheafTildeRestrictIso A B (M.exteriorPower q)).inv ≫
+      (Scheme.Modules.restrictFunctor g).map (sheafExteriorTildeIso M q).inv ≫
+      (sheafExteriorRestrictIso g (tilde (R := CommRingCat.of A) M) q).hom ≫
+      sheafExteriorMap (sheafTildeRestrictIso A B M).hom q ≫
+      (sheafExteriorTildeIso (ModuleCat.of B (B ⊗[A] M)) q).hom
+private theorem exteriorRestrictTildeLeft_generator (M : ModuleCat A)
+    [IsOpenImmersion g] (q : Nat) (U : (Spec (CommRingCat.of B)).Opens) (v : Fin q → M) :
+    (exteriorRestrictTildeLeft A B M q).val.app (op U)
+      (tilde.toOpen (R := CommRingCat.of B)
+        (ModuleCat.of B (B ⊗[A] (M.exteriorPower q))) U (1 ⊗ₜ[A] (exteriorPower.ιMulti A q v))) =
+    tilde.toOpen (R := CommRingCat.of B)
+      ((ModuleCat.of B (B ⊗[A] M)).exteriorPower q) U
+      (exteriorPower.ιMulti B q (fun i => 1 ⊗ₜ[A] v i)) := by
+  change (sheafExteriorTildeIso (ModuleCat.of B (B ⊗[A] M)) q).hom.val.app (op U)
+    ((sheafExteriorMap (sheafTildeRestrictIso A B M).hom q).val.app (op U)
+    ((sheafExteriorRestrictIso g (tilde (R := CommRingCat.of A) M) q).hom.val.app (op U)
+    (((Scheme.Modules.restrictFunctor g).map (sheafExteriorTildeIso M q).inv).val.app (op U)
+    ((sheafTildeRestrictIso A B (M.exteriorPower q)).inv.val.app (op U)
+    (tilde.toOpen (R := CommRingCat.of B)
+      (ModuleCat.of B (B ⊗[A] (M.exteriorPower q))) U
+        (1 ⊗ₜ[A] (exteriorPower.ιMulti A q v))))))) = _
+  rw [sheafTildeRestrictIso_inv_toOpen A B (M.exteriorPower q) U (exteriorPower.ιMulti A q v)]
+  change (sheafExteriorTildeIso _ q).hom.val.app (op U)
+    ((sheafExteriorMap _ q).val.app (op U)
+    ((sheafExteriorRestrictIso g _ q).hom.val.app (op U)
+    (((sheafExterior _ q).restrictAppIso g U).inv
+    ((sheafExteriorTildeIso M q).inv.val.app (op (g ''ᵁ U))
+    (tilde.toOpen (R := CommRingCat.of A) (M.exteriorPower q)
+      (g ''ᵁ U) (exteriorPower.ιMulti A q v)))))) = _
+  rw [sheafExteriorTildeIso_inv_section, sheafExteriorRestrictIso_hom_section,
+    sheafExteriorMap_section]
+  refine (congrArg (fun z => (sheafExteriorTildeIso
+    (ModuleCat.of B (B ⊗[A] M)) q).hom.val.app (op U) z) ?_).trans
+    (sheafExteriorTildeIso_hom_section (ModuleCat.of B (B ⊗[A] M)) q U
+      (fun i => 1 ⊗ₜ[A] v i))
+  exact congrArg (sheafExteriorSection
+    (tilde (R := CommRingCat.of B) (ModuleCat.of B (B ⊗[A] M))) q (op U))
+    (funext fun i => sheafTildeRestrictIso_hom_toOpen A B M U (v i))
+private theorem exteriorRestrictTilde_conjugate (M : ModuleCat A) [IsOpenImmersion g]
+    (q : Nat) : exteriorRestrictTildeLeft A B M q =
+    tilde.map (R := CommRingCat.of B)
+      (ExteriorBaseChange.equiv A B M q).symm.toModuleIso.hom := by
+  let P := tilde (R := CommRingCat.of B) ((ModuleCat.of B (B ⊗[A] M)).exteriorPower q)
+  letI : Module A (moduleSpecΓFunctor.obj P) :=
+    Module.compHom (moduleSpecΓFunctor.obj P) (algebraMap A B)
+  letI : IsScalarTower A B (moduleSpecΓFunctor.obj P) :=
+    IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
+  let l := ((tilde.adjunction (R := CommRingCat.of B)).homEquiv _ P
+    (exteriorRestrictTildeLeft A B M q)).hom
+  let k := ((tilde.adjunction (R := CommRingCat.of B)).homEquiv _ P
+    (tilde.map (R := CommRingCat.of B)
+      (ExteriorBaseChange.equiv A B M q).symm.toModuleIso.hom)).hom
+  let lt := (l.restrictScalars A).comp (TensorProduct.mk A B (M.exteriorPower q) 1)
+  let kt := (k.restrictScalars A).comp (TensorProduct.mk A B (M.exteriorPower q) 1)
+  have he : lt = kt := by
+    apply LinearMap.ext_on (exteriorPower.ιMulti_span A q (M := M))
+    rintro z ⟨v, rfl⟩
+    change (exteriorRestrictTildeLeft A B M q).val.app (op ⊤)
+      (tilde.toOpen (R := CommRingCat.of B)
+        (ModuleCat.of B (B ⊗[A] (M.exteriorPower q))) ⊤
+        (1 ⊗ₜ[A] (exteriorPower.ιMulti A q v))) =
+      (tilde.map (R := CommRingCat.of B)
+        (ExteriorBaseChange.equiv A B M q).symm.toModuleIso.hom).val.app (op ⊤)
+      (tilde.toOpen (R := CommRingCat.of B)
+        (ModuleCat.of B (B ⊗[A] (M.exteriorPower q))) ⊤
+        (1 ⊗ₜ[A] (exteriorPower.ιMulti A q v)))
+    rw [exteriorRestrictTildeLeft_generator]
+    have ht := ConcreteCategory.congr_hom
+      (tilde.toOpen_map_app (R := CommRingCat.of B)
+        (M := ModuleCat.of B (B ⊗[A] (M.exteriorPower q)))
+        (N := (ModuleCat.of B (B ⊗[A] M)).exteriorPower q)
+        (ExteriorBaseChange.equiv A B M q).symm.toModuleIso.hom ⊤)
+      (1 ⊗ₜ[A] (exteriorPower.ιMulti A q v))
+    change _ = tilde.toOpen (R := CommRingCat.of B)
+      ((ModuleCat.of B (B ⊗[A] M)).exteriorPower q) ⊤
+      ((ExteriorBaseChange.equiv A B M q).symm (1 ⊗ₜ[A] exteriorPower.ιMulti A q v)) at ht
+    rw [ExteriorBaseChange.equiv_symm_tmul_ιMulti, one_smul] at ht
+    exact ht.symm
+  apply tildeBaseChange_hom_ext A B (M.exteriorPower q)
+  intro z
+  exact LinearMap.congr_fun he z
+theorem sheafExteriorTildeIso_open (M : ModuleCat A) [IsOpenImmersion g] (q : Nat) :
+    (Scheme.Modules.restrictFunctor g).map (sheafExteriorTildeIso M q).hom ≫
+      (sheafTildeRestrictIso A B (M.exteriorPower q)).hom =
+    (sheafExteriorRestrictIso g (tilde (R := CommRingCat.of A) M) q).hom ≫
+    sheafExteriorMap (sheafTildeRestrictIso A B M).hom q ≫
+    (sheafExteriorTildeIso (ModuleCat.of B (B ⊗[A] M)) q).hom ≫
+    tilde.map (R := CommRingCat.of B) (ExteriorBaseChange.equiv A B M q).toModuleIso.hom := by
+  let D := (tilde.functor (CommRingCat.of B)).mapIso
+    (show ModuleCat.of B (B ⊗[A] (M.exteriorPower q)) ≅
+      (ModuleCat.of B (B ⊗[A] M)).exteriorPower q from
+      (ExteriorBaseChange.equiv A B M q).symm.toModuleIso)
+  let E := (Scheme.Modules.restrictFunctor g).mapIso (sheafExteriorTildeIso M q)
+  let C := sheafTildeRestrictIso A B (M.exteriorPower q)
+  let H := (sheafExteriorRestrictIso g (tilde (R := CommRingCat.of A) M) q).hom ≫
+    sheafExteriorMap (sheafTildeRestrictIso A B M).hom q ≫
+    (sheafExteriorTildeIso (ModuleCat.of B (B ⊗[A] M)) q).hom
+  have h : C.inv ≫ E.inv ≫ H = D.hom := exteriorRestrictTilde_conjugate A B M q
+  have h1 : E.inv ≫ H = C.hom ≫ D.hom := (Iso.inv_comp_eq C).mp h
+  have h2 : H = E.hom ≫ C.hom ≫ D.hom := (Iso.inv_comp_eq E).mp h1
+  change E.hom ≫ C.hom = H ≫ D.inv
+  apply (Iso.eq_comp_inv D).mpr
+  simpa only [Category.assoc] using h2.symm
+
+theorem sheafExteriorTildeIso_inv_open (M : ModuleCat A) [IsOpenImmersion g] (q : Nat) :
+    (sheafTildeRestrictIso A B (M.exteriorPower q)).inv ≫
+      (Scheme.Modules.restrictFunctor g).map (sheafExteriorTildeIso M q).inv =
+    tilde.map (R := CommRingCat.of B)
+      (ExteriorBaseChange.equiv A B M q).symm.toModuleIso.hom ≫
+    (sheafExteriorTildeIso (ModuleCat.of B (B ⊗[A] M)) q).inv ≫
+    sheafExteriorMap (sheafTildeRestrictIso A B M).inv q ≫
+    (sheafExteriorRestrictIso g (tilde (R := CommRingCat.of A) M) q).inv := by
+  let Rj := sheafExteriorRestrictIso g (tilde (R := CommRingCat.of A) M) q
+  let TB := sheafExteriorTildeIso (ModuleCat.of B (B ⊗[A] M)) q
+  have h := congrArg (fun z => z ≫ TB.inv ≫
+    sheafExteriorMap (sheafTildeRestrictIso A B M).inv q ≫ Rj.inv)
+    (exteriorRestrictTilde_conjugate A B M q)
+  simp only [exteriorRestrictTildeLeft, TB, Rj, Category.assoc, Iso.hom_inv_id_assoc] at h
+  simp only [← Category.assoc, ← sheafExteriorMap_comp, Iso.hom_inv_id,
+    sheafExteriorMap_id, Category.comp_id] at h
+  simpa only [Category.assoc] using h
+end Projective.GeometricCohomology
+
+namespace Projective.GeometricCohomology
+set_option backward.isDefEq.respectTransparency false
+variable (A B : Type) [CommRing A] [CommRing B] [Algebra A B]
+local notation "g" => Spec.map (CommRingCat.ofHom (algebraMap A B))
+theorem sheafTildeRestrictIso_natural {M N : ModuleCat A} [IsOpenImmersion g]
+    (a : M ⟶ N) :
+    (Scheme.Modules.restrictFunctor g).map (tilde.map (R := CommRingCat.of A) a) ≫
+      (sheafTildeRestrictIso A B N).hom =
+    (sheafTildeRestrictIso A B M).hom ≫
+      tilde.map (R := CommRingCat.of B) (ModuleCat.ofHom
+        (TensorProduct.AlgebraTensorModule.map (LinearMap.id : B →ₗ[B] B) a.hom)) := by
+  apply (cancel_epi (sheafTildeRestrictIso A B M).inv).mp
+  simp only [← Category.assoc, Iso.inv_hom_id, Category.id_comp]
+  apply tildeBaseChange_hom_ext A B M
+  intro m
+  change (sheafTildeRestrictIso A B N).hom.val.app (op ⊤)
+    (((Scheme.Modules.restrictFunctor g).map (tilde.map (R := CommRingCat.of A) a)).val.app (op ⊤)
+    ((sheafTildeRestrictIso A B M).inv.val.app (op ⊤)
+      (tilde.toOpen (R := CommRingCat.of B) (ModuleCat.of B (B ⊗[A] M)) ⊤ (1 ⊗ₜ[A] m)))) = _
+  rw [sheafTildeRestrictIso_inv_toOpen]
+  change (sheafTildeRestrictIso A B N).hom.val.app (op ⊤)
+    (((tilde (R := CommRingCat.of A) N).restrictAppIso g ⊤).inv
+      ((tilde.map (R := CommRingCat.of A) a).val.app (op (g ''ᵁ ⊤))
+        (tilde.toOpen (R := CommRingCat.of A) M (g ''ᵁ ⊤) m))) = _
+  rw [show (tilde.map (R := CommRingCat.of A) a).val.app (op (g ''ᵁ ⊤))
+      (tilde.toOpen (R := CommRingCat.of A) M (g ''ᵁ ⊤) m) =
+      tilde.toOpen (R := CommRingCat.of A) N (g ''ᵁ ⊤) (a m) from
+    ConcreteCategory.congr_hom (tilde.toOpen_map_app (R := CommRingCat.of A) a (g ''ᵁ ⊤)) m]
+  rw [sheafTildeRestrictIso_hom_toOpen]
+  exact (ConcreteCategory.congr_hom (tilde.toOpen_map_app (R := CommRingCat.of B)
+    (ModuleCat.ofHom (TensorProduct.AlgebraTensorModule.map
+      (LinearMap.id : B →ₗ[B] B) a.hom)) ⊤) (1 ⊗ₜ[A] m)).symm
+end Projective.GeometricCohomology
