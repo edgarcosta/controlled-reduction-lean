@@ -577,7 +577,7 @@ run_cmd do
   unless retainedRequired.map Array.size == #[23, 11, 63] && retained.size == 97 &&
       replaceable.size == 4 && retained.all (fun n => !replaceable.contains n) do
     throwError "The original inventory must partition into 97 required and four replaceable names"
-  let expectedCounts := #[23, 11, 71, 141, 407, 117, 181, 121, 510]
+  let expectedCounts := #[23, 11, 71, 141, 407, 117, 181, 121, 578]
   let moduleOK := fun (count : Nat) (stored scanned : Array Name) =>
     count > 0 && stored.size == count && scanned.size == count &&
       stored.all scanned.contains && scanned.all stored.contains
@@ -599,6 +599,50 @@ run_cmd do
     all := all ++ scanned
     logInfo (s!"MODULE {m} {scanned.size}")
   let required : Array Name := retained ++ #[
+    `Projective.GeometricCohomology.sheafTildeRestrictIso_unit,
+    `Projective.GeometricCohomology.sheafTildeRestrictIso_inv_natural,
+    `Projective.GeometricCohomology.sheafTildeRestrictIso_inv_unit,
+    `Projective.GeometricCohomology.sheafTildeRestrictIso_id,
+    `Projective.GeometricCohomology.sheafTildeRestrictIso_inv_id,
+    `Projective.GeometricCohomology.sheafTildeRestrictIso_comp,
+    `Projective.GeometricCohomology.sheafTildeRestrictIso_inv_comp,
+    `Projective.GeometricCohomology.sheafTensorTildeIso_chart,
+    `Projective.GeometricCohomology.sheafExteriorTildeIso_chart,
+    `Projective.GeometricCohomology.sheafTensorMapIso,
+    `Projective.GeometricCohomology.sheafTensorAffineChartIso,
+    `Projective.GeometricCohomology.sheafExteriorAffineChartIso,
+    `Projective.GeometricCohomology.sheafTildeRefinedChartIso,
+    `Projective.GeometricCohomology.sheafTensorTildeIso_chart_iso,
+    `Projective.GeometricCohomology.sheafExteriorTildeIso_chart_iso,
+    `Projective.GeometricCohomology.sheafTensorTildeIso_common_chart,
+    `Projective.GeometricCohomology.sheafExteriorTildeIso_common_chart,
+    `Projective.GeometricCohomology.sheafTensorTildeIso_chart_iso_inv,
+    `Projective.GeometricCohomology.sheafExteriorTildeIso_chart_iso_inv,
+    `Projective.GeometricCohomology.sheafTensorTildeIso_common_chart_inv,
+    `Projective.GeometricCohomology.sheafExteriorTildeIso_common_chart_inv,
+    `Projective.GeometricCohomology.sheafTildeChartTransitionIso,
+    `Projective.GeometricCohomology.sheafTensorTildeIso_common_refinement,
+    `Projective.GeometricCohomology.sheafExteriorTildeIso_common_refinement,
+    `Projective.GeometricCohomology.exists_affine_common_refinement,
+    `Projective.GeometricCohomology.sheafExteriorTildeIso_open_wedge,
+    `Projective.GeometricCohomology.sheafExteriorTildeRestrictionIso,
+    `Projective.GeometricCohomology.sheafExteriorTildeWedgeRestrictionIso,
+    `Projective.GeometricCohomology.sheafExteriorTildeIso_inv_open_wedge,
+    `Projective.GeometricCohomology.sheafExteriorTildeWedgeChartIso,
+    `Projective.GeometricCohomology.sheafExteriorTildeIso_chart_wedge,
+    `Projective.GeometricCohomology.sheafExteriorTildeIso_inv_chart_wedge,
+    `Projective.GeometricCohomology.sheafExteriorTildeIso_open_zero,
+    `Projective.GeometricCohomology.sheafExteriorTildeIso_open_one,
+    `Projective.GeometricCohomology.sheafExteriorTildeIso_open_zero_iso,
+    `Projective.GeometricCohomology.sheafExteriorTildeIso_open_one_iso,
+    `Projective.GeometricCohomology.sheafExteriorTildeIso_inv_open_zero_iso,
+    `Projective.GeometricCohomology.sheafExteriorTildeIso_inv_open_one_iso,
+    `Projective.GeometricCohomology.sheafExteriorTildeIso_chart_zero,
+    `Projective.GeometricCohomology.sheafExteriorTildeIso_chart_one,
+    `Projective.GeometricCohomology.sheafExteriorTildeIso_chart_zero_iso,
+    `Projective.GeometricCohomology.sheafExteriorTildeIso_chart_one_iso,
+    `Projective.GeometricCohomology.sheafExteriorTildeIso_inv_chart_zero_iso,
+    `Projective.GeometricCohomology.sheafExteriorTildeIso_inv_chart_one_iso,
     `Projective.GeometricCohomology.sheafExteriorTildeIso_open,
     `Projective.GeometricCohomology.sheafExteriorTildeIso_inv_open,
     `Projective.GeometricCohomology.sheafTildeRestrictIso_natural,
@@ -2020,4 +2064,495 @@ example {M N : ModuleCat A} [IsOpenImmersion g] (a : M ⟶ N) :
         (TensorProduct.AlgebraTensorModule.map (LinearMap.id : B →ₗ[B] B) a.hom)) :=
   sheafTildeRestrictIso_natural A B a
 end Projective.GeometricCohomology
+end
+
+noncomputable section
+open CategoryTheory AlgebraicGeometry Opposite
+open scoped TensorProduct
+namespace Projective.GeometricCohomology
+set_option backward.isDefEq.respectTransparency false
+variable (A B : Type) [CommRing A] [CommRing B] [Algebra A B]
+example (M N : ModuleCat A) (a : M ⟶ N)
+    [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A B)))] :
+    (sheafTildeRestrictIso A B M).inv ≫
+      (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).map (tilde.map (R := CommRingCat.of A) a) =
+    tilde.map (R := CommRingCat.of B)
+      (ModuleCat.ofHom (TensorProduct.AlgebraTensorModule.map (LinearMap.id : B →ₗ[B] B) a.hom)) ≫
+      (sheafTildeRestrictIso A B N).inv :=
+  sheafTildeRestrictIso_inv_natural A B a
+
+example [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A B)))] :
+    (tildeSelf (R := CommRingCat.of B)).inv ≫
+      tilde.map (R := CommRingCat.of B)
+        (TensorProduct.AlgebraTensorModule.rid A B B).toModuleIso.inv ≫
+      (sheafTildeRestrictIso A B (ModuleCat.of A A)).inv =
+    (Scheme.Modules.restrictUnitIso
+      (Spec.map (CommRingCat.ofHom (algebraMap A B)))).inv ≫
+      (Scheme.Modules.restrictFunctor
+        (Spec.map (CommRingCat.ofHom (algebraMap A B)))).map
+        (tildeSelf (R := CommRingCat.of A)).inv :=
+  sheafTildeRestrictIso_inv_unit A B
+
+private theorem probeSelfMapEq (C : Type) [CommRing C] :
+    Spec.map (CommRingCat.ofHom (algebraMap C C)) = 𝟙 (Spec (CommRingCat.of C)) := by
+  change Spec.map (𝟙 (CommRingCat.of C)) = _
+  exact Spec.map_id _
+
+local instance probeSelfOpen (C : Type) [CommRing C] :
+    IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap C C))) := by
+  rw [probeSelfMapEq C]
+  infer_instance
+
+
+example (M : ModuleCat A) :
+    (sheafTildeRestrictIso A A M).hom ≫
+      tilde.map (R := CommRingCat.of A) (TensorProduct.lid A M).toModuleIso.hom =
+    ((Scheme.Modules.restrictFunctorCongr (probeSelfMapEq A)).app
+      (tilde (R := CommRingCat.of A) M)).hom ≫
+      Scheme.Modules.restrictFunctorId.hom.app (tilde (R := CommRingCat.of A) M) :=
+  sheafTildeRestrictIso_id A M
+
+example (M : ModuleCat A) :
+    tilde.map (R := CommRingCat.of A) (TensorProduct.lid A M).toModuleIso.inv ≫
+      (sheafTildeRestrictIso A A M).inv =
+    Scheme.Modules.restrictFunctorId.inv.app (tilde (R := CommRingCat.of A) M) ≫
+      ((Scheme.Modules.restrictFunctorCongr (probeSelfMapEq A)).app
+        (tilde (R := CommRingCat.of A) M)).inv :=
+  sheafTildeRestrictIso_inv_id A M
+
+variable (C : Type) [CommRing C] [Algebra B C] [Algebra A C] [IsScalarTower A B C]
+
+private theorem probeTowerSpec : (Spec.map (CommRingCat.ofHom (algebraMap B C))) ≫ (Spec.map (CommRingCat.ofHom (algebraMap A B))) = (Spec.map (CommRingCat.ofHom (algebraMap A C))) := by
+  rw [← Spec.map_comp]
+  congr 1
+  ext a
+  exact (IsScalarTower.algebraMap_apply A B C a).symm
+
+private theorem probeTowerOpen [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A B)))] [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap B C)))] :
+    IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A C))) := by
+  rw [← probeTowerSpec A B C]
+  infer_instance
+
+example (M : ModuleCat A) [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A B)))] [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap B C)))] :
+    letI := probeTowerOpen A B C
+    ((Scheme.Modules.restrictFunctorCongr (probeTowerSpec A B C).symm).app
+      (tilde (R := CommRingCat.of A) M)).hom ≫
+    (Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap B C))) (Spec.map (CommRingCat.ofHom (algebraMap A B)))).hom.app (tilde (R := CommRingCat.of A) M) ≫
+    (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap B C)))).map (sheafTildeRestrictIso A B M).hom ≫
+    (sheafTildeRestrictIso B C (ModuleCat.of B (B ⊗[A] M))).hom ≫
+    tilde.map (R := CommRingCat.of C)
+      (TensorProduct.AlgebraTensorModule.cancelBaseChange A B C C M).toModuleIso.hom =
+    (sheafTildeRestrictIso A C M).hom :=
+  sheafTildeRestrictIso_comp A B C M
+
+example (M : ModuleCat A)
+    [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A B)))] [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap B C)))] :
+    letI := probeTowerOpen A B C
+    (sheafTildeRestrictIso A C M).inv =
+    tilde.map (R := CommRingCat.of C)
+      (TensorProduct.AlgebraTensorModule.cancelBaseChange A B C C M).toModuleIso.inv ≫
+    (sheafTildeRestrictIso B C (ModuleCat.of B (B ⊗[A] M))).inv ≫
+    (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap B C)))).map (sheafTildeRestrictIso A B M).inv ≫
+    (Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap B C))) (Spec.map (CommRingCat.ofHom (algebraMap A B)))).inv.app (tilde (R := CommRingCat.of A) M) ≫
+    ((Scheme.Modules.restrictFunctorCongr (probeTowerSpec A B C).symm).app
+      (tilde (R := CommRingCat.of A) M)).inv :=
+  sheafTildeRestrictIso_inv_comp A B C M
+
+end Projective.GeometricCohomology
+end
+
+noncomputable section
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
+open scoped TensorProduct
+namespace Projective.GeometricCohomology
+set_option backward.isDefEq.respectTransparency false
+variable (A B : Type) [CommRing A] [CommRing B] [Algebra A B]
+local notation "g" => Spec.map (CommRingCat.ofHom (algebraMap A B))
+example {M N : ModuleCat A} [IsOpenImmersion g] (a : M ⟶ N) :
+    (Scheme.Modules.restrictFunctor g).map (tilde.map (R := CommRingCat.of A) a) ≫
+      (sheafTildeRestrictIso A B N).hom =
+    (sheafTildeRestrictIso A B M).hom ≫
+      tilde.map (R := CommRingCat.of B) (ModuleCat.ofHom
+        (TensorProduct.AlgebraTensorModule.map (LinearMap.id : B →ₗ[B] B) a.hom)) :=
+  sheafTildeRestrictIso_natural A B a
+example [IsOpenImmersion g] :
+    (sheafTildeRestrictIso A B (ModuleCat.of A A)).hom ≫
+      tilde.map (R := CommRingCat.of B)
+        (TensorProduct.AlgebraTensorModule.rid A B B).toModuleIso.hom ≫
+      (tildeSelf (R := CommRingCat.of B)).hom =
+    (Scheme.Modules.restrictFunctor g).map (tildeSelf (R := CommRingCat.of A)).hom ≫
+      (Scheme.Modules.restrictUnitIso g).hom :=
+  sheafTildeRestrictIso_unit A B
+end Projective.GeometricCohomology
+end
+
+
+noncomputable section
+open CategoryTheory AlgebraicGeometry Opposite ExteriorAlgebra
+open scoped TensorProduct
+namespace Projective.GeometricCohomology
+set_option backward.isDefEq.respectTransparency false
+variable (A B : Type) [CommRing A] [CommRing B] [Algebra A B]
+
+example {X : Scheme} (i : Spec (CommRingCat.of A) ⟶ X) [IsOpenImmersion i]
+    [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A B)))] (F G : X.Modules) (M N : ModuleCat A)
+    (eF : F.restrict i ≅ tilde (R := CommRingCat.of A) M)
+    (eG : G.restrict i ≅ tilde (R := CommRingCat.of A) N) :
+    (Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap A B))) i).hom.app (sheafTensor F G) ≫
+      (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).map
+        ((sheafTensorRestrictIso i F G).hom ≫ sheafTensorMap eF.hom eG.hom ≫
+          (sheafTensorTildeIso M N).hom) ≫
+      (sheafTildeRestrictIso A B (ModuleCat.of A (M ⊗[A] N))).hom =
+    (sheafTensorRestrictIso ((Spec.map (CommRingCat.ofHom (algebraMap A B))) ≫ i) F G).hom ≫
+      sheafTensorMap
+        ((Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap A B))) i).hom.app F ≫
+          (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).map eF.hom ≫ (sheafTildeRestrictIso A B M).hom)
+        ((Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap A B))) i).hom.app G ≫
+          (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).map eG.hom ≫ (sheafTildeRestrictIso A B N).hom) ≫
+      (sheafTensorTildeIso (ModuleCat.of B (B ⊗[A] M)) (ModuleCat.of B (B ⊗[A] N))).hom ≫
+      tilde.map (R := CommRingCat.of B)
+        (TensorProduct.AlgebraTensorModule.distribBaseChange A B M N).symm.toModuleIso.hom :=
+  sheafTensorTildeIso_chart A B i F G M N eF eG
+
+example {X : Scheme} (i : Spec (CommRingCat.of A) ⟶ X) [IsOpenImmersion i]
+    [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A B)))] (F : X.Modules) (M : ModuleCat A) (q : Nat)
+    (eF : F.restrict i ≅ tilde (R := CommRingCat.of A) M) :
+    (Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap A B))) i).hom.app (sheafExterior F q) ≫
+      (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).map
+        ((sheafExteriorRestrictIso i F q).hom ≫ sheafExteriorMap eF.hom q ≫
+          (sheafExteriorTildeIso M q).hom) ≫
+      (sheafTildeRestrictIso A B (M.exteriorPower q)).hom =
+    (sheafExteriorRestrictIso ((Spec.map (CommRingCat.ofHom (algebraMap A B))) ≫ i) F q).hom ≫
+      sheafExteriorMap
+        ((Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap A B))) i).hom.app F ≫
+          (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).map eF.hom ≫ (sheafTildeRestrictIso A B M).hom) q ≫
+      (sheafExteriorTildeIso (ModuleCat.of B (B ⊗[A] M)) q).hom ≫
+      tilde.map (R := CommRingCat.of B)
+        (Projective.ExteriorBaseChange.equiv A B M q).toModuleIso.hom :=
+  sheafExteriorTildeIso_chart A B i F M q eF
+
+example {X Y Z : Scheme} (i : Y ⟶ X) (j : Z ⟶ X)
+    [IsOpenImmersion i] [IsOpenImmersion j] (x : X)
+    (hx : x ∈ i.opensRange ⊓ j.opensRange) :
+    ∃ (C : CommRingCat) (w : Spec C ⟶ X) (k : Spec C ⟶ Y) (l : Spec C ⟶ Z),
+      IsOpenImmersion w ∧ IsOpenImmersion k ∧ IsOpenImmersion l ∧
+      x ∈ Set.range w ∧ k ≫ i = w ∧ l ≫ j = w :=
+  exists_affine_common_refinement i j x hx
+
+end Projective.GeometricCohomology
+end
+
+
+noncomputable section
+open CategoryTheory AlgebraicGeometry Opposite
+open Projective.GeometricCohomology
+open scoped TensorProduct
+namespace IndependentCommonCharts
+variable (A B C : Type) [CommRing A] [CommRing B] [CommRing C]
+  [Algebra A C] [Algebra B C]
+variable {X : Scheme} (i : Spec (CommRingCat.of A) ⟶ X)
+  (j : Spec (CommRingCat.of B) ⟶ X)
+variable [IsOpenImmersion i] [IsOpenImmersion j]
+variable [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A C)))]
+  [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap B C)))]
+variable (h : Spec.map (CommRingCat.ofHom (algebraMap A C)) ≫ i =
+  Spec.map (CommRingCat.ofHom (algebraMap B C)) ≫ j)
+example (F : X.Modules) (M : ModuleCat A) (N : ModuleCat B)
+    (a : F.restrict i ≅ tilde (R := CommRingCat.of A) M)
+    (b : F.restrict j ≅ tilde (R := CommRingCat.of B) N) :
+    tilde (R := CommRingCat.of C) (ModuleCat.of C (C ⊗[A] M)) ≅
+      tilde (R := CommRingCat.of C) (ModuleCat.of C (C ⊗[B] N)) :=
+  sheafTildeChartTransitionIso A B C i j h F M N a b
+
+example (F G : X.Modules)
+    (M N : ModuleCat A) (M' N' : ModuleCat B)
+    (aF : F.restrict i ≅ tilde (R := CommRingCat.of A) M)
+    (aG : G.restrict i ≅ tilde (R := CommRingCat.of A) N)
+    (bF : F.restrict j ≅ tilde (R := CommRingCat.of B) M')
+    (bG : G.restrict j ≅ tilde (R := CommRingCat.of B) N') :
+    sheafTensorAffineChartIso C (Spec.map (CommRingCat.ofHom (algebraMap A C)) ≫ i) F G
+      (ModuleCat.of C (C ⊗[A] M)) (ModuleCat.of C (C ⊗[A] N))
+      (sheafTildeRefinedChartIso A C i F M aF) (sheafTildeRefinedChartIso A C i G N aG) ≪≫
+    (sheafTensorTildeIso (ModuleCat.of C (C ⊗[A] M))
+      (ModuleCat.of C (C ⊗[A] N))).symm ≪≫
+    sheafTensorMapIso (sheafTildeChartTransitionIso A B C i j h F M M' aF bF)
+      (sheafTildeChartTransitionIso A B C i j h G N N' aG bG) ≪≫
+    sheafTensorTildeIso (ModuleCat.of C (C ⊗[B] M')) (ModuleCat.of C (C ⊗[B] N')) =
+    (Scheme.Modules.restrictFunctorCongr h).app (sheafTensor F G) ≪≫
+    sheafTensorAffineChartIso C (Spec.map (CommRingCat.ofHom (algebraMap B C)) ≫ j) F G
+      (ModuleCat.of C (C ⊗[B] M')) (ModuleCat.of C (C ⊗[B] N'))
+      (sheafTildeRefinedChartIso B C j F M' bF) (sheafTildeRefinedChartIso B C j G N' bG) :=
+  sheafTensorTildeIso_common_refinement A B C i j h F G M N M' N' aF aG bF bG
+
+example (F : X.Modules)
+    (M : ModuleCat A) (M' : ModuleCat B) (q : Nat)
+    (aF : F.restrict i ≅ tilde (R := CommRingCat.of A) M)
+    (bF : F.restrict j ≅ tilde (R := CommRingCat.of B) M') :
+    sheafExteriorAffineChartIso C (Spec.map (CommRingCat.ofHom (algebraMap A C)) ≫ i) F
+      (ModuleCat.of C (C ⊗[A] M)) q (sheafTildeRefinedChartIso A C i F M aF) ≪≫
+    (sheafExteriorTildeIso (ModuleCat.of C (C ⊗[A] M)) q).symm ≪≫
+    sheafExteriorMapIso (sheafTildeChartTransitionIso A B C i j h F M M' aF bF) q ≪≫
+    sheafExteriorTildeIso (ModuleCat.of C (C ⊗[B] M')) q =
+    (Scheme.Modules.restrictFunctorCongr h).app (sheafExterior F q) ≪≫
+    sheafExteriorAffineChartIso C (Spec.map (CommRingCat.ofHom (algebraMap B C)) ≫ j) F
+      (ModuleCat.of C (C ⊗[B] M')) q (sheafTildeRefinedChartIso B C j F M' bF) :=
+  sheafExteriorTildeIso_common_refinement A B C i j h F M M' q aF bF
+
+example (F G : X.Modules)
+    (M N : ModuleCat A) (M' N' : ModuleCat B)
+    (aF : F.restrict i ≅ tilde (R := CommRingCat.of A) M)
+    (aG : G.restrict i ≅ tilde (R := CommRingCat.of A) N)
+    (bF : F.restrict j ≅ tilde (R := CommRingCat.of B) M')
+    (bG : G.restrict j ≅ tilde (R := CommRingCat.of B) N') :
+    (sheafTensorAffineChartIso C (Spec.map (CommRingCat.ofHom (algebraMap A C)) ≫ i) F G
+      (ModuleCat.of C (C ⊗[A] M)) (ModuleCat.of C (C ⊗[A] N))
+      (sheafTildeRefinedChartIso A C i F M aF) (sheafTildeRefinedChartIso A C i G N aG) ≪≫
+    (sheafTensorTildeIso (ModuleCat.of C (C ⊗[A] M))
+      (ModuleCat.of C (C ⊗[A] N))).symm ≪≫
+    sheafTensorMapIso (sheafTildeChartTransitionIso A B C i j h F M M' aF bF)
+      (sheafTildeChartTransitionIso A B C i j h G N N' aG bG) ≪≫
+    sheafTensorTildeIso (ModuleCat.of C (C ⊗[B] M')) (ModuleCat.of C (C ⊗[B] N'))).inv =
+    ((Scheme.Modules.restrictFunctorCongr h).app (sheafTensor F G) ≪≫
+    sheafTensorAffineChartIso C (Spec.map (CommRingCat.ofHom (algebraMap B C)) ≫ j) F G
+      (ModuleCat.of C (C ⊗[B] M')) (ModuleCat.of C (C ⊗[B] N'))
+      (sheafTildeRefinedChartIso B C j F M' bF) (sheafTildeRefinedChartIso B C j G N' bG)).inv :=
+  congrArg Iso.inv (sheafTensorTildeIso_common_refinement A B C i j h F G M N M' N' aF aG bF bG)
+
+example (F : X.Modules)
+    (M : ModuleCat A) (M' : ModuleCat B) (q : Nat)
+    (aF : F.restrict i ≅ tilde (R := CommRingCat.of A) M)
+    (bF : F.restrict j ≅ tilde (R := CommRingCat.of B) M') :
+    (sheafExteriorAffineChartIso C (Spec.map (CommRingCat.ofHom (algebraMap A C)) ≫ i) F
+      (ModuleCat.of C (C ⊗[A] M)) q (sheafTildeRefinedChartIso A C i F M aF) ≪≫
+    (sheafExteriorTildeIso (ModuleCat.of C (C ⊗[A] M)) q).symm ≪≫
+    sheafExteriorMapIso (sheafTildeChartTransitionIso A B C i j h F M M' aF bF) q ≪≫
+    sheafExteriorTildeIso (ModuleCat.of C (C ⊗[B] M')) q).inv =
+    ((Scheme.Modules.restrictFunctorCongr h).app (sheafExterior F q) ≪≫
+    sheafExteriorAffineChartIso C (Spec.map (CommRingCat.ofHom (algebraMap B C)) ≫ j) F
+      (ModuleCat.of C (C ⊗[B] M')) q (sheafTildeRefinedChartIso B C j F M' bF)).inv :=
+  congrArg Iso.inv (sheafExteriorTildeIso_common_refinement A B C i j h F M M' q aF bF)
+end IndependentCommonCharts
+end
+
+noncomputable section
+open CategoryTheory AlgebraicGeometry Opposite ExteriorAlgebra
+open scoped TensorProduct
+set_option backward.isDefEq.respectTransparency false
+
+namespace Projective.GeometricCohomology
+variable (A B : Type) [CommRing A] [CommRing B] [Algebra A B]
+variable {X : Scheme} (i : Spec (CommRingCat.of A) ⟶ X) [IsOpenImmersion i]
+example (M : ModuleCat A) (p q : Nat)
+    [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A B)))] :
+    let mu := ModuleCat.ofHom (TensorProduct.lift
+      (DirectSum.gMulLHom A (fun n : Nat => ⋀[A]^n M) (i := p) (j := q)))
+    (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).map
+        (sheafExteriorWedge (tilde (R := CommRingCat.of A) M) p q) ≫
+      (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).map
+        (sheafExteriorTildeIso M (p + q)).hom ≫
+      (sheafTildeRestrictIso A B (M.exteriorPower (p + q))).hom =
+    (sheafTensorRestrictIso (Spec.map (CommRingCat.ofHom (algebraMap A B)))
+      (sheafExterior (tilde (R := CommRingCat.of A) M) p)
+      (sheafExterior (tilde (R := CommRingCat.of A) M) q)).hom ≫
+    sheafTensorMap
+      ((Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).map
+        (sheafExteriorTildeIso M p).hom ≫ (sheafTildeRestrictIso A B (M.exteriorPower p)).hom)
+      ((Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).map
+        (sheafExteriorTildeIso M q).hom ≫ (sheafTildeRestrictIso A B (M.exteriorPower q)).hom) ≫
+    (sheafTensorTildeIso (ModuleCat.of B (B ⊗[A] M.exteriorPower p))
+      (ModuleCat.of B (B ⊗[A] M.exteriorPower q))).hom ≫
+    tilde.map (R := CommRingCat.of B)
+      (TensorProduct.AlgebraTensorModule.distribBaseChange A B (M.exteriorPower p)
+        (M.exteriorPower q)).symm.toModuleIso.hom ≫
+    tilde.map (R := CommRingCat.of B) (ModuleCat.ofHom
+      (TensorProduct.AlgebraTensorModule.map (LinearMap.id : B →ₗ[B] B) mu.hom)) :=
+  sheafExteriorTildeIso_open_wedge A B M p q
+
+example (M : ModuleCat A) (p q : Nat)
+    [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A B)))] :
+    let mu := ModuleCat.ofHom (TensorProduct.lift
+      (DirectSum.gMulLHom A (fun n : Nat => ⋀[A]^n M) (i := p) (j := q)))
+    (sheafExteriorTildeWedgeRestrictionIso A B M p q).inv ≫
+      (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).map
+        (sheafExteriorWedge (tilde (R := CommRingCat.of A) M) p q) =
+    tilde.map (R := CommRingCat.of B) (ModuleCat.ofHom
+      (TensorProduct.AlgebraTensorModule.map (LinearMap.id : B →ₗ[B] B) mu.hom)) ≫
+      (sheafExteriorTildeRestrictionIso A B M (p + q)).inv :=
+  sheafExteriorTildeIso_inv_open_wedge A B M p q
+
+example (F : X.Modules) (M : ModuleCat A) (p q : Nat)
+    (eF : F.restrict i ≅ tilde (R := CommRingCat.of A) M) :
+    (Scheme.Modules.restrictFunctor i).map (sheafExteriorWedge F p q) ≫
+      (sheafExteriorAffineChartIso A i F M (p + q) eF).hom =
+    (sheafExteriorTildeWedgeChartIso A i F M p q eF).hom ≫
+      tilde.map (R := CommRingCat.of A) (ModuleCat.ofHom (TensorProduct.lift
+        (DirectSum.gMulLHom A (fun n : Nat => ⋀[A]^n M) (i := p) (j := q)))) :=
+  sheafExteriorTildeIso_chart_wedge A i F M p q eF
+
+example (F : X.Modules) (M : ModuleCat A) (p q : Nat)
+    (eF : F.restrict i ≅ tilde (R := CommRingCat.of A) M) :
+    (sheafExteriorTildeWedgeChartIso A i F M p q eF).inv ≫
+      (Scheme.Modules.restrictFunctor i).map (sheafExteriorWedge F p q) =
+    tilde.map (R := CommRingCat.of A) (ModuleCat.ofHom (TensorProduct.lift
+      (DirectSum.gMulLHom A (fun n : Nat => ⋀[A]^n M) (i := p) (j := q)))) ≫
+      (sheafExteriorAffineChartIso A i F M (p + q) eF).inv :=
+  sheafExteriorTildeIso_inv_chart_wedge A i F M p q eF
+end Projective.GeometricCohomology
+end
+
+noncomputable section
+open CategoryTheory AlgebraicGeometry Opposite ExteriorAlgebra
+open scoped TensorProduct
+set_option backward.isDefEq.respectTransparency false
+namespace Projective.GeometricCohomology
+set_option backward.isDefEq.respectTransparency false
+variable (A B : Type) [CommRing A] [CommRing B] [Algebra A B]
+
+example (M : ModuleCat A)
+    [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A B)))] :
+    (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).map
+        (sheafExteriorTildeIso M 0).hom ≫
+      (sheafTildeRestrictIso A B (M.exteriorPower 0)).hom ≫
+      tilde.map (R := CommRingCat.of B) (ModuleCat.ofHom
+        (TensorProduct.AlgebraTensorModule.map (LinearMap.id : B →ₗ[B] B)
+          (exteriorPower.zeroEquiv A M).toModuleIso.hom.hom)) ≫
+      tilde.map (R := CommRingCat.of B)
+        (TensorProduct.AlgebraTensorModule.rid A B B).toModuleIso.hom ≫
+      (tildeSelf (R := CommRingCat.of B)).hom =
+    (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).map
+        (sheafExteriorZeroIso (tilde (R := CommRingCat.of A) M)).hom ≫
+      (Scheme.Modules.restrictUnitIso (Spec.map (CommRingCat.ofHom (algebraMap A B)))).hom :=
+  sheafExteriorTildeIso_open_zero A B M
+
+example (M : ModuleCat A)
+    [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A B)))] :
+    (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).map
+        (sheafExteriorTildeIso M 1).hom ≫
+      (sheafTildeRestrictIso A B (M.exteriorPower 1)).hom ≫
+      tilde.map (R := CommRingCat.of B) (ModuleCat.ofHom
+        (TensorProduct.AlgebraTensorModule.map (LinearMap.id : B →ₗ[B] B)
+          (exteriorPower.oneEquiv A M).toModuleIso.hom.hom)) =
+    (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).map
+        (sheafExteriorOneIso (tilde (R := CommRingCat.of A) M)).hom ≫
+      (sheafTildeRestrictIso A B M).hom :=
+  sheafExteriorTildeIso_open_one A B M
+end Projective.GeometricCohomology
+
+namespace Projective.GeometricCohomology
+variable (A : Type) [CommRing A] {X : Scheme}
+  (i : Spec (CommRingCat.of A) ⟶ X) [IsOpenImmersion i]
+set_option backward.isDefEq.respectTransparency false
+
+example (F : X.Modules) (M : ModuleCat A)
+    (eF : F.restrict i ≅ tilde (R := CommRingCat.of A) M) :
+    (sheafExteriorAffineChartIso A i F M 0 eF).hom ≫
+      tilde.map (R := CommRingCat.of A) (exteriorPower.zeroEquiv A M).toModuleIso.hom ≫
+      (tildeSelf (R := CommRingCat.of A)).hom =
+    (Scheme.Modules.restrictFunctor i).map (sheafExteriorZeroIso F).hom ≫
+      (Scheme.Modules.restrictUnitIso i).hom :=
+  sheafExteriorTildeIso_chart_zero A i F M eF
+example (F : X.Modules) (M : ModuleCat A)
+    (eF : F.restrict i ≅ tilde (R := CommRingCat.of A) M) :
+    (sheafExteriorAffineChartIso A i F M 1 eF).hom ≫
+      tilde.map (R := CommRingCat.of A) (exteriorPower.oneEquiv A M).toModuleIso.hom =
+    (Scheme.Modules.restrictFunctor i).map (sheafExteriorOneIso F).hom ≫ eF.hom :=
+  sheafExteriorTildeIso_chart_one A i F M eF
+end Projective.GeometricCohomology
+end
+
+noncomputable section
+open CategoryTheory AlgebraicGeometry Opposite ExteriorAlgebra
+open scoped TensorProduct
+set_option backward.isDefEq.respectTransparency false
+
+namespace Projective.GeometricCohomology
+variable (A : Type) [CommRing A] {X : Scheme}
+  (i : Spec (CommRingCat.of A) ⟶ X) [IsOpenImmersion i]
+
+example (F : X.Modules) (M : ModuleCat A)
+    (eF : F.restrict i ≅ tilde (R := CommRingCat.of A) M) :
+    (sheafExteriorAffineChartIso A i F M 0 eF ≪≫
+      (tilde.functor (CommRingCat.of A)).mapIso (exteriorPower.zeroEquiv A M).toModuleIso ≪≫
+      tildeSelf (R := CommRingCat.of A)).inv =
+    ((Scheme.Modules.restrictFunctor i).mapIso (sheafExteriorZeroIso F) ≪≫
+      Scheme.Modules.restrictUnitIso i).inv :=
+  sheafExteriorTildeIso_inv_chart_zero_iso A i F M eF
+
+example (F : X.Modules) (M : ModuleCat A)
+    (eF : F.restrict i ≅ tilde (R := CommRingCat.of A) M) :
+    (sheafExteriorAffineChartIso A i F M 1 eF ≪≫
+      (tilde.functor (CommRingCat.of A)).mapIso (exteriorPower.oneEquiv A M).toModuleIso).inv =
+    ((Scheme.Modules.restrictFunctor i).mapIso (sheafExteriorOneIso F) ≪≫ eF).inv :=
+  sheafExteriorTildeIso_inv_chart_one_iso A i F M eF
+end Projective.GeometricCohomology
+end
+
+
+noncomputable section
+open CategoryTheory AlgebraicGeometry Opposite ExteriorAlgebra
+open scoped TensorProduct
+namespace RelativeFormsInternalBoundaryChecks
+open Projective.GeometricCohomology
+set_option backward.isDefEq.respectTransparency false
+
+local instance boundarySelfOpen (A : Type) [CommRing A] :
+    IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A A))) := by
+  have h : Spec.map (CommRingCat.ofHom (algebraMap A A)) =
+      𝟙 (Spec (CommRingCat.of A)) := by
+    change Spec.map (𝟙 (CommRingCat.of A)) = _
+    exact Spec.map_id _
+  rw [h]
+  infer_instance
+
+example (M : ModuleCat (ZMod 1)) :
+    (sheafTildeRestrictIso (ZMod 1) (ZMod 1) M).hom ≫
+      tilde.map (R := CommRingCat.of (ZMod 1)) (TensorProduct.lid (ZMod 1) M).toModuleIso.hom =
+    ((Scheme.Modules.restrictFunctorCongr (by
+      change Spec.map (𝟙 (CommRingCat.of (ZMod 1))) = _
+      exact Spec.map_id _)).app (tilde (R := CommRingCat.of (ZMod 1)) M)).hom ≫
+      Scheme.Modules.restrictFunctorId.hom.app (tilde (R := CommRingCat.of (ZMod 1)) M) := by
+  exact sheafTildeRestrictIso_id (ZMod 1) M
+
+example (M : ModuleCat (ZMod 4)) (m : M) :
+    (sheafTildeRestrictIso (ZMod 4) (ZMod 4) M).hom.val.app
+        (op (PrimeSpectrum.basicOpen (2 : ZMod 4)))
+      (((tilde (R := CommRingCat.of (ZMod 4)) M).restrictAppIso
+        (Spec.map (CommRingCat.ofHom (algebraMap (ZMod 4) (ZMod 4))))
+        (PrimeSpectrum.basicOpen (2 : ZMod 4))).inv
+        (tilde.toOpen (R := CommRingCat.of (ZMod 4)) M
+          ((Spec.map (CommRingCat.ofHom (algebraMap (ZMod 4) (ZMod 4)))) ''ᵁ
+            (PrimeSpectrum.basicOpen (2 : ZMod 4))) m)) =
+    tilde.toOpen (R := CommRingCat.of (ZMod 4))
+      (ModuleCat.of (ZMod 4) ((ZMod 4) ⊗[ZMod 4] M))
+      (PrimeSpectrum.basicOpen (2 : ZMod 4)) ((1 : ZMod 4) ⊗ₜ[ZMod 4] m) := by
+  exact sheafTildeRestrictIso_hom_toOpen (ZMod 4) (ZMod 4) M _ m
+
+example (M : ModuleCat (ZMod 2)) :
+    (sheafExteriorTildeWedgeRestrictionIso (ZMod 2) (ZMod 2) M 1 1).inv ≫
+      (Scheme.Modules.restrictFunctor
+        (Spec.map (CommRingCat.ofHom (algebraMap (ZMod 2) (ZMod 2))))).map
+          (sheafExteriorWedge (tilde (R := CommRingCat.of (ZMod 2)) M) 1 1) =
+    tilde.map (R := CommRingCat.of (ZMod 2)) (ModuleCat.ofHom
+      (TensorProduct.AlgebraTensorModule.map (LinearMap.id : (ZMod 2) →ₗ[ZMod 2] (ZMod 2))
+        (ModuleCat.ofHom (TensorProduct.lift (DirectSum.gMulLHom (ZMod 2)
+          (fun n : Nat => ⋀[ZMod 2]^n M) (i := 1) (j := 1)))).hom)) ≫
+      (sheafExteriorTildeRestrictionIso (ZMod 2) (ZMod 2) M (1 + 1)).inv := by
+  exact sheafExteriorTildeIso_inv_open_wedge (ZMod 2) (ZMod 2) M 1 1
+
+example (A B : Type) [CommRing A] [CommRing B] [Algebra A B]
+    [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A B)))] (M : ModuleCat A) :
+    ((Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).mapIso
+        (sheafExteriorTildeIso M 0) ≪≫ sheafTildeRestrictIso A B (M.exteriorPower 0) ≪≫
+      (tilde.functor (CommRingCat.of B)).mapIso
+        (TensorProduct.AlgebraTensorModule.congr (LinearEquiv.refl B B)
+          (exteriorPower.zeroEquiv A M)).toModuleIso ≪≫
+      (tilde.functor (CommRingCat.of B)).mapIso
+        (TensorProduct.AlgebraTensorModule.rid A B B).toModuleIso ≪≫
+      tildeSelf (R := CommRingCat.of B)).inv =
+    ((Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).mapIso
+        (sheafExteriorZeroIso (tilde (R := CommRingCat.of A) M)) ≪≫
+      Scheme.Modules.restrictUnitIso (Spec.map (CommRingCat.ofHom (algebraMap A B)))).inv := by
+  exact sheafExteriorTildeIso_inv_open_zero_iso A B M
+
+end RelativeFormsInternalBoundaryChecks
 end
