@@ -254,6 +254,209 @@ end CartesianAffine
 end RelativeFormsComparisonsEndpoint
 
 open Lean Elab Command
+
+namespace RelativeFormsContinuation0
+noncomputable section
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
+open Projective.GeometricCohomology
+set_option backward.isDefEq.respectTransparency false
+variable {X Y : Scheme}
+example (g : Y ⟶ X) (M : X.Modules) (p q : Nat) :
+    (Scheme.Modules.pullback g).map (sheafExteriorWedge M p q) ≫
+        (sheafExteriorPullbackIso g M (p + q)).hom =
+      (sheafTensorPullbackIso g (sheafExterior M p) (sheafExterior M q)).hom ≫
+        sheafTensorMap (sheafExteriorPullbackIso g M p).hom
+          (sheafExteriorPullbackIso g M q).hom ≫
+            sheafExteriorWedge ((Scheme.Modules.pullback g).obj M) p q :=
+  sheafExteriorPullbackIso_wedge g M p q
+example (j : Y ⟶ X) [IsOpenImmersion j] (M : X.Modules) (p q : Nat) :
+    (Scheme.Modules.restrictFunctor j).map (sheafExteriorWedge M p q) ≫
+        (sheafExteriorRestrictIso j M (p + q)).hom =
+      (sheafTensorRestrictIso j (sheafExterior M p) (sheafExterior M q)).hom ≫
+        sheafTensorMap (sheafExteriorRestrictIso j M p).hom
+          (sheafExteriorRestrictIso j M q).hom ≫ sheafExteriorWedge (M.restrict j) p q :=
+  sheafExteriorRestrictIso_wedge j M p q
+variable {R : Type} [CommRing R]
+example (pX : X ⟶ Spec (CommRingCat.of R)) (pY : Y ⟶ Spec (CommRingCat.of R))
+    (g : Y ⟶ X) (h : g ≫ pX = pY) (p q : Nat) :
+    (Scheme.Modules.pullback g).map (omegaWedge pX p q) ≫
+        omegaPullback pX pY g h (p + q) =
+      (sheafTensorPullbackIso g (omega pX p) (omega pX q)).hom ≫
+        sheafTensorMap (omegaPullback pX pY g h p) (omegaPullback pX pY g h q) ≫
+          omegaWedge pY p q := omegaPullback_wedge pX pY g h p q
+example (pX : X ⟶ Spec (CommRingCat.of R)) (pY : Y ⟶ Spec (CommRingCat.of R))
+    (g : Y ⟶ X) (h : g ≫ pX = pY) :
+    omegaPullback pX pY g h 0 ≫ (omegaZeroIso pY).hom =
+      (Scheme.Modules.pullback g).map (omegaZeroIso pX).hom ≫ (sheafUnitPullbackIso g).hom :=
+  omegaPullback_zero pX pY g h
+
+end
+end RelativeFormsContinuation0
+
+namespace RelativeFormsContinuation1
+noncomputable section
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
+open Projective.GeometricCohomology
+set_option backward.isDefEq.respectTransparency false
+variable {X Y : Scheme}
+example (g : Y ⟶ X) (M : X.Modules) (p q : Nat) :
+    sheafTensorMap (sheafExteriorPullbackIso g M p).inv
+        (sheafExteriorPullbackIso g M q).inv ≫
+      (sheafTensorPullbackIso g (sheafExterior M p) (sheafExterior M q)).inv ≫
+        (Scheme.Modules.pullback g).map (sheafExteriorWedge M p q) =
+      sheafExteriorWedge ((Scheme.Modules.pullback g).obj M) p q ≫
+        (sheafExteriorPullbackIso g M (p + q)).inv :=
+  sheafExteriorPullbackIso_inv_wedge g M p q
+example (j : Y ⟶ X) [IsOpenImmersion j] (M : X.Modules) (p q : Nat) :
+    sheafTensorMap (sheafExteriorRestrictIso j M p).inv
+        (sheafExteriorRestrictIso j M q).inv ≫
+      (sheafTensorRestrictIso j (sheafExterior M p) (sheafExterior M q)).inv ≫
+        (Scheme.Modules.restrictFunctor j).map (sheafExteriorWedge M p q) =
+      sheafExteriorWedge (M.restrict j) p q ≫
+        (sheafExteriorRestrictIso j M (p + q)).inv :=
+  sheafExteriorRestrictIso_inv_wedge j M p q
+variable {R : Type} [CommRing R]
+example (pX : X ⟶ Spec (CommRingCat.of R)) (j : Y ⟶ X) [IsOpenImmersion j]
+    (p q : Nat) :
+    (Scheme.Modules.restrictFunctor j).map (omegaWedge pX p q) ≫
+        (omegaRestrictIso pX j (p + q)).hom =
+      (sheafTensorRestrictIso j (omega pX p) (omega pX q)).hom ≫
+        sheafTensorMap (omegaRestrictIso pX j p).hom (omegaRestrictIso pX j q).hom ≫
+          omegaWedge (j ≫ pX) p q := omegaRestrictIso_wedge pX j p q
+example (pX : X ⟶ Spec (CommRingCat.of R)) (S : Type) [CommRing S] [Algebra R S]
+    (p q : Nat) :
+    let f := Spec.map (CommRingCat.ofHom (algebraMap R S))
+    let pr := pullback.fst pX f
+    let ps := pullback.snd pX f
+    (Scheme.Modules.pullback pr).map (omegaWedge pX p q) ≫
+        omegaBaseChangeHom pX S (p + q) =
+      (sheafTensorPullbackIso pr (omega pX p) (omega pX q)).hom ≫
+        sheafTensorMap (omegaBaseChangeHom pX S p) (omegaBaseChangeHom pX S q) ≫
+          omegaWedge ps p q := omegaBaseChangeHom_wedge pX S p q
+example (pX : X ⟶ Spec (CommRingCat.of R)) (S : Type) [CommRing S] [Algebra R S] :
+    let f := Spec.map (CommRingCat.ofHom (algebraMap R S))
+    let pr := pullback.fst pX f
+    let ps := pullback.snd pX f
+    omegaBaseChangeHom pX S 0 ≫ (omegaZeroIso ps).hom =
+      (Scheme.Modules.pullback pr).map (omegaZeroIso pX).hom ≫ (sheafUnitPullbackIso pr).hom :=
+  omegaBaseChangeHom_zero pX S
+
+end
+end RelativeFormsContinuation1
+
+namespace RelativeFormsContinuation2
+noncomputable section
+open CategoryTheory AlgebraicGeometry Opposite
+open Projective.GeometricCohomology Projective.DifferentialForms
+open scoped TensorProduct
+set_option backward.isDefEq.respectTransparency false
+attribute [local instance 100] formsScalarModule formsScalarTower formsTower
+variable (R A : Type) [CommRing R] [CommRing A] [Algebra R A]
+example (p q : Nat)
+    (x : SecR (Spec.map (CommRingCat.ofHom (algebraMap R A)))
+      (omega (Spec.map (CommRingCat.ofHom (algebraMap R A))) p) ⊤)
+    (y : SecR (Spec.map (CommRingCat.ofHom (algebraMap R A)))
+      (omega (Spec.map (CommRingCat.ofHom (algebraMap R A))) q) ⊤) :
+    omega_affine_sections R A (p + q)
+      (sheafExteriorWedgeBilinear (cotangentSheaf
+        (Spec.map (CommRingCat.ofHom (algebraMap R A)))) p q (op ⊤) x y) =
+      GradedMonoid.GMul.mul (A := fun n => Forms R A n)
+        (omega_affine_sections R A p x) (omega_affine_sections R A q y) :=
+  omega_affine_sections_wedge R A p q x y
+example (p q : Nat) (u : Forms R A p) (v : Forms R A q) :
+    (omega_affine_sections R A (p + q)).symm
+        (GradedMonoid.GMul.mul (A := fun n => Forms R A n) u v) =
+      sheafExteriorWedgeBilinear (cotangentSheaf
+        (Spec.map (CommRingCat.ofHom (algebraMap R A)))) p q (op ⊤)
+        ((omega_affine_sections R A p).symm u) ((omega_affine_sections R A q).symm v) :=
+  omega_affine_sections_symm_wedge R A p q u v
+
+end
+end RelativeFormsContinuation2
+
+namespace RelativeFormsContinuation3
+noncomputable section
+open CategoryTheory AlgebraicGeometry Opposite
+open Projective.GeometricCohomology Projective.DifferentialForms
+set_option backward.isDefEq.respectTransparency true
+attribute [local instance 100] formsScalarModule formsScalarTower formsTower
+variable (R S A B : Type) [CommRing R] [CommRing S] [CommRing A] [CommRing B]
+  [Algebra R S] [Algebra R A] [Algebra R B] [Algebra S B] [Algebra A B]
+  [IsScalarTower R A B] [IsScalarTower R S B] [Algebra.IsPushout R S A B]
+local instance {Z : Scheme} (M : Z.Modules) (U : Z.Opensᵒᵖ) :
+    Module (Z.presheaf.obj U) (M.val.obj U) := (M.val.obj U).isModule
+example (q : Nat) (a : A) (t : Fin q → A) :
+    ((Scheme.Modules.pullbackPushforwardAdjunction
+      (Spec.map (CommRingCat.ofHom (algebraMap A B)))).homEquiv _ _
+        (omegaAffineBaseChangeIso R S A B q).hom).val.app (op ⊤)
+      ((Scheme.ΓSpecIso (CommRingCat.of A)).inv a •
+        sheafExteriorSection (cotangentSheaf
+          (Spec.map (CommRingCat.ofHom (algebraMap R A)))) q (op ⊤)
+          (fun i => (cotangentDerivation _).d
+            ((Scheme.ΓSpecIso (CommRingCat.of A)).inv (t i)))) =
+      (Scheme.ΓSpecIso (CommRingCat.of B)).inv (algebraMap A B a) •
+        sheafExteriorSection (cotangentSheaf
+          (Spec.map (CommRingCat.ofHom (algebraMap S B)))) q (op ⊤)
+          (fun i => (cotangentDerivation _).d
+            ((Scheme.ΓSpecIso (CommRingCat.of B)).inv (algebraMap A B (t i)))) :=
+  omegaAffineBaseChangeIso_adjoint_generator R S A B q a t
+
+end
+end RelativeFormsContinuation3
+
+namespace RelativeFormsContinuation4
+noncomputable section
+open CategoryTheory AlgebraicGeometry Opposite
+open Projective.GeometricCohomology Projective.DifferentialForms
+set_option backward.isDefEq.respectTransparency true
+attribute [local instance 100] formsScalarModule formsScalarTower formsTower
+variable (R S A B : Type) [CommRing R] [CommRing S] [CommRing A] [CommRing B]
+  [Algebra R S] [Algebra R A] [Algebra R B] [Algebra S B] [Algebra A B]
+  [IsScalarTower R A B] [IsScalarTower R S B] [Algebra.IsPushout R S A B]
+local instance {Z : Scheme} (M : Z.Modules) (U : Z.Opensᵒᵖ) :
+    Module (Z.presheaf.obj U) (M.val.obj U) := (M.val.obj U).isModule
+example (q : Nat) (b : B) (a : A) (t : Fin q → A) :
+    (omegaAffineBaseChangeIso R S A B q).hom.val.app (op ⊤)
+      ((Scheme.ΓSpecIso (CommRingCat.of B)).inv b •
+    (show ((Scheme.Modules.pullback (Spec.map (CommRingCat.ofHom (algebraMap A B)))).obj
+      (omega (Spec.map (CommRingCat.ofHom (algebraMap R A))) q)).val.obj (op ⊤) from
+      ((Scheme.Modules.pullbackPushforwardAdjunction
+        (Spec.map (CommRingCat.ofHom (algebraMap A B)))).unit.app
+          (omega (Spec.map (CommRingCat.ofHom (algebraMap R A))) q)).val.app (op ⊤)
+        ((Scheme.ΓSpecIso (CommRingCat.of A)).inv a •
+          sheafExteriorSection (cotangentSheaf
+            (Spec.map (CommRingCat.ofHom (algebraMap R A)))) q (op ⊤)
+            (fun i => (cotangentDerivation _).d
+              ((Scheme.ΓSpecIso (CommRingCat.of A)).inv (t i)))))) =
+      (Scheme.ΓSpecIso (CommRingCat.of B)).inv (b * algebraMap A B a) •
+      sheafExteriorSection (cotangentSheaf
+        (Spec.map (CommRingCat.ofHom (algebraMap S B)))) q (op ⊤)
+        (fun i => (cotangentDerivation _).d
+          ((Scheme.ΓSpecIso (CommRingCat.of B)).inv (algebraMap A B (t i)))) :=
+            omegaAffineBaseChangeIso_hom_generator R S A B q b a t
+example (q : Nat) (b : B) (a : A) (t : Fin q → A) :
+    (omegaAffineBaseChangeIso R S A B q).inv.val.app (op ⊤)
+      ((Scheme.ΓSpecIso (CommRingCat.of B)).inv (b * algebraMap A B a) •
+      sheafExteriorSection (cotangentSheaf
+        (Spec.map (CommRingCat.ofHom (algebraMap S B)))) q (op ⊤)
+        (fun i => (cotangentDerivation _).d
+          ((Scheme.ΓSpecIso (CommRingCat.of B)).inv (algebraMap A B (t i))))) =
+      (Scheme.ΓSpecIso (CommRingCat.of B)).inv b •
+    (show ((Scheme.Modules.pullback (Spec.map (CommRingCat.ofHom (algebraMap A B)))).obj
+      (omega (Spec.map (CommRingCat.ofHom (algebraMap R A))) q)).val.obj (op ⊤) from
+      ((Scheme.Modules.pullbackPushforwardAdjunction
+        (Spec.map (CommRingCat.ofHom (algebraMap A B)))).unit.app
+          (omega (Spec.map (CommRingCat.ofHom (algebraMap R A))) q)).val.app (op ⊤)
+        ((Scheme.ΓSpecIso (CommRingCat.of A)).inv a •
+          sheafExteriorSection (cotangentSheaf
+            (Spec.map (CommRingCat.ofHom (algebraMap R A)))) q (op ⊤)
+            (fun i => (cotangentDerivation _).d
+              ((Scheme.ΓSpecIso (CommRingCat.of A)).inv (t i))))) :=
+                omegaAffineBaseChangeIso_inv_generator R S A B q b a t
+
+end
+end RelativeFormsContinuation4
+
 run_cmd do
   let env ← getEnv
   let modules : Array Name := #[
@@ -374,7 +577,10 @@ run_cmd do
   unless retainedRequired.map Array.size == #[23, 11, 63] && retained.size == 97 &&
       replaceable.size == 4 && retained.all (fun n => !replaceable.contains n) do
     throwError "The original inventory must partition into 97 required and four replaceable names"
-  let expectedCounts := #[23, 11, 71, 141, 407, 117, 181, 121, 42]
+  let expectedCounts := #[23, 11, 71, 141, 407, 117, 181, 121, 78]
+  let moduleOK := fun (count : Nat) (stored scanned : Array Name) =>
+    count > 0 && stored.size == count && scanned.size == count &&
+      stored.all scanned.contains && scanned.all stored.contains
   let mut all : Array Name := #[]
   for m in modules do
     let some idx := env.getModuleIdx? m | throwError "Missing module {m}"
@@ -382,14 +588,14 @@ run_cmd do
     let mut scanned : Array Name := #[]
     for (n, _) in env.constants.map₁.toList ++ env.constants.map₂.toList do
       if env.getModuleIdxFor? n == some idx then scanned := scanned.push n
-    unless !stored.isEmpty && stored.size == scanned.size && stored.all scanned.contains do
+    unless moduleOK expectedCounts[modules.toList.idxOf m]! stored scanned do
       throwError "Empty or mismatched module inventory: {m}"
     if all.size < 105 then
       let i := (modules.toList.idxOf m)
       unless retainedRequired[i]!.all scanned.contains do
         throwError "Missing retained Core declaration"
-    unless scanned.size == expectedCounts[modules.toList.idxOf m]! do
-      throwError "Unexpected defining-module count: {m}"
+    unless !(moduleOK (scanned.size + 1) stored scanned) do
+      throwError "Wrong count accepted: {m}"
     all := all ++ scanned
     logInfo (s!"MODULE {m} {scanned.size}")
   let required : Array Name := retained ++ #[`Projective.GeometricCohomology.omegaPullback_eq_exteriorPullback,
@@ -447,7 +653,21 @@ run_cmd do
     `Projective.GeometricCohomology.omegaBaseChangeHom_adjoint_generator,
     `Projective.GeometricCohomology.omegaAffineBaseChangeIso,
     `Projective.GeometricCohomology.baseLinearRestrictScalarsIso_comp,
-    `Projective.GeometricCohomology.baseLinearRestrictScalarsIso_pushforward]
+    `Projective.GeometricCohomology.baseLinearRestrictScalarsIso_pushforward,
+    `Projective.GeometricCohomology.sheafExteriorPullbackIso_wedge,
+    `Projective.GeometricCohomology.sheafExteriorRestrictIso_wedge,
+    `Projective.GeometricCohomology.omegaPullback_wedge,
+    `Projective.GeometricCohomology.omegaPullback_zero,
+    `Projective.GeometricCohomology.sheafExteriorPullbackIso_inv_wedge,
+    `Projective.GeometricCohomology.sheafExteriorRestrictIso_inv_wedge,
+    `Projective.GeometricCohomology.omegaRestrictIso_wedge,
+    `Projective.GeometricCohomology.omegaBaseChangeHom_wedge,
+    `Projective.GeometricCohomology.omegaBaseChangeHom_zero,
+    `Projective.GeometricCohomology.omega_affine_sections_wedge,
+    `Projective.GeometricCohomology.omega_affine_sections_symm_wedge,
+    `Projective.GeometricCohomology.omegaAffineBaseChangeIso_adjoint_generator,
+    `Projective.GeometricCohomology.omegaAffineBaseChangeIso_hom_generator,
+    `Projective.GeometricCohomology.omegaAffineBaseChangeIso_inv_generator]
   let inventoryOK := fun (mods : Array Name) (names : Array Name) =>
     mods.size == modules.size && modules.all mods.contains && !names.isEmpty &&
       names.size == all.size && all.all names.contains && required.all names.contains
