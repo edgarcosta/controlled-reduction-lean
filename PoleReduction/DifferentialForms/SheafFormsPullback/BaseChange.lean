@@ -4532,3 +4532,514 @@ theorem sheafExteriorTildeIso_inv_chart_one_iso (F : X.Modules) (M : ModuleCat A
   exact congrArg Iso.inv (sheafExteriorTildeIso_chart_one_iso A i F M eF)
 
 end Projective.GeometricCohomology
+
+noncomputable section
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
+open scoped TensorProduct
+namespace Projective.GeometricCohomology
+open Projective.DifferentialForms
+attribute [local instance 100] formsScalarModule formsScalarTower formsTower
+set_option backward.isDefEq.respectTransparency true
+variable (R S A B : Type) [CommRing R] [CommRing S] [CommRing A] [CommRing B]
+  [Algebra R S] [Algebra R A] [Algebra R B] [Algebra S B] [Algebra A B]
+  [IsScalarTower R A B] [IsScalarTower R S B] [Algebra.IsPushout R S A B]
+local notation "pA" => Spec.map (CommRingCat.ofHom (algebraMap R A))
+local notation "g" => Spec.map (CommRingCat.ofHom (algebraMap A B))
+
+omit [Algebra R S] [Algebra R B] [Algebra S B] [IsScalarTower R A B]
+  [IsScalarTower R S B] [Algebra.IsPushout R S A B] in
+def omegaAffinePullbackPresentation (q : Nat) :
+    (Scheme.Modules.pullback g).obj (omega pA q) ≅
+      tilde (R := CommRingCat.of B) (ModuleCat.of B (B ⊗[A] Forms R A q)) :=
+  (Scheme.Modules.pullback g).mapIso (omega_affine_iso R A q) ≪≫
+    tildeAlgebraPullbackIso A B (ModuleCat.of A (Forms R A q))
+
+theorem omegaAffineBaseChangeIso_tilde (q : Nat) :
+    (omegaAffineBaseChangeIso R S A B q).hom ≫ (omega_affine_iso S B q).hom =
+      (omegaAffinePullbackPresentation R A B q).hom ≫
+        tilde.map (R := CommRingCat.of B) (relativeFormsBaseChangeEquiv R S A B q).toModuleIso.hom := by
+  let M : ModuleCat A := ModuleCat.of A (Forms R A q)
+  let N : ModuleCat B := ModuleCat.of B (Forms S B q)
+  let f : ModuleCat.of B (B ⊗[A] Forms R A q) ⟶ N :=
+    (relativeFormsBaseChangeEquiv R S A B q).toModuleIso.hom
+  have hf : (omegaAffineBaseChangeIso R S A B q).hom =
+      (Scheme.Modules.pullback g).map (omega_affine_iso R A q).hom ≫
+        ((tildeAlgebraPullbackIso A B M).hom ≫ tilde.map (R := CommRingCat.of B) f) ≫
+          (omega_affine_iso S B q).inv := rfl
+  rw [hf]
+  simp only [omegaAffinePullbackPresentation, Iso.trans_hom, Functor.mapIso_hom,
+    Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  rfl
+
+theorem omegaAffineBaseChangeIso_inv_tilde (q : Nat) :
+    (omegaAffineBaseChangeIso R S A B q).inv ≫ (omegaAffinePullbackPresentation R A B q).hom =
+      (omega_affine_iso S B q).hom ≫
+        tilde.map (R := CommRingCat.of B) (relativeFormsBaseChangeEquiv R S A B q).toModuleIso.inv := by
+  let e := (tilde.functor (CommRingCat.of B)).mapIso
+    (relativeFormsBaseChangeEquiv R S A B q).toModuleIso
+  apply (cancel_epi (omegaAffineBaseChangeIso R S A B q).hom).mp
+  simp only [← Category.assoc, Iso.hom_inv_id, Category.id_comp]
+  rw [omegaAffineBaseChangeIso_tilde]
+  change (omegaAffinePullbackPresentation R A B q).hom =
+    ((omegaAffinePullbackPresentation R A B q).hom ≫ e.hom) ≫ e.inv
+  exact ((Category.assoc _ _ _).trans
+    ((congrArg (fun f => (omegaAffinePullbackPresentation R A B q).hom ≫ f)
+      e.hom_inv_id).trans (Category.comp_id _))).symm
+
+theorem omegaAffineBaseChangeIso_tensor (p q : Nat) :
+    sheafTensorMap (omegaAffineBaseChangeIso R S A B p).hom
+        (omegaAffineBaseChangeIso R S A B q).hom ≫
+      sheafTensorMap (omega_affine_iso S B p).hom (omega_affine_iso S B q).hom ≫
+      (sheafTensorTildeIso (ModuleCat.of B (Forms S B p)) (ModuleCat.of B (Forms S B q))).hom =
+    sheafTensorMap (omegaAffinePullbackPresentation R A B p).hom
+        (omegaAffinePullbackPresentation R A B q).hom ≫
+      (sheafTensorTildeIso (ModuleCat.of B (B ⊗[A] Forms R A p))
+        (ModuleCat.of B (B ⊗[A] Forms R A q))).hom ≫
+      tilde.map (R := CommRingCat.of B) (ModuleCat.ofHom (TensorProduct.map
+        (relativeFormsBaseChangeEquiv R S A B p).toModuleIso.hom.hom
+        (relativeFormsBaseChangeEquiv R S A B q).toModuleIso.hom.hom)) := by
+  rw [← Category.assoc, ← sheafTensorMap_comp,
+    omegaAffineBaseChangeIso_tilde, omegaAffineBaseChangeIso_tilde,
+    sheafTensorMap_comp, Category.assoc, sheafTensorTildeIso_natural]
+
+theorem omegaAffineBaseChangeIso_inv_tensor (p q : Nat) :
+    sheafTensorMap (omegaAffineBaseChangeIso R S A B p).inv
+        (omegaAffineBaseChangeIso R S A B q).inv ≫
+      sheafTensorMap (omegaAffinePullbackPresentation R A B p).hom
+        (omegaAffinePullbackPresentation R A B q).hom ≫
+      (sheafTensorTildeIso (ModuleCat.of B (B ⊗[A] Forms R A p))
+        (ModuleCat.of B (B ⊗[A] Forms R A q))).hom =
+    sheafTensorMap (omega_affine_iso S B p).hom (omega_affine_iso S B q).hom ≫
+      (sheafTensorTildeIso (ModuleCat.of B (Forms S B p)) (ModuleCat.of B (Forms S B q))).hom ≫
+      tilde.map (R := CommRingCat.of B) (ModuleCat.ofHom (TensorProduct.map
+        (relativeFormsBaseChangeEquiv R S A B p).toModuleIso.inv.hom
+        (relativeFormsBaseChangeEquiv R S A B q).toModuleIso.inv.hom)) := by
+  rw [← Category.assoc, ← sheafTensorMap_comp,
+    omegaAffineBaseChangeIso_inv_tilde, omegaAffineBaseChangeIso_inv_tilde,
+    sheafTensorMap_comp, Category.assoc, sheafTensorTildeIso_natural]
+
+end Projective.GeometricCohomology
+
+noncomputable section
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
+open scoped TensorProduct
+namespace Projective.GeometricCohomology
+open Projective.DifferentialForms
+attribute [local instance 100] formsScalarModule formsScalarTower formsTower
+attribute [local instance] canonicalAffineSectionModule
+
+set_option backward.isDefEq.respectTransparency true
+variable (R A B : Type) [CommRing R] [CommRing A] [CommRing B]
+  [Algebra R A] [Algebra R B]
+local notation "pA" => Spec.map (CommRingCat.ofHom (algebraMap R A))
+local notation "pB" => Spec.map (CommRingCat.ofHom (algebraMap R B))
+
+theorem omegaPullback_affine_tmul (phi : A →ₐ[R] B)
+    (h : Spec.map (CommRingCat.ofHom phi.toRingHom) ≫ pA = pB)
+    (q : Nat) (b : B) (w : Forms R A q) :
+    (omegaPullback pA pB (Spec.map (CommRingCat.ofHom phi.toRingHom)) h q).val.app (op ⊤)
+      ((Scheme.ΓSpecIso (CommRingCat.of B)).inv b •
+        (show ((Scheme.Modules.pullback (Spec.map (CommRingCat.ofHom phi.toRingHom))).obj
+          (omega pA q)).val.obj (op ⊤) from
+          ((Scheme.Modules.pullbackPushforwardAdjunction
+            (Spec.map (CommRingCat.ofHom phi.toRingHom))).unit.app
+              (omega pA q)).val.app (op ⊤) ((omega_affine_sections R A q).symm w))) =
+      (omega_affine_sections R B q).symm (b • formMapOfHom R A B phi q w) := by
+  have hn := omega_affine_sections_inv_natural R A B phi h q w
+  rw [omegaPullbackTopSections_apply, ← omegaPullback_adjoint] at hn
+  change (omegaPullback pA pB (Spec.map (CommRingCat.ofHom phi.toRingHom)) h q).val.app
+    (op ⊤) (((Scheme.Modules.pullbackPushforwardAdjunction
+      (Spec.map (CommRingCat.ofHom phi.toRingHom))).unit.app _).val.app (op ⊤) _) = _ at hn
+  rw [map_smul, hn]
+  change (Scheme.ΓSpecIso (CommRingCat.of B)).inv b •
+    (omega_affine_iso R B q).inv.val.app (op ⊤)
+      ((tilde.isoTop (R := CommRingCat.of B) (ModuleCat.of B (Forms R B q))).hom _) =
+    (omega_affine_iso R B q).inv.val.app (op ⊤)
+      ((tilde.isoTop (R := CommRingCat.of B) (ModuleCat.of B (Forms R B q))).hom (b • _))
+  rw [map_smul]
+  exact (((omega_affine_iso R B q).inv.val.app (op ⊤)).hom.map_smul _ _).symm
+
+end Projective.GeometricCohomology
+
+noncomputable section
+open CategoryTheory AlgebraicGeometry
+namespace Projective.GeometricCohomology
+set_option backward.isDefEq.respectTransparency false
+variable {R : Type} [CommRing R] {X Y : Scheme}
+variable (pY : Y ⟶ Spec (CommRingCat.of R)) (pX : X ⟶ Spec (CommRingCat.of R))
+  (g : X ⟶ Y) (h : g ≫ pY = pX)
+
+theorem omegaPullback_one :
+    omegaPullback pY pX g h 1 ≫ (omegaOneIso pX).hom =
+      (Scheme.Modules.pullback g).map (omegaOneIso pY).hom ≫ cotangentPullback pY pX g h := by
+  rw [omegaPullback_eq_exteriorPullback]
+  exact globalTensor_comparison_one _ _ _ _
+
+theorem omegaPullback_exterior_one (q : Nat) :
+    (Scheme.Modules.pullback g).map (sheafExteriorMap (omegaOneIso pY).hom q) ≫
+        omegaPullback pY pX g h q =
+      (sheafExteriorPullbackIso g (omega pY 1) q).hom ≫
+        sheafExteriorMap (omegaPullback pY pX g h 1) q ≫
+          sheafExteriorMap (omegaOneIso pX).hom q := by
+  rw [omegaPullback_eq_exteriorPullback]
+  change (Scheme.Modules.pullback g).map (sheafExteriorMap (omegaOneIso pY).hom q) ≫
+      sheafExteriorPullbackHom g (cotangentSheaf pY) q ≫
+      sheafExteriorMap (cotangentPullback pY pX g h) q =
+    sheafExteriorPullbackHom g (omega pY 1) q ≫
+      sheafExteriorMap (omegaPullback pY pX g h 1) q ≫
+      sheafExteriorMap (omegaOneIso pX).hom q
+  simp only [← Category.assoc]
+  rw [sheafExteriorPullbackHom_natural]
+  simp only [Category.assoc, ← sheafExteriorMap_comp]
+  rw [omegaPullback_one]
+end Projective.GeometricCohomology
+
+noncomputable section
+open CategoryTheory AlgebraicGeometry
+namespace Projective.GeometricCohomology
+set_option backward.isDefEq.respectTransparency false
+variable {R : Type} [CommRing R] {X Y : Scheme}
+variable (pX : X ⟶ Spec (CommRingCat.of R)) (j : Y ⟶ X) [IsOpenImmersion j]
+
+theorem omegaRestrictIso_inv_wedge (p q : Nat) :
+    sheafTensorMap (omegaRestrictIso pX j p).inv (omegaRestrictIso pX j q).inv ≫
+      (sheafTensorRestrictIso j (omega pX p) (omega pX q)).inv ≫
+        (Scheme.Modules.restrictFunctor j).map (omegaWedge pX p q) =
+      omegaWedge (j ≫ pX) p q ≫ (omegaRestrictIso pX j (p + q)).inv := by
+  apply (Iso.eq_comp_inv (omegaRestrictIso pX j (p + q))).mpr
+  simp only [Category.assoc]
+  rw [omegaRestrictIso_wedge]
+  simp only [Iso.inv_hom_id_assoc]
+  rw [← Category.assoc, ← sheafTensorMap_comp]
+  simp only [Iso.inv_hom_id, sheafTensorMap_id, Category.id_comp]
+
+theorem omegaRestrictIso_zero :
+    (omegaRestrictIso pX j 0).hom ≫ (omegaZeroIso (j ≫ pX)).hom =
+      (Scheme.Modules.restrictFunctor j).map (omegaZeroIso pX).hom ≫
+        (Scheme.Modules.restrictUnitIso j).hom := by
+  dsimp only [omegaRestrictIso, Iso.trans_hom, sheafExteriorMapIso, omegaZeroIso, omega]
+  rw [Category.assoc, sheafExteriorMap_zero]
+  exact sheafExteriorRestrictIso_zero j (cotangentSheaf pX)
+
+theorem omegaRestrictIso_inv_zero :
+    (omegaZeroIso (j ≫ pX)).inv ≫ (omegaRestrictIso pX j 0).inv =
+      (Scheme.Modules.restrictUnitIso j).inv ≫
+        (Scheme.Modules.restrictFunctor j).map (omegaZeroIso pX).inv := by
+  have hi : omegaRestrictIso pX j 0 ≪≫ omegaZeroIso (j ≫ pX) =
+      (Scheme.Modules.restrictFunctor j).mapIso (omegaZeroIso pX) ≪≫
+        Scheme.Modules.restrictUnitIso j := by
+    apply Iso.ext
+    exact omegaRestrictIso_zero pX j
+  exact congrArg Iso.inv hi
+
+theorem omegaRestrictIso_one :
+    (omegaRestrictIso pX j 1).hom ≫ (omegaOneIso (j ≫ pX)).hom =
+      (Scheme.Modules.restrictFunctor j).map (omegaOneIso pX).hom ≫
+        (cotangentRestrictIso pX j).hom := by
+  dsimp only [omegaRestrictIso, Iso.trans_hom, sheafExteriorMapIso, omegaOneIso, omega]
+  rw [Category.assoc, sheafExteriorMap_one, ← Category.assoc, sheafExteriorRestrictIso_one]
+
+theorem omegaRestrictIso_inv_one :
+    (omegaRestrictIso pX j 1).inv ≫
+        (Scheme.Modules.restrictFunctor j).map (omegaOneIso pX).hom =
+      (omegaOneIso (j ≫ pX)).hom ≫ (cotangentRestrictIso pX j).inv := by
+  apply (cancel_epi (omegaRestrictIso pX j 1).hom).mp
+  simp only [← Category.assoc, Iso.hom_inv_id, Category.id_comp]
+  rw [omegaRestrictIso_one]
+  simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
+end Projective.GeometricCohomology
+
+noncomputable section
+open CategoryTheory AlgebraicGeometry ExteriorAlgebra
+open scoped TensorProduct
+namespace Projective.GeometricCohomology
+open Projective.DifferentialForms
+attribute [local instance 100] formsScalarModule formsScalarTower formsTower
+set_option backward.isDefEq.respectTransparency true
+variable (R A : Type) [CommRing R] [CommRing A] [Algebra R A]
+local notation "pA" => Spec.map (CommRingCat.ofHom (algebraMap R A))
+
+theorem omega_affine_iso_wedge (p q : Nat) :
+    omegaWedge pA p q ≫ (omega_affine_iso R A (p + q)).hom =
+      sheafTensorMap (omega_affine_iso R A p).hom (omega_affine_iso R A q).hom ≫
+        (sheafTensorTildeIso (ModuleCat.of A (Forms R A p))
+          (ModuleCat.of A (Forms R A q))).hom ≫
+        tilde.map (R := CommRingCat.of A) (ModuleCat.ofHom (TensorProduct.lift
+          (DirectSum.gMulLHom A (fun n : Nat => Forms R A n) (i := p) (j := q)))) := by
+  let M : ModuleCat A := ModuleCat.of A (KaehlerDifferential R A)
+  let a := (cotangentAffineIso R A).hom
+  change sheafExteriorWedge (cotangentSheaf pA) p q ≫
+      (sheafExteriorMap a (p + q) ≫ (sheafExteriorTildeIso M (p + q)).hom) =
+    sheafTensorMap
+      (sheafExteriorMap a p ≫ (sheafExteriorTildeIso M p).hom)
+      (sheafExteriorMap a q ≫ (sheafExteriorTildeIso M q).hom) ≫
+      (sheafTensorTildeIso (M.exteriorPower p) (M.exteriorPower q)).hom ≫
+      tilde.map (R := CommRingCat.of A) (ModuleCat.ofHom (TensorProduct.lift
+        (DirectSum.gMulLHom A (fun n : Nat => ⋀[A]^n M) (i := p) (j := q))))
+  rw [← Category.assoc, ← sheafExteriorWedge_naturality, Category.assoc,
+    sheafExteriorTildeIso_wedge]
+  simp only [sheafTensorMap_comp, Category.assoc]
+  rfl
+
+theorem omega_affine_iso_inv_wedge (p q : Nat) :
+    (sheafTensorTildeIso (ModuleCat.of A (Forms R A p))
+        (ModuleCat.of A (Forms R A q))).inv ≫
+      sheafTensorMap (omega_affine_iso R A p).inv (omega_affine_iso R A q).inv ≫
+        omegaWedge pA p q =
+      tilde.map (R := CommRingCat.of A) (ModuleCat.ofHom (TensorProduct.lift
+        (DirectSum.gMulLHom A (fun n : Nat => Forms R A n) (i := p) (j := q)))) ≫
+        (omega_affine_iso R A (p + q)).inv := by
+  let t := sheafTensorMapIso (omega_affine_iso R A p) (omega_affine_iso R A q) ≪≫
+    sheafTensorTildeIso (ModuleCat.of A (Forms R A p)) (ModuleCat.of A (Forms R A q))
+  simp only [← Category.assoc]
+  change t.inv ≫ omegaWedge pA p q = _
+  apply (cancel_epi t.hom).mp
+  rw [Iso.hom_inv_id_assoc, ← Category.assoc]
+  apply (Iso.eq_comp_inv (omega_affine_iso R A (p + q))).mpr
+  simpa only [t, Iso.trans_hom, sheafTensorMapIso, Category.assoc] using
+    omega_affine_iso_wedge R A p q
+end Projective.GeometricCohomology
+
+noncomputable section
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
+open scoped TensorProduct
+namespace Projective.GeometricCohomology
+open Projective.DifferentialForms
+attribute [local instance 100] formsScalarModule formsScalarTower formsTower
+set_option backward.isDefEq.respectTransparency true
+variable (R S A B C : Type) [CommRing R] [CommRing S] [CommRing A] [CommRing B] [CommRing C]
+  [Algebra R S] [Algebra R A] [Algebra R B] [Algebra S B] [Algebra A B] [Algebra B C]
+  [IsScalarTower R A B] [IsScalarTower R S B] [Algebra.IsPushout R S A B]
+local notation "j" => Spec.map (CommRingCat.ofHom (algebraMap B C))
+
+theorem omegaAffineBaseChangeIso_open_tilde (q : Nat) [IsOpenImmersion j] :
+    (Scheme.Modules.restrictFunctor j).map (
+    (omegaAffineBaseChangeIso R S A B q).hom ≫ (omega_affine_iso S B q).hom) ≫
+      (sheafTildeRestrictIso B C (ModuleCat.of B (Forms S B q))).hom =
+    (Scheme.Modules.restrictFunctor j).map (
+      (omegaAffinePullbackPresentation R A B q).hom) ≫
+      (sheafTildeRestrictIso B C (ModuleCat.of B (B ⊗[A] Forms R A q))).hom ≫
+      tilde.map (R := CommRingCat.of C) (ModuleCat.ofHom
+        (TensorProduct.AlgebraTensorModule.map (LinearMap.id : C →ₗ[C] C)
+          ((relativeFormsBaseChangeEquiv R S A B q).toModuleIso.hom).hom)) := by
+  rw [omegaAffineBaseChangeIso_tilde]
+  simp only [Functor.map_comp, Category.assoc]
+  rw [sheafTildeRestrictIso_natural B C
+    (M := ModuleCat.of B (B ⊗[A] Forms R A q)) (N := ModuleCat.of B (Forms S B q)) ((relativeFormsBaseChangeEquiv R S A B q).toModuleIso.hom)]
+
+theorem omegaAffineBaseChangeIso_open_tensor (p q : Nat) [IsOpenImmersion j] :
+    (Scheme.Modules.restrictFunctor j).map (
+    sheafTensorMap (omegaAffineBaseChangeIso R S A B p).hom
+        (omegaAffineBaseChangeIso R S A B q).hom ≫
+      sheafTensorMap (omega_affine_iso S B p).hom (omega_affine_iso S B q).hom ≫
+      (sheafTensorTildeIso (ModuleCat.of B (Forms S B p)) (ModuleCat.of B (Forms S B q))).hom) ≫
+      (sheafTildeRestrictIso B C (ModuleCat.of B (Forms S B p ⊗[B] Forms S B q))).hom =
+    (Scheme.Modules.restrictFunctor j).map (
+    sheafTensorMap (omegaAffinePullbackPresentation R A B p).hom
+        (omegaAffinePullbackPresentation R A B q).hom ≫
+      (sheafTensorTildeIso (ModuleCat.of B (B ⊗[A] Forms R A p))
+        (ModuleCat.of B (B ⊗[A] Forms R A q))).hom) ≫
+      (sheafTildeRestrictIso B C (ModuleCat.of B ((B ⊗[A] Forms R A p) ⊗[B] (B ⊗[A] Forms R A q)))).hom ≫
+      tilde.map (R := CommRingCat.of C) (ModuleCat.ofHom
+        (TensorProduct.AlgebraTensorModule.map (LinearMap.id : C →ₗ[C] C)
+          ((ModuleCat.ofHom (TensorProduct.map
+        (relativeFormsBaseChangeEquiv R S A B p).toModuleIso.hom.hom
+        (relativeFormsBaseChangeEquiv R S A B q).toModuleIso.hom.hom))).hom)) := by
+  rw [omegaAffineBaseChangeIso_tensor]
+  simp only [Functor.map_comp, Category.assoc]
+  rw [sheafTildeRestrictIso_natural B C
+    (M := ModuleCat.of B ((B ⊗[A] Forms R A p) ⊗[B] (B ⊗[A] Forms R A q))) (N := ModuleCat.of B (Forms S B p ⊗[B] Forms S B q)) ((ModuleCat.ofHom (TensorProduct.map
+        (relativeFormsBaseChangeEquiv R S A B p).toModuleIso.hom.hom
+        (relativeFormsBaseChangeEquiv R S A B q).toModuleIso.hom.hom)))]
+
+theorem omegaAffineBaseChangeIso_inv_open_tilde (q : Nat) [IsOpenImmersion j] :
+    (Scheme.Modules.restrictFunctor j).map (
+    (omegaAffineBaseChangeIso R S A B q).inv ≫ (omegaAffinePullbackPresentation R A B q).hom) ≫
+      (sheafTildeRestrictIso B C (ModuleCat.of B (B ⊗[A] Forms R A q))).hom =
+    (Scheme.Modules.restrictFunctor j).map (
+      (omega_affine_iso S B q).hom) ≫
+      (sheafTildeRestrictIso B C (ModuleCat.of B (Forms S B q))).hom ≫
+      tilde.map (R := CommRingCat.of C) (ModuleCat.ofHom
+        (TensorProduct.AlgebraTensorModule.map (LinearMap.id : C →ₗ[C] C)
+          ((relativeFormsBaseChangeEquiv R S A B q).toModuleIso.inv).hom)) := by
+  rw [omegaAffineBaseChangeIso_inv_tilde]
+  simp only [Functor.map_comp, Category.assoc]
+  rw [sheafTildeRestrictIso_natural B C
+    (M := ModuleCat.of B (Forms S B q)) (N := ModuleCat.of B (B ⊗[A] Forms R A q)) ((relativeFormsBaseChangeEquiv R S A B q).toModuleIso.inv)]
+
+theorem omegaAffineBaseChangeIso_inv_open_tensor (p q : Nat) [IsOpenImmersion j] :
+    (Scheme.Modules.restrictFunctor j).map (
+    sheafTensorMap (omegaAffineBaseChangeIso R S A B p).inv
+        (omegaAffineBaseChangeIso R S A B q).inv ≫
+      sheafTensorMap (omegaAffinePullbackPresentation R A B p).hom
+        (omegaAffinePullbackPresentation R A B q).hom ≫
+      (sheafTensorTildeIso (ModuleCat.of B (B ⊗[A] Forms R A p))
+        (ModuleCat.of B (B ⊗[A] Forms R A q))).hom) ≫
+      (sheafTildeRestrictIso B C (ModuleCat.of B ((B ⊗[A] Forms R A p) ⊗[B] (B ⊗[A] Forms R A q)))).hom =
+    (Scheme.Modules.restrictFunctor j).map (
+    sheafTensorMap (omega_affine_iso S B p).hom (omega_affine_iso S B q).hom ≫
+      (sheafTensorTildeIso (ModuleCat.of B (Forms S B p)) (ModuleCat.of B (Forms S B q))).hom) ≫
+      (sheafTildeRestrictIso B C (ModuleCat.of B (Forms S B p ⊗[B] Forms S B q))).hom ≫
+      tilde.map (R := CommRingCat.of C) (ModuleCat.ofHom
+        (TensorProduct.AlgebraTensorModule.map (LinearMap.id : C →ₗ[C] C)
+          ((ModuleCat.ofHom (TensorProduct.map
+        (relativeFormsBaseChangeEquiv R S A B p).toModuleIso.inv.hom
+        (relativeFormsBaseChangeEquiv R S A B q).toModuleIso.inv.hom))).hom)) := by
+  rw [omegaAffineBaseChangeIso_inv_tensor]
+  simp only [Functor.map_comp, Category.assoc]
+  have hn := sheafTildeRestrictIso_natural B C
+    (M := ModuleCat.of B (Forms S B p ⊗[B] Forms S B q)) (N := ModuleCat.of B ((B ⊗[A] Forms R A p) ⊗[B] (B ⊗[A] Forms R A q))) ((ModuleCat.ofHom (TensorProduct.map
+        (relativeFormsBaseChangeEquiv R S A B p).toModuleIso.inv.hom
+        (relativeFormsBaseChangeEquiv R S A B q).toModuleIso.inv.hom)))
+  exact congrArg (fun f =>
+    (Scheme.Modules.restrictFunctor j).map
+      (sheafTensorMap (omega_affine_iso S B p).hom (omega_affine_iso S B q).hom) ≫
+    (Scheme.Modules.restrictFunctor j).map
+      (sheafTensorTildeIso (ModuleCat.of B (Forms S B p))
+        (ModuleCat.of B (Forms S B q))).hom ≫ f) hn
+
+end Projective.GeometricCohomology
+
+noncomputable section
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
+open scoped TensorProduct
+namespace Projective.GeometricCohomology
+open Projective.DifferentialForms
+attribute [local instance 100] formsScalarModule formsScalarTower formsTower
+attribute [local instance] canonicalAffineSectionModule
+
+set_option backward.isDefEq.respectTransparency true
+variable (R A B : Type) [CommRing R] [CommRing A] [CommRing B]
+  [Algebra R A] [Algebra R B] [Algebra A B] [IsScalarTower R A B]
+local notation "pA" => Spec.map (CommRingCat.ofHom (algebraMap R A))
+local notation "pB" => Spec.map (CommRingCat.ofHom (algebraMap R B))
+local notation "g" => Spec.map (CommRingCat.ofHom (algebraMap A B))
+
+private theorem formMapOfHom_algebraMap (q : Nat) :
+    formMapOfHom R A B (IsScalarTower.toAlgHom R A B) q = formMap R A B q := by
+  apply forms_linearMap_ext_general R A q
+  intro a t
+  rw [formMapOfHom_smul, formMapOfHom_exact_wedge, formMap_smul, formMap_ιMulti]
+  simp only [KaehlerDifferential.map_D]
+  rfl
+
+def omegaAffineTensorMap (q : Nat) :
+    ModuleCat.of B (B ⊗[A] Forms R A q) ⟶ ModuleCat.of B (Forms R B q) :=
+  ModuleCat.ofHom (TensorProduct.AlgebraTensorModule.lift
+    (LinearMap.toSpanSingleton B (Forms R A q →ₗ[A] Forms R B q)
+      (formMapAlgebraLinear R A B q)))
+
+theorem omegaAffineTensorMap_tmul (q : Nat) (b : B) (w : Forms R A q) :
+    omegaAffineTensorMap R A B q (b ⊗ₜ[A] w) = b • formMap R A B q w := rfl
+
+private theorem tildeMap_top {C : Type} [CommRing C] {M N : ModuleCat C}
+    (a : M ⟶ N) (m : M) :
+    (tilde.map (R := CommRingCat.of C) a).val.app (op ⊤)
+        ((tilde.isoTop (R := CommRingCat.of C) M).hom m) =
+      (tilde.isoTop (R := CommRingCat.of C) N).hom (a m) :=
+  congrArg (fun f => f m) (tilde.toOpen_map_app (R := CommRingCat.of C) a ⊤)
+
+private theorem omegaAffinePresentation_adjoint_forms (q : Nat) (w : Forms R A q) :
+    ((Scheme.Modules.pullbackPushforwardAdjunction g).homEquiv _ _
+      ((omegaAffinePullbackPresentation R A B q).hom ≫
+        tilde.map (R := CommRingCat.of B) (omegaAffineTensorMap R A B q))).val.app (op ⊤)
+          ((omega_affine_sections R A q).symm w) =
+      (tilde.isoTop (R := CommRingCat.of B) (ModuleCat.of B (Forms R B q))).hom
+        (formMap R A B q w) := by
+  let M : ModuleCat A := ModuleCat.of A (Forms R A q)
+  have hs : (omega_affine_iso R A q).hom.val.app (op ⊤)
+      ((omega_affine_sections R A q).symm w) =
+      (tilde.isoTop (R := CommRingCat.of A) M).hom w := by
+    change (omega_affine_iso R A q).hom.val.app (op ⊤)
+      ((omega_affine_iso R A q).inv.val.app (op ⊤) _) = _
+    exact congrArg (fun f => f.val.app (op ⊤)
+      ((tilde.isoTop (R := CommRingCat.of A) M).hom w)) (omega_affine_iso R A q).inv_hom_id
+  have hf : (omegaAffinePullbackPresentation R A B q).hom ≫
+      tilde.map (R := CommRingCat.of B) (omegaAffineTensorMap R A B q) =
+    (Scheme.Modules.pullback g).map (omega_affine_iso R A q).hom ≫
+      ((tildeAlgebraPullbackIso A B M).hom ≫
+        tilde.map (R := CommRingCat.of B) (omegaAffineTensorMap R A B q)) := by
+    simp only [M, omegaAffinePullbackPresentation, Iso.trans_hom, Functor.mapIso_hom,
+      Category.assoc]
+  rw [hf, Adjunction.homEquiv_naturality_left, Adjunction.homEquiv_naturality_right]
+  change (tilde.map (R := CommRingCat.of B) (omegaAffineTensorMap R A B q)).val.app (op ⊤)
+    (((Scheme.Modules.pullbackPushforwardAdjunction g).homEquiv _ _
+      (tildeAlgebraPullbackIso A B M).hom).val.app (op ⊤)
+        ((omega_affine_iso R A q).hom.val.app (op ⊤)
+          ((omega_affine_sections R A q).symm w))) = _
+  rw [hs, tildeAlgebraPullbackIso_unit_top]
+  erw [tildeMap_top]
+  rw [omegaAffineTensorMap_tmul, one_smul]
+
+private theorem omegaPullback_adjoint_affine_forms (q : Nat) (w : Forms R A q) :
+    ((Scheme.Modules.pullbackPushforwardAdjunction g).homEquiv _ _
+      (omegaPullback pA pB g (omega_affine_structure R A B) q)).val.app (op ⊤)
+        ((omega_affine_sections R A q).symm w) =
+      (omega_affine_sections R B q).symm (formMap R A B q w) := by
+  have hn := omega_affine_sections_inv_natural R A B (IsScalarTower.toAlgHom R A B)
+    (omega_affine_structure R A B) q w
+  rw [formMapOfHom_algebraMap] at hn
+  change omegaPullbackTopSections pA pB g (omega_affine_structure R A B) q
+    ((omega_affine_sections R A q).symm w) =
+      (omega_affine_sections R B q).symm (formMap R A B q w) at hn
+  rw [omegaPullbackTopSections_apply, ← omegaPullback_adjoint] at hn
+  exact hn
+
+
+theorem omegaPullback_affine_tilde (q : Nat) :
+    omegaPullback pA pB g (omega_affine_structure R A B) q ≫ (omega_affine_iso R B q).hom =
+      (omegaAffinePullbackPresentation R A B q).hom ≫
+        tilde.map (R := CommRingCat.of B) (omegaAffineTensorMap R A B q) := by
+  apply ((Scheme.Modules.pullbackPushforwardAdjunction g).homEquiv _ _).injective
+  apply (cancel_epi (omega_affine_iso R A q).inv).mp
+  apply ((tilde.adjunction (R := CommRingCat.of A)).homEquiv _ _).injective
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro w
+  change ((Scheme.Modules.pullbackPushforwardAdjunction g).homEquiv _ _
+      (omegaPullback pA pB g (omega_affine_structure R A B) q ≫
+        (omega_affine_iso R B q).hom)).val.app (op ⊤)
+          ((omega_affine_sections R A q).symm w) =
+    ((Scheme.Modules.pullbackPushforwardAdjunction g).homEquiv _ _
+      ((omegaAffinePullbackPresentation R A B q).hom ≫
+        tilde.map (R := CommRingCat.of B) (omegaAffineTensorMap R A B q))).val.app (op ⊤)
+          ((omega_affine_sections R A q).symm w)
+  rw [omegaAffinePresentation_adjoint_forms, Adjunction.homEquiv_naturality_right]
+  change (omega_affine_iso R B q).hom.val.app (op ⊤)
+    (((Scheme.Modules.pullbackPushforwardAdjunction g).homEquiv _ _
+      (omegaPullback pA pB g (omega_affine_structure R A B) q)).val.app (op ⊤)
+        ((omega_affine_sections R A q).symm w)) = _
+  rw [omegaPullback_adjoint_affine_forms]
+  change (omega_affine_iso R B q).hom.val.app (op ⊤)
+    ((omega_affine_iso R B q).inv.val.app (op ⊤) _) = _
+  exact congrArg (fun f => f.val.app (op ⊤)
+    ((tilde.isoTop (R := CommRingCat.of B) (ModuleCat.of B (Forms R B q))).hom
+      (formMap R A B q w))) (omega_affine_iso R B q).inv_hom_id
+
+
+theorem omegaPullback_affine_inv_tilde (q : Nat) :
+    tilde.map (R := CommRingCat.of B) (omegaAffineTensorMap R A B q) ≫
+        (omega_affine_iso R B q).inv =
+      (omegaAffinePullbackPresentation R A B q).inv ≫
+        omegaPullback pA pB g (omega_affine_structure R A B) q := by
+  apply (cancel_epi (omegaAffinePullbackPresentation R A B q).hom).mp
+  simp only [← Category.assoc, Iso.hom_inv_id, Category.id_comp]
+  rw [← omegaPullback_affine_tilde]
+  simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
+
+
+theorem omegaPullback_affine_tensor (p q : Nat) :
+    sheafTensorMap (omegaPullback pA pB g (omega_affine_structure R A B) p)
+        (omegaPullback pA pB g (omega_affine_structure R A B) q) ≫
+      sheafTensorMap (omega_affine_iso R B p).hom (omega_affine_iso R B q).hom ≫
+      (sheafTensorTildeIso (ModuleCat.of B (Forms R B p)) (ModuleCat.of B (Forms R B q))).hom =
+    sheafTensorMap (omegaAffinePullbackPresentation R A B p).hom
+        (omegaAffinePullbackPresentation R A B q).hom ≫
+      (sheafTensorTildeIso (ModuleCat.of B (B ⊗[A] Forms R A p))
+        (ModuleCat.of B (B ⊗[A] Forms R A q))).hom ≫
+      tilde.map (R := CommRingCat.of B) (ModuleCat.ofHom (TensorProduct.map
+        (omegaAffineTensorMap R A B p).hom (omegaAffineTensorMap R A B q).hom)) := by
+  rw [← Category.assoc, ← sheafTensorMap_comp, omegaPullback_affine_tilde,
+    omegaPullback_affine_tilde, sheafTensorMap_comp, Category.assoc, sheafTensorTildeIso_natural]
+
+end Projective.GeometricCohomology
