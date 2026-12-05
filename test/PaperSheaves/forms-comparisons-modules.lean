@@ -574,6 +574,101 @@ example [IsOpenImmersion g] :
   exact congrArg Iso.inv h
 end GeneralTensorInverse
 
+noncomputable section GeneralExteriorInverse
+variable {X Y Z : Scheme.{0}}
+local instance (M : X.Modules) (U : X.Opensᵒᵖ) :
+    Module (X.presheaf.obj U) (M.val.obj U) := (M.val.obj U).isModule
+example (g : Y ⟶ X) (M : X.Modules) (q : Nat) :
+    IsIso (sheafExteriorPullbackHom g M q) := inferInstance
+example (g : Y ⟶ X) (M : X.Modules) (q : Nat) :
+    (sheafExteriorPullbackIso g M q).hom = sheafExteriorPullbackHom g M q := rfl
+example (g : Y ⟶ X) (M : X.Modules) (q : Nat) :
+    (sheafExteriorPullbackIso g M q).hom ≫ (sheafExteriorPullbackIso g M q).inv = 𝟙 _ :=
+  (sheafExteriorPullbackIso g M q).hom_inv_id
+example (g : Y ⟶ X) (M : X.Modules) (q : Nat) :
+    (sheafExteriorPullbackIso g M q).inv ≫ (sheafExteriorPullbackIso g M q).hom = 𝟙 _ :=
+  (sheafExteriorPullbackIso g M q).inv_hom_id
+
+example (g : Y ⟶ X) (M : X.Modules) (q : Nat)
+    (U : X.Opens) (v : Fin q → M.val.obj (op U)) :
+    (sheafExteriorPullbackIso g M q).hom.val.app (op (g ⁻¹ᵁ U))
+      (((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app (sheafExterior M q)).val.app
+        (op U) (sheafExteriorSection M q (op U) v)) =
+      sheafExteriorSection ((Scheme.Modules.pullback g).obj M) q (op (g ⁻¹ᵁ U))
+        (fun i => ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app M).val.app
+          (op U) (v i)) :=
+  sheafExteriorPullbackIso_hom_unit_section g M q U v
+
+example (g : Y ⟶ X) (M : X.Modules) (q : Nat)
+    (U : X.Opens) (v : Fin q → M.val.obj (op U)) :
+    (sheafExteriorPullbackIso g M q).inv.val.app (op (g ⁻¹ᵁ U))
+      (sheafExteriorSection ((Scheme.Modules.pullback g).obj M) q (op (g ⁻¹ᵁ U))
+        (fun i => ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app M).val.app
+          (op U) (v i))) =
+      ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app (sheafExterior M q)).val.app
+        (op U) (sheafExteriorSection M q (op U) v) :=
+  sheafExteriorPullbackIso_inv_unit_section g M q U v
+
+example (g : Y ⟶ X) {M N : X.Modules}
+    (a : M ⟶ N) (q : Nat) :
+    sheafExteriorMap ((Scheme.Modules.pullback g).map a) q ≫
+        (sheafExteriorPullbackIso g N q).inv =
+      (sheafExteriorPullbackIso g M q).inv ≫
+        (Scheme.Modules.pullback g).map (sheafExteriorMap a q) :=
+  sheafExteriorPullbackIso_inv_natural g a q
+
+example (M : X.Modules) (q : Nat) :
+    sheafExteriorMap ((Scheme.Modules.pullbackId X).hom.app M) q ≫
+      (Scheme.Modules.pullbackId X).inv.app (sheafExterior M q) =
+        (sheafExteriorPullbackIso (𝟙 X) M q).inv :=
+  sheafExteriorPullbackIso_inv_id M q
+
+example {Z : Scheme.{0}} (f : Z ⟶ Y) (g : Y ⟶ X)
+    (M : X.Modules) (q : Nat) :
+    (sheafExteriorPullbackIso f ((Scheme.Modules.pullback g).obj M) q).inv ≫
+      (Scheme.Modules.pullback f).map (sheafExteriorPullbackIso g M q).inv ≫
+        (Scheme.Modules.pullbackComp f g).hom.app (sheafExterior M q) =
+    sheafExteriorMap ((Scheme.Modules.pullbackComp f g).hom.app M) q ≫
+      (sheafExteriorPullbackIso (f ≫ g) M q).inv :=
+  sheafExteriorPullbackIso_inv_comp f g M q
+
+example (g : Y ⟶ X) (M : X.Modules) :
+    (sheafExteriorPullbackIso g M 0).inv ≫
+      (Scheme.Modules.pullback g).map (sheafExteriorZeroIso M).hom ≫
+        (sheafUnitPullbackIso g).hom =
+      (sheafExteriorZeroIso ((Scheme.Modules.pullback g).obj M)).hom :=
+  sheafExteriorPullbackIso_inv_zero g M
+
+example (g : Y ⟶ X) (M : X.Modules) :
+    (sheafExteriorPullbackIso g M 1).inv ≫
+      (Scheme.Modules.pullback g).map (sheafExteriorOneIso M).hom =
+      (sheafExteriorOneIso ((Scheme.Modules.pullback g).obj M)).hom :=
+  sheafExteriorPullbackIso_inv_one g M
+
+example (g : Y ⟶ X) [IsOpenImmersion g]
+    (M : X.Modules) (q : Nat) :
+    sheafExteriorMap ((Scheme.Modules.restrictFunctorIsoPullback g).hom.app M) q ≫
+      (sheafExteriorPullbackIso g M q).inv ≫
+        (Scheme.Modules.restrictFunctorIsoPullback g).inv.app (sheafExterior M q) =
+      (sheafExteriorRestrictIso g M q).inv :=
+  sheafExteriorPullbackIso_inv_restrict g M q
+
+example (g : Y ⟶ X) (M : X.Modules) (q : Nat) (W : Y.Opens)
+    (b : Y.presheaf.obj (op W))
+    (x : (sheafExterior ((Scheme.Modules.pullback g).obj M) q).val.obj (op W)) :
+    (sheafExteriorPullbackIso g M q).inv.val.app (op W) (b • x) =
+      b • (sheafExteriorPullbackIso g M q).inv.val.app (op W) x :=
+  ((sheafExteriorPullbackIso g M q).inv.val.app (op W)).hom.map_smul b x
+example (g : Y ⟶ X) (M : X.Modules) :
+    (sheafExteriorPullbackIso g M 0).hom ≫ (sheafExteriorZeroIso _).hom =
+      (Scheme.Modules.pullback g).map (sheafExteriorZeroIso M).hom ≫
+        (sheafUnitPullbackIso g).hom := sheafExteriorPullbackHom_zero g M
+example (g : Y ⟶ X) (M : X.Modules) :
+    (sheafExteriorPullbackIso g M 1).hom ≫ (sheafExteriorOneIso _).hom =
+      (Scheme.Modules.pullback g).map (sheafExteriorOneIso M).hom :=
+  sheafExteriorPullbackHom_one g M
+end GeneralExteriorInverse
+
 open Lean Elab Command Meta in
 run_cmd do
   let env ← getEnv
@@ -586,6 +681,16 @@ run_cmd do
   unless scanned.size == names.size && scanned.all names.contains do
     throwError "Module inventory disagrees with the full environment scan"
   let required : Array Name := #[
+    `Projective.GeometricCohomology.sheafExteriorPullbackIso_hom_unit_section,
+    `Projective.GeometricCohomology.sheafExteriorPullbackIso_inv_unit_section,
+    `Projective.GeometricCohomology.sheafExteriorPullbackIso_inv_natural,
+    `Projective.GeometricCohomology.sheafExteriorPullbackIso_inv_id,
+    `Projective.GeometricCohomology.sheafExteriorPullbackIso_inv_comp,
+    `Projective.GeometricCohomology.sheafExteriorPullbackIso_inv_zero,
+    `Projective.GeometricCohomology.sheafExteriorPullbackIso_inv_one,
+    `Projective.GeometricCohomology.sheafExteriorPullbackIso_inv_restrict,
+    `Projective.GeometricCohomology.sheafExteriorPullbackHom_isIso,
+    `Projective.GeometricCohomology.sheafExteriorPullbackIso,
     `Projective.GeometricCohomology.sheafTensorPullbackHom_isIso,
     `Projective.GeometricCohomology.sheafTensorPullbackIso,
     `Projective.GeometricCohomology.sheafTensorPullbackIso_hom_unit_section,
@@ -671,6 +776,8 @@ run_cmd do
     let allowed := [``propext, ``Classical.choice, ``Quot.sound]
     for n in entries do
       unless (env.checked.get.find? n).isSome do return false
+      let some ci := env.find? n | return false
+      if ci.isUnsafe || ci.isPartial then return false
       let axioms ← liftCoreM <| collectAxioms n
       unless axioms.toList.all allowed.contains do return false
     return true

@@ -2,6 +2,9 @@ import PoleReduction.DifferentialForms.SheafFormsPullback.Core
 import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackFree
 import Mathlib.CategoryTheory.Sites.Monoidal
 import Mathlib.CategoryTheory.Monoidal.Closed.Types
+import Mathlib.LinearAlgebra.Multilinear.Curry
+import Mathlib.Algebra.Category.ModuleCat.Presheaf.Submodule
+import Mathlib.LinearAlgebra.PiTensorProduct.Generators
 
 /-! Pullback maps induced by tensor and exterior universal properties. -/
 
@@ -2103,4 +2106,763 @@ theorem sheafTensorPullbackIso_inv_comp {Z : Scheme.{0}} (f : Z ⟶ Y) (g : Y �
     b.inv_hom_id_assoc] at hi
   exact hi.symm
 end TensorPullbackDescent
+
+namespace ExteriorPullbackGenerators
+
+variable {X Y : Scheme.{0}} (g : Y ⟶ X) (M : X.PresheafOfModules)
+
+private def presheafUnitOn (U : X.Opens) (W : Y.Opens) (h : W ≤ g ⁻¹ᵁ U)
+    (m : M.obj (op U)) : (((pb g).obj M)).obj (op W) :=
+  (((pb g).obj M)).map (homOfLE h).op (((pa g).unit.app M).app (op U) m)
+
+private theorem presheafUnitOn_restrict (U : X.Opens) (W : Y.Opens) (h : W ≤ g ⁻¹ᵁ U)
+    (W' : Y.Opens) (j : W' ≤ W) (m : M.obj (op U)) :
+    (((pb g).obj M)).map (homOfLE j).op (presheafUnitOn g M U W h m) =
+      presheafUnitOn g M U W' (j.trans h) m := by
+  dsimp only [presheafUnitOn]
+  rw [← PresheafOfModules.map_comp_apply]
+  rfl
+
+private def unitGenerators (W : Y.Opens) : Set ((((pb g).obj M)).obj (op W)) :=
+  {x | ∃ (U : X.Opens) (h : W ≤ g ⁻¹ᵁ U) (m : M.obj (op U)),
+    x = presheafUnitOn g M U W h m}
+
+private def unitSpan : (((pb g).obj M)).Submodule where
+  obj W := Submodule.span (Y.presheaf.obj W) (unitGenerators g M W.unop)
+  map {V W} k := by
+    intro x hx
+    change (((pb g).obj M)).map k x ∈ Submodule.span (Y.presheaf.obj W)
+      (unitGenerators g M W.unop)
+    induction hx using Submodule.span_induction with
+    | mem x hx =>
+      rcases hx with ⟨U, h, m, rfl⟩
+      apply Submodule.subset_span
+      refine ⟨U, (leOfHom k.unop).trans h, m, ?_⟩
+      exact presheafUnitOn_restrict g M U V.unop h W.unop (leOfHom k.unop) m
+    | zero => rw [map_zero]; exact Submodule.zero_mem _
+    | add x y hx hy hx' hy' =>
+      rw [map_add]
+      exact Submodule.add_mem _ hx' hy'
+    | smul r x hx hx' =>
+      rw [PresheafOfModules.map_smul]
+      exact Submodule.smul_mem _ _ hx'
+
+private def unitIntoSpan : M ⟶
+    (PresheafOfModules.pushforward g.toRingCatSheafHom.hom).obj
+      (unitSpan g M).toPresheafOfModules where
+  app U := by
+    let Q := (PresheafOfModules.pushforward g.toRingCatSheafHom.hom).obj
+      (unitSpan g M).toPresheafOfModules
+    letI := (Q.obj U).isModule
+    exact ModuleCat.ofHom (X := M.obj U) (Y := Q.obj U)
+      { toFun := fun m => (show Q.obj U from ⟨((pa g).unit.app M).app U m,
+          Submodule.subset_span ⟨U.unop, le_refl _, m, by
+            simp [presheafUnitOn]⟩⟩)
+        map_add' := fun _ _ => Subtype.ext (map_add _ _ _)
+        map_smul' := fun r m => Subtype.ext ((((pa g).unit.app M).app U).hom.map_smul r m) }
+  naturality {U V} k := by
+    ext m
+    apply Subtype.ext
+    exact PresheafOfModules.naturality_apply ((pa g).unit.app M) k m
+
+private theorem unitIntoSpan_comp :
+    unitIntoSpan g M ≫ (PresheafOfModules.pushforward g.toRingCatSheafHom.hom).map
+      (unitSpan g M).ι = (pa g).unit.app M := by
+  ext U m
+  rfl
+
+private theorem spanLift_comp :
+    ((pa g).homEquiv M (unitSpan g M).toPresheafOfModules).symm (unitIntoSpan g M) ≫
+      (unitSpan g M).ι = 𝟙 (((pb g).obj M)) := by
+  apply ((pa g).homEquiv M (((pb g).obj M))).injective
+  rw [Adjunction.homEquiv_naturality_right, Equiv.apply_symm_apply,
+    unitIntoSpan_comp, Adjunction.homEquiv_id]
+
+private theorem presheafUnitOn_span (W : Y.Opens) :
+    Submodule.span (Y.presheaf.obj (op W)) (unitGenerators g M W) = ⊤ := by
+  apply top_unique
+  intro x hx
+  let lift := ((pa g).homEquiv M (unitSpan g M).toPresheafOfModules).symm
+    (unitIntoSpan g M)
+  have h := congrArg (fun t => t.app (op W) x) (spanLift_comp g M)
+  change (lift.app (op W) x).val = x at h
+  exact h ▸ (lift.app (op W) x).property
+
+private theorem presheafUnitOn_natural_source (U U' : X.Opens) (i : U' ≤ U)
+    (W : Y.Opens) (h : W ≤ g ⁻¹ᵁ U) (h' : W ≤ g ⁻¹ᵁ U') (m : M.obj (op U)) :
+    presheafUnitOn g M U W h m =
+      presheafUnitOn g M U' W h' (M.map (homOfLE i).op m) := by
+  dsimp only [presheafUnitOn]
+  erw [PresheafOfModules.naturality_apply ((pa g).unit.app M) (homOfLE i).op m]
+  change _ = (((pb g).obj M)).map (homOfLE h').op
+    ((((pb g).obj M)).map ((TopologicalSpace.Opens.map g.base).map (homOfLE i)).op
+      (((pa g).unit.app M).app (op U) m))
+  rw [← PresheafOfModules.map_comp_apply]
+  rfl
+
+private theorem commonSource {ι : Type} [Finite ι] (U : ι → X.Opens) (W : Y.Opens)
+    (h : ∀ i, W ≤ g ⁻¹ᵁ U i) : W ≤ g ⁻¹ᵁ (⨅ i, U i) := by
+  intro w hw
+  change g.base w ∈ ((⨅ i, U i : X.Opens) : Set X)
+  rw [TopologicalSpace.Opens.coe_iInf]
+  exact Set.mem_iInter.mpr fun i => h i hw
+
+private theorem finiteCommonPresentation (W : Y.Opens) (x : (((pb g).obj M)).obj (op W)) :
+    ∃ (U : X.Opens) (h : W ≤ g ⁻¹ᵁ U) (s : Finset (unitGenerators g M W))
+      (c : s → Y.presheaf.obj (op W)) (m : s → M.obj (op U)),
+      ∑ j : s, c j • presheafUnitOn g M U W h (m j) = x := by
+  classical
+  have hx : x ∈ Submodule.span (Y.presheaf.obj (op W))
+      (Set.range (fun j : unitGenerators g M W => j.val)) := by
+    rw [Subtype.range_coe, presheafUnitOn_span]
+    exact Submodule.mem_top
+  obtain ⟨c, hc⟩ := Finsupp.mem_span_range_iff_exists_finsupp.mp hx
+  choose U h m hm using fun j : c.support => j.val.property
+  let T : X.Opens := ⨅ j, U j
+  have hT : W ≤ g ⁻¹ᵁ T := commonSource g U W h
+  refine ⟨T, hT, c.support, (fun j => c j.val),
+    (fun j => M.map (homOfLE (iInf_le U j)).op (m j)), ?_⟩
+  calc
+    _ = ∑ j : c.support, c j.val • j.val.val := by
+      apply Finset.sum_congr rfl
+      intro j hj
+      congr 1
+      exact ((hm j).trans
+        (presheafUnitOn_natural_source g M (U j) T (iInf_le U j) W (h j) hT (m j))).symm
+    _ = x := (Finset.sum_coe_sort c.support (fun j => c j • j.val)).trans hc
+
+private theorem presheafAlternating_ext (P : Y.Modules) (q : Nat)
+    (a b : CompatiblePresheafAlternating (((pb g).obj M)) P q)
+    (h : ∀ (U : X.Opens) (v : Fin q → M.obj (op U)),
+      a.1 (op (g ⁻¹ᵁ U)) (fun i => ((pa g).unit.app M).app (op U) (v i)) =
+      b.1 (op (g ⁻¹ᵁ U)) (fun i => ((pa g).unit.app M).app (op U) (v i))) :
+    a = b := by
+  classical
+  apply Subtype.ext
+  funext W
+  have hg : Submodule.span (Y.presheaf.obj W)
+      (Set.range (fun x : unitGenerators g M W.unop => x.val)) = ⊤ := by
+    simpa only [Subtype.range_coe] using presheafUnitOn_span g M W.unop
+  have heq : (a.1 W).toMultilinearMap = (b.1 W).toMultilinearMap := by
+    apply MultilinearMap.ext_of_span_eq_top
+      (g := fun {_ : Fin q} (x : unitGenerators g M W.unop) => x.val) (fun _ => hg)
+    intro v
+    choose U hU m hm using fun i => (v i).property
+    let T : X.Opens := ⨅ i, U i
+    have hT : W.unop ≤ g ⁻¹ᵁ T := commonSource g U W.unop hU
+    let t : Fin q → M.obj (op T) := fun i => M.map (homOfLE (iInf_le U i)).op (m i)
+    have hv : (fun i => (v i).val) =
+        fun i => presheafUnitOn g M T W.unop hT (t i) := by
+      funext i
+      exact (hm i).trans
+        (presheafUnitOn_natural_source g M (U i) T (iInf_le U i) W.unop (hU i) hT (m i))
+    change a.1 W (fun i => (v i).val) = b.1 W (fun i => (v i).val)
+    rw [hv]
+    exact (a.2 (homOfLE hT).op _).symm.trans
+      ((congrArg ((P.val.map (homOfLE hT).op)) (h T t)).trans (b.2 (homOfLE hT).op _))
+  apply AlternatingMap.ext
+  intro v
+  exact congrArg (fun t => t v) heq
+
+
+end ExteriorPullbackGenerators
+
+namespace ExteriorPullbackGenerators
+variable {X Y : Scheme.{0}} (g : Y ⟶ X) (M : X.Modules)
+private theorem exteriorHom_ext (P : Y.Modules) (q : Nat)
+    (a b : sheafExterior ((Scheme.Modules.pullback g).obj M) q ⟶ P)
+    (h : ∀ (U : X.Opens) (v : Fin q → M.val.obj (op U)),
+      a.val.app (op (g ⁻¹ᵁ U))
+        (sheafExteriorSection _ q (op (g ⁻¹ᵁ U)) (fun i =>
+          ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app M).val.app (op U) (v i))) =
+      b.val.app (op (g ⁻¹ᵁ U))
+        (sheafExteriorSection _ q (op (g ⁻¹ᵁ U)) (fun i =>
+          ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app M).val.app (op U) (v i)))) :
+    a = b := by
+  have he : sheafExteriorMap ((pbi g).app M).inv q ≫ a =
+      sheafExteriorMap ((pbi g).app M).inv q ≫ b := by
+    apply (sheafExteriorSheafificationHomEquiv (((pb g).obj M.val)) P q).injective
+    apply presheafAlternating_ext g M.val P q
+    intro U v
+    rw [sheafExteriorSheafificationHomEquiv_apply, sheafExteriorSheafificationHomEquiv_apply]
+    change a.val.app _ ((sheafExteriorMap ((pbi g).app M).inv q).val.app _
+      (sheafExteriorSection _ q _ _)) =
+      b.val.app _ ((sheafExteriorMap ((pbi g).app M).inv q).val.app _
+      (sheafExteriorSection _ q _ _))
+    rw [sheafExteriorMap_section]
+    have hv : (fun j => ((pbi g).app M).inv.val.app (op (g ⁻¹ᵁ U))
+        (((sha Y).unit.app ((pb g).obj M.val)).app (op (g ⁻¹ᵁ U))
+          (((pa g).unit.app M.val).app (op U) (v j)))) =
+        (fun j => ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app M).val.app
+          (op U) (v j)) := by
+      funext j
+      exact pbi_inv_unit g M U (v j)
+    exact (congrArg (fun t => a.val.app (op (g ⁻¹ᵁ U))
+      (sheafExteriorSection _ q (op (g ⁻¹ᵁ U)) t)) hv).trans
+        ((h U v).trans (congrArg (fun t => b.val.app (op (g ⁻¹ᵁ U))
+          (sheafExteriorSection _ q (op (g ⁻¹ᵁ U)) t)) hv).symm)
+  have hc := congrArg (fun t => sheafExteriorMap ((pbi g).app M).hom q ≫ t) he
+  simp only [← Category.assoc, ← sheafExteriorMap_comp,
+    ((pbi g).app M).hom_inv_id] at hc
+  erw [sheafExteriorMap_id] at hc
+  simpa only [Category.id_comp] using hc
+
+private theorem exteriorPullbackHom_epi (q : Nat) : Epi (sheafExteriorPullbackHom g M q) := by
+  constructor
+  intro P a b hab
+  apply exteriorHom_ext g M P q a b
+  intro U v
+  have h := congrArg (fun t => t.val.app (op (g ⁻¹ᵁ U))
+    (((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app (sheafExterior M q)).val.app
+      (op U) (sheafExteriorSection M q (op U) v))) hab
+  change a.val.app _ ((sheafExteriorPullbackHom g M q).val.app _ _) =
+    b.val.app _ ((sheafExteriorPullbackHom g M q).val.app _ _) at h
+  rw [sheafExteriorPullbackHom_unit_section] at h
+  exact h
+
+end ExteriorPullbackGenerators
+
+namespace ExteriorPullbackExtension
+variable {X Y : Scheme.{0}}
+local instance (M : X.PresheafOfModules) (U : X.Opensᵒᵖ) :
+    Module (X.presheaf.obj U) (M.obj U) := (M.obj U).isModule
+private def power (M : X.PresheafOfModules) (q : Nat) : X.PresheafOfModules :=
+  Nat.rec M (fun _ N => pt M N) q
+private def word (M : X.PresheafOfModules) : (q : Nat) → (U : X.Opensᵒᵖ) →
+    (Fin (q + 1) → M.obj U) → (power M q).obj U :=
+  Nat.rec (fun _ v => v 0) (fun _ w U v => v 0 ⊗ₜ[X.presheaf.obj U] w U (fun i => v i.succ))
+section Algebra
+variable (R : Type) [CommRing R] (M P : ModuleCat R)
+private def oneEquiv : (M →ₗ[R] P) ≃ₗ[R] MultilinearMap R (fun _ : Fin 1 => M) P where
+  __ := MultilinearMap.ofSubsingleton R M P (0 : Fin 1)
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+end Algebra
+
+private def powerEquiv (M : X.PresheafOfModules) (U : X.Opensᵒᵖ)
+    (P : ModuleCat (X.presheaf.obj U)) :
+    (q : Nat) → ((power M q).obj U →ₗ[X.presheaf.obj U] P) ≃ₗ[X.presheaf.obj U]
+      MultilinearMap (X.presheaf.obj U) (fun _ : Fin (q + 1) => M.obj U) P :=
+  Nat.rec (oneEquiv _ _ P) (fun q e =>
+    (TensorProduct.lift.equiv (RingHom.id (X.presheaf.obj U))
+      (M.obj U) ((power M q).obj U) P).symm.trans
+      ((LinearEquiv.congrRight e).trans
+        (multilinearCurryLeftEquiv (X.presheaf.obj U)
+          (fun _ : Fin (q + 1 + 1) => M.obj U) P).symm))
+
+private theorem powerEquiv_apply (M : X.PresheafOfModules) (U : X.Opensᵒᵖ)
+    (P : ModuleCat (X.presheaf.obj U)) (q : Nat)
+    (f : (power M q).obj U →ₗ[X.presheaf.obj U] P) (v : Fin (q + 1) → M.obj U) :
+    powerEquiv M U P q f v = f (word M q U v) := by
+  induction q with
+  | zero => rfl
+  | succ q ih =>
+    change powerEquiv M U P q _ (fun i => v i.succ) = _
+    erw [ih]
+    rfl
+
+private theorem power_ext (M : X.PresheafOfModules) (q : Nat) (U : X.Opensᵒᵖ)
+    (P : ModuleCat (X.presheaf.obj U)) (f h : (power M q).obj U →ₗ[X.presheaf.obj U] P)
+    (he : ∀ v, f (word M q U v) = h (word M q U v)) : f = h := by
+  apply (powerEquiv M U P q).injective
+  ext v
+  simpa only [powerEquiv_apply] using he v
+
+private theorem word_restrict (M : X.PresheafOfModules) (q : Nat)
+    {U V : X.Opensᵒᵖ} (k : U ⟶ V) (v : Fin (q + 1) → M.obj U) :
+    (power M q).map k (word M q U v) = word M q V (fun i => M.map k (v i)) := by
+  induction q with
+  | zero => rfl
+  | succ q ih =>
+    change (pt M (power M q)).map k (v 0 ⊗ₜ word M q U _) = _
+    erw [PresheafOfModulesOfCommRing.Monoidal.tensorObj_map_tmul, ih]
+    rfl
+
+private def CompatibleMulti (M N : X.PresheafOfModules) (q : Nat) :=
+  {a : ∀ U : X.Opensᵒᵖ,
+    MultilinearMap (X.presheaf.obj U) (fun _ : Fin (q + 1) => M.obj U) (N.obj U) //
+    ∀ {U V : X.Opensᵒᵖ} (k : U ⟶ V) (v : Fin (q + 1) → M.obj U),
+      N.map k (a U v) = a V (fun i => M.map k (v i))}
+
+private def powerLift (M N : X.PresheafOfModules) (q : Nat) (a : CompatibleMulti M N q) :
+    power M q ⟶ N where
+  app U := ModuleCat.ofHom ((powerEquiv M U (N.obj U) q).symm (a.1 U))
+  naturality {U V} k := by
+    apply ModuleCat.hom_ext
+    apply power_ext M q U ((ModuleCat.restrictScalars (X.presheaf.map k).hom).obj (N.obj V))
+    intro v
+    change ((powerEquiv M V (N.obj V) q).symm (a.1 V))
+        ((power M q).map k (word M q U v)) =
+      N.map k (((powerEquiv M U (N.obj U) q).symm (a.1 U)) (word M q U v))
+    rw [word_restrict]
+    have hv (T : X.Opensᵒᵖ) (v : Fin (q + 1) → M.obj T) :
+        ((powerEquiv M T (N.obj T) q).symm (a.1 T)) (word M q T v) = a.1 T v := by
+      rw [← powerEquiv_apply, LinearEquiv.apply_symm_apply]
+    rw [hv, hv]
+    exact (a.2 k v).symm
+
+private theorem powerLift_word (M N : X.PresheafOfModules) (q : Nat) (a : CompatibleMulti M N q)
+    (U : X.Opensᵒᵖ) (v : Fin (q + 1) → M.obj U) :
+    (powerLift M N q a).app U (word M q U v) = a.1 U v := by
+  change ((powerEquiv M U (N.obj U) q).symm (a.1 U)) (word M q U v) = _
+  rw [← powerEquiv_apply, LinearEquiv.apply_symm_apply]
+
+open MonoidalCategory in
+private def tensorLeftIso (M : X.PresheafOfModules) {N N' : X.PresheafOfModules} (e : N ≅ N') :
+    pt M N ≅ pt M N' := by
+  let M' : PresheafOfModulesOfCommRing X.presheaf := M
+  let e' : (show PresheafOfModulesOfCommRing X.presheaf from N) ≅ N' := e
+  exact Iso.refl M' ⊗ᵢ e'
+
+private def powerPullbackIso (g : Y ⟶ X) (M : X.PresheafOfModules) : (q : Nat) →
+    (pb g).obj (power M q) ≅ power ((pb g).obj M) q :=
+  Nat.rec (Iso.refl _) (fun q e => by
+    have := pbTensorHom_isIso g M (power M q)
+    exact asIso (pbTensorHom g M (power M q)) ≪≫ tensorLeftIso ((pb g).obj M) e)
+
+private theorem powerPullbackIso_unit (g : Y ⟶ X) (M : X.PresheafOfModules)
+    (q : Nat) (U : X.Opens) (v : Fin (q + 1) → M.obj (op U)) :
+    (powerPullbackIso g M q).hom.app (op (g ⁻¹ᵁ U))
+      (((pa g).unit.app (power M q)).app (op U) (word M q (op U) v)) =
+    word ((pb g).obj M) q (op (g ⁻¹ᵁ U))
+      (fun i => ((pa g).unit.app M).app (op U) (v i)) := by
+  induction q with
+  | zero => rfl
+  | succ q ih =>
+    change (pth (𝟙 ((pb g).obj M)) (powerPullbackIso g M q).hom).app _
+      ((pbTensorHom g M (power M q)).app _
+        (((pa g).unit.app (pt M (power M q))).app (op U)
+          (v 0 ⊗ₜ word M q (op U) (fun i => v i.succ)))) = _
+    erw [pbTensorHom_unit g M (power M q) U (v 0)
+      (word M q (op U) (fun i => v i.succ))]
+    change (show ((pb g).obj M).obj (op (g ⁻¹ᵁ U)) from
+      ((pa g).unit.app M).app (op U) (v 0)) ⊗ₜ[Y.presheaf.obj (op (g ⁻¹ᵁ U))]
+      (powerPullbackIso g M q).hom.app _
+        (((pa g).unit.app (power M q)).app (op U) (word M q (op U) _)) = _
+    erw [ih]
+    rfl
+
+private def extendMulti (g : Y ⟶ X) (M : X.PresheafOfModules) (N : Y.PresheafOfModules)
+    (q : Nat) (a : CompatibleMulti M ((PresheafOfModules.pushforward
+      g.toRingCatSheafHom.hom).obj N) q) : CompatibleMulti ((pb g).obj M) N q := by
+  let f : power ((pb g).obj M) q ⟶ N := (powerPullbackIso g M q).inv ≫
+    ((pa g).homEquiv _ N).symm (powerLift M _ q a)
+  refine ⟨fun U => powerEquiv ((pb g).obj M) U (N.obj U) q (f.app U).hom, ?_⟩
+  intro U V k v
+  rw [powerEquiv_apply, powerEquiv_apply, ← word_restrict]
+  exact (PresheafOfModules.naturality_apply f k (word ((pb g).obj M) q U v)).symm
+
+private theorem extendMulti_unit (g : Y ⟶ X) (M : X.PresheafOfModules) (N : Y.PresheafOfModules)
+    (q : Nat) (a : CompatibleMulti M ((PresheafOfModules.pushforward
+      g.toRingCatSheafHom.hom).obj N) q)
+    (U : X.Opens) (v : Fin (q + 1) → M.obj (op U)) :
+    (extendMulti g M N q a).1 (op (g ⁻¹ᵁ U))
+      (fun i => ((pa g).unit.app M).app (op U) (v i)) = a.1 (op U) v := by
+  dsimp only [extendMulti]
+  rw [powerEquiv_apply, ← powerPullbackIso_unit]
+  change (((pa g).homEquiv _ N).symm (powerLift M _ q a)).app _
+    ((powerPullbackIso g M q).inv.app _
+      ((powerPullbackIso g M q).hom.app _
+        (((pa g).unit.app (power M q)).app (op U) (word M q (op U) v)))) = _
+  have hi := congrArg (fun f => f.app (op (g ⁻¹ᵁ U))
+    (((pa g).unit.app (power M q)).app (op U) (word M q (op U) v)))
+    (powerPullbackIso g M q).hom_inv_id
+  change (powerPullbackIso g M q).inv.app _
+    ((powerPullbackIso g M q).hom.app _ _) = _ at hi
+  erw [hi]
+  have hu := ((pa g).homEquiv _ N).apply_symm_apply (powerLift M _ q a)
+  exact (congrArg (fun f => f.app (op U) (word M q (op U) v)) hu).trans
+    (powerLift_word M _ q a (op U) v)
+
+
+open ExteriorPullbackGenerators
+
+private theorem extendMulti_restricted_unit (g : Y ⟶ X) (M : X.PresheafOfModules)
+    (N : Y.PresheafOfModules) (q : Nat)
+    (a : CompatibleMulti M ((PresheafOfModules.pushforward g.toRingCatSheafHom.hom).obj N) q)
+    (U : X.Opens) (W : Y.Opens) (h : W ≤ g ⁻¹ᵁ U) (v : Fin (q + 1) → M.obj (op U)) :
+    (extendMulti g M N q a).1 (op W) (fun i => presheafUnitOn g M U W h (v i)) =
+      N.map (homOfLE h).op (a.1 (op U) v) := by
+  rw [← extendMulti_unit g M N q a U v]
+  exact ((extendMulti g M N q a).2 (homOfLE h).op _).symm
+
+private theorem existsCommonSpan (g : Y ⟶ X) (M : X.PresheafOfModules)
+    {ι : Type} [Finite ι] (W : Y.Opens) (v : ι → ((pb g).obj M).obj (op W)) :
+    ∃ (U : X.Opens) (h : W ≤ g ⁻¹ᵁ U), ∀ i,
+      v i ∈ Submodule.span (Y.presheaf.obj (op W)) (Set.range (presheafUnitOn g M U W h)) := by
+  classical
+  choose U h s c m hm using fun i => finiteCommonPresentation g M W (v i)
+  let T : X.Opens := ⨅ i, U i
+  have hT : W ≤ g ⁻¹ᵁ T := commonSource g U W h
+  refine ⟨T, hT, fun i => ?_⟩
+  rw [← hm i]
+  apply Submodule.sum_mem
+  intro j hj
+  apply Submodule.smul_mem
+  apply Submodule.subset_span
+  exact ⟨M.map (homOfLE (iInf_le U i)).op (m i j),
+    (presheafUnitOn_natural_source g M (U i) T (iInf_le U i) W (h i) hT (m i j)).symm⟩
+
+section ScalarExtension
+variable (g : Y ⟶ X) (M : X.PresheafOfModules) (U : X.Opens) (W : Y.Opens)
+    (h : W ≤ g ⁻¹ᵁ U)
+private abbrev scalarHom : (X.presheaf.obj (op U)) →+* (Y.presheaf.obj (op W)) :=
+  (Y.presheaf.map (homOfLE h).op).hom.comp (g.app U).hom
+private def unitBaseChange :
+    letI := (scalarHom g U W h).toAlgebra
+    (Y.presheaf.obj (op W)) ⊗[X.presheaf.obj (op U)] M.obj (op U) →ₗ[
+      Y.presheaf.obj (op W)] ((pb g).obj M).obj (op W) := by
+  letI := (scalarHom g U W h).toAlgebra
+  letI : Module (X.presheaf.obj (op U)) (((pb g).obj M).obj (op W)) :=
+    Module.compHom _ (scalarHom g U W h)
+  letI : IsScalarTower (X.presheaf.obj (op U)) (Y.presheaf.obj (op W))
+      (((pb g).obj M).obj (op W)) := ⟨fun r s n => mul_smul _ _ _⟩
+  let f : M.obj (op U) →ₗ[X.presheaf.obj (op U)] ((pb g).obj M).obj (op W) :=
+    { toFun := presheafUnitOn g M U W h
+      map_add' := by
+        intro m n
+        dsimp only [presheafUnitOn]
+        erw [(((pa g).unit.app M).app (op U)).hom.map_add,
+          ((((pb g).obj M)).map (homOfLE h).op).hom.map_add]
+      map_smul' := by
+        intro r m
+        dsimp only [presheafUnitOn]
+        erw [(((pa g).unit.app M).app (op U)).hom.map_smul]
+        change ((pb g).obj M).map (homOfLE h).op
+          ((g.app U r) • (show ((pb g).obj M).obj (op (g ⁻¹ᵁ U)) from
+            ((pa g).unit.app M).app (op U) m)) = _
+        rw [PresheafOfModules.map_smul]
+        rfl }
+  exact f.liftBaseChange (Y.presheaf.obj (op W))
+
+private theorem unitBaseChange_one (m : M.obj (op U)) :
+    letI := (scalarHom g U W h).toAlgebra
+    unitBaseChange g M U W h ((1 : Y.presheaf.obj (op W)) ⊗ₜ[X.presheaf.obj (op U)] m) =
+      presheafUnitOn g M U W h m := by
+  dsimp only [unitBaseChange]
+  rw [LinearMap.liftBaseChange_tmul, one_smul]
+  rfl
+
+end ScalarExtension
+
+section Alternation
+variable (g : Y ⟶ X) (M : X.Modules) (P : Y.Modules) (q : Nat)
+  (a : SheafAlternating M ((Scheme.Modules.pushforward g).obj P) (q + 1))
+local instance (T : X.Modules) (U : X.Opensᵒᵖ) :
+    Module (X.presheaf.obj U) (T.val.obj U) := (T.val.obj U).isModule
+
+private def sourceMulti : CompatibleMulti M.val ((PresheafOfModules.pushforward
+    g.toRingCatSheafHom.hom).obj P.val) q :=
+  ⟨fun U => (a.1 U).toMultilinearMap, fun k v => a.2 k v⟩
+
+private def restrictedAlternating (U : X.Opens) (W : Y.Opens) (h : W ≤ g ⁻¹ᵁ U) :
+    letI := Module.compHom (P.val.obj (op W)) (scalarHom g U W h)
+    AlternatingMap (X.presheaf.obj (op U)) (M.val.obj (op U)) (P.val.obj (op W)) (Fin (q + 1)) := by
+  letI := Module.compHom (P.val.obj (op W)) (scalarHom g U W h)
+  exact
+    { toFun := fun v => P.val.map (homOfLE h).op (a.1 (op U) v)
+      map_update_add' := by
+        intro _ v i x y
+        rw [(a.1 (op U)).map_update_add]
+        exact (P.val.map (homOfLE h).op).hom.map_add _ _
+      map_update_smul' := by
+        intro _ v i r m
+        rw [(a.1 (op U)).map_update_smul]
+        change P.val.map (homOfLE h).op
+          ((g.app U r) • (show P.val.obj (op (g ⁻¹ᵁ U)) from
+            a.1 (op U) (Function.update v i m))) = _
+        rw [PresheafOfModules.map_smul]
+        rfl
+      map_eq_zero_of_eq' := by
+        intro v i j he hij
+        rw [(a.1 (op U)).map_eq_zero_of_eq v he hij]
+        exact (P.val.map (homOfLE h).op).hom.map_zero }
+
+private def baseAlternating (U : X.Opens) (W : Y.Opens) (h : W ≤ g ⁻¹ᵁ U) :
+    letI := (scalarHom g U W h).toAlgebra
+    AlternatingMap (Y.presheaf.obj (op W))
+      ((Y.presheaf.obj (op W)) ⊗[X.presheaf.obj (op U)] M.val.obj (op U))
+      (P.val.obj (op W)) (Fin (q + 1)) := by
+  letI := (scalarHom g U W h).toAlgebra
+  letI : Module (X.presheaf.obj (op U)) (P.val.obj (op W)) :=
+    Module.compHom _ (scalarHom g U W h)
+  letI : IsScalarTower (X.presheaf.obj (op U)) (Y.presheaf.obj (op W))
+      (P.val.obj (op W)) := ⟨fun r s n => mul_smul _ _ _⟩
+  exact (((exteriorPower.alternatingMapLinearEquiv
+      (restrictedAlternating g M P q a U W h)).liftBaseChange (Y.presheaf.obj (op W))).comp
+      (Projective.ExteriorBaseChange.toTensor (X.presheaf.obj (op U))
+        (Y.presheaf.obj (op W)) (M.val.obj (op U)) (q + 1))).compAlternatingMap
+    (exteriorPower.ιMulti (Y.presheaf.obj (op W)) (q + 1))
+
+private theorem baseAlternating_one (U : X.Opens) (W : Y.Opens) (h : W ≤ g ⁻¹ᵁ U)
+    (v : Fin (q + 1) → M.val.obj (op U)) :
+    letI := (scalarHom g U W h).toAlgebra
+    baseAlternating g M P q a U W h
+        (fun i => (1 : Y.presheaf.obj (op W)) ⊗ₜ[X.presheaf.obj (op U)] v i) =
+      P.val.map (homOfLE h).op (a.1 (op U) v) := by
+  let := (scalarHom g U W h).toAlgebra
+  let : Module (X.presheaf.obj (op U)) (P.val.obj (op W)) :=
+    Module.compHom _ (scalarHom g U W h)
+  let : IsScalarTower (X.presheaf.obj (op U)) (Y.presheaf.obj (op W))
+      (P.val.obj (op W)) := ⟨fun r s n => mul_smul _ _ _⟩
+  dsimp only [baseAlternating, LinearMap.compAlternatingMap_apply, LinearMap.comp_apply]
+  rw [Projective.ExteriorBaseChange.toTensor_ιMulti_one,
+    LinearMap.liftBaseChange_tmul, one_smul, exteriorPower.alternatingMapLinearEquiv_apply_ιMulti]
+  rfl
+
+private theorem extendMulti_base (U : X.Opens) (W : Y.Opens) (h : W ≤ g ⁻¹ᵁ U) :
+    letI := (scalarHom g U W h).toAlgebra
+    ((extendMulti g M.val P.val q (sourceMulti g M P q a)).1 (op W)).compLinearMap
+      (fun _ => unitBaseChange g M.val U W h) =
+      (baseAlternating g M P q a U W h).toMultilinearMap := by
+  let := (scalarHom g U W h).toAlgebra
+  have hs : Submodule.span (Y.presheaf.obj (op W))
+      (Set.range (fun m : M.val.obj (op U) =>
+        (1 : Y.presheaf.obj (op W)) ⊗ₜ[X.presheaf.obj (op U)] m)) = ⊤ := by
+    apply top_unique
+    intro x hx
+    clear hx
+    induction x using TensorProduct.inductionOn with
+    | tmul s m =>
+      have hc := Submodule.smul_mem (Submodule.span (Y.presheaf.obj (op W))
+        (Set.range (fun m : M.val.obj (op U) =>
+          (1 : Y.presheaf.obj (op W)) ⊗ₜ[X.presheaf.obj (op U)] m))) s
+          (Submodule.subset_span ⟨m, rfl⟩)
+      simpa only [TensorProduct.smul_tmul', smul_eq_mul, mul_one] using hc
+    | add x y hx hy => exact Submodule.add_mem _ hx hy
+  apply MultilinearMap.ext_of_span_eq_top
+    (g := fun {_ : Fin (q + 1)} (m : M.val.obj (op U)) =>
+      (1 : Y.presheaf.obj (op W)) ⊗ₜ[X.presheaf.obj (op U)] m) (fun _ => hs)
+  intro v
+  simp only [MultilinearMap.compLinearMap_apply, unitBaseChange_one]
+  exact (extendMulti_restricted_unit g M.val P.val q (sourceMulti g M P q a) U W h v).trans
+    (baseAlternating_one g M P q a U W h v).symm
+
+private theorem extendMulti_alternating (W : Y.Opens) :
+    ∀ (v : Fin (q + 1) → ((pb g).obj M.val).obj (op W)) (i j : Fin (q + 1)),
+      v i = v j → i ≠ j →
+      (extendMulti g M.val P.val q (sourceMulti g M P q a)).1 (op W) v = 0 := by
+  intro v i j hv hij
+  obtain ⟨U, h, hs⟩ := existsCommonSpan g M.val W v
+  let := (scalarHom g U W h).toAlgebra
+  have hr (k : Fin (q + 1)) : v k ∈ LinearMap.range (unitBaseChange g M.val U W h) := by
+    apply (Submodule.span_le.mpr ?_) (hs k)
+    rintro _ ⟨m, rfl⟩
+    exact ⟨(1 : Y.presheaf.obj (op W)) ⊗ₜ[X.presheaf.obj (op U)] m,
+      unitBaseChange_one g M.val U W h m⟩
+  choose t ht using hr
+  let t' := Function.update t i (t j)
+  have he : (fun k => unitBaseChange g M.val U W h (t' k)) = v := by
+    funext k
+    by_cases hk : k = i
+    · subst k; simp only [t', Function.update_self]; exact (ht j).trans hv.symm
+    · simp only [t', Function.update_of_ne hk]; exact ht k
+  have heq := congrArg (fun b => b t') (extendMulti_base g M P q a U W h)
+  change (extendMulti g M.val P.val q (sourceMulti g M P q a)).1 (op W)
+    (fun k => unitBaseChange g M.val U W h (t' k)) =
+      baseAlternating g M P q a U W h t' at heq
+  rw [he] at heq
+  exact heq.trans ((baseAlternating g M P q a U W h).map_eq_zero_of_eq t'
+    (by simp [t', hij.symm]) hij)
+end Alternation
+
+private def extendAlternating (g : Y ⟶ X) (M : X.Modules) (P : Y.Modules) (q : Nat)
+    (a : SheafAlternating M ((Scheme.Modules.pushforward g).obj P) (q + 1)) :
+    CompatiblePresheafAlternating ((pb g).obj M.val) P (q + 1) :=
+  ⟨fun W => { toMultilinearMap := (extendMulti g M.val P.val q (sourceMulti g M P q a)).1 W
+              map_eq_zero_of_eq' := extendMulti_alternating g M P q a W.unop },
+    (extendMulti g M.val P.val q (sourceMulti g M P q a)).2⟩
+
+private theorem extendAlternating_unit (g : Y ⟶ X) (M : X.Modules) (P : Y.Modules) (q : Nat)
+    (a : SheafAlternating M ((Scheme.Modules.pushforward g).obj P) (q + 1))
+    (U : X.Opens) (v : Fin (q + 1) → M.val.obj (op U)) :
+    (extendAlternating g M P q a).1 (op (g ⁻¹ᵁ U))
+      (fun i => ((pa g).unit.app M.val).app (op U) (v i)) = a.1 (op U) v :=
+  extendMulti_unit g M.val P.val q (sourceMulti g M P q a) U v
+
+private def inverse (g : Y ⟶ X) (M : X.Modules) (q : Nat) :
+    sheafExterior ((Scheme.Modules.pullback g).obj M) (q + 1) ⟶
+      (Scheme.Modules.pullback g).obj (sheafExterior M (q + 1)) :=
+  sheafExteriorMap ((pbi g).app M).hom (q + 1) ≫
+    (sheafExteriorSheafificationHomEquiv ((pb g).obj M.val) _ (q + 1)).symm
+      (extendAlternating g M _ q (sheafExteriorAlternatingEquiv M _ (q + 1)
+        ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app (sheafExterior M (q + 1)))))
+
+private theorem inverse_unit (g : Y ⟶ X) (M : X.Modules) (q : Nat)
+    (U : X.Opens) (v : Fin (q + 1) → M.val.obj (op U)) :
+    (inverse g M q).val.app (op (g ⁻¹ᵁ U))
+      (sheafExteriorSection ((Scheme.Modules.pullback g).obj M) (q + 1) (op (g ⁻¹ᵁ U))
+        (fun i => ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app M).val.app
+          (op U) (v i))) =
+      ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app (sheafExterior M (q + 1))).val.app
+        (op U) (sheafExteriorSection M (q + 1) (op U) v) := by
+  change ((sheafExteriorSheafificationHomEquiv ((pb g).obj M.val) _ (q + 1)).symm _).val.app
+    (op (g ⁻¹ᵁ U)) ((sheafExteriorMap ((pbi g).app M).hom (q + 1)).val.app _
+      (sheafExteriorSection _ (q + 1) _ _)) = _
+  rw [sheafExteriorMap_section]
+  have hv : (fun i => ((pbi g).app M).hom.val.app (op (g ⁻¹ᵁ U))
+      (((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app M).val.app (op U) (v i))) =
+      (fun i => ((sha Y).unit.app ((pb g).obj M.val)).app (op (g ⁻¹ᵁ U))
+        (((pa g).unit.app M.val).app (op U) (v i))) := by
+    funext i
+    exact pbi_unit g M U (v i)
+  rw [hv]
+  erw [sheafExteriorSheafificationHomEquiv_symm_apply, extendAlternating_unit,
+    sheafExteriorAlternatingEquiv_apply]
+
+private theorem hom_inverse (g : Y ⟶ X) (M : X.Modules) (q : Nat) :
+    sheafExteriorPullbackHom g M (q + 1) ≫ inverse g M q = 𝟙 _ := by
+  apply ((Scheme.Modules.pullbackPushforwardAdjunction g).homEquiv _ _).injective
+  apply sheafExterior_hom_ext
+  intro U v
+  change (inverse g M q).val.app _ ((sheafExteriorPullbackHom g M (q + 1)).val.app _
+    (((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app (sheafExterior M (q + 1))).val.app U
+      (sheafExteriorSection M (q + 1) U v))) = _
+  erw [sheafExteriorPullbackHom_unit_section g M (q + 1) U.unop v,
+    inverse_unit g M q U.unop v]
+  rfl
+
+private theorem inverse_hom (g : Y ⟶ X) (M : X.Modules) (q : Nat) :
+    inverse g M q ≫ sheafExteriorPullbackHom g M (q + 1) = 𝟙 _ := by
+  have := exteriorPullbackHom_epi g M (q + 1)
+  apply (cancel_epi (sheafExteriorPullbackHom g M (q + 1))).1
+  rw [← Category.assoc, hom_inverse, Category.id_comp, Category.comp_id]
+end ExteriorPullbackExtension
+
+section ExteriorPullbackComparisons
+variable {X Y : Scheme.{0}}
+instance sheafExteriorPullbackHom_isIso (g : Y ⟶ X) (M : X.Modules) (q : Nat) :
+    IsIso (sheafExteriorPullbackHom g M q) := by
+  cases q with
+  | zero => infer_instance
+  | succ q =>
+    exact ⟨⟨ExteriorPullbackExtension.inverse g M q,
+      ExteriorPullbackExtension.hom_inverse g M q, ExteriorPullbackExtension.inverse_hom g M q⟩⟩
+
+def sheafExteriorPullbackIso (g : Y ⟶ X) (M : X.Modules) (q : Nat) :
+    (Scheme.Modules.pullback g).obj (sheafExterior M q) ≅
+      sheafExterior ((Scheme.Modules.pullback g).obj M) q :=
+  asIso (sheafExteriorPullbackHom g M q)
+
+theorem sheafExteriorPullbackIso_hom_unit_section (g : Y ⟶ X) (M : X.Modules) (q : Nat)
+    (U : X.Opens) (v : Fin q → M.val.obj (op U)) :
+    (sheafExteriorPullbackIso g M q).hom.val.app (op (g ⁻¹ᵁ U))
+      (((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app (sheafExterior M q)).val.app
+        (op U) (sheafExteriorSection M q (op U) v)) =
+      sheafExteriorSection ((Scheme.Modules.pullback g).obj M) q (op (g ⁻¹ᵁ U))
+        (fun i => ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app M).val.app
+          (op U) (v i)) :=
+  sheafExteriorPullbackHom_unit_section g M q U v
+
+theorem sheafExteriorPullbackIso_inv_unit_section (g : Y ⟶ X) (M : X.Modules) (q : Nat)
+    (U : X.Opens) (v : Fin q → M.val.obj (op U)) :
+    (sheafExteriorPullbackIso g M q).inv.val.app (op (g ⁻¹ᵁ U))
+      (sheafExteriorSection ((Scheme.Modules.pullback g).obj M) q (op (g ⁻¹ᵁ U))
+        (fun i => ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app M).val.app
+          (op U) (v i))) =
+      ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app (sheafExterior M q)).val.app
+        (op U) (sheafExteriorSection M q (op U) v) := by
+  rw [← sheafExteriorPullbackIso_hom_unit_section]
+  exact congrArg (fun f => f.val.app (op (g ⁻¹ᵁ U))
+    (((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app (sheafExterior M q)).val.app
+      (op U) (sheafExteriorSection M q (op U) v))) (sheafExteriorPullbackIso g M q).hom_inv_id
+
+theorem sheafExteriorPullbackIso_inv_natural (g : Y ⟶ X) {M N : X.Modules}
+    (a : M ⟶ N) (q : Nat) :
+    sheafExteriorMap ((Scheme.Modules.pullback g).map a) q ≫
+        (sheafExteriorPullbackIso g N q).inv =
+      (sheafExteriorPullbackIso g M q).inv ≫
+        (Scheme.Modules.pullback g).map (sheafExteriorMap a q) := by
+  apply (cancel_epi (sheafExteriorPullbackIso g M q).hom).1
+  have h := congrArg (fun k => k ≫ (sheafExteriorPullbackIso g N q).inv)
+    (sheafExteriorPullbackHom_natural g a q)
+  change (Scheme.Modules.pullback g).map (sheafExteriorMap a q) ≫
+      (sheafExteriorPullbackIso g N q).hom ≫ (sheafExteriorPullbackIso g N q).inv =
+    ((sheafExteriorPullbackIso g M q).hom ≫
+      sheafExteriorMap ((Scheme.Modules.pullback g).map a) q) ≫
+        (sheafExteriorPullbackIso g N q).inv at h
+  simpa only [Category.assoc, Iso.hom_inv_id_assoc, Iso.hom_inv_id, Category.comp_id] using h.symm
+
+theorem sheafExteriorPullbackIso_inv_id (M : X.Modules) (q : Nat) :
+    sheafExteriorMap ((Scheme.Modules.pullbackId X).hom.app M) q ≫
+      (Scheme.Modules.pullbackId X).inv.app (sheafExterior M q) =
+        (sheafExteriorPullbackIso (𝟙 X) M q).inv := by
+  apply (cancel_epi (sheafExteriorPullbackIso (𝟙 X) M q).hom).1
+  rw [← Category.assoc, show (sheafExteriorPullbackIso (𝟙 X) M q).hom ≫
+      sheafExteriorMap ((Scheme.Modules.pullbackId X).hom.app M) q = _
+      from sheafExteriorPullbackHom_id M q]
+  simp
+
+private def exteriorSheafMapIso {M N : X.Modules} (e : M ≅ N) (q : Nat) :
+    sheafExterior M q ≅ sheafExterior N q where
+  hom := sheafExteriorMap e.hom q
+  inv := sheafExteriorMap e.inv q
+  hom_inv_id := by rw [← sheafExteriorMap_comp, e.hom_inv_id, sheafExteriorMap_id]
+  inv_hom_id := by rw [← sheafExteriorMap_comp, e.inv_hom_id, sheafExteriorMap_id]
+
+theorem sheafExteriorPullbackIso_inv_comp {Z : Scheme.{0}} (f : Z ⟶ Y) (g : Y ⟶ X)
+    (M : X.Modules) (q : Nat) :
+    (sheafExteriorPullbackIso f ((Scheme.Modules.pullback g).obj M) q).inv ≫
+      (Scheme.Modules.pullback f).map (sheafExteriorPullbackIso g M q).inv ≫
+        (Scheme.Modules.pullbackComp f g).hom.app (sheafExterior M q) =
+    sheafExteriorMap ((Scheme.Modules.pullbackComp f g).hom.app M) q ≫
+      (sheafExteriorPullbackIso (f ≫ g) M q).inv := by
+  let a := sheafExteriorPullbackIso g M q
+  let b := sheafExteriorPullbackIso f ((Scheme.Modules.pullback g).obj M) q
+  let c := sheafExteriorPullbackIso (f ≫ g) M q
+  let t := exteriorSheafMapIso ((Scheme.Modules.pullbackComp f g).app M) q
+  have h : (Scheme.Modules.pullback f).map a.hom ≫ b.hom =
+      (Scheme.Modules.pullbackComp f g).hom.app (sheafExterior M q) ≫ c.hom ≫ t.inv :=
+    sheafExteriorPullbackHom_comp f g M q
+  have hi := congrArg (fun k => b.inv ≫ (Scheme.Modules.pullback f).map a.inv ≫ k ≫
+    t.hom ≫ c.inv) h
+  have hm : (Scheme.Modules.pullback f).map a.inv ≫
+      (Scheme.Modules.pullback f).map a.hom = 𝟙 _ := by
+    rw [← Functor.map_comp, a.inv_hom_id]
+    exact (Scheme.Modules.pullback f).map_id _
+  have hma (k : (Scheme.Modules.pullback f).obj
+      (sheafExterior ((Scheme.Modules.pullback g).obj M) q) ⟶
+      (Scheme.Modules.pullback (f ≫ g)).obj (sheafExterior M q)) :
+      (Scheme.Modules.pullback f).map a.inv ≫ (Scheme.Modules.pullback f).map a.hom ≫ k = k := by
+    rw [← Category.assoc, hm, Category.id_comp]
+  simp only [Category.assoc, t.inv_hom_id_assoc, c.hom_inv_id, Category.comp_id, hma,
+    b.inv_hom_id_assoc] at hi
+  exact hi.symm
+
+theorem sheafExteriorPullbackIso_inv_zero (g : Y ⟶ X) (M : X.Modules) :
+    (sheafExteriorPullbackIso g M 0).inv ≫
+      (Scheme.Modules.pullback g).map (sheafExteriorZeroIso M).hom ≫
+        (sheafUnitPullbackIso g).hom =
+      (sheafExteriorZeroIso ((Scheme.Modules.pullback g).obj M)).hom := by
+  apply (cancel_epi (sheafExteriorPullbackIso g M 0).hom).1
+  rw [← Category.assoc, ← Category.assoc, Iso.hom_inv_id, Category.id_comp]
+  exact (sheafExteriorPullbackHom_zero g M).symm
+
+theorem sheafExteriorPullbackIso_inv_one (g : Y ⟶ X) (M : X.Modules) :
+    (sheafExteriorPullbackIso g M 1).inv ≫
+      (Scheme.Modules.pullback g).map (sheafExteriorOneIso M).hom =
+      (sheafExteriorOneIso ((Scheme.Modules.pullback g).obj M)).hom := by
+  apply (cancel_epi (sheafExteriorPullbackIso g M 1).hom).1
+  rw [← Category.assoc, Iso.hom_inv_id, Category.id_comp]
+  exact (sheafExteriorPullbackHom_one g M).symm
+
+theorem sheafExteriorPullbackIso_inv_restrict (g : Y ⟶ X) [IsOpenImmersion g]
+    (M : X.Modules) (q : Nat) :
+    sheafExteriorMap ((Scheme.Modules.restrictFunctorIsoPullback g).hom.app M) q ≫
+      (sheafExteriorPullbackIso g M q).inv ≫
+        (Scheme.Modules.restrictFunctorIsoPullback g).inv.app (sheafExterior M q) =
+      (sheafExteriorRestrictIso g M q).inv := by
+  let t := exteriorSheafMapIso ((Scheme.Modules.restrictFunctorIsoPullback g).app M) q
+  apply (cancel_epi (sheafExteriorRestrictIso g M q).hom).1
+  rw [sheafExteriorRestrictIso_hom_pullback]
+  change (Scheme.Modules.restrictFunctorIsoPullback g).hom.app (sheafExterior M q) ≫
+    (sheafExteriorPullbackIso g M q).hom ≫ t.inv ≫
+      t.hom ≫ (sheafExteriorPullbackIso g M q).inv ≫
+        (Scheme.Modules.restrictFunctorIsoPullback g).inv.app (sheafExterior M q) = _
+  simp only [Category.assoc, t.inv_hom_id_assoc, Iso.hom_inv_id_assoc,
+    Iso.hom_inv_id_app]
+  simpa only [Category.assoc, Iso.hom_inv_id] using
+    congrArg (fun k => k ≫ (sheafExteriorRestrictIso g M q).inv)
+      (sheafExteriorRestrictIso_hom_pullback g M q)
+end ExteriorPullbackComparisons
 end Projective.GeometricCohomology
