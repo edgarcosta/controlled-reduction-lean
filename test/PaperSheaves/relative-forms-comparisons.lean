@@ -577,7 +577,7 @@ run_cmd do
   unless retainedRequired.map Array.size == #[23, 11, 63] && retained.size == 97 &&
       replaceable.size == 4 && retained.all (fun n => !replaceable.contains n) do
     throwError "The original inventory must partition into 97 required and four replaceable names"
-  let expectedCounts := #[23, 11, 71, 141, 407, 117, 181, 121, 127]
+  let expectedCounts := #[23, 11, 71, 141, 407, 117, 181, 121, 245]
   let moduleOK := fun (count : Nat) (stored scanned : Array Name) =>
     count > 0 && stored.size == count && scanned.size == count &&
       stored.all scanned.contains && scanned.all stored.contains
@@ -599,6 +599,29 @@ run_cmd do
     all := all ++ scanned
     logInfo (s!"MODULE {m} {scanned.size}")
   let required : Array Name := retained ++ #[
+    `Projective.GeometricCohomology.omegaBaseChangeHom_eq_exterior,
+    `Projective.GeometricCohomology.omegaRestrictBase_pullback,
+    `Projective.GeometricCohomology.omegaBaseChangeHom_natural,
+    `Projective.GeometricCohomology.omegaBaseChangeHom_isIso,
+    `Projective.GeometricCohomology.omegaFlatBaseChange,
+    `Projective.GeometricCohomology.omegaFlatBaseChange_inv_natural,
+    `Projective.GeometricCohomology.omegaFlatBaseChange_affine_inv,
+    `Projective.GeometricCohomology.omegaRestrictBase_comp,
+    `Projective.GeometricCohomology.omegaRestrictBase_id,
+    `Projective.GeometricCohomology.omegaFlatBaseChange_inv_wedge,
+    `Projective.GeometricCohomology.omegaFlatBaseChange_inv_zero,
+    `Projective.GeometricCohomology.omegaBaseChangeCompSpecIso,
+    `Projective.GeometricCohomology.omegaBaseChangeCompSpecIso_fst,
+    `Projective.GeometricCohomology.omegaBaseChangeCompSpecIso_snd,
+    `Projective.GeometricCohomology.omegaBaseChangeHom_comp,
+    `Projective.GeometricCohomology.omegaBaseChangeSelfSpecIso,
+    `Projective.GeometricCohomology.omegaBaseChangeSelfSpecIso_fst,
+    `Projective.GeometricCohomology.omegaBaseChangeHom_self,
+    `Projective.GeometricCohomology.omegaBaseChangeSelfSpecIso_inv_snd,
+    `Projective.GeometricCohomology.omegaBaseChangeHom_self_unit,
+    `Projective.GeometricCohomology.omegaFractionFieldBaseChange,
+    `Projective.GeometricCohomology.omegaChartSections_wedge,
+    `Projective.GeometricCohomology.omegaChartSections_symm_wedge,
     `Projective.GeometricCohomology.omegaAffineBaseChangeIso_hom,
     `Projective.GeometricCohomology.omegaAffineBaseChangeSpecIso,
     `Projective.GeometricCohomology.omegaAffineBaseChangeSpecIso_fst,
@@ -746,3 +769,301 @@ example (q : Nat) : IsIso (omegaBaseChangeHom
     (Spec.map (CommRingCat.ofHom (algebraMap R A))) S q) :=
   omegaBaseChangeHom_affine_isIso R S A q
 end Projective.GeometricCohomology
+
+section ContinuationThree0
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
+open Projective.GeometricCohomology
+set_option backward.isDefEq.respectTransparency false
+variable {R S : Type} [CommRing R] [CommRing S] [Algebra R S] {X Y : Scheme}
+variable (pYR : Y ⟶ Spec (CommRingCat.of R)) (pYS : Y ⟶ Spec (CommRingCat.of S))
+  (pXR : X ⟶ Spec (CommRingCat.of R)) (pXS : X ⟶ Spec (CommRingCat.of S))
+  (g : X ⟶ Y) (hR : g ≫ pYR = pXR) (hS : g ≫ pYS = pXS)
+  (hY : pYR = pYS ≫ Spec.map (CommRingCat.ofHom (algebraMap R S)))
+  (hX : pXR = pXS ≫ Spec.map (CommRingCat.ofHom (algebraMap R S)))
+example (q : Nat) :
+    omegaPullback pYR pXR g hR q ≫ omegaRestrictBase pXR pXS hX q =
+      (Scheme.Modules.pullback g).map (omegaRestrictBase pYR pYS hY q) ≫
+        omegaPullback pYS pXS g hS q :=
+  omegaRestrictBase_pullback pYR pYS pXR pXS g hR hS hY hX q
+end ContinuationThree0
+
+section ContinuationThree1
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
+open Projective.GeometricCohomology
+set_option backward.isDefEq.respectTransparency true
+variable {R : Type} [CommRing R] {X Y : Scheme}
+variable (pY : Y ⟶ Spec (CommRingCat.of R)) (pX : X ⟶ Spec (CommRingCat.of R))
+  (g : X ⟶ Y) (h : g ≫ pY = pX) (S : Type) [CommRing S] [Algebra R S]
+example (q : Nat) :
+    let f := Spec.map (CommRingCat.ofHom (algebraMap R S))
+    let prY := pullback.fst pY f
+    let prX := pullback.fst pX f
+    let psY := pullback.snd pY f
+    let psX := pullback.snd pX f
+    let gS := pullback.lift (prX ≫ g) psX (by rw [Category.assoc, h, pullback.condition])
+    let hS : gS ≫ psY = psX := pullback.lift_snd _ _ _
+    let hp : gS ≫ prY = prX ≫ g := pullback.lift_fst _ _ _
+    (Scheme.Modules.pullback gS).map (omegaBaseChangeHom pY S q) ≫
+        omegaPullback psY psX gS hS q =
+      (Scheme.Modules.pullbackComp gS prY).hom.app (omega pY q) ≫
+        (Scheme.Modules.pullbackCongr hp).hom.app (omega pY q) ≫
+          (Scheme.Modules.pullbackComp prX g).inv.app (omega pY q) ≫
+            (Scheme.Modules.pullback prX).map (omegaPullback pY pX g h q) ≫
+              omegaBaseChangeHom pX S q :=
+  omegaBaseChangeHom_natural pY pX g h S q
+end ContinuationThree1
+
+section ContinuationThree2
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
+open Projective.GeometricCohomology
+variable {R : Type} [CommRing R] {X : Scheme}
+variable (pX : X ⟶ Spec (CommRingCat.of R))
+example (S : Type) [CommRing S] [Algebra R S] [Module.Flat R S] (q : Nat) :
+    (Scheme.Modules.pullback
+      (pullback.fst pX (Spec.map (CommRingCat.ofHom (algebraMap R S))))).obj
+        (omega pX q) ≅
+      omega (pullback.snd pX (Spec.map (CommRingCat.ofHom (algebraMap R S)))) q :=
+  omegaFlatBaseChange pX S q
+
+end ContinuationThree2
+
+section ContinuationThree3
+open CategoryTheory AlgebraicGeometry
+open Projective.GeometricCohomology
+variable {R : Type} [CommRing R] {X : Scheme}
+  (pX : X ⟶ Spec (CommRingCat.of R)) (S : Type) [CommRing S] [Algebra R S]
+example (q : Nat) : IsIso (omegaBaseChangeHom pX S q) := omegaBaseChangeHom_isIso pX S q
+end ContinuationThree3
+
+section ContinuationThree4
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
+open Projective.GeometricCohomology
+set_option backward.isDefEq.respectTransparency true
+variable {R : Type} [CommRing R] {X Y : Scheme}
+variable (pY : Y ⟶ Spec (CommRingCat.of R)) (pX : X ⟶ Spec (CommRingCat.of R))
+  (g : X ⟶ Y) (h : g ≫ pY = pX) (S : Type) [CommRing S] [Algebra R S] [Module.Flat R S]
+example (q : Nat) :
+    let f := Spec.map (CommRingCat.ofHom (algebraMap R S))
+    let prY := pullback.fst pY f
+    let prX := pullback.fst pX f
+    let psY := pullback.snd pY f
+    let psX := pullback.snd pX f
+    let gS := pullback.lift (prX ≫ g) psX (by rw [Category.assoc, h, pullback.condition])
+    let hS : gS ≫ psY = psX := pullback.lift_snd _ _ _
+    let hp : gS ≫ prY = prX ≫ g := pullback.lift_fst _ _ _
+    omegaPullback psY psX gS hS q ≫ (omegaFlatBaseChange pX S q).inv =
+      (Scheme.Modules.pullback gS).map (omegaFlatBaseChange pY S q).inv ≫
+        (Scheme.Modules.pullbackComp gS prY).hom.app (omega pY q) ≫
+          (Scheme.Modules.pullbackCongr hp).hom.app (omega pY q) ≫
+            (Scheme.Modules.pullbackComp prX g).inv.app (omega pY q) ≫
+              (Scheme.Modules.pullback prX).map (omegaPullback pY pX g h q) :=
+  omegaFlatBaseChange_inv_natural pY pX g h S q
+end ContinuationThree4
+
+section ContinuationThree5
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
+open Projective.GeometricCohomology
+set_option backward.isDefEq.respectTransparency true
+variable (R S A B : Type) [CommRing R] [CommRing S] [CommRing A] [CommRing B]
+  [Algebra R S] [Algebra R A] [Algebra R B] [Algebra S B] [Algebra A B]
+  [IsScalarTower R A B] [IsScalarTower R S B] [Algebra.IsPushout R S A B] [Module.Flat R S]
+local notation "pA" => Spec.map (CommRingCat.ofHom (algebraMap R A))
+local notation "pB" => Spec.map (CommRingCat.ofHom (algebraMap S B))
+local notation "f" => Spec.map (CommRingCat.ofHom (algebraMap R S))
+local notation "pr" => pullback.fst pA f
+local notation "ps" => pullback.snd pA f
+local notation "e" => omegaAffineBaseChangeSpecIso R S A B
+example (q : Nat) :
+    omegaPullback ps pB (e).hom (omegaAffineBaseChangeSpecIso_snd R S A B) q ≫
+      (omegaAffineBaseChangeIso R S A B q).inv ≫
+        (Scheme.Modules.pullbackCongr (omegaAffineBaseChangeSpecIso_fst R S A B)).inv.app
+          (omega pA q) =
+      (Scheme.Modules.pullback (e).hom).map (omegaFlatBaseChange pA S q).inv ≫
+        (Scheme.Modules.pullbackComp (e).hom pr).hom.app (omega pA q) :=
+  omegaFlatBaseChange_affine_inv R S A B q
+end ContinuationThree5
+
+section ContinuationThree6
+open CategoryTheory AlgebraicGeometry
+open Projective.GeometricCohomology
+set_option backward.isDefEq.respectTransparency true
+variable {R S T : Type} [CommRing R] [CommRing S] [CommRing T]
+  [Algebra R S] [Algebra S T] [Algebra R T] [IsScalarTower R S T] {X : Scheme}
+variable (pR : X ⟶ Spec (CommRingCat.of R)) (pS : X ⟶ Spec (CommRingCat.of S))
+  (pT : X ⟶ Spec (CommRingCat.of T))
+  (hRS : pR = pS ≫ Spec.map (CommRingCat.ofHom (algebraMap R S)))
+  (hST : pS = pT ≫ Spec.map (CommRingCat.ofHom (algebraMap S T)))
+example (q : Nat) :
+    omegaRestrictBase pR pS hRS q ≫ omegaRestrictBase pS pT hST q =
+      omegaRestrictBase pR pT (by
+        rw [hRS, hST, Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp,
+          ← IsScalarTower.algebraMap_eq]) q :=
+  omegaRestrictBase_comp pR pS pT hRS hST q
+example (q : Nat) : omegaRestrictBase pR pR (by simp) q = 𝟙 _ :=
+  omegaRestrictBase_id pR q
+end ContinuationThree6
+
+section ContinuationThree7
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
+namespace Projective.GeometricCohomology
+variable {R : Type} [CommRing R] {X : Scheme}
+variable (pX : X ⟶ Spec (CommRingCat.of R)) (S : Type) [CommRing S] [Algebra R S]
+  [Module.Flat R S]
+example (p q : Nat) :
+    let f := Spec.map (CommRingCat.ofHom (algebraMap R S))
+    let pr := pullback.fst pX f
+    let ps := pullback.snd pX f
+    sheafTensorMap (omegaFlatBaseChange pX S p).inv (omegaFlatBaseChange pX S q).inv ≫
+      (sheafTensorPullbackIso pr (omega pX p) (omega pX q)).inv ≫
+        (Scheme.Modules.pullback pr).map (omegaWedge pX p q) =
+      omegaWedge ps p q ≫ (omegaFlatBaseChange pX S (p + q)).inv :=
+  omegaFlatBaseChange_inv_wedge pX S p q
+example :
+    let f := Spec.map (CommRingCat.ofHom (algebraMap R S))
+    let pr := pullback.fst pX f
+    let ps := pullback.snd pX f
+    (omegaZeroIso ps).inv ≫ (omegaFlatBaseChange pX S 0).inv =
+      (sheafUnitPullbackIso pr).inv ≫ (Scheme.Modules.pullback pr).map (omegaZeroIso pX).inv :=
+  omegaFlatBaseChange_inv_zero pX S
+end Projective.GeometricCohomology
+end ContinuationThree7
+
+section ContinuationThree8
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
+namespace Projective.GeometricCohomology
+variable {R : Type} [CommRing R] {X : Scheme} (pX : X ⟶ Spec (CommRingCat.of R))
+example (q : Nat) :
+    let f := Spec.map (CommRingCat.ofHom (algebraMap R R))
+    let pr := pullback.fst pX f
+    let ps := pullback.snd pX f
+    omegaBaseChangeHom pX R q = omegaPullback pX ps pr
+      (by
+        have hid : f = 𝟙 _ := by
+          change Spec.map (𝟙 (CommRingCat.of R)) = 𝟙 _
+          exact Spec.map_id _
+        simpa only [hid, Category.comp_id] using (pullback.condition (f := pX) (g := f))) q :=
+  omegaBaseChangeHom_self pX q
+example :
+    pullback pX (Spec.map (CommRingCat.ofHom (algebraMap R R))) ≅ X :=
+  omegaBaseChangeSelfSpecIso pX
+variable [IsDomain R] (K : Type) [Field K] [Algebra R K] [IsFractionRing R K]
+example (q : Nat) :
+    (Scheme.Modules.pullback (pullback.fst pX
+      (Spec.map (CommRingCat.ofHom (algebraMap R K))))).obj (omega pX q) ≅
+        omega (pullback.snd pX (Spec.map (CommRingCat.ofHom (algebraMap R K)))) q :=
+  omegaFractionFieldBaseChange pX K q
+end Projective.GeometricCohomology
+end ContinuationThree8
+
+section ContinuationThree9
+open CategoryTheory AlgebraicGeometry Opposite
+open Projective.DifferentialForms
+set_option backward.isDefEq.respectTransparency false
+namespace Projective.GeometricCohomology
+variable {R : Type} [CommRing R] {X Y : Scheme}
+local instance (M : X.Modules) (U : X.Opensᵒᵖ) :
+    Module (X.presheaf.obj U) (M.val.obj U) := (M.val.obj U).isModule
+
+variable {A : Type} [CommRing A] [Algebra R A]
+example (pX : X ⟶ Spec (CommRingCat.of R))
+    (j : Spec (CommRingCat.of A) ⟶ X) [IsOpenImmersion j]
+    (h : j ≫ pX = Spec.map (CommRingCat.ofHom (algebraMap R A)))
+    (q r : Nat) (x : SecR pX (omega pX q) j.opensRange)
+    (y : SecR pX (omega pX r) j.opensRange) :
+    omegaChartSections pX j h (q + r)
+        (sheafExteriorWedgeBilinear (cotangentSheaf pX) q r (op j.opensRange) x y) =
+      GradedMonoid.GMul.mul (A := fun n => Forms R A n)
+        (omegaChartSections pX j h q x) (omegaChartSections pX j h r y) :=
+  omegaChartSections_wedge pX j h q r x y
+example (pX : X ⟶ Spec (CommRingCat.of R))
+    (j : Spec (CommRingCat.of A) ⟶ X) [IsOpenImmersion j]
+    (h : j ≫ pX = Spec.map (CommRingCat.ofHom (algebraMap R A)))
+    (q r : Nat) (u : Forms R A q) (v : Forms R A r) :
+    (omegaChartSections pX j h (q+r)).symm
+        (GradedMonoid.GMul.mul (A := fun n => Forms R A n) u v) =
+      sheafExteriorWedgeBilinear (cotangentSheaf pX) q r (op j.opensRange)
+        ((omegaChartSections pX j h q).symm u) ((omegaChartSections pX j h r).symm v) :=
+  omegaChartSections_symm_wedge pX j h q r u v
+
+end Projective.GeometricCohomology
+end ContinuationThree9
+
+
+section ContinuationThreeSuccessive
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
+namespace Projective.GeometricCohomology
+variable {R : Type} (S T : Type) [CommRing R] [CommRing S] [CommRing T]
+  [Algebra R S] [Algebra S T] [Algebra R T] [IsScalarTower R S T] {X : Scheme}
+variable (pX : X ⟶ Spec (CommRingCat.of R))
+local notation "fRS" => Spec.map (CommRingCat.ofHom (algebraMap R S))
+local notation "fST" => Spec.map (CommRingCat.ofHom (algebraMap S T))
+local notation "fRT" => Spec.map (CommRingCat.ofHom (algebraMap R T))
+local notation "prS" => pullback.fst pX fRS
+local notation "psS" => pullback.snd pX fRS
+local notation "prST" => pullback.fst psS fST
+local notation "psST" => pullback.snd psS fST
+local notation "prT" => pullback.fst pX fRT
+local notation "psT" => pullback.snd pX fRT
+example (q : Nat) :
+    (Scheme.Modules.pullback prST).map (omegaBaseChangeHom pX S q) ≫
+      omegaBaseChangeHom psS T q =
+    (Scheme.Modules.pullbackComp prST prS).hom.app (omega pX q) ≫
+      (Scheme.Modules.pullbackCongr (omegaBaseChangeCompSpecIso_fst S T pX).symm).hom.app
+        (omega pX q) ≫
+      (Scheme.Modules.pullbackComp (omegaBaseChangeCompSpecIso S T pX).hom prT).inv.app
+        (omega pX q) ≫
+      (Scheme.Modules.pullback (omegaBaseChangeCompSpecIso S T pX).hom).map
+        (omegaBaseChangeHom pX T q) ≫
+      omegaPullback psT psST (omegaBaseChangeCompSpecIso S T pX).hom
+        (omegaBaseChangeCompSpecIso_snd S T pX) q :=
+  omegaBaseChangeHom_comp S T pX q
+end Projective.GeometricCohomology
+end ContinuationThreeSuccessive
+
+section ContinuationThreeExterior
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
+namespace Projective.GeometricCohomology
+variable {R : Type} [CommRing R] {X : Scheme}
+variable (pX : X ⟶ Spec (CommRingCat.of R)) (S : Type) [CommRing S] [Algebra R S]
+example (q : Nat) :
+    let f := Spec.map (CommRingCat.ofHom (algebraMap R S))
+    let pr := pullback.fst pX f
+    let ps := pullback.snd pX f
+    omegaBaseChangeHom pX S q =
+      sheafExteriorPullbackHom pr (cotangentSheaf pX) q ≫
+        sheafExteriorMap (cotangentPullback pX (pr ≫ pX) pr rfl ≫
+          cotangentRestrictBase (pr ≫ pX) ps pullback.condition) q :=
+  omegaBaseChangeHom_eq_exterior pX S q
+end Projective.GeometricCohomology
+end ContinuationThreeExterior
+
+section ContinuationThreeSelfUnit
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Projective.GeometricCohomology
+variable {R : Type} [CommRing R] {X : Scheme} (pX : X ⟶ Spec (CommRingCat.of R))
+example :
+    (omegaBaseChangeSelfSpecIso pX).inv ≫
+      pullback.snd pX (Spec.map (CommRingCat.ofHom (algebraMap R R))) = pX :=
+  omegaBaseChangeSelfSpecIso_inv_snd pX
+example (q : Nat) :
+    let e := omegaBaseChangeSelfSpecIso pX
+    let pr := pullback.fst pX (Spec.map (CommRingCat.ofHom (algebraMap R R)))
+    let ps := pullback.snd pX (Spec.map (CommRingCat.ofHom (algebraMap R R)))
+    (Scheme.Modules.pullback e.inv).map (omegaBaseChangeHom pX R q) ≫
+      omegaPullback ps pX e.inv (omegaBaseChangeSelfSpecIso_inv_snd pX) q =
+    (Scheme.Modules.pullbackComp e.inv pr).hom.app (omega pX q) ≫
+      (Scheme.Modules.pullbackCongr e.inv_hom_id).hom.app (omega pX q) ≫
+      (Scheme.Modules.pullbackId X).hom.app (omega pX q) :=
+  omegaBaseChangeHom_self_unit pX q
+end ContinuationThreeSelfUnit
+
+section DifferentialScalarBoundary
+open KaehlerDifferential
+variable (R A : Type) [CommRing R] [CommRing A] [Algebra R A]
+example : A →ₗ[R] KaehlerDifferential R A := (D R A).toLinearMap
+example (a : A) (ha : D R A a ≠ 0) :
+    ¬ ∃ L : A →ₗ[A] KaehlerDifferential R A, ∀ b, L b = D R A b := by
+  rintro ⟨L, hL⟩
+  have h1 : L 1 = 0 := by rw [hL, Derivation.map_one_eq_zero]
+  apply ha
+  rw [← hL, ← mul_one a, ← smul_eq_mul, L.map_smul, h1, smul_zero]
+end DifferentialScalarBoundary
