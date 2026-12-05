@@ -1,2 +1,3 @@
-import PoleReduction.DifferentialForms.SheafExteriorOperations
 import PoleReduction.DifferentialForms.SheafFormsAffine.Core
+import PoleReduction.DifferentialForms.SheafFormsAffine.Cotangent
+import PoleReduction.DifferentialForms.SheafFormsAffine.Comparisons

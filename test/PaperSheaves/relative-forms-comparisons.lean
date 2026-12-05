@@ -1,10 +1,13 @@
 import PoleReduction.DifferentialForms.SheafFormsAffine
 import PoleReduction.DifferentialForms.SheafFormsPullback
+import PoleReduction.DifferentialForms.SheafFormsAffine.Comparisons
+import PoleReduction.DifferentialForms.SheafExteriorOperations.Wedge
 import Lean.Util.CollectAxioms
 
-/-! Public contracts for the proved relative-form comparison prefix. -/
+/-! Public contracts for relative-form comparison constructions. -/
 
 noncomputable section
+set_option backward.isDefEq.respectTransparency true
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 open Projective.GeometricCohomology
@@ -148,20 +151,335 @@ theorem algebraicBaseChange_generator (q : Nat) (b : B) (a : A) (t : Fin q → A
   relativeFormsBaseChangeEquiv_tmul R S A B q b a t
 end Algebra
 
+section FinalCoherence
+
+example (N : X.Modules) :
+    (baseLinearPushforwardIso pX pX (𝟙 X) (by simp) N).hom =
+      (baseLinear pX).map ((Scheme.Modules.pushforwardId X).hom.app N) :=
+  baseLinearPushforwardIso_id pX N
+
+example (S : Type) [CommRing S] [Algebra R S]
+    (pS : X ⟶ Spec (CommRingCat.of S))
+    (hp : pX = pS ≫ Spec.map (CommRingCat.ofHom (algebraMap R S)))
+    (U : X.Opensᵒᵖ) (a : X.presheaf.obj U) :
+    (cotangentRestrictBase pX pS hp).val.app U ((cotangentDerivation pX).d a) =
+      (cotangentDerivation pS).d a := cotangentRestrictBase_d pX pS hp U a
+
+example (N : X.Modules) :
+    (baseLinearPushforwardIso pX pX (𝟙 X) (by simp) N).inv =
+      (baseLinear pX).map ((Scheme.Modules.pushforwardId X).inv.app N) :=
+  baseLinearPushforwardIso_id_inv pX N
+
+example (S : Type) [CommRing S] [Algebra R S] (q : Nat) :
+    (Scheme.Modules.pullback
+      (pullback.fst pX (Spec.map (CommRingCat.ofHom (algebraMap R S))))).obj (omega pX q) ⟶
+      omega (pullback.snd pX (Spec.map (CommRingCat.ofHom (algebraMap R S)))) q :=
+  omegaBaseChangeHom pX S q
+
+example (S : Type) [CommRing S] [Algebra R S] (q : Nat) (U : X.Opensᵒᵖ)
+    (a : X.presheaf.obj U) (t : Fin q → X.presheaf.obj U) :
+    let f := Spec.map (CommRingCat.ofHom (algebraMap R S))
+    let pr := pullback.fst pX f
+    let ps := pullback.snd pX f
+    ((Scheme.Modules.pullbackPushforwardAdjunction pr).homEquiv _ _
+      (omegaBaseChangeHom pX S q)).val.app U
+        (a • sheafExteriorSection (cotangentSheaf pX) q U
+          (fun i => (cotangentDerivation pX).d (t i))) =
+      pr.app U.unop a • sheafExteriorSection (cotangentSheaf ps) q
+        (op (pr ⁻¹ᵁ U.unop)) (fun i => (cotangentDerivation ps).d (pr.app U.unop (t i))) :=
+  omegaBaseChangeHom_adjoint_generator pX S q U a t
+
+end FinalCoherence
+
+section ScalarAssertions
+variable {R S T : Type} [CommRing R] [CommRing S] [CommRing T]
+  [Algebra R S] [Algebra S T] [Algebra R T] [IsScalarTower R S T] {X Y : Scheme}
+
+example (pR : X ⟶ Spec (CommRingCat.of R)) (N : X.Modules) :
+    (baseLinearRestrictScalarsIso pR pR (by simp) N).hom ≫
+      (sheafCompose_map (Opens.grothendieckTopology (TopCat.of X))
+        (ModuleCat.restrictScalarsId' (algebraMap R R) (by ext; simp)).hom).app
+          ((baseLinear pR).obj N) = 𝟙 _ := baseLinearRestrictScalarsIso_id pR N
+
+example
+    (pR : X ⟶ Spec (CommRingCat.of R)) (pS : X ⟶ Spec (CommRingCat.of S))
+    (pT : X ⟶ Spec (CommRingCat.of T))
+    (hRS : pR = pS ≫ Spec.map (CommRingCat.ofHom (algebraMap R S)))
+    (hST : pS = pT ≫ Spec.map (CommRingCat.ofHom (algebraMap S T))) (N : X.Modules) :
+    (baseLinearRestrictScalarsIso pR pS hRS N).hom ≫
+      (sheafCompose (Opens.grothendieckTopology (TopCat.of X))
+        (ModuleCat.restrictScalars (algebraMap R S))).map
+          (baseLinearRestrictScalarsIso pS pT hST N).hom =
+    (baseLinearRestrictScalarsIso pR pT (by
+      rw [hRS, hST, Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp,
+        ← IsScalarTower.algebraMap_eq]) N).hom ≫
+      (sheafCompose_map (Opens.grothendieckTopology (TopCat.of X))
+        (ModuleCat.restrictScalarsComp' (algebraMap R S) (algebraMap S T) (algebraMap R T)
+          (IsScalarTower.algebraMap_eq R S T)).hom).app ((baseLinear pT).obj N) := baseLinearRestrictScalarsIso_comp pR pS pT hRS hST N
+
+example
+    (pYR : Y ⟶ Spec (CommRingCat.of R)) (pYS : Y ⟶ Spec (CommRingCat.of S))
+    (pXR : X ⟶ Spec (CommRingCat.of R)) (pXS : X ⟶ Spec (CommRingCat.of S))
+    (g : X ⟶ Y) (hR : g ≫ pYR = pXR) (hS : g ≫ pYS = pXS)
+    (hY : pYR = pYS ≫ Spec.map (CommRingCat.ofHom (algebraMap R S)))
+    (hX : pXR = pXS ≫ Spec.map (CommRingCat.ofHom (algebraMap R S))) (N : X.Modules) :
+    (baseLinearPushforwardIso pYR pXR g hR N).hom ≫
+      (TopCat.Sheaf.pushforward (ModuleCat R) g.base).map
+        (baseLinearRestrictScalarsIso pXR pXS hX N).hom =
+    (baseLinearRestrictScalarsIso pYR pYS hY ((Scheme.Modules.pushforward g).obj N)).hom ≫
+      (sheafCompose (Opens.grothendieckTopology (TopCat.of Y))
+        (ModuleCat.restrictScalars (algebraMap R S))).map
+          (baseLinearPushforwardIso pYS pXS g hS N).hom := baseLinearRestrictScalarsIso_pushforward pYR pYS pXR pXS g hR hS hY hX N
+
+end ScalarAssertions
+
+section CartesianAffine
+variable (R S A B : Type) [CommRing R] [CommRing S] [CommRing A] [CommRing B]
+  [Algebra R S] [Algebra R A] [Algebra R B] [Algebra S B] [Algebra A B]
+  [IsScalarTower R A B] [IsScalarTower R S B] [Algebra.IsPushout R S A B]
+example (q : Nat) :
+    (Scheme.Modules.pullback (Spec.map (CommRingCat.ofHom (algebraMap A B)))).obj
+      (omega (Spec.map (CommRingCat.ofHom (algebraMap R A))) q) ≅
+        omega (Spec.map (CommRingCat.ofHom (algebraMap S B))) q :=
+  omegaAffineBaseChangeIso R S A B q
+example (q : Nat) :
+    (omegaAffineBaseChangeIso R S A B q).hom ≫ (omegaAffineBaseChangeIso R S A B q).inv =
+      𝟙 _ := (omegaAffineBaseChangeIso R S A B q).hom_inv_id
+example (q : Nat) :
+    (omegaAffineBaseChangeIso R S A B q).inv ≫ (omegaAffineBaseChangeIso R S A B q).hom =
+      𝟙 _ := (omegaAffineBaseChangeIso R S A B q).inv_hom_id
+
+end CartesianAffine
+
 end RelativeFormsComparisonsEndpoint
 
-open Lean Elab Command in
+open Lean Elab Command
 run_cmd do
   let env ← getEnv
-  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
-  for mod in #[`PoleReduction.DifferentialForms.SheafExteriorOperations,
-      `PoleReduction.DifferentialForms.SheafFormsAffine,
-      `PoleReduction.DifferentialForms.SheafFormsPullback] do
-    let some idx := env.getModuleIdx? mod | throwError "Module {mod} is not loaded"
-    let names := env.header.moduleData[idx.toNat]!.constNames
+  let modules : Array Name := #[
+    `PoleReduction.DifferentialForms.SheafExteriorOperations.Core,
+    `PoleReduction.DifferentialForms.SheafFormsAffine.Core,
+    `PoleReduction.DifferentialForms.SheafFormsPullback.Core,
+    `PoleReduction.DifferentialForms.SheafExteriorOperations.Tilde,
+    `PoleReduction.DifferentialForms.SheafExteriorOperations.Pullback,
+    `PoleReduction.DifferentialForms.SheafExteriorOperations.Wedge,
+    `PoleReduction.DifferentialForms.SheafFormsAffine.Cotangent,
+    `PoleReduction.DifferentialForms.SheafFormsAffine.Comparisons,
+    `PoleReduction.DifferentialForms.SheafFormsPullback.BaseChange]
+  let retainedRequired : Array (Array Name) := #[
+    #[`Projective.GeometricCohomology.instModuleCarrierObjOppositeOpensCarrierCarrierCommRingCatPresheafCarrierCarrierRingCatObjFunctorIsSheafGrothendieckTopologyRingCatSheafObjVal_poleReduction_1,
+      `Projective.GeometricCohomology.sheafExteriorMap,
+      (Name.num `_private.PoleReduction.DifferentialForms.SheafExteriorOperations.Core 0 ++ `Projective.GeometricCohomology.emptyWedge),
+      `Projective.GeometricCohomology.sheafExterior_hom_ext,
+      `Projective.GeometricCohomology.sheafExteriorZeroIso._proof_1,
+      (Name.num `_private.PoleReduction.DifferentialForms.SheafExteriorOperations.Core 0 ++ `Projective.GeometricCohomology.oneAlternating._proof_1),
+      `Projective.GeometricCohomology.omegaZeroIso,
+      (Name.num `_private.PoleReduction.DifferentialForms.SheafExteriorOperations.Core 0 ++ `Projective.GeometricCohomology.extZeroToUnit),
+      `Projective.GeometricCohomology.sheafExteriorZeroIso._proof_2,
+      (Name.num `_private.PoleReduction.DifferentialForms.SheafExteriorOperations.Core 0 ++ `Projective.GeometricCohomology.emptyWedge._proof_1),
+      `Projective.GeometricCohomology.sheafExteriorOneIso_section,
+      `Projective.GeometricCohomology.sheafExteriorMap._proof_1,
+      (Name.num `_private.PoleReduction.DifferentialForms.SheafExteriorOperations.Core 0 ++ `Projective.GeometricCohomology.unitToExtZero),
+      `Projective.GeometricCohomology.sheafExteriorZeroIso_inv_one,
+      `Projective.GeometricCohomology.sheafExteriorMap_section,
+      (Name.num `_private.PoleReduction.DifferentialForms.SheafExteriorOperations.Core 0 ++ `Projective.GeometricCohomology.extZeroToUnit_section),
+      `Projective.GeometricCohomology.sheafExteriorZeroIso_section,
+      `Projective.GeometricCohomology.omegaDerivation_eq_wedge,
+      (Name.num `_private.PoleReduction.DifferentialForms.SheafExteriorOperations.Core 0 ++ `Projective.GeometricCohomology.oneAlternating),
+      (Name.num `_private.PoleReduction.DifferentialForms.SheafExteriorOperations.Core 0 ++ `Projective.GeometricCohomology.unitToExtZero_one),
+      `Projective.GeometricCohomology.sheafExteriorMap_id,
+      `Projective.GeometricCohomology.sheafExteriorZeroIso,
+      `Projective.GeometricCohomology.sheafExteriorMap_comp],
+    #[`Projective.GeometricCohomology.omega_affine_zero_iso,
+      `Projective.GeometricCohomology.tildeTopSectionsLinearEquiv_toOpen,
+      `Projective.GeometricCohomology.omega_affine_zero_iso._proof_1,
+      `Projective.GeometricCohomology.tildeTopSectionsLinearEquiv._proof_5,
+      `Projective.GeometricCohomology.tildeTopSectionsLinearEquiv._proof_1,
+      `Projective.GeometricCohomology.tildeTopSectionsLinearEquiv._proof_4,
+      `Projective.GeometricCohomology.baseScalarMap_affine,
+      `Projective.GeometricCohomology.tildeTopSectionsLinearEquiv._proof_6,
+      `Projective.GeometricCohomology.tildeTopSectionsLinearEquiv._proof_2,
+      `Projective.GeometricCohomology.tildeTopSectionsLinearEquiv._proof_3,
+      `Projective.GeometricCohomology.tildeTopSectionsLinearEquiv],
+    #[`Projective.GeometricCohomology.cotangentPushforward,
+      (Name.num `_private.PoleReduction.DifferentialForms.SheafFormsPullback.Core 0 ++ `Projective.GeometricCohomology.exteriorPushforwardAlternating),
+      `Projective.GeometricCohomology.baseLinearRestrictScalarsIso._proof_6,
+      `Projective.GeometricCohomology.baseLinearPushforwardIso._proof_2,
+      `Projective.GeometricCohomology.baseLinearPushforwardIso._proof_3,
+      `Projective.GeometricCohomology.cotangentPushforward_d,
+      `Projective.GeometricCohomology.baseLinearRestrictScalarsIso._proof_2,
+      `Projective.GeometricCohomology.baseLinearRestrictScalarsIso._proof_3,
+      `Projective.GeometricCohomology.omegaPushforward_id,
+      `Projective.GeometricCohomology.baseScalarMap_restrictScalars,
+      `Projective.GeometricCohomology.relativeFormsBaseChangeEquiv,
+      (Name.num `_private.PoleReduction.DifferentialForms.SheafFormsPullback.Core 0 ++ `Projective.GeometricCohomology.cotangentPushforwardDerivation),
+      `Projective.GeometricCohomology.restrictScalarsSheaf_additive,
+      `Projective.GeometricCohomology.omegaPushforward,
+      `Projective.GeometricCohomology.omegaPullback_adjoint,
+      (Name.num `_private.PoleReduction.DifferentialForms.SheafFormsPullback.Core 0 ++ `Projective.GeometricCohomology.exteriorPushforwardAlternating._proof_2),
+      (Name.num `_private.PoleReduction.DifferentialForms.SheafFormsPullback.Core 0 ++ `Projective.GeometricCohomology.exteriorPushforwardAlternating._proof_3),
+      `Projective.GeometricCohomology.omegaPushforward_comp,
+      `Projective.GeometricCohomology.omegaPullbackTopSections_generator,
+      `Projective.GeometricCohomology.relativeFormsBaseChangeEquiv_tmul,
+      `Projective.GeometricCohomology.baseLinearPushforwardIso._proof_6,
+      `Projective.GeometricCohomology.baseLinearRestrictScalarsIso_comp_apply,
+      `Projective.GeometricCohomology.restrictScalarsSheaf_preservesZeroMorphisms,
+      `Projective.GeometricCohomology.instModuleCarrierObjOppositeOpensCarrierCarrierCommRingCatPresheafCarrierCarrierRingCatObjFunctorIsSheafGrothendieckTopologyRingCatSheafObjVal_poleReduction_2,
+      `Projective.GeometricCohomology.baseLinearPushforwardIso_natural,
+      (Name.num `_private.PoleReduction.DifferentialForms.SheafFormsPullback.Core 0 ++ `Projective.GeometricCohomology.exteriorPushforward._proof_1),
+      `Projective.GeometricCohomology.omegaPullbackTopSections_apply,
+      `Projective.GeometricCohomology.baseLinearRestrictScalarsIso_natural,
+      `Projective.GeometricCohomology.baseLinearRestrictScalarsIso._proof_5,
+      `Projective.GeometricCohomology.baseLinearPushforwardIso._proof_1,
+      `Projective.GeometricCohomology.baseLinearPushforwardIso._proof_4,
+      `Projective.GeometricCohomology.baseScalarMap_pushforward,
+      `Projective.GeometricCohomology.omegaPullbackTopSections,
+      `Projective.GeometricCohomology.omegaPullback_comp,
+      `Projective.GeometricCohomology.baseLinearRestrictScalarsIso_inv_apply,
+      `Projective.GeometricCohomology.baseLinearRestrictScalarsIso._proof_8,
+      `Projective.GeometricCohomology.baseLinearRestrictScalarsIso._proof_9,
+      `Projective.GeometricCohomology.baseLinearRestrictScalarsIso_pushforward_apply,
+      `Projective.GeometricCohomology.baseLinearRestrictScalarsIso._proof_7,
+      `Projective.GeometricCohomology.cotangentPushforward_id,
+      `Projective.GeometricCohomology.baseScalars_pushforward,
+      `Projective.GeometricCohomology.cotangentPushforward_comp,
+      `Projective.GeometricCohomology.omegaPullbackTopSections_id,
+      `Projective.GeometricCohomology.baseLinearPushforwardIso._proof_7,
+      `Projective.GeometricCohomology.baseLinearPushforwardIso_hom_apply,
+      (Name.num `_private.PoleReduction.DifferentialForms.SheafFormsPullback.Core 0 ++ `Projective.GeometricCohomology.exteriorPushforwardAlternating._proof_1),
+      (Name.num `_private.PoleReduction.DifferentialForms.SheafFormsPullback.Core 0 ++ `Projective.GeometricCohomology.exteriorPushforward),
+      `Projective.GeometricCohomology.omegaPullbackTopSections_comp,
+      `Projective.GeometricCohomology.omegaPushforward_section,
+      (Name.num `_private.PoleReduction.DifferentialForms.SheafFormsPullback.Core 0 ++ `Projective.GeometricCohomology.cotangentPushforwardDerivation._proof_1),
+      `Projective.GeometricCohomology.omegaPullback_id,
+      (Name.num `_private.PoleReduction.DifferentialForms.SheafFormsPullback.Core 0 ++ `Projective.GeometricCohomology.cotangentPushforwardDerivation._proof_3),
+      `Projective.GeometricCohomology.relativeFormsBaseChangeEquiv_tmul_eq,
+      (Name.num `_private.PoleReduction.DifferentialForms.SheafFormsPullback.Core 0 ++ `Projective.GeometricCohomology.cotangentPushforwardDerivation._proof_2),
+      `Projective.GeometricCohomology.omegaPushforward_generator,
+      `Projective.GeometricCohomology.baseLinearRestrictScalarsIso_hom_apply,
+      `Projective.GeometricCohomology.baseLinearRestrictScalarsIso._proof_4,
+      `Projective.GeometricCohomology.baseLinearRestrictScalarsIso._proof_1,
+      `Projective.GeometricCohomology.baseLinearPushforwardIso._proof_5,
+      `Projective.GeometricCohomology.omegaPullback,
+      `Projective.GeometricCohomology.baseLinearRestrictScalarsIso,
+      `Projective.GeometricCohomology.baseLinearPushforwardIso,
+      `Projective.GeometricCohomology.baseLinearPushforwardIso_inv_apply]
+  ]
+  let replaceable : Array Name := #[
+    `Projective.GeometricCohomology.relativeFormsBaseChangeEquiv._proof_1,
+    `Projective.GeometricCohomology.relativeFormsBaseChangeEquiv._proof_2,
+    `Projective.GeometricCohomology.relativeFormsBaseChangeEquiv._proof_3,
+    `Projective.GeometricCohomology.relativeFormsBaseChangeEquiv.congr_simp]
+  let retained := retainedRequired.flatten
+  unless retainedRequired.map Array.size == #[23, 11, 63] && retained.size == 97 &&
+      replaceable.size == 4 && retained.all (fun n => !replaceable.contains n) do
+    throwError "The original inventory must partition into 97 required and four replaceable names"
+  let expectedCounts := #[23, 11, 71, 141, 407, 117, 181, 121, 42]
+  let mut all : Array Name := #[]
+  for m in modules do
+    let some idx := env.getModuleIdx? m | throwError "Missing module {m}"
+    let stored := env.header.moduleData[idx.toNat]!.constNames
+    let mut scanned : Array Name := #[]
+    for (n, _) in env.constants.map₁.toList ++ env.constants.map₂.toList do
+      if env.getModuleIdxFor? n == some idx then scanned := scanned.push n
+    unless !stored.isEmpty && stored.size == scanned.size && stored.all scanned.contains do
+      throwError "Empty or mismatched module inventory: {m}"
+    if all.size < 105 then
+      let i := (modules.toList.idxOf m)
+      unless retainedRequired[i]!.all scanned.contains do
+        throwError "Missing retained Core declaration"
+    unless scanned.size == expectedCounts[modules.toList.idxOf m]! do
+      throwError "Unexpected defining-module count: {m}"
+    all := all ++ scanned
+    logInfo (s!"MODULE {m} {scanned.size}")
+  let required : Array Name := retained ++ #[`Projective.GeometricCohomology.omegaPullback_eq_exteriorPullback,
+    `Projective.GeometricCohomology.sheafExteriorMapIso,
+    `Projective.GeometricCohomology.omega_affine_iso,
+    `Projective.GeometricCohomology.omega_affine_sections,
+    `Projective.GeometricCohomology.omegaRestrictIso,
+    `Projective.GeometricCohomology.omegaRestrictIso_hom,
+    `Projective.GeometricCohomology.omega_affine_iso_hom_section,
+    `Projective.GeometricCohomology.omega_affine_iso_inv_section,
+    `Projective.GeometricCohomology.omega_affine_iso_hom_generator,
+    `Projective.GeometricCohomology.omega_affine_iso_inv_generator,
+    `Projective.GeometricCohomology.omega_affine_sections_generator,
+    `Projective.GeometricCohomology.omega_affine_sections_symm_generator,
+    `Projective.GeometricCohomology.sheafExteriorMap_zero,
+    `Projective.GeometricCohomology.sheafExteriorMap_one,
+    `Projective.GeometricCohomology.omega_affine_iso_one,
+    `Projective.GeometricCohomology.omega_affine_iso_zero,
+    `Projective.GeometricCohomology.baseLinearRestrictSections,
+    `Projective.GeometricCohomology.omegaOpenSections,
+    `Projective.GeometricCohomology.baseLinearRestrictSectionsOver,
+    `Projective.GeometricCohomology.omegaOpenSectionsOver,
+    `Projective.GeometricCohomology.omegaChartSections,
+    `Projective.GeometricCohomology.omega_affine_sections_natural,
+    `Projective.GeometricCohomology.omega_affine_sections_inv_natural,
+    `Projective.GeometricCohomology.omega_affine_structure,
+    `Projective.GeometricCohomology.omega_affine_localization,
+    `Projective.GeometricCohomology.omega_affine_localizedModule,
+    `Projective.GeometricCohomology.omegaRestrictIso_hom_section,
+    `Projective.GeometricCohomology.omegaRestrictIso_inv_section,
+    `Projective.GeometricCohomology.omegaRestrictIso_hom_restrict,
+    `Projective.GeometricCohomology.omegaRestrictIso_inv_restrict,
+    `Projective.GeometricCohomology.omegaRestrictIso_id,
+    `Projective.GeometricCohomology.omegaRestrictIso_comp,
+    `Projective.GeometricCohomology.omegaRestrictIso_inv_generator,
+    `Projective.GeometricCohomology.omegaOpenSections_symm_generator,
+    `Projective.GeometricCohomology.omegaOpenSectionsOver_symm_generator,
+    `Projective.GeometricCohomology.omegaChartSections_symm_generator,
+    `Projective.GeometricCohomology.omegaChartSections_generator,
+    `Projective.GeometricCohomology.omegaChartRange_le,
+    `Projective.GeometricCohomology.omegaChartSections_natural,
+    `Projective.GeometricCohomology.omega_affine_sections_id,
+    `Projective.GeometricCohomology.omegaAffineBasicChartIso,
+    `Projective.GeometricCohomology.omega_affine_sections_comp,
+    `Projective.GeometricCohomology.omegaChartSections_overlap,
+    `Projective.GeometricCohomology.omega_affine_iso_top_generator,
+    `Projective.GeometricCohomology.omega_affine_sections_top_generator,
+    `Projective.GeometricCohomology.omega_affine_sections_symm_top_generator,
+    `Projective.GeometricCohomology.sheafExteriorPushforward,
+    `Projective.GeometricCohomology.sheafTensorPullbackIso_hom_unit_section,
+    `Projective.GeometricCohomology.sheafTensorPullbackIso_inv_unit_section,
+    `Projective.GeometricCohomology.sheafExteriorPullbackIso_hom_unit_section,
+    `Projective.GeometricCohomology.sheafExteriorPullbackIso_inv_unit_section,
+    `Projective.GeometricCohomology.omegaBaseChangeHom,
+    `Projective.GeometricCohomology.omegaBaseChangeHom_adjoint_generator,
+    `Projective.GeometricCohomology.omegaAffineBaseChangeIso,
+    `Projective.GeometricCohomology.baseLinearRestrictScalarsIso_comp,
+    `Projective.GeometricCohomology.baseLinearRestrictScalarsIso_pushforward]
+  let inventoryOK := fun (mods : Array Name) (names : Array Name) =>
+    mods.size == modules.size && modules.all mods.contains && !names.isEmpty &&
+      names.size == all.size && all.all names.contains && required.all names.contains
+  unless inventoryOK modules all do throwError "Incomplete inventory"
+  unless !(inventoryOK #[] #[]) do throwError "Empty inventory accepted"
+  unless !(inventoryOK (modules.pop) all) do throwError "Omitted module accepted"
+  unless !(inventoryOK modules (all.filter (· != required[0]!))) do
+    throwError "Omitted name accepted"
+  let standard := fun (names : Array Name) => do
+    if names.isEmpty then return false
     for n in names do
-      let axs ← liftCoreM <| collectAxioms n
-      for ax in axs do
-        unless allowed.contains ax do
-          throwError "{n} depends on unexpected axiom {ax}"
-    logInfo m!"{mod}: {names.size} constants use standard axioms"
+      let some ci := env.find? n | return false
+      unless (env.checked.get.find? n).isSome do return false
+      if ci.isUnsafe || ci.isPartial then return false
+      if ci matches .axiomInfo _ then return false
+      if (Compiler.getImplementedBy? env n).isSome || isExtern env n then return false
+      let axioms ← liftCoreM <| collectAxioms n
+      unless axioms.toList.all [``propext, ``Classical.choice, ``Quot.sound].contains do
+        return false
+    return true
+  unless ← standard all do throwError "Nonstandard constant in module inventory"
+  let nonstandard ← liftCoreM <| collectAxioms ``sorryAx
+  unless !nonstandard.toList.all [``propext, ``Classical.choice, ``Quot.sound].contains do
+    throwError "Nonstandard axiom whitelist control failed"
+  unless !(← standard #[``sorryAx]) do throwError "Existing sorryAx accepted"
+  unless !(← standard #[``Lean.ofReduceBool]) do throwError "Native reduction axiom accepted"
+  unless !(← standard #[``unsafeCast]) do throwError "Unsafe constant accepted"
+  unless !(← standard #[`AbsentComparisonControl]) do throwError "Missing constant accepted"
+  unless !(← standard #[]) do throwError "Empty axiom audit accepted"
+  for m in modules do
+    let idx := (env.getModuleIdx? m).get!
+    for n in env.header.moduleData[idx.toNat]!.constNames do
+      let axioms ← liftCoreM <| collectAxioms n
+      logInfo (s!"INVENTORY {m} | {n} | {axioms}")
+  logInfo (s!"AUDIT PASS: {all.size} constants and all rejecting controls")
