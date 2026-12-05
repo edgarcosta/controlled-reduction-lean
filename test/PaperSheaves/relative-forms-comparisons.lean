@@ -577,7 +577,7 @@ run_cmd do
   unless retainedRequired.map Array.size == #[23, 11, 63] && retained.size == 97 &&
       replaceable.size == 4 && retained.all (fun n => !replaceable.contains n) do
     throwError "The original inventory must partition into 97 required and four replaceable names"
-  let expectedCounts := #[23, 11, 71, 141, 407, 117, 181, 121, 449]
+  let expectedCounts := #[23, 11, 71, 141, 407, 117, 181, 121, 494]
   let moduleOK := fun (count : Nat) (stored scanned : Array Name) =>
     count > 0 && stored.size == count && scanned.size == count &&
       stored.all scanned.contains && scanned.all stored.contains
@@ -599,6 +599,11 @@ run_cmd do
     all := all ++ scanned
     logInfo (s!"MODULE {m} {scanned.size}")
   let required : Array Name := retained ++ #[
+    `Projective.GeometricCohomology.sheafTildeRestrictIso,
+    `Projective.GeometricCohomology.sheafTildeRestrictIso_hom_toOpen,
+    `Projective.GeometricCohomology.sheafTildeRestrictIso_inv_toOpen,
+    `Projective.GeometricCohomology.sheafTensorTildeIso_open,
+    `Projective.GeometricCohomology.sheafTensorTildeIso_inv_open,
     `Projective.GeometricCohomology.omegaAffineBaseChangeIso_comp,
     `Projective.GeometricCohomology.omegaAffineBaseChangeIso_inv_comp,
     `Projective.GeometricCohomology.omegaAffineBaseChangeSpecIso_comp,
@@ -621,6 +626,11 @@ run_cmd do
     `Projective.GeometricCohomology.omegaBaseChangeHom_comp_affine_tmul,
     `Projective.GeometricCohomology.omegaFlatBaseChange_open,
     `Projective.GeometricCohomology.omegaFlatBaseChange_inv_open,
+    `Projective.GeometricCohomology.sheafExteriorTildeIso_wedge,
+    `Projective.GeometricCohomology.sheafExteriorTildeIso_inv_wedge,
+    `Projective.GeometricCohomology.omegaBaseChangeHom_one,
+    `Projective.GeometricCohomology.omegaBaseChangeHom_exterior_one,
+    `Projective.GeometricCohomology.omegaFlatBaseChange_inv_exterior_one,
     `Projective.GeometricCohomology.omegaFlatBaseChange_inv_comp,
     `Projective.GeometricCohomology.relativeFormsBaseChangeEquiv_comp,
     `Projective.GeometricCohomology.relativeFormsBaseChangeEquiv_comp_iso,
@@ -1198,9 +1208,14 @@ example (q : Nat) :
   omegaFlatBaseChange_inv_self_unit pX q
 end Projective.GeometricCohomology
 
-
+end
 
 noncomputable section
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
+open Projective.GeometricCohomology Projective.DifferentialForms
+open scoped TensorProduct
+
+
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 open Projective.DifferentialForms Projective.GeometricCohomology
 open scoped TensorProduct
@@ -1263,8 +1278,13 @@ example :
   omegaAffineBaseChangeSpecIso_comp R S T A B C
 end Projective.GeometricCohomology
 
+end
 
 noncomputable section
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
+open Projective.GeometricCohomology Projective.DifferentialForms
+open scoped TensorProduct
+
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 set_option backward.isDefEq.respectTransparency false
 open Projective.GeometricCohomology
@@ -1337,9 +1357,14 @@ example (pX : X ⟶ Spec (CommRingCat.of R)) (q : Nat) :
       (Scheme.Modules.pushforwardId X).hom.app (omega pX q) = 𝟙 _ :=
   omegaBaseChangeAdjoint_self pX q
 
-
+end
 
 noncomputable section
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
+open Projective.GeometricCohomology Projective.DifferentialForms
+open scoped TensorProduct
+
+
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 set_option backward.isDefEq.respectTransparency true
 namespace Projective.GeometricCohomology
@@ -1412,9 +1437,14 @@ example (pX : X ⟶ Spec (CommRingCat.of R)) (q : Nat) :
   omegaBaseChangeScalar_self pX q
 end Projective.GeometricCohomology
 
-
+end
 
 noncomputable section
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
+open Projective.GeometricCohomology Projective.DifferentialForms
+open scoped TensorProduct
+
+
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 set_option backward.isDefEq.respectTransparency true
 open Projective.GeometricCohomology
@@ -1486,9 +1516,14 @@ example (pR : X ⟶ Spec (CommRingCat.of R)) (pS : X ⟶ Spec (CommRingCat.of S)
             (op (j ''ᵁ U))) z)) :=
   omegaScalarRestriction_open pR pS h j q U z
 
-
+end
 
 noncomputable section
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
+open Projective.GeometricCohomology Projective.DifferentialForms
+open scoped TensorProduct
+
+
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 set_option backward.isDefEq.respectTransparency true
 open Projective.GeometricCohomology
@@ -1520,9 +1555,14 @@ example (pY : Y ⟶ Spec (CommRingCat.of R)) (pX : X ⟶ Spec (CommRingCat.of R)
         (omegaBaseChangeScalarComponent pX S q) :=
   omegaBaseChangeScalar_natural pY pX g h S q
 
-
+end
 
 noncomputable section
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
+open Projective.GeometricCohomology Projective.DifferentialForms
+open scoped TensorProduct
+
+
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 set_option backward.isDefEq.respectTransparency true
 open Projective.GeometricCohomology
@@ -1567,6 +1607,12 @@ example (pX : X ⟶ Spec (CommRingCat.of R)) (j : Y ⟶ X) [IsOpenImmersion j]
         (omegaBaseChangeScalarComponent (j ≫ pX) S q) :=
   omegaBaseChangeScalar_open pX j S q
 
+end
+
+noncomputable section
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
+open Projective.GeometricCohomology Projective.DifferentialForms
+open scoped TensorProduct
 
 namespace Projective.GeometricCohomology
 local instance {Z : Scheme} (M : Z.Modules) (U : Z.Opensᵒᵖ) :
@@ -1667,6 +1713,12 @@ example (q : Nat) (c : C) (b : B) (w : Forms R A q) :
   omegaBaseChangeHom_comp_affine_tmul R S T A B C q c b w
 end Projective.GeometricCohomology
 
+end
+
+noncomputable section
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
+open Projective.GeometricCohomology Projective.DifferentialForms
+open scoped TensorProduct
 
 namespace Projective.GeometricCohomology
 set_option backward.isDefEq.respectTransparency true
@@ -1724,3 +1776,192 @@ example (q : Nat) :
                 (omegaRestrictIso pY j q).hom ≫ eqToHom (congrArg (fun p => omega p q) h))) :=
   omegaFlatBaseChange_inv_open pY pX j h S q
 end Projective.GeometricCohomology
+
+end
+
+noncomputable section
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
+open Projective.GeometricCohomology Projective.DifferentialForms
+open scoped TensorProduct
+
+namespace Projective.GeometricCohomology
+variable {A : Type} [CommRing A]
+example (M : ModuleCat A) (p q : Nat) :
+    sheafExteriorWedge (tilde (R := CommRingCat.of A) M) p q ≫
+      (sheafExteriorTildeIso M (p + q)).hom =
+    sheafTensorMap (sheafExteriorTildeIso M p).hom (sheafExteriorTildeIso M q).hom ≫
+      (sheafTensorTildeIso (M.exteriorPower p) (M.exteriorPower q)).hom ≫
+        tilde.map (ModuleCat.ofHom (TensorProduct.lift
+          (DirectSum.gMulLHom A (fun i : Nat => ⋀[A]^i M)))) :=
+  sheafExteriorTildeIso_wedge M p q
+example (M : ModuleCat A) (p q : Nat) :
+    sheafTensorMap (sheafExteriorTildeIso M p).inv (sheafExteriorTildeIso M q).inv ≫
+      sheafExteriorWedge (tilde (R := CommRingCat.of A) M) p q =
+    (sheafTensorTildeIso (M.exteriorPower p) (M.exteriorPower q)).hom ≫
+      tilde.map (ModuleCat.ofHom (TensorProduct.lift
+        (DirectSum.gMulLHom A (fun i : Nat => ⋀[A]^i M)))) ≫
+          (sheafExteriorTildeIso M (p + q)).inv :=
+  sheafExteriorTildeIso_inv_wedge M p q
+end Projective.GeometricCohomology
+
+end
+
+noncomputable section
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
+open Projective.GeometricCohomology Projective.DifferentialForms
+open scoped TensorProduct
+
+namespace Projective.GeometricCohomology
+set_option backward.isDefEq.respectTransparency true
+variable {R : Type} [CommRing R] {X : Scheme}
+  (pX : X ⟶ Spec (CommRingCat.of R)) (S : Type) [CommRing S] [Algebra R S]
+  [Module.Flat R S]
+local notation "f" => Spec.map (CommRingCat.ofHom (algebraMap R S))
+local notation "pr" => pullback.fst pX f
+local notation "ps" => pullback.snd pX f
+
+example :
+    omegaBaseChangeHom pX S 1 ≫ (omegaOneIso ps).hom =
+      (Scheme.Modules.pullback pr).map (omegaOneIso pX).hom ≫
+        cotangentPullback pX (pr ≫ pX) pr rfl ≫
+          cotangentRestrictBase (pr ≫ pX) ps pullback.condition :=
+  omegaBaseChangeHom_one pX S
+example (q : Nat) :
+    (Scheme.Modules.pullback pr).map
+        (sheafExteriorMapIso (omegaOneIso pX) q).hom ≫ omegaBaseChangeHom pX S q =
+      (sheafExteriorPullbackIso pr (omega pX 1) q).hom ≫
+        sheafExteriorMap (omegaBaseChangeHom pX S 1) q ≫
+          (sheafExteriorMapIso (omegaOneIso ps) q).hom :=
+  omegaBaseChangeHom_exterior_one pX S q
+example (q : Nat) :
+    sheafExteriorMap (omegaFlatBaseChange pX S 1).inv q ≫
+      (sheafExteriorPullbackIso pr (omega pX 1) q).inv ≫
+        (Scheme.Modules.pullback pr).map (sheafExteriorMapIso (omegaOneIso pX) q).hom =
+    (sheafExteriorMapIso (omegaOneIso ps) q).hom ≫ (omegaFlatBaseChange pX S q).inv :=
+  omegaFlatBaseChange_inv_exterior_one pX S q
+end Projective.GeometricCohomology
+
+end
+
+noncomputable section
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
+open Projective.GeometricCohomology Projective.DifferentialForms
+open scoped TensorProduct
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
+set_option backward.isDefEq.respectTransparency false
+namespace Projective.GeometricCohomology
+variable {R : Type} [CommRing R] {X : Scheme}
+variable (pX : X ⟶ Spec (CommRingCat.of R)) (S : Type) [CommRing S] [Algebra R S]
+example :
+    sheafExteriorMap (omegaOneIso pX).hom 0 ≫ (omegaZeroIso pX).hom =
+      (sheafExteriorZeroIso (omega pX 1)).hom := sheafExteriorMap_zero _
+
+example :
+    (sheafExteriorMapIso (omegaOneIso pX) 0).inv ≫
+        (sheafExteriorZeroIso (omega pX 1)).hom = (omegaZeroIso pX).hom := by
+  apply (cancel_epi (sheafExteriorMapIso (omegaOneIso pX) 0).hom).1
+  simp only [Iso.hom_inv_id_assoc]
+  change (sheafExteriorZeroIso (omega pX 1)).hom =
+    sheafExteriorMap (omegaOneIso pX).hom 0 ≫
+      (sheafExteriorZeroIso (cotangentSheaf pX)).hom
+  exact (sheafExteriorMap_zero (omegaOneIso pX).hom).symm
+
+example [Module.Flat R S] (q : Nat) :
+    let pr := pullback.fst pX (Spec.map (CommRingCat.ofHom (algebraMap R S)))
+    let ps := pullback.snd pX (Spec.map (CommRingCat.ofHom (algebraMap R S)))
+    (Scheme.Modules.pullback pr).mapIso (sheafExteriorMapIso (omegaOneIso pX) q) ≪≫
+        omegaFlatBaseChange pX S q =
+      sheafExteriorPullbackIso pr (omega pX 1) q ≪≫
+        sheafExteriorMapIso (omegaFlatBaseChange pX S 1) q ≪≫
+          sheafExteriorMapIso (omegaOneIso ps) q := by
+  apply Iso.ext
+  exact omegaBaseChangeHom_exterior_one pX S q
+
+example (pZ : X ⟶ Spec (CommRingCat.of (ZMod 1))) (q : Nat) :
+    let f := Spec.map (CommRingCat.ofHom (algebraMap (ZMod 1) (ZMod 1)))
+    let pr := pullback.fst pZ f
+    let ps := pullback.snd pZ f
+    (Scheme.Modules.pullback pr).map (sheafExteriorMap (omegaOneIso pZ).hom q) ≫
+        omegaBaseChangeHom pZ (ZMod 1) q =
+      (sheafExteriorPullbackIso pr (omega pZ 1) q).hom ≫
+        sheafExteriorMap (omegaBaseChangeHom pZ (ZMod 1) 1) q ≫
+          sheafExteriorMap (omegaOneIso ps).hom q := omegaBaseChangeHom_exterior_one pZ (ZMod 1) q
+
+example (pZ : X ⟶ Spec (CommRingCat.of (ZMod 2))) :
+    let f := Spec.map (CommRingCat.ofHom (algebraMap (ZMod 2) (ZMod 2)))
+    let pr := pullback.fst pZ f
+    let ps := pullback.snd pZ f
+    (Scheme.Modules.pullback pr).map (sheafExteriorMap (omegaOneIso pZ).hom 2) ≫
+        omegaBaseChangeHom pZ (ZMod 2) 2 =
+      (sheafExteriorPullbackIso pr (omega pZ 1) 2).hom ≫
+        sheafExteriorMap (omegaBaseChangeHom pZ (ZMod 2) 1) 2 ≫
+          sheafExteriorMap (omegaOneIso ps).hom 2 := omegaBaseChangeHom_exterior_one pZ (ZMod 2) 2
+
+end Projective.GeometricCohomology
+
+end
+
+noncomputable section
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
+open Projective.GeometricCohomology Projective.DifferentialForms
+open scoped TensorProduct
+
+namespace Projective.GeometricCohomology
+set_option backward.isDefEq.respectTransparency false
+variable (A B : Type) [CommRing A] [CommRing B] [Algebra A B]
+local notation "g" => Spec.map (CommRingCat.ofHom (algebraMap A B))
+
+example (M : ModuleCat A) [IsOpenImmersion g] :
+    (tilde (R := CommRingCat.of A) M).restrict g ≅
+      tilde (R := CommRingCat.of B) (ModuleCat.of B (B ⊗[A] M)) :=
+  sheafTildeRestrictIso A B M
+example (M : ModuleCat A) [IsOpenImmersion g]
+    (U : (Spec (CommRingCat.of B)).Opens) (m : M) :
+    (sheafTildeRestrictIso A B M).hom.val.app (op U)
+      (((tilde (R := CommRingCat.of A) M).restrictAppIso g U).inv
+        (tilde.toOpen (R := CommRingCat.of A) M (g ''ᵁ U) m)) =
+    tilde.toOpen (R := CommRingCat.of B) (ModuleCat.of B (B ⊗[A] M)) U (1 ⊗ₜ[A] m) :=
+  sheafTildeRestrictIso_hom_toOpen A B M U m
+example (M : ModuleCat A) [IsOpenImmersion g]
+    (U : (Spec (CommRingCat.of B)).Opens) (m : M) :
+    (sheafTildeRestrictIso A B M).inv.val.app (op U)
+      (tilde.toOpen (R := CommRingCat.of B) (ModuleCat.of B (B ⊗[A] M)) U (1 ⊗ₜ[A] m)) =
+    ((tilde (R := CommRingCat.of A) M).restrictAppIso g U).inv
+      (tilde.toOpen (R := CommRingCat.of A) M (g ''ᵁ U) m) :=
+  sheafTildeRestrictIso_inv_toOpen A B M U m
+end Projective.GeometricCohomology
+
+end
+
+noncomputable section
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
+open scoped TensorProduct
+namespace Projective.GeometricCohomology
+set_option backward.isDefEq.respectTransparency false
+variable (A B : Type) [CommRing A] [CommRing B] [Algebra A B]
+local notation "g" => Spec.map (CommRingCat.ofHom (algebraMap A B))
+example (M N : ModuleCat A) [IsOpenImmersion g] :
+    (Scheme.Modules.restrictFunctor g).map (sheafTensorTildeIso M N).hom ≫
+      (sheafTildeRestrictIso A B (ModuleCat.of A (M ⊗[A] N))).hom =
+    (sheafTensorRestrictIso g (tilde (R := CommRingCat.of A) M)
+      (tilde (R := CommRingCat.of A) N)).hom ≫
+    sheafTensorMap (sheafTildeRestrictIso A B M).hom (sheafTildeRestrictIso A B N).hom ≫
+    (sheafTensorTildeIso (ModuleCat.of B (B ⊗[A] M))
+      (ModuleCat.of B (B ⊗[A] N))).hom ≫
+    tilde.map (R := CommRingCat.of B)
+      (TensorProduct.AlgebraTensorModule.distribBaseChange A B M N).symm.toModuleIso.hom :=
+  sheafTensorTildeIso_open A B M N
+example (M N : ModuleCat A) [IsOpenImmersion g] :
+    (sheafTildeRestrictIso A B (ModuleCat.of A (M ⊗[A] N))).inv ≫
+      (Scheme.Modules.restrictFunctor g).map (sheafTensorTildeIso M N).inv =
+    tilde.map (R := CommRingCat.of B)
+      (TensorProduct.AlgebraTensorModule.distribBaseChange A B M N).toModuleIso.hom ≫
+    (sheafTensorTildeIso (ModuleCat.of B (B ⊗[A] M))
+      (ModuleCat.of B (B ⊗[A] N))).inv ≫
+    sheafTensorMap (sheafTildeRestrictIso A B M).inv (sheafTildeRestrictIso A B N).inv ≫
+    (sheafTensorRestrictIso g (tilde (R := CommRingCat.of A) M)
+      (tilde (R := CommRingCat.of A) N)).inv :=
+  sheafTensorTildeIso_inv_open A B M N
+end Projective.GeometricCohomology
+
+end
