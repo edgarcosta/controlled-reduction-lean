@@ -815,3 +815,274 @@ theorem omegaAffineBaseChangeIso_inv_generator (q : Nat) (b : B) (a : A) (t : Fi
 
 
 end Projective.GeometricCohomology
+
+namespace Projective.GeometricCohomology
+open Projective.DifferentialForms
+set_option backward.isDefEq.respectTransparency false
+attribute [local instance 100] formsScalarModule formsScalarTower formsTower
+attribute [local instance] canonicalAffineSectionModule
+section ContExt
+variable (R A : Type) [CommRing R] [CommRing A] [Algebra R A]
+local notation "pA" => Spec.map (CommRingCat.ofHom (algebraMap R A))
+
+set_option backward.isDefEq.respectTransparency true in
+private theorem affineOmega_hom_ext (q : Nat) {N : (Spec (CommRingCat.of A)).Modules}
+    (f k : omega pA q ⟶ N)
+    (h : ∀ (a : A) (t : Fin q → A),
+      f.val.app (op ⊤) (((Scheme.ΓSpecIso (CommRingCat.of A)).inv a •
+      sheafExteriorSection
+        (cotangentSheaf (Spec.map (CommRingCat.ofHom (algebraMap R A)))) q (op ⊤)
+        (fun i => (cotangentDerivation _).d ((Scheme.ΓSpecIso (CommRingCat.of A)).inv (t i))))) =
+        k.val.app (op ⊤) (((Scheme.ΓSpecIso (CommRingCat.of A)).inv a •
+      sheafExteriorSection
+        (cotangentSheaf (Spec.map (CommRingCat.ofHom (algebraMap R A)))) q (op ⊤)
+        (fun i => (cotangentDerivation _).d
+          ((Scheme.ΓSpecIso (CommRingCat.of A)).inv (t i)))))) : f = k := by
+  apply (cancel_epi (omega_affine_iso R A q).inv).mp
+  apply ((tilde.adjunction (R := CommRingCat.of A)).homEquiv _ _).injective
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext_on_range (span_exactWedges R A q)
+  intro t
+  change f.val.app (op ⊤) ((omega_affine_iso R A q).inv.val.app (op ⊤)
+    (tilde.toOpen (R := CommRingCat.of A) (ModuleCat.of A (Forms R A q)) ⊤
+      (exteriorPower.ιMulti A q (fun i => KaehlerDifferential.D R A (t i))))) =
+    k.val.app (op ⊤) ((omega_affine_iso R A q).inv.val.app (op ⊤)
+      (tilde.toOpen (R := CommRingCat.of A) (ModuleCat.of A (Forms R A q)) ⊤
+        (exteriorPower.ιMulti A q (fun i => KaehlerDifferential.D R A (t i)))))
+  have hi := omega_affine_sections_symm_top_generator R A q 1 t
+  change (omega_affine_iso R A q).inv.val.app (op ⊤)
+    (tilde.toOpen (R := CommRingCat.of A) (ModuleCat.of A (Forms R A q)) ⊤
+      (1 • exteriorPower.ιMulti A q (fun i => KaehlerDifferential.D R A (t i)))) =
+      ((Scheme.ΓSpecIso (CommRingCat.of A)).inv 1 •
+      sheafExteriorSection
+        (cotangentSheaf (Spec.map (CommRingCat.ofHom (algebraMap R A)))) q (op ⊤)
+        (fun i => (cotangentDerivation _).d ((Scheme.ΓSpecIso (CommRingCat.of A)).inv (t i)))) at hi
+  simp only [one_smul] at hi
+  rw [hi]
+  exact h 1 t
+end ContExt
+
+section ContGeom
+variable (R S A B : Type) [CommRing R] [CommRing S] [CommRing A] [CommRing B]
+  [Algebra R S] [Algebra R A] [Algebra R B] [Algebra S B] [Algebra A B]
+  [IsScalarTower R A B] [IsScalarTower R S B] [Algebra.IsPushout R S A B]
+local notation "pA" => Spec.map (CommRingCat.ofHom (algebraMap R A))
+local notation "pB" => Spec.map (CommRingCat.ofHom (algebraMap S B))
+local notation "g" => Spec.map (CommRingCat.ofHom (algebraMap A B))
+
+omit [Algebra.IsPushout R S A B] in
+private theorem affineBase_compat :
+    g ≫ pA = pB ≫ Spec.map (CommRingCat.ofHom (algebraMap R S)) := by
+  rw [← Spec.map_comp, ← Spec.map_comp, ← CommRingCat.ofHom_comp,
+    ← CommRingCat.ofHom_comp, ← IsScalarTower.algebraMap_eq,
+    ← IsScalarTower.algebraMap_eq]
+
+omit [Algebra.IsPushout R S A B] in
+set_option backward.isDefEq.respectTransparency false in
+private theorem affineGeometric_adjoint_generator
+    (q : Nat) (a : A) (t : Fin q → A) :
+    ((Scheme.Modules.pullbackPushforwardAdjunction g).homEquiv _ _
+      (omegaPullback pA (g ≫ pA) g rfl q ≫
+        omegaRestrictBase (g ≫ pA) pB (affineBase_compat R S A B) q)).val.app (op ⊤)
+      ((Scheme.ΓSpecIso (CommRingCat.of A)).inv a •
+      sheafExteriorSection
+        (cotangentSheaf (Spec.map (CommRingCat.ofHom (algebraMap R A)))) q (op ⊤)
+        (fun i => (cotangentDerivation _).d
+          ((Scheme.ΓSpecIso (CommRingCat.of A)).inv (t i)))) =
+      ((Scheme.ΓSpecIso (CommRingCat.of B)).inv (algebraMap A B a) •
+      sheafExteriorSection
+        (cotangentSheaf (Spec.map (CommRingCat.ofHom (algebraMap S B)))) q (op ⊤)
+        (fun i => (cotangentDerivation _).d
+          ((Scheme.ΓSpecIso (CommRingCat.of B)).inv (algebraMap A B (t i))))) := by
+  have hn (x : A) : (g).app ⊤ ((Scheme.ΓSpecIso (CommRingCat.of A)).inv x) =
+      (Scheme.ΓSpecIso (CommRingCat.of B)).inv (algebraMap A B x) :=
+    ConcreteCategory.congr_hom (Scheme.ΓSpecIso_inv_naturality
+      (CommRingCat.ofHom (algebraMap A B))).symm x
+  have h := omegaPullback_restrictBase_adjoint_generator pA pB g
+    (affineBase_compat R S A B) q (op ⊤)
+    ((Scheme.ΓSpecIso (CommRingCat.of A)).inv a)
+    (fun i => (Scheme.ΓSpecIso (CommRingCat.of A)).inv (t i))
+  simp only [hn] at h
+  exact h
+
+set_option backward.isDefEq.respectTransparency true in
+theorem omegaAffineBaseChangeIso_hom (q : Nat) :
+    (omegaAffineBaseChangeIso R S A B q).hom =
+      omegaPullback pA (g ≫ pA) g rfl q ≫
+        omegaRestrictBase (g ≫ pA) pB (affineBase_compat R S A B) q := by
+  apply ((Scheme.Modules.pullbackPushforwardAdjunction g).homEquiv _ _).injective
+  apply affineOmega_hom_ext R A q
+  intro a t
+  exact (omegaAffineBaseChangeIso_adjoint_generator R S A B q a t).trans
+    (affineGeometric_adjoint_generator R S A B q a t).symm
+end ContGeom
+
+section ContAdjunction
+variable {X Y Z : Scheme} (e : X ⟶ Y) (f : Y ⟶ Z)
+
+private theorem baseChange_adjoint_comp (M : Z.Modules) (N : Y.Modules) (P : X.Modules)
+    (m : (Scheme.Modules.pullback f).obj M ⟶ N)
+    (n : (Scheme.Modules.pullback e).obj N ⟶ P) :
+    (Scheme.Modules.pullbackPushforwardAdjunction (e ≫ f)).homEquiv _ _
+      ((Scheme.Modules.pullbackComp e f).inv.app M ≫ (Scheme.Modules.pullback e).map m ≫ n) =
+      (Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _ m ≫
+        (Scheme.Modules.pushforward f).map
+          ((Scheme.Modules.pullbackPushforwardAdjunction e).homEquiv _ _ n) ≫
+            (Scheme.Modules.pushforwardComp e f).hom.app P := by
+  let adj₁ := (Scheme.Modules.pullbackPushforwardAdjunction f).comp
+    (Scheme.Modules.pullbackPushforwardAdjunction e)
+  let adj₂ := Scheme.Modules.pullbackPushforwardAdjunction (e ≫ f)
+  have hu := unit_conjugateEquiv adj₁ adj₂ (Scheme.Modules.pullbackComp e f).inv M
+  rw [Scheme.Modules.conjugateEquiv_pullbackComp_inv] at hu
+  have hm : adj₂.homEquiv _ _ ((Scheme.Modules.pullbackComp e f).inv.app M ≫
+      ((Scheme.Modules.pullback e).map m ≫ n)) =
+      adj₁.homEquiv _ _ ((Scheme.Modules.pullback e).map m ≫ n) ≫
+        (Scheme.Modules.pushforwardComp e f).hom.app P := by
+    rw [Adjunction.homEquiv_unit, Functor.map_comp, ← Category.assoc, ← hu, Category.assoc,
+      ← NatTrans.naturality, ← Category.assoc]
+    rfl
+  rw [hm, Adjunction.comp_homEquiv]
+  change (Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _
+    ((Scheme.Modules.pullbackPushforwardAdjunction e).homEquiv _ _
+      ((Scheme.Modules.pullback e).map m ≫ n)) ≫ _ = _
+  rw [Adjunction.homEquiv_naturality_left, Adjunction.homEquiv_naturality_right,
+    Category.assoc]
+
+private theorem baseChange_adjointCongr_top
+    {f k : X ⟶ Y} (h : f = k) (M : Y.Modules) (N : X.Modules)
+    (m : (Scheme.Modules.pullback k).obj M ⟶ N) (s : M.val.obj (op ⊤)) :
+    ((Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _
+      ((Scheme.Modules.pullbackCongr h).hom.app M ≫ m)).val.app (op ⊤) s =
+      ((Scheme.Modules.pullbackPushforwardAdjunction k).homEquiv _ _ m).val.app (op ⊤) s := by
+  subst k
+  simp only [Scheme.Modules.pullbackCongr, eqToIso_refl, Iso.refl_hom,
+    NatTrans.id_app, Category.id_comp]
+end ContAdjunction
+
+section ContCartesian
+open Projective.DifferentialForms
+attribute [local instance 100] formsScalarModule formsScalarTower formsTower
+variable (R S A B : Type) [CommRing R] [CommRing S] [CommRing A] [CommRing B]
+  [Algebra R S] [Algebra R A] [Algebra R B] [Algebra S B] [Algebra A B]
+  [IsScalarTower R A B] [IsScalarTower R S B] [Algebra.IsPushout R S A B]
+local notation "pA" => Spec.map (CommRingCat.ofHom (algebraMap R A))
+local notation "pB" => Spec.map (CommRingCat.ofHom (algebraMap S B))
+local notation "g" => Spec.map (CommRingCat.ofHom (algebraMap A B))
+local notation "f" => Spec.map (CommRingCat.ofHom (algebraMap R S))
+local notation "pr" => pullback.fst pA f
+local notation "ps" => pullback.snd pA f
+
+private theorem affineBaseChangeSquare : IsPullback g pB pA f :=
+  (isPullback_SpecMap_of_isPushout _ _ _ _ (CommRingCat.isPushout_of_isPushout R S A B)).flip
+
+def omegaAffineBaseChangeSpecIso : Spec (CommRingCat.of B) ≅ pullback pA f :=
+  (affineBaseChangeSquare R S A B).isoPullback
+
+theorem omegaAffineBaseChangeSpecIso_fst : (omegaAffineBaseChangeSpecIso R S A B).hom ≫ pr = g :=
+  (affineBaseChangeSquare R S A B).isoPullback_hom_fst
+
+theorem omegaAffineBaseChangeSpecIso_snd : (omegaAffineBaseChangeSpecIso R S A B).hom ≫ ps = pB :=
+  (affineBaseChangeSquare R S A B).isoPullback_hom_snd
+
+local notation "e" => Iso.hom (omegaAffineBaseChangeSpecIso R S A B)
+
+set_option backward.isDefEq.respectTransparency true in
+private theorem affineCartesian_adjoint_generator (q : Nat) (a : A) (t : Fin q → A) :
+    ((Scheme.Modules.pullbackPushforwardAdjunction (e ≫ pr)).homEquiv _ _
+      (((Scheme.Modules.pullbackComp e pr).inv.app (omega pA q) ≫
+    (Scheme.Modules.pullback e).map (omegaBaseChangeHom pA S q) ≫
+      omegaPullback ps pB e (omegaAffineBaseChangeSpecIso_snd R S A B) q))).val.app (op ⊤)
+      (((Scheme.ΓSpecIso (CommRingCat.of A)).inv a •
+      sheafExteriorSection
+        (cotangentSheaf (Spec.map (CommRingCat.ofHom (algebraMap R A)))) q (op ⊤)
+        (fun i => (cotangentDerivation _).d ((Scheme.ΓSpecIso (CommRingCat.of A)).inv (t i))))) =
+      ((Scheme.ΓSpecIso (CommRingCat.of B)).inv (algebraMap A B a) •
+      sheafExteriorSection
+        (cotangentSheaf (Spec.map (CommRingCat.ofHom (algebraMap S B)))) q (op ⊤)
+        (fun i => (cotangentDerivation _).d
+          ((Scheme.ΓSpecIso (CommRingCat.of B)).inv (algebraMap A B (t i))))) := by
+  rw [baseChange_adjoint_comp]
+  rw [show (Scheme.Modules.pullbackPushforwardAdjunction e).homEquiv _ _
+    (omegaPullback ps pB e (omegaAffineBaseChangeSpecIso_snd R S A B) q) =
+      omegaPushforward ps pB e (omegaAffineBaseChangeSpecIso_snd R S A B) q from
+        omegaPullback_adjoint ps pB e (omegaAffineBaseChangeSpecIso_snd R S A B) q]
+  change (omegaPushforward ps pB e (omegaAffineBaseChangeSpecIso_snd R S A B) q).val.app (op ⊤)
+    (((Scheme.Modules.pullbackPushforwardAdjunction pr).homEquiv _ _
+      (omegaBaseChangeHom pA S q)).val.app (op ⊤) (((Scheme.ΓSpecIso (CommRingCat.of A)).inv a •
+      sheafExteriorSection
+        (cotangentSheaf (Spec.map (CommRingCat.ofHom (algebraMap R A)))) q (op ⊤)
+        (fun i => (cotangentDerivation _).d ((Scheme.ΓSpecIso (CommRingCat.of A)).inv (t i)))))) = _
+  rw [omegaBaseChangeHom_adjoint_generator]
+  erw [omegaPushforward_generator]
+  have hn (x : A) : (e).app ⊤ ((pr).app ⊤ ((Scheme.ΓSpecIso (CommRingCat.of A)).inv x)) =
+      (Scheme.ΓSpecIso (CommRingCat.of B)).inv (algebraMap A B x) := by
+    change (e).appTop ((pr).appTop ((Scheme.ΓSpecIso (CommRingCat.of A)).inv x)) = _
+    rw [← CommRingCat.comp_apply, ← Scheme.Hom.comp_appTop, omegaAffineBaseChangeSpecIso_fst]
+    exact ConcreteCategory.congr_hom (Scheme.ΓSpecIso_inv_naturality
+      (CommRingCat.ofHom (algebraMap A B))).symm x
+  simp only [Scheme.Hom.preimage_top]
+  erw [hn]
+  congr 2
+  funext i
+  exact congrArg (fun x => (cotangentDerivation pB).d x) (hn (t i))
+
+set_option backward.isDefEq.respectTransparency true in
+theorem omegaAffineBaseChangeIso_cartesian (q : Nat) :
+    (Scheme.Modules.pullbackCongr (omegaAffineBaseChangeSpecIso_fst R S A B)).hom.app (omega pA q) ≫
+      (omegaAffineBaseChangeIso R S A B q).hom =
+    ((Scheme.Modules.pullbackComp e pr).inv.app (omega pA q) ≫
+    (Scheme.Modules.pullback e).map (omegaBaseChangeHom pA S q) ≫
+      omegaPullback ps pB e (omegaAffineBaseChangeSpecIso_snd R S A B) q) := by
+  apply ((Scheme.Modules.pullbackPushforwardAdjunction (e ≫ pr)).homEquiv _ _).injective
+  apply affineOmega_hom_ext R A q
+  intro a t
+  erw [baseChange_adjointCongr_top]
+  exact (omegaAffineBaseChangeIso_adjoint_generator R S A B q a t).trans
+    (affineCartesian_adjoint_generator R S A B q a t).symm
+end ContCartesian
+end Projective.GeometricCohomology
+
+namespace Projective.GeometricCohomology
+set_option backward.isDefEq.respectTransparency false
+private theorem omegaPullback_open_isIso {R : Type} [CommRing R] {X Y : Scheme}
+    (pY : Y ⟶ Spec (CommRingCat.of R)) (pX : X ⟶ Spec (CommRingCat.of R))
+    (g : X ⟶ Y) [IsOpenImmersion g] (h : g ≫ pY = pX) (q : Nat) :
+    IsIso (omegaPullback pY pX g h q) := by
+  subst pX
+  have he : omegaPullback pY (g ≫ pY) g rfl q =
+      (Scheme.Modules.restrictFunctorIsoPullback g).inv.app (omega pY q) ≫
+        (omegaRestrictIso pY g q).hom := by
+    rw [omegaRestrictIso_hom]
+    simp
+  rw [he]
+  infer_instance
+
+set_option backward.isDefEq.respectTransparency true in
+theorem omegaBaseChangeHom_affine_isIso (R S A : Type)
+    [CommRing R] [CommRing S] [CommRing A] [Algebra R S] [Algebra R A] (q : Nat) :
+    IsIso (omegaBaseChangeHom (Spec.map (CommRingCat.ofHom (algebraMap R A))) S q) := by
+  let B := S ⊗[R] A
+  let : Algebra A B := Algebra.TensorProduct.rightAlgebra
+  let pA := Spec.map (CommRingCat.ofHom (algebraMap R A))
+  let f := Spec.map (CommRingCat.ofHom (algebraMap R S))
+  let pr := pullback.fst pA f
+  let ps := pullback.snd pA f
+  let pB := Spec.map (CommRingCat.ofHom (algebraMap S B))
+  let e := omegaAffineBaseChangeSpecIso R S A B
+  have := omegaPullback_open_isIso ps pB e.hom (omegaAffineBaseChangeSpecIso_snd R S A B) q
+  have hi := omegaAffineBaseChangeIso_cartesian R S A B q
+  have ht : IsIso ((Scheme.Modules.pullbackComp e.hom pr).inv.app (omega pA q) ≫
+      (Scheme.Modules.pullback e.hom).map (omegaBaseChangeHom pA S q) ≫
+        omegaPullback ps pB e.hom (omegaAffineBaseChangeSpecIso_snd R S A B) q) := by
+    rw [← hi]
+    infer_instance
+  rw [isIso_comp_left_iff, isIso_comp_right_iff] at ht
+  let c : Scheme.Modules.pullback e.hom ⋙ Scheme.Modules.pullback e.inv ≅ 𝟭 _ :=
+    Scheme.Modules.pullbackComp e.inv e.hom ≪≫
+      Scheme.Modules.pullbackCongr e.inv_hom_id ≪≫ Scheme.Modules.pullbackId _
+  have : (Scheme.Modules.pullback e.hom ⋙ Scheme.Modules.pullback e.inv).ReflectsIsomorphisms :=
+    reflectsIsomorphisms_of_iso c.symm
+  have : (Scheme.Modules.pullback e.hom).ReflectsIsomorphisms :=
+    reflectsIsomorphisms_of_comp _ (Scheme.Modules.pullback e.inv)
+  exact isIso_of_reflects_iso _ (Scheme.Modules.pullback e.hom)
+end Projective.GeometricCohomology

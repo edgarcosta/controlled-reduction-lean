@@ -577,7 +577,7 @@ run_cmd do
   unless retainedRequired.map Array.size == #[23, 11, 63] && retained.size == 97 &&
       replaceable.size == 4 && retained.all (fun n => !replaceable.contains n) do
     throwError "The original inventory must partition into 97 required and four replaceable names"
-  let expectedCounts := #[23, 11, 71, 141, 407, 117, 181, 121, 78]
+  let expectedCounts := #[23, 11, 71, 141, 407, 117, 181, 121, 127]
   let moduleOK := fun (count : Nat) (stored scanned : Array Name) =>
     count > 0 && stored.size == count && scanned.size == count &&
       stored.all scanned.contains && scanned.all stored.contains
@@ -598,7 +598,14 @@ run_cmd do
       throwError "Wrong count accepted: {m}"
     all := all ++ scanned
     logInfo (s!"MODULE {m} {scanned.size}")
-  let required : Array Name := retained ++ #[`Projective.GeometricCohomology.omegaPullback_eq_exteriorPullback,
+  let required : Array Name := retained ++ #[
+    `Projective.GeometricCohomology.omegaAffineBaseChangeIso_hom,
+    `Projective.GeometricCohomology.omegaAffineBaseChangeSpecIso,
+    `Projective.GeometricCohomology.omegaAffineBaseChangeSpecIso_fst,
+    `Projective.GeometricCohomology.omegaAffineBaseChangeSpecIso_snd,
+    `Projective.GeometricCohomology.omegaAffineBaseChangeIso_cartesian,
+    `Projective.GeometricCohomology.omegaBaseChangeHom_affine_isIso,
+`Projective.GeometricCohomology.omegaPullback_eq_exteriorPullback,
     `Projective.GeometricCohomology.sheafExteriorMapIso,
     `Projective.GeometricCohomology.omega_affine_iso,
     `Projective.GeometricCohomology.omega_affine_sections,
@@ -703,3 +710,39 @@ run_cmd do
       let axioms ← liftCoreM <| collectAxioms n
       logInfo (s!"INVENTORY {m} | {n} | {axioms}")
   logInfo (s!"AUDIT PASS: {all.size} constants and all rejecting controls")
+
+namespace Projective.GeometricCohomology
+set_option backward.isDefEq.respectTransparency false
+variable (R S A B : Type) [CommRing R] [CommRing S] [CommRing A] [CommRing B]
+  [Algebra R S] [Algebra R A] [Algebra R B] [Algebra S B] [Algebra A B]
+  [IsScalarTower R A B] [IsScalarTower R S B] [Algebra.IsPushout R S A B]
+local notation "pA" => Spec.map (CommRingCat.ofHom (algebraMap R A))
+local notation "pB" => Spec.map (CommRingCat.ofHom (algebraMap S B))
+local notation "g" => Spec.map (CommRingCat.ofHom (algebraMap A B))
+local notation "f" => Spec.map (CommRingCat.ofHom (algebraMap R S))
+local notation "pr" => pullback.fst pA f
+local notation "ps" => pullback.snd pA f
+example (h : g ≫ pA = pB ≫ f) (q : Nat) :
+    (omegaAffineBaseChangeIso R S A B q).hom =
+      omegaPullback pA (g ≫ pA) g rfl q ≫ omegaRestrictBase (g ≫ pA) pB h q :=
+  omegaAffineBaseChangeIso_hom R S A B q
+example : Spec (CommRingCat.of B) ≅ pullback pA f := omegaAffineBaseChangeSpecIso R S A B
+example (q : Nat) :
+    (Scheme.Modules.pullbackCongr (omegaAffineBaseChangeSpecIso_fst R S A B)).hom.app
+      (omega pA q) ≫ (omegaAffineBaseChangeIso R S A B q).hom =
+    (Scheme.Modules.pullbackComp (omegaAffineBaseChangeSpecIso R S A B).hom pr).inv.app
+      (omega pA q) ≫
+    (Scheme.Modules.pullback (omegaAffineBaseChangeSpecIso R S A B).hom).map
+      (omegaBaseChangeHom pA S q) ≫
+    omegaPullback ps pB (omegaAffineBaseChangeSpecIso R S A B).hom
+      (omegaAffineBaseChangeSpecIso_snd R S A B) q :=
+  omegaAffineBaseChangeIso_cartesian R S A B q
+end Projective.GeometricCohomology
+
+namespace Projective.GeometricCohomology
+variable (R S A : Type) [CommRing R] [CommRing S] [CommRing A]
+  [Algebra R S] [Algebra R A]
+example (q : Nat) : IsIso (omegaBaseChangeHom
+    (Spec.map (CommRingCat.ofHom (algebraMap R A))) S q) :=
+  omegaBaseChangeHom_affine_isIso R S A q
+end Projective.GeometricCohomology
