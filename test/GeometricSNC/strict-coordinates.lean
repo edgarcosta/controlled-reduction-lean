@@ -1,6 +1,6 @@
 import PoleReduction.DifferentialForms.CommonResidue.StrictSNCCoordinates
 
-/-! Pointwise equations and dimension bounds before the etale-coordinate construction. -/
+/-! The geometric strict SNC hypotheses give the existing pointwise etale-coordinate witness. -/
 
 open AlgebraicGeometry CategoryTheory Projective.CommonResidue
   Projective.CommonResidue.GeometricSNC
@@ -48,3 +48,8 @@ example (U : G.X.affineOpens) :
 #print axioms RelativeStrictSNCPair.smooth_baseOn
 #print axioms RelativeStrictSNCPair.boundaryStrata_at
 #print axioms RelativeStrictSNCPair.transverseStrata_at
+
+example (x : G.X) : SNCAt (beta G) G.boundary G.transverse x :=
+  relativeStrictSNC_SNCAt G x
+
+#print axioms relativeStrictSNC_SNCAt
