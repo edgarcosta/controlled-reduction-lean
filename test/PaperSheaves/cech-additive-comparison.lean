@@ -196,3 +196,186 @@ example {X : Scheme.{0}} (pX : X ⟶ Spec (CommRingCat.of R))
   cechUnit_isQIso U K (acyclicOn_of_affine_quasicoherent pX U K M hK hM hU)
 
 end CechAdditiveComparisonEndpoint
+
+example (U : FinOpenCover T I) (V : Opens T) {K L : RSheafComplex R T} (f : K ⟶ L) :
+    cechMap U f ≫ cechRestrict U V L =
+      cechRestrict U V K ≫ cechMap (U.restrict V) (restrictComplexMap V f) :=
+  cechRestrict_naturality U V f
+
+example (U : FinOpenCover T I) (V : Opens T) {K L : RSheafComplex R T} (f : K ⟶ L) :
+    cechGodementMap U f ≫ cechGodementRestrict U V L =
+      cechGodementRestrict U V K ≫ cechGodementMap (U.restrict V) (restrictComplexMap V f) :=
+  cechGodementRestrict_naturality U V f
+
+example (V : Opens T) {K L : RSheafComplex R T} (f : K ⟶ L) :
+    f ≫ restrictionUnitComplex V L = restrictionUnitComplex V K ≫
+      (rSheafComplexPushforward R (CechOpenResolution.inclusion V)).map (restrictComplexMap V f) :=
+  restrictionUnitComplex_naturality V f
+
+example {J : Type} [Fintype J] [LinearOrder J]
+    (U : FinOpenCover T I) (e : I ≃o J) (K : RSheafComplex R T) :
+    cech U K ≅ cech (U.reindex e) K := cechReindexIso U e K
+
+example {J : Type} [Fintype J] [LinearOrder J]
+    (U : FinOpenCover T I) (e : I ≃o J) (K : RSheafComplex R T) :
+    cechGodement U K ≅ cechGodement (U.reindex e) K := cechGodementReindexIso U e K
+
+example {J : Type} [Fintype J] [LinearOrder J]
+    (U : FinOpenCover T I) (e : I ≃o J) (K : RSheafComplex R T)
+    (hK : AcyclicOn U K) (n : Nat) :
+    HomologicalComplex.homologyMap (cechReindexIso U e K).hom n ≫
+      (cechComparison (U.reindex e) K ((acyclicOn_reindex_iff U e K).2 hK) n).hom =
+        (cechComparison U K hK n).hom := cechComparison_reindex U e K hK n
+
+example (U : FinOpenCover T I) (K : RSheafComplex R T) :
+    (cechReindexIso U (OrderIso.refl I) K).hom = 𝟙 _ ∧
+      (cechGodementReindexIso U (OrderIso.refl I) K).hom = 𝟙 _ :=
+  ⟨cechReindex_refl U K, cechGodementReindex_refl U K⟩
+
+example {J L : Type} [Fintype J] [LinearOrder J] [Fintype L] [LinearOrder L]
+    (U : FinOpenCover T I) (e : I ≃o J) (f : J ≃o L) (K : RSheafComplex R T) :
+    (cechReindexIso U e K).hom ≫ (cechReindexIso (U.reindex e) f K).hom =
+      (cechReindexIso U (e.trans f) K).hom := cechReindex_trans U e f K
+
+example {J L : Type} [Fintype J] [LinearOrder J] [Fintype L] [LinearOrder L]
+    (U : FinOpenCover T I) (e : I ≃o J) (f : J ≃o L) (K : RSheafComplex R T) :
+    (cechGodementReindexIso U e K).hom ≫ (cechGodementReindexIso (U.reindex e) f K).hom =
+      (cechGodementReindexIso U (e.trans f) K).hom := cechGodementReindex_trans U e f K
+
+example (U : FinOpenCover T I) (V : Opens T) (K : RSheafComplex R T) :
+    AcyclicOn (U.restrict V) (restrictComplex V K) ↔
+      ∀ (q a : Nat) (s : Projective.FiniteOrderedCech.Index I a) (n : Nat), 0 < n →
+        Subsingleton (SheafH (R := R)
+          (T := TopCat.of (V.isOpenEmbedding.functor.obj (inter (U.restrict V) s)))
+          (((V.isOpenEmbedding.functor.obj (inter (U.restrict V) s)).sheafRestrict
+            (C := ModuleCat R)).obj (K.X q)) n) := acyclicOn_restrict_iff U V K
+
+example {J : Type} [Fintype J] [LinearOrder J] (e : I ≃o J)
+    (s : Finset I) (i : I) :
+    Projective.FiniteOrderedCech.sign R (s.map e.toEquiv.toEmbedding) (e i) =
+      Projective.FiniteOrderedCech.sign R s i := CechAdditiveComparison.reindex_sign e s i
+
+example {J : Type} [Fintype J] [LinearOrder J]
+    (U : FinOpenCover T I) (e : I ≃o J) {K L : RSheafComplex R T} (f : K ⟶ L) :
+    cechMap U f ≫ (cechReindexIso U e L).hom =
+      (cechReindexIso U e K).hom ≫ cechMap (U.reindex e) f := cechReindex_naturality U e f
+
+example {J : Type} [Fintype J] [LinearOrder J]
+    (U : FinOpenCover T I) (e : I ≃o J) {K L : RSheafComplex R T} (f : K ⟶ L) :
+    cechGodementMap U f ≫ (cechGodementReindexIso U e L).hom =
+      (cechGodementReindexIso U e K).hom ≫ cechGodementMap (U.reindex e) f :=
+  cechGodementReindex_naturality U e f
+
+example (V : Opens T) {K L : RSheafComplex R T} (f : K ⟶ L) :
+    (RGammaFunctor R T).map f ≫
+      Godement.rGammaPullback (CechOpenResolution.inclusion V) (restrictionUnitComplex V L) =
+    Godement.rGammaPullback (CechOpenResolution.inclusion V) (restrictionUnitComplex V K) ≫
+      (RGammaFunctor R (TopCat.of V)).map (restrictComplexMap V f) :=
+  rGammaRestrict_naturality V f
+
+example (U : FinOpenCover T I) (V W : Opens T) (h : W ≤ V) (K : RSheafComplex R T) :
+    cechRestrict U V K ≫ cechNestedRestrict U V W h K = cechRestrict U W K :=
+  cechRestrict_comp U V W h K
+
+example (U : FinOpenCover T I) (V W : Opens T) (h : W ≤ V) (K : RSheafComplex R T) :
+    cechGodementRestrict U V K ≫ cechGodementNestedRestrict U V W h K =
+      cechGodementRestrict U W K := cechGodementRestrict_comp U V W h K
+
+example (U : FinOpenCover T I) (V : Opens T) (K : RSheafComplex R T) :
+    cechNestedRestrict U V V le_rfl K = 𝟙 _ ∧
+      cechGodementNestedRestrict U V V le_rfl K = 𝟙 _ :=
+  ⟨cechNestedRestrict_id U V K, cechGodementNestedRestrict_id U V K⟩
+
+example {J : Type} [Fintype J] [LinearOrder J]
+    (U : FinOpenCover T I) (e : I ≃o J) (V : Opens T) (K : RSheafComplex R T) :
+    (cechReindexIso U e K).hom ≫ cechRestrict (U.reindex e) V K =
+      cechRestrict U V K ≫ (cechReindexIso (U.restrict V) e (restrictComplex V K)).hom :=
+  cechReindex_restrict U e V K
+
+example {J : Type} [Fintype J] [LinearOrder J]
+    (U : FinOpenCover T I) (e : I ≃o J) (K : RSheafComplex R T) :
+    (cechReindexIso U e K).hom ≫ (cechReindexIso U e K).inv = 𝟙 _ ∧
+      (cechReindexIso U e K).inv ≫ (cechReindexIso U e K).hom = 𝟙 _ :=
+  ⟨(cechReindexIso U e K).hom_inv_id, (cechReindexIso U e K).inv_hom_id⟩
+
+example {J : Type} [Fintype J] [LinearOrder J]
+    (U : FinOpenCover T I) (e : I ≃o J) (K : RSheafComplex R T) :
+    (cechGodementReindexIso U e K).hom ≫ (cechGodementReindexIso U e K).inv = 𝟙 _ ∧
+      (cechGodementReindexIso U e K).inv ≫ (cechGodementReindexIso U e K).hom = 𝟙 _ :=
+  ⟨(cechGodementReindexIso U e K).hom_inv_id, (cechGodementReindexIso U e K).inv_hom_id⟩
+
+example (U : FinOpenCover T I) (V W Z : Opens T) (hWV : W ≤ V) (hZW : Z ≤ W)
+    (K : RSheafComplex R T) :
+    cechNestedRestrict U V W hWV K ≫ cechNestedRestrict U W Z hZW K =
+      cechNestedRestrict U V Z (hZW.trans hWV) K := cechNestedRestrict_comp U V W Z hWV hZW K
+
+example (U : FinOpenCover T I) (V W : Opens T) (h : W ≤ V) (K : RSheafComplex R T) :
+    cechNestedRestrict U V W h K ≫ cechUnit (U.restrict W) (restrictComplex W K) =
+      cechUnit (U.restrict V) (restrictComplex V K) ≫ cechGodementNestedRestrict U V W h K :=
+  cechUnit_nestedRestrict U V W h K
+
+example (U : FinOpenCover T I) (K : RSheafComplex R T) :
+    cechRestrict U ⊤ K ≫ (cechRestrictTopIso U K).inv = 𝟙 _ ∧
+      cechGodementRestrict U ⊤ K ≫ (cechGodementRestrictTopIso U K).inv = 𝟙 _ :=
+  ⟨cechRestrict_id U K, cechGodementRestrict_id U K⟩
+
+example (V W : Opens T) (h : W ≤ V) (K : RSheafComplex R T) (n : Nat) :
+    (hyperHPullback (CechOpenResolution.nestedInclusion V W h)
+      (nestedRestrictionUnitComplex V W h K) n).comp
+        (hyperHPullback (CechOpenResolution.inclusion V) (restrictionUnitComplex V K) n) =
+      hyperHPullback (CechOpenResolution.inclusion W) (restrictionUnitComplex W K) n :=
+  hyperHRestrict_comp V W h K n
+
+example (U : FinOpenCover T I) (V W : Opens T) (h : W ≤ V) (K : RSheafComplex R T)
+    (hV : AcyclicOn (U.restrict V) (restrictComplex V K))
+    (hW : AcyclicOn (U.restrict W) (restrictComplex W K)) (n : Nat) :
+    HomologicalComplex.homologyMap (cechNestedRestrict U V W h K) n ≫
+      (cechComparison (U.restrict W) (restrictComplex W K) hW n).hom =
+    (cechComparison (U.restrict V) (restrictComplex V K) hV n).hom ≫
+      ModuleCat.ofHom (hyperHPullback (CechOpenResolution.nestedInclusion V W h)
+        (nestedRestrictionUnitComplex V W h K) n) := cechComparison_nestedRestrict U V W h K hV hW n
+
+example (V : Opens T) (W : Opens (TopCat.of V)) (M : RSheaf R T) (n : Nat)
+    (x : SheafH (R := R) (T := TopCat.of W)
+      ((W.sheafRestrict (C := ModuleCat R)).obj ((V.sheafRestrict (C := ModuleCat R)).obj M)) n) :
+    (CechAdditiveComparison.openImageCohomologyEquiv V W M n).symm
+      (CechAdditiveComparison.openImageCohomologyEquiv V W M n x) = x :=
+  (CechAdditiveComparison.openImageCohomologyEquiv V W M n).symm_apply_apply x
+
+example (U : FinOpenCover T I) (V : Opens T) (a : Nat)
+    (s : Projective.FiniteOrderedCech.Index I a) :
+    V.isOpenEmbedding.functor.obj (inter (U.restrict V) s) = V ⊓ inter U s :=
+  inter_restrict_image U V a s
+
+example (U : FinOpenCover T I) (K : RSheafComplex R T) :
+    AcyclicOn (U.restrict ⊤) (restrictComplex ⊤ K) ↔ AcyclicOn U K :=
+  acyclicOn_restrict_top_iff U K
+
+example (K : RSheafComplex R T) (n : Nat) :
+    ModuleCat.ofHom (hyperHPullback (CechOpenResolution.inclusion ⊤)
+      (restrictionUnitComplex ⊤ K) n) ≫ (hyperHRestrictTopIso K n).inv = 𝟙 _ :=
+  hyperHRestrict_id K n
+
+example (V W : Opens T) (h : W ≤ V) (K : RSheafComplex R T) :
+    (restrictComplexCompIso V W h K).hom ≫ (restrictComplexCompIso V W h K).inv = 𝟙 _ ∧
+      (restrictComplexCompIso V W h K).inv ≫ (restrictComplexCompIso V W h K).hom = 𝟙 _ :=
+  ⟨(restrictComplexCompIso V W h K).hom_inv_id, (restrictComplexCompIso V W h K).inv_hom_id⟩
+
+example {J : Type} [Fintype J] [LinearOrder J] (e : I ≃o J) (a : Nat)
+    (s : Projective.FiniteOrderedCech.Index I (a + 1)) (i : s.val.val) :
+    CechAdditiveComparison.indexReindex e a (s.face i) =
+      (CechAdditiveComparison.indexReindex e (a + 1) s).face
+        ⟨e i, Finset.mem_map.mpr ⟨i, i.property, rfl⟩⟩ :=
+  CechAdditiveComparison.indexReindex_face e a s i
+
+example [IsEmpty I] (U : FinOpenCover T I) (V W : Opens T) (h : W ≤ V)
+    (K : RSheafComplex R T) :
+    cechGodementRestrict U V K ≫ cechGodementNestedRestrict U V W h K =
+      cechGodementRestrict U W K := cechGodementRestrict_comp U V W h K
+
+example (V : Opens T) (K : RSheafComplex R T) :
+    nestedRestrictionUnitComplex V ⊥ bot_le K ≫
+      (rSheafComplexPushforward R (CechOpenResolution.nestedInclusion V ⊥ bot_le)).map
+        (nestedRestrictionUnitComplex ⊥ ⊥ le_rfl K) =
+      nestedRestrictionUnitComplex V ⊥ bot_le K :=
+  nestedRestrictionUnitComplex_comp V ⊥ ⊥ bot_le le_rfl K
