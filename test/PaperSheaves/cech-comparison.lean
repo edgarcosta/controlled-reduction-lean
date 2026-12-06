@@ -1,4 +1,5 @@
 import PoleReduction.DifferentialForms.SheafCechComparison
+import Mathlib.Data.ZMod.Basic
 
 /-! Public products on the accepted ordered Cech complexes. -/
 
@@ -251,3 +252,161 @@ example {J : Type} [Fintype J] [LinearOrder J] (U : FinOpenCover T I) (e : I ≃
         (HomologicalComplex.homologyMap (cechReindexIso U e K).hom a x)
         (HomologicalComplex.homologyMap (cechReindexIso U e L).hom b y) :=
   cechCup_reindex U e mu hK hL hP a b x y
+
+example (U : FinOpenCover T I) (V : Opens T) {K L P : RSheafComplex R T}
+    (mu : SectionPairing K L P) (a b : Nat)
+    (x : (cech U K).X a) (y : (cech U L).X b) :
+    (cechRestrict U V P).f (a + b) (cechPairing U mu a b x y) =
+      cechPairing (U.restrict V) (mu.restrict V) a b
+        ((cechRestrict U V K).f a x) ((cechRestrict U V L).f b y) :=
+  cechPairing_restrict U V mu a b x y
+example {J : Type} [Fintype J] [LinearOrder J] (U : FinOpenCover T I) (e : I ≃o J)
+    {K L P : RSheafComplex R T} (mu : SectionPairing K L P) (a b : Nat)
+    (x : (cech U K).X a) (y : (cech U L).X b) :
+    (cechReindexIso U e P).hom.f (a + b) (cechPairing U mu a b x y) =
+      cechPairing (U.reindex e) mu a b
+        ((cechReindexIso U e K).hom.f a x) ((cechReindexIso U e L).hom.f b y) :=
+  cechPairing_reindex U e mu a b x y
+
+example (U : FinOpenCover T I) (V : Opens T) {K : RSheafComplex R T} (A : SectionDGA K) :
+    (cechRestrict U V K).f 0 (cechUnitCochain U A) =
+      cechUnitCochain (U.restrict V) (A.restrict V) :=
+  cechRestrict_unitCochain U V A
+
+example {J : Type} [Fintype J] [LinearOrder J] (U : FinOpenCover T I) (e : I ≃o J)
+    {K : RSheafComplex R T} (A : SectionDGA K) :
+    (cechReindexIso U e K).hom.f 0 (cechUnitCochain U A) = cechUnitCochain (U.reindex e) A :=
+  cechReindex_unitCochain U e A
+
+example (U : FinOpenCover T I) (V : Opens T) {K L P : RSheafComplex R T}
+    (mu : SectionPairing K L P) (a b : Nat)
+    (x : (cech U K).homology a) (y : (cech U L).homology b) :
+    HomologicalComplex.homologyMap (cechRestrict U V P) (a + b) (cechCup U mu a b x y) =
+      cechCup (U.restrict V) (mu.restrict V) a b
+        (HomologicalComplex.homologyMap (cechRestrict U V K) a x)
+        (HomologicalComplex.homologyMap (cechRestrict U V L) b y) :=
+  cechRestrict_cup U V mu a b x y
+example (U : FinOpenCover T I) (V : Opens T) {K : RSheafComplex R T}
+    (A : SectionDGA K) (x : (cech U K).homology 2) (j : Nat) :
+    HomologicalComplex.homologyMap (cechRestrict U V K) (2 * j) (cechCupPowerTwo U A x j) =
+      cechCupPowerTwo (U.restrict V) (A.restrict V)
+        (HomologicalComplex.homologyMap (cechRestrict U V K) 2 x) j :=
+  cechRestrict_cupPowerTwo U V A x j
+
+
+section
+
+/-! Public consumers exercise the native coefficient square over arbitrary and quotient rings. -/
+noncomputable section
+open CategoryTheory CategoryTheory.Limits TopologicalSpace
+open scoped ZeroObject
+open Projective.GeometricCohomology
+open Projective.GeometricCohomology.CechCoefficients
+
+namespace CechNativeCoefficientConsumer
+
+variable {R B : Type} [CommRing R] [CommRing B] (rho : R →+* B) (T : TopCat.{0})
+variable {I : Type} [Fintype I] [LinearOrder I] (U : FinOpenCover T I)
+
+def nativeHyperH (K : RSheafComplex B T) (n : Nat) :
+    HyperH ((forgetComplex rho T).obj K) n ≅ (res rho).obj (HyperH K n) :=
+  hyperHRestrictionIso rho T K n
+
+theorem coefficientSquare (K : RSheafComplex R T) (n : Nat) :
+    coefficientCech rho T U K n ≫ (res rho).map
+      (comparisonMap U ((extendComplex rho T).obj K) n) =
+    comparisonMap U K n ≫ coefficientHyperH rho T K n :=
+  coefficient_comparison rho T U K n
+
+theorem tensorUnit (K : RSheafComplex R T) (q : Nat) (V : Opens T)
+    (x : (K.X q).obj.obj (Opposite.op V)) :
+    ((coefficientUnit rho T K).f q).hom.app (Opposite.op V) x =
+      (toSheafify (Opens.grothendieckTopology T)
+        ((K.X q).obj ⋙ ModuleCat.extendScalars rho)).app (Opposite.op V)
+          (@TensorProduct.tmul R _ _ _ _ _ (Module.compHom B rho) _ (1 : B) x) :=
+  coefficientUnit_apply rho T K q V x
+
+theorem flatSquare [Algebra R B] [Module.Flat R B] (K : RSheafComplex R T) (n : Nat) :
+    coefficientCech (algebraMap R B) T U K n ≫ (res (algebraMap R B)).map
+      (comparisonMap U ((extendComplex (algebraMap R B) T).obj K) n) =
+    comparisonMap U K n ≫ coefficientHyperH (algebraMap R B) T K n :=
+  coefficient_comparison_flatBaseChange T U K n
+
+def quotientRing (K : RSheafComplex (ZMod 4) T) (n : Nat) :
+    HyperH ((forgetComplex (Int.castRingHom (ZMod 4)) T).obj K) n ≅
+      (res (Int.castRingHom (ZMod 4))).obj (HyperH K n) :=
+  hyperHRestrictionIso _ _ _ _
+
+def characteristicTwo (K : RSheafComplex (ZMod 2) T) (n : Nat) :
+    HyperH ((forgetComplex (Int.castRingHom (ZMod 2)) T).obj K) n ≅
+      (res (Int.castRingHom (ZMod 2))).obj (HyperH K n) :=
+  hyperHRestrictionIso _ _ _ _
+
+def zeroRingZeroComplex (n : Nat) :
+    HyperH ((forgetComplex (Int.castRingHom (ZMod 1)) T).obj
+      (0 : RSheafComplex (ZMod 1) T)) n ≅
+      (res (Int.castRingHom (ZMod 1))).obj (HyperH (0 : RSheafComplex (ZMod 1) T) n) :=
+  hyperHRestrictionIso _ _ _ _
+
+end CechNativeCoefficientConsumer
+
+end
+section
+
+/-! Typed consumers use the B-linear coefficient maps with their actual tensor sources. -/
+noncomputable section
+open CategoryTheory CategoryTheory.Limits
+open scoped ChangeOfRings
+open Projective.GeometricCohomology Projective.GeometricCohomology.CechCoefficients
+namespace CechTensorCoefficientConsumer
+variable {R B : Type} [CommRing R] [CommRing B] (rho : R →+* B) (T : TopCat.{0})
+variable {I : Type} [Fintype I] [LinearOrder I] (U : FinOpenCover T I)
+
+def nativeTensorHyperH (K : RSheafComplex R T) (n : Nat) :
+    (ModuleCat.extendScalars rho).obj (HyperH K n) ⟶ HyperH ((extendComplex rho T).obj K) n :=
+  coefficientHyperHB rho T K n
+
+theorem nativeTensorSquare (K : RSheafComplex R T) (n : Nat) :
+    coefficientCechB rho T U K n ≫ comparisonMap U ((extendComplex rho T).obj K) n =
+      (ModuleCat.extendScalars rho).map (comparisonMap U K n) ≫ coefficientHyperHB rho T K n :=
+  coefficient_tensor_comparison rho T U K n
+
+theorem nativeTensorUnit (K : RSheafComplex R T) (n : Nat) (x : HyperH K n) :
+    coefficientHyperHB rho T K n ((1 : B) ⊗ₜ[R,rho] x) = coefficientHyperH rho T K n x :=
+  coefficientHyperHB_unit rho T K n x
+
+theorem nativeTensorFlatSquare [Algebra R B] [Module.Flat R B]
+    (K : RSheafComplex R T) (n : Nat) :
+    coefficientCechB (algebraMap R B) T U K n ≫
+        comparisonMap U ((extendComplex (algebraMap R B) T).obj K) n =
+      (ModuleCat.extendScalars (algebraMap R B)).map (comparisonMap U K n) ≫
+        coefficientHyperHB (algebraMap R B) T K n :=
+  coefficient_tensor_flatBaseChange T U K n
+end CechTensorCoefficientConsumer
+
+end
+
+section
+open Projective.GeometricCohomology.CechCoefficients
+variable {B : Type} [CommRing B] [Algebra R B] [Module.Flat R B]
+
+example (U : FinOpenCover T I) (K : RSheafComplex R T)
+    (hK : AcyclicOn U K)
+    (hB : AcyclicOn U ((extendComplex (algebraMap R B) T).obj K)) (n : Nat) :
+    coefficientCechB (algebraMap R B) T U K n ≫
+        (cechComparison U ((extendComplex (algebraMap R B) T).obj K) hB n).hom =
+      (ModuleCat.extendScalars (algebraMap R B)).map (cechComparison U K hK n).hom ≫
+        coefficientHyperHB (algebraMap R B) T K n :=
+  coefficient_tensor_comparison_isos (algebraMap R B) T U K hK hB n
+
+example (rho : R →+* B) (U : FinOpenCover T I) (K : RSheafComplex B T) :
+    (cechIso rho U K).hom ≫ (resComplex rho).map (cechUnit U K) =
+      cechUnit U ((forgetComplex rho T).obj K) ≫ (tripleIso rho U K).hom :=
+  cechUnit_square rho U K
+
+example (rho : R →+* B) (U : FinOpenCover T I) (K : RSheafComplex B T) :
+    (rGammaIso rho T K).hom ≫ (resComplex rho).map (godementRestriction U K) =
+      godementRestriction U ((forgetComplex rho T).obj K) ≫ (tripleIso rho U K).hom :=
+  godementRestriction_square rho U K
+
+end
