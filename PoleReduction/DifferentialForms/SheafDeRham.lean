@@ -395,4 +395,404 @@ theorem omegaDifferential_affine_generator {A : Type} [CommRing A] [Algebra R A]
   rewrite [generalExteriorDerivative_generator]
   rfl
 
+set_option backward.isDefEq.respectTransparency true in
+private theorem affineSections_ext (pX : X ⟶ Spec (CommRingCat.of R))
+    (M : X.Modules) (U : X.Opens) (s t : SecR pX M U)
+    (h : ∀ (c : DifferentialChart pX) (hc : c.inclusion.opensRange ≤ U),
+      (((baseLinear pX).obj M).obj.map (homOfLE hc).op).hom s =
+        (((baseLinear pX).obj M).obj.map (homOfLE hc).op).hom t) : s = t := by
+  have hloc : ∀ x : U, ∃ c : DifferentialChart pX,
+      (x : X) ∈ c.inclusion.opensRange ∧ c.inclusion.opensRange ≤ U := by
+    intro x
+    obtain ⟨A, i, hi, hx, hsub⟩ := Scheme.exists_affine_mem_range_and_range_subset x.property
+    let c : DifferentialChart pX :=
+      { ring := A
+        algebra := (Spec.preimage (i ≫ pX)).hom.toAlgebra
+        inclusion := i
+        isOpen := hi
+        over := (Spec.map_preimage _).symm }
+    exact ⟨c, hx, hsub⟩
+  choose c hx hsub using hloc
+  refine ((baseLinear pX).obj M).eq_of_locally_eq'
+    (U := fun x : U => (c x).inclusion.opensRange) U
+    (fun x => homOfLE (hsub x)) ?_ s t ?_
+  · intro x hxU
+    exact Opens.mem_iSup.mpr ⟨⟨x, hxU⟩, hx ⟨x, hxU⟩⟩
+  · intro x
+    exact h (c x) (hsub x)
+
+set_option backward.isDefEq.respectTransparency true in
+private theorem chartGenerator (pX : X ⟶ Spec (CommRingCat.of R))
+    {A : Type} [CommRing A] [Algebra R A]
+    (i : Spec (CommRingCat.of A) ⟶ X) [IsOpenImmersion i]
+    (hi : i ≫ pX = Spec.map (CommRingCat.ofHom (algebraMap R A))) (q : Nat)
+    (a : X.ringCatSheaf.obj.obj (op i.opensRange))
+    (t : Fin q → X.ringCatSheaf.obj.obj (op i.opensRange)) :
+    ((omegaDifferential pX q).hom.app (op i.opensRange)).hom
+      (show (sheafExterior (cotangentSheaf pX) q).val.obj (op i.opensRange) from
+        a • sheafExteriorSection (cotangentSheaf pX) q (op i.opensRange)
+          (fun k => (cotangentDerivation pX).d (t k))) =
+    sheafExteriorSection (cotangentSheaf pX) (q+1) (op i.opensRange)
+      (fun k => (cotangentDerivation pX).d ((Fin.cons a t : Fin (q+1) → _) k)) := by
+  let e := (Scheme.ΓSpecIso (CommRingCat.of A)).symm ≪≫ IsOpenImmersion.ΓIsoTop i
+  let bar : A → X.presheaf.obj (op i.opensRange) := fun b =>
+    (IsOpenImmersion.ΓIsoTop i).hom
+      (algebraMap A ((Spec (CommRingCat.of A)).presheaf.obj (op ⊤)) b)
+  have he (b : X.presheaf.obj (op i.opensRange)) : bar (e.inv b) = b :=
+    CommRingCat.hom_inv_apply e b
+  let aa : A := e.inv a
+  let tt : Fin q → A := fun k => e.inv (t k)
+  have ha : bar aa = a := he a
+  have ht : (fun k => bar (tt k)) = t := funext fun k => he (t k)
+  have hin := omegaChartSections_symm_generator pX i hi q aa tt
+  have hout := omegaChartSections_symm_generator pX i hi (q+1) 1 (Fin.cons aa tt)
+  simp only [map_one, one_smul] at hout
+  have hd := omegaDifferential_affine_generator pX i hi q aa tt
+  change ((omegaDifferential pX q).hom.app (op i.opensRange)).hom
+    ((omegaChartSections pX i hi q).symm _) = _ at hd
+  have hh := congrArg (((omegaDifferential pX q).hom.app (op i.opensRange)).hom) hin
+  have hall := hh.symm.trans (hd.trans hout)
+  have hc : (fun k : Fin (q+1) => bar ((Fin.cons aa tt : Fin (q+1) → A) k)) =
+      (Fin.cons a t : Fin (q+1) → _) := by
+    funext k
+    refine Fin.cases ?_ (fun j => ?_) k
+    · exact ha
+    · exact congrFun ht j
+  change ((omegaDifferential pX q).hom.app (op i.opensRange)).hom
+    (show (sheafExterior (cotangentSheaf pX) q).val.obj (op i.opensRange) from
+      (show X.ringCatSheaf.obj.obj (op i.opensRange) from bar aa) •
+        sheafExteriorSection (cotangentSheaf pX) q (op i.opensRange)
+          (fun k => (cotangentDerivation pX).d (bar (tt k)))) =
+    sheafExteriorSection (cotangentSheaf pX) (q+1) (op i.opensRange)
+      (fun k => (cotangentDerivation pX).d (bar ((Fin.cons aa tt : Fin (q+1) → A) k)))
+    at hall
+  have htD : (fun k => (cotangentDerivation pX).d (bar (tt k))) =
+      (fun k => (cotangentDerivation pX).d (t k)) :=
+    funext fun k => congrArg (cotangentDerivation pX).d (congrFun ht k)
+  have hcD : (fun k : Fin (q+1) =>
+      (cotangentDerivation pX).d (bar ((Fin.cons aa tt : Fin (q+1) → A) k))) =
+      (fun k : Fin (q+1) => (cotangentDerivation pX).d
+        ((Fin.cons a t : Fin (q+1) → _) k)) :=
+    funext fun k => congrArg (cotangentDerivation pX).d (congrFun hc k)
+  rw [ha, htD, hcD] at hall
+  exact hall
+
+set_option backward.isDefEq.respectTransparency true in
+private theorem generator_restrict (pX : X ⟶ Spec (CommRingCat.of R)) (q : Nat)
+    {U V : X.Opens} (f : V ⟶ U)
+    (a : X.ringCatSheaf.obj.obj (op U))
+    (t : Fin q → X.ringCatSheaf.obj.obj (op U)) :
+    (((baseLinear pX).obj (omega pX q)).obj.map f.op).hom
+      (show (sheafExterior (cotangentSheaf pX) q).val.obj (op U) from
+        a • sheafExteriorSection (cotangentSheaf pX) q (op U)
+          (fun k => (cotangentDerivation pX).d (t k))) =
+    (show (sheafExterior (cotangentSheaf pX) q).val.obj (op V) from
+      X.ringCatSheaf.obj.map f.op a •
+        sheafExteriorSection (cotangentSheaf pX) q (op V)
+          (fun k => (cotangentDerivation pX).d (X.ringCatSheaf.obj.map f.op (t k)))) := by
+  change (omega pX q).val.map f.op _ = _
+  erw [((omega pX q).val.map f.op).hom.map_smul, sheafExteriorSection_restrict]
+  congr 2
+  funext k
+  exact ((cotangentDerivation pX).d_map f.op (t k)).symm
+
+set_option backward.isDefEq.respectTransparency true in
+theorem omegaDifferential_generator (pX : X ⟶ Spec (CommRingCat.of R)) (q : Nat) (U : X.Opens)
+    (a : X.ringCatSheaf.obj.obj (Opposite.op U))
+    (t : Fin q → X.ringCatSheaf.obj.obj (Opposite.op U)) :
+    ((omegaDifferential pX q).hom.app (Opposite.op U)).hom
+      (show (sheafExterior (cotangentSheaf pX) q).val.obj (Opposite.op U) from
+        a • sheafExteriorSection (cotangentSheaf pX) q (Opposite.op U)
+          (fun k => (cotangentDerivation pX).d (t k))) =
+    sheafExteriorSection (cotangentSheaf pX) (q+1) (Opposite.op U)
+      (fun k => (cotangentDerivation pX).d ((Fin.cons a t : Fin (q+1) → _) k)) :=
+by
+  let w : SecR pX (omega pX q) U :=
+    show (sheafExterior (cotangentSheaf pX) q).val.obj (op U) from
+      a • sheafExteriorSection (cotangentSheaf pX) q (op U)
+        (fun k => (cotangentDerivation pX).d (t k))
+  let v : SecR pX (omega pX (q+1)) U :=
+    sheafExteriorSection (cotangentSheaf pX) (q+1) (op U)
+      (fun k => (cotangentDerivation pX).d ((Fin.cons a t : Fin (q+1) → _) k))
+  change ((omegaDifferential pX q).hom.app (op U)).hom w = v
+  apply affineSections_ext pX (omega pX (q+1)) U
+  intro c hc
+  let f : c.inclusion.opensRange ⟶ U := homOfLE hc
+  let phi := X.ringCatSheaf.obj.map f.op
+  have hn := omegaDifferential_restrict pX q f
+  have hn' := congrArg
+    (fun m : SecR pX (omega pX q) U ⟶
+      SecR pX (omega pX (q+1)) c.inclusion.opensRange => m.hom w) hn
+  change ((omegaDifferential pX q).hom.app (op c.inclusion.opensRange)).hom
+      ((((baseLinear pX).obj (omega pX q)).obj.map f.op).hom w) =
+    (((baseLinear pX).obj (omega pX (q+1))).obj.map f.op).hom
+      (((omegaDifferential pX q).hom.app (op U)).hom w) at hn'
+  have hr := generator_restrict pX q f a t
+  have hp := congrArg (((omegaDifferential pX q).hom.app
+    (op c.inclusion.opensRange)).hom) hr
+  have hd := chartGenerator pX c.inclusion c.over q (phi a) (fun k => phi (t k))
+  have hall := hn'.symm.trans (hp.trans hd)
+  have hs := generator_restrict pX (q+1) f 1 (Fin.cons a t)
+  simp only [map_one, one_smul] at hs
+  have hf : (fun k : Fin (q+1) => (cotangentDerivation pX).d
+      (phi ((Fin.cons a t : Fin (q+1) → _) k))) =
+      (fun k : Fin (q+1) => (cotangentDerivation pX).d
+        ((Fin.cons (phi a) (fun j => phi (t j)) : Fin (q+1) → _) k)) := by
+    funext k
+    exact Fin.cases rfl (fun _ => rfl) k
+  have ht := congrArg
+    (sheafExteriorSection (cotangentSheaf pX) (q+1) (op c.inclusion.opensRange)) hf
+  exact hall.trans (hs.trans ht).symm
+
+set_option backward.isDefEq.respectTransparency true in
+theorem omegaRLinear_hom_ext (pX : X ⟶ Spec (CommRingCat.of R)) (q : Nat)
+    (N : RSheaf R (TopCat.of X))
+    {f g : (baseLinear pX).obj (omega pX q) ⟶ N}
+    (h : ∀ (U : X.Opens) (a : X.ringCatSheaf.obj.obj (op U))
+      (t : Fin q → X.ringCatSheaf.obj.obj (op U)),
+      (f.hom.app (op U)).hom
+        (show (sheafExterior (cotangentSheaf pX) q).val.obj (op U) from
+          a • sheafExteriorSection (cotangentSheaf pX) q (op U)
+            (fun k => (cotangentDerivation pX).d (t k))) =
+      (g.hom.app (op U)).hom
+        (show (sheafExterior (cotangentSheaf pX) q).val.obj (op U) from
+          a • sheafExteriorSection (cotangentSheaf pX) q (op U)
+            (fun k => (cotangentDerivation pX).d (t k)))) : f = g := by
+  apply CategoryTheory.Sheaf.hom_ext
+  apply TopCat.Sheaf.hom_ext _ _ (affineChartBasis_isBasis pX)
+  intro c
+  apply (cancel_epi (omegaChartSections pX c.inclusion c.over q).toModuleIso.inv).mp
+  apply ModuleCat.hom_ext
+  apply forms_linearMap_ext_general R c.ring q
+  intro a t
+  change (f.hom.app (op c.inclusion.opensRange)).hom
+      ((omegaChartSections pX c.inclusion c.over q).symm
+        (a • exteriorPower.ιMulti c.ring q (fun k => KaehlerDifferential.D R c.ring (t k)))) =
+    (g.hom.app (op c.inclusion.opensRange)).hom
+      ((omegaChartSections pX c.inclusion c.over q).symm
+        (a • exteriorPower.ιMulti c.ring q (fun k => KaehlerDifferential.D R c.ring (t k))))
+  have hg := omegaChartSections_symm_generator pX c.inclusion c.over q a t
+  have hf := congrArg (f.hom.app (op c.inclusion.opensRange)).hom hg
+  have hh := congrArg (g.hom.app (op c.inclusion.opensRange)).hom hg
+  have hp := h c.inclusion.opensRange
+    ((IsOpenImmersion.ΓIsoTop c.inclusion).hom
+      (algebraMap c.ring ((Spec c.ring).presheaf.obj (op ⊤)) a))
+    (fun k => (IsOpenImmersion.ΓIsoTop c.inclusion).hom
+      (algebraMap c.ring ((Spec c.ring).presheaf.obj (op ⊤)) (t k)))
+  exact hf.trans (hp.trans hh.symm)
+
+set_option backward.isDefEq.respectTransparency true in
+theorem omegaDifferential_affine_inv_map {A : Type} [CommRing A] [Algebra R A]
+    (pX : X ⟶ Spec (CommRingCat.of R))
+    (i : Spec (CommRingCat.of A) ⟶ X) [IsOpenImmersion i]
+    (hi : i ≫ pX = Spec.map (CommRingCat.ofHom (algebraMap R A))) (q : Nat) :
+    (omegaChartSections pX i hi q).toModuleIso.inv ≫
+      (omegaDifferential pX q).hom.app (op i.opensRange) =
+      ModuleCat.ofHom (X := ModuleCat.of R (Forms R A q))
+        (Y := ModuleCat.of R (Forms R A (q+1))) (generalExteriorDerivative R A q) ≫
+          (omegaChartSections pX i hi (q+1)).toModuleIso.inv := by
+  have hs : CommSq ((omegaDifferential pX q).hom.app (op i.opensRange))
+      (omegaChartSections pX i hi q).toModuleIso.hom
+      (omegaChartSections pX i hi (q+1)).toModuleIso.hom
+      (ModuleCat.ofHom (X := ModuleCat.of R (Forms R A q))
+        (Y := ModuleCat.of R (Forms R A (q+1))) (generalExteriorDerivative R A q)) :=
+    ⟨omegaDifferential_affine_map pX i hi q⟩
+  exact hs.vert_inv.w.symm
+
+private theorem indexedMap_cast {F G : Nat → Type*} (f : ∀ n, F n → G n)
+    {i j : Nat} (e : i = j) (x : F i) :
+    f j (Eq.ndrec (motive := F) x e) = Eq.ndrec (motive := G) (f i x) e := by
+  cases e
+  rfl
+
+private local instance sectionModule (M : X.Modules) (U : X.Opensᵒᵖ) :
+    Module (X.presheaf.obj U) (M.val.obj U) := (M.val.obj U).isModule
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem chartTransport_leibniz {A : Type} [CommRing A] [Algebra R A]
+    (pX : X ⟶ Spec (CommRingCat.of R))
+    (i : Spec (CommRingCat.of A) ⟶ X) [IsOpenImmersion i]
+    (hi : i ≫ pX = Spec.map (CommRingCat.ofHom (algebraMap R A)))
+    (p q : Nat) (u : Forms R A p) (v : Forms R A q) :
+    (omegaChartSections pX i hi (p+q+1)).symm
+      (generalExteriorDerivative R A (p+q)
+        (GradedMonoid.GMul.mul (A := fun n => Forms R A n) u v)) =
+    Eq.ndrec (motive := fun n => SecR pX (omega pX n) i.opensRange)
+      (((sheafExteriorWedgeBilinear (cotangentSheaf pX) (p+1) q (op i.opensRange)).toFun
+        ((omegaChartSections pX i hi (p+1)).symm (generalExteriorDerivative R A p u))).toFun
+        ((omegaChartSections pX i hi q).symm v)) (Nat.add_right_comm p 1 q) +
+    (-1 : R)^p • Eq.ndrec (motive := fun n => SecR pX (omega pX n) i.opensRange)
+      (((sheafExteriorWedgeBilinear (cotangentSheaf pX) p (q+1) (op i.opensRange)).toFun
+        ((omegaChartSections pX i hi p).symm u)).toFun
+        ((omegaChartSections pX i hi (q+1)).symm (generalExteriorDerivative R A q v)))
+      (Nat.add_assoc p q 1).symm := by
+  have h := congrArg (omegaChartSections pX i hi (p+q+1)).symm
+    (generalExteriorDerivative_leibniz R A p q u v)
+  erw [map_add, map_smul] at h
+  let u1 := GradedMonoid.GMul.mul (A := fun n => Forms R A n)
+    (generalExteriorDerivative R A p u) v
+  let u2 := GradedMonoid.GMul.mul (A := fun n => Forms R A n)
+    u (generalExteriorDerivative R A q v)
+  have hc1 := indexedMap_cast (F := fun n => Forms R A n)
+    (G := fun n => SecR pX (omega pX n) i.opensRange)
+    (fun n => (omegaChartSections pX i hi n).symm) (Nat.add_right_comm p 1 q) u1
+  have hc2 := indexedMap_cast (F := fun n => Forms R A n)
+    (G := fun n => SecR pX (omega pX n) i.opensRange)
+    (fun n => (omegaChartSections pX i hi n).symm) (Nat.add_assoc p q 1).symm u2
+  have hc := congrArg₂
+    (fun x y : SecR pX (omega pX (p+q+1)) i.opensRange => x+y) hc1
+    (congrArg (fun x : SecR pX (omega pX (p+q+1)) i.opensRange => (-1 : R)^p • x) hc2)
+  have hw1 := omegaChartSections_symm_wedge pX i hi (p+1) q
+    (generalExteriorDerivative R A p u) v
+  have hw2 := omegaChartSections_symm_wedge pX i hi p (q+1)
+    u (generalExteriorDerivative R A q v)
+  have ht1 := congrArg (fun x : SecR pX (omega pX (p+1+q)) i.opensRange =>
+    Eq.ndrec (motive := fun n => SecR pX (omega pX n) i.opensRange) x
+      (Nat.add_right_comm p 1 q)) hw1
+  have ht2 := congrArg (fun x : SecR pX (omega pX (p+(q+1))) i.opensRange =>
+    Eq.ndrec (motive := fun n => SecR pX (omega pX n) i.opensRange) x
+      (Nat.add_assoc p q 1).symm) hw2
+  have ht := congrArg₂
+    (fun x y : SecR pX (omega pX (p+q+1)) i.opensRange => x+y) ht1
+    (congrArg (fun x : SecR pX (omega pX (p+q+1)) i.opensRange => (-1 : R)^p • x) ht2)
+  exact h.trans (hc.trans ht)
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem chartLeibniz {A : Type} [CommRing A] [Algebra R A]
+    (pX : X ⟶ Spec (CommRingCat.of R))
+    (i : Spec (CommRingCat.of A) ⟶ X) [IsOpenImmersion i]
+    (hi : i ≫ pX = Spec.map (CommRingCat.ofHom (algebraMap R A))) (p q : Nat)
+    (x : SecR pX (omega pX p) i.opensRange) (y : SecR pX (omega pX q) i.opensRange) :
+    ((omegaDifferential pX (p+q)).hom.app (op i.opensRange)).hom
+      (sheafExteriorWedgeBilinear (cotangentSheaf pX) p q (op i.opensRange) x y) =
+    Eq.ndrec (motive := fun n => SecR pX (omega pX n) i.opensRange)
+      (sheafExteriorWedgeBilinear (cotangentSheaf pX) (p+1) q (op i.opensRange)
+        (((omegaDifferential pX p).hom.app (op i.opensRange)).hom x) y)
+      (Nat.add_right_comm p 1 q) +
+    (-1 : R)^p • Eq.ndrec (motive := fun n => SecR pX (omega pX n) i.opensRange)
+      (sheafExteriorWedgeBilinear (cotangentSheaf pX) p (q+1) (op i.opensRange)
+        x (((omegaDifferential pX q).hom.app (op i.opensRange)).hom y))
+      (Nat.add_assoc p q 1).symm := by
+  obtain ⟨u, rfl⟩ := (omegaChartSections pX i hi p).symm.surjective x
+  obtain ⟨v, rfl⟩ := (omegaChartSections pX i hi q).symm.surjective y
+  have hd (n : Nat) (w : Forms R A n) := congrArg
+    (fun m : ModuleCat.of R (Forms R A n) ⟶ SecR pX (omega pX (n+1)) i.opensRange => m.hom w)
+    (omegaDifferential_affine_inv_map pX i hi n)
+  have hdp := hd p u
+  have hdq := hd q v
+  have hdw := hd (p+q) (GradedMonoid.GMul.mul (A := fun n => Forms R A n) u v)
+  change ((omegaDifferential pX p).hom.app (op i.opensRange)).hom
+    ((omegaChartSections pX i hi p).symm u) =
+    (omegaChartSections pX i hi (p+1)).symm (generalExteriorDerivative R A p u) at hdp
+  change ((omegaDifferential pX q).hom.app (op i.opensRange)).hom
+    ((omegaChartSections pX i hi q).symm v) =
+    (omegaChartSections pX i hi (q+1)).symm (generalExteriorDerivative R A q v) at hdq
+  change ((omegaDifferential pX (p+q)).hom.app (op i.opensRange)).hom
+    ((omegaChartSections pX i hi (p+q)).symm
+      (GradedMonoid.GMul.mul (A := fun n => Forms R A n) u v)) = _ at hdw
+  have hw := omegaChartSections_symm_wedge pX i hi p q u v
+  have hl := congrArg ((omegaDifferential pX (p+q)).hom.app (op i.opensRange)).hom hw
+  rewrite [hdp, hdq]
+  exact hl.symm.trans (hdw.trans (chartTransport_leibniz pX i hi p q u v))
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem wedge_restrict (pX : X ⟶ Spec (CommRingCat.of R)) (p q : Nat)
+    {U V : X.Opens} (f : V ⟶ U)
+    (x : SecR pX (omega pX p) U) (y : SecR pX (omega pX q) U) :
+    (((baseLinear pX).obj (omega pX (p+q))).obj.map f.op).hom
+      (sheafExteriorWedgeBilinear (cotangentSheaf pX) p q (op U) x y) =
+    sheafExteriorWedgeBilinear (cotangentSheaf pX) p q (op V)
+      ((((baseLinear pX).obj (omega pX p)).obj.map f.op).hom x)
+      ((((baseLinear pX).obj (omega pX q)).obj.map f.op).hom y) := by
+  change (sheafExterior (cotangentSheaf pX) (p+q)).val.map f.op _ = _
+  exact sheafExteriorWedge_restrict (cotangentSheaf pX) p q f.op x y
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem sectionLeibniz (pX : X ⟶ Spec (CommRingCat.of R))
+    (p q : Nat) (U : X.Opens) (x : SecR pX (omega pX p) U) (y : SecR pX (omega pX q) U) :
+    ((omegaDifferential pX (p+q)).hom.app (op U)).hom
+      (sheafExteriorWedgeBilinear (cotangentSheaf pX) p q (op U) x y) =
+    Eq.ndrec (motive := fun n => SecR pX (omega pX n) U)
+      (sheafExteriorWedgeBilinear (cotangentSheaf pX) (p+1) q (op U)
+        (((omegaDifferential pX p).hom.app (op U)).hom x) y) (Nat.add_right_comm p 1 q) +
+    (-1 : R)^p • Eq.ndrec (motive := fun n => SecR pX (omega pX n) U)
+      (sheafExteriorWedgeBilinear (cotangentSheaf pX) p (q+1) (op U)
+        x (((omegaDifferential pX q).hom.app (op U)).hom y)) (Nat.add_assoc p q 1).symm := by
+  apply affineSections_ext pX (omega pX (p+q+1)) U
+  intro c hc
+  let V := c.inclusion.opensRange
+  let f : V ⟶ U := homOfLE hc
+  let F := fun n => SecR pX (omega pX n) U
+  let G := fun n => SecR pX (omega pX n) V
+  let rx (n : Nat) := (((baseLinear pX).obj (omega pX n)).obj.map f.op).hom
+  let dU (n : Nat) := ((omegaDifferential pX n).hom.app (op U)).hom
+  let dV (n : Nat) := ((omegaDifferential pX n).hom.app (op V)).hom
+  let BU (i j : Nat) (u : F i) (v : F j) : F (i+j) :=
+    sheafExteriorWedgeBilinear (cotangentSheaf pX) i j (op U) u v
+  let BV (i j : Nat) (u : G i) (v : G j) : G (i+j) :=
+    sheafExteriorWedgeBilinear (cotangentSheaf pX) i j (op V) u v
+  have hn (n : Nat) (z : F n) : dV n (rx n z) = rx (n+1) (dU n z) :=
+    congrArg (fun m : F n ⟶ G (n+1) => m.hom z) (omegaDifferential_restrict pX n f)
+  have hw := wedge_restrict pX p q f x y
+  have hl := (hn (p+q) (BU p q x y)).symm.trans (congrArg (dV (p+q)) hw)
+  let e1 := Nat.add_right_comm p 1 q
+  let e2 := (Nat.add_assoc p q 1).symm
+  let w1 := BU (p+1) q (dU p x) y
+  let w2 := BU p (q+1) x (dU q y)
+  have hc1 := indexedMap_cast (F := fun n => (F n : Type)) (G := fun n => (G n : Type))
+    (fun n => rx n) e1 w1
+  have hc2 := indexedMap_cast (F := fun n => (F n : Type)) (G := fun n => (G n : Type))
+    (fun n => rx n) e2 w2
+  have hw1 := wedge_restrict pX (p+1) q f (dU p x) y
+  have hw2 := wedge_restrict pX p (q+1) f x (dU q y)
+  have hd1 := congrArg (fun z : G (p+1) => BV (p+1) q z (rx q y)) (hn p x).symm
+  have hd2 := congrArg (fun z : G (q+1) => BV p (q+1) (rx p x) z) (hn q y).symm
+  have ht1 := congrArg (fun z : G (p+1+q) => Eq.ndrec (motive := fun n => (G n : Type)) z e1)
+    (hw1.trans hd1)
+  have ht2 := congrArg (fun z : G (p+(q+1)) => Eq.ndrec (motive := fun n => (G n : Type)) z e2)
+    (hw2.trans hd2)
+  have h1 := hc1.trans ht1
+  have h2 := hc2.trans ht2
+  have hs := (rx (p+q+1)).map_smul ((-1 : R)^p) (Eq.ndrec (motive := fun n => (F n : Type)) w2 e2)
+  have ha := (rx (p+q+1)).map_add (Eq.ndrec (motive := fun n => (F n : Type)) w1 e1)
+    ((-1 : R)^p • Eq.ndrec (motive := fun n => (F n : Type)) w2 e2)
+  have hsum := ha.trans (congrArg₂ (fun u v : G (p+q+1) => u+v) h1
+    (hs.trans (congrArg (fun z : G (p+q+1) => (-1 : R)^p • z) h2)))
+  have hlocal := chartLeibniz pX c.inclusion c.over p q (rx p x) (rx q y)
+  exact hl.trans (hlocal.trans hsum.symm)
+
+set_option backward.isDefEq.respectTransparency false in
+theorem omegaDifferential_leibniz (pX : X ⟶ Spec (CommRingCat.of R)) (p q : Nat) (U : X.Opens)
+    (x : SecR pX (omega pX p) U) (y : SecR pX (omega pX q) U) :
+    let W := fun (i j : Nat) (u : SecR pX (omega pX i) U) (v : SecR pX (omega pX j) U) =>
+      (show SecR pX (omega pX (i+j)) U from
+        (omegaWedge pX i j).val.app (Opposite.op U)
+          (sheafTensorSection (omega pX i) (omega pX j) (Opposite.op U) u v))
+    ((omegaDifferential pX (p+q)).hom.app (Opposite.op U)).hom (W p q x y) =
+      Eq.ndrec (motive := fun n => SecR pX (omega pX n) U)
+        (W (p+1) q (((omegaDifferential pX p).hom.app (Opposite.op U)).hom x) y)
+        (Nat.add_right_comm p 1 q) +
+      (-1 : R)^p • Eq.ndrec (motive := fun n => SecR pX (omega pX n) U)
+        (W p (q+1) x (((omegaDifferential pX q).hom.app (Opposite.op U)).hom y))
+        (Nat.add_assoc p q 1).symm := by
+  dsimp only
+  simp only [omegaWedge, omega, sheafExteriorWedge_tmul]
+  exact sectionLeibniz pX p q U x y
+
+
+set_option backward.isDefEq.respectTransparency false in
+theorem omegaDifferential_unit (pX : X ⟶ Spec (CommRingCat.of R)) (U : X.Opens) :
+    (((baseLinear pX).map (omegaZeroIso pX).inv ≫ omegaDifferential pX 0).hom.app
+      (op U)).hom (1 : X.presheaf.obj (op U)) = 0 := by
+  have h : (baseLinear pX).map (omegaZeroIso pX).inv ≫ omegaDifferential pX 0 =
+      omegaUniversalDifferential pX := by
+    rw [omegaDifferential_zero, ← Category.assoc]
+    exact (congrArg (fun m => m ≫ omegaUniversalDifferential pX)
+      ((baseLinear pX).mapIso (omegaZeroIso pX)).inv_hom_id).trans (Category.id_comp _)
+  rw [h]
+  change (omegaDerivation pX).d (1 : X.presheaf.obj (op U)) = 0
+  exact (omegaDerivation pX).d_one (op U)
+
+
+
 end Projective.GeometricCohomology
