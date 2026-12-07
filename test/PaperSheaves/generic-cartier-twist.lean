@@ -289,3 +289,46 @@ example {X Y : Scheme.{0}} (f : Quiver.Hom X Y)
         (cartierTwist_pullbackSection f D hD m U V h a)
         (cartierTwist_pullbackSection f D hD n U V h b)) :=
   cartierTwist_pullback_tensor f D hD m n U V h a b
+
+example {X : Scheme.{u}} (D : EffectiveCartierData X) (m : Nat) :
+    CategoryTheory.Iso.trans
+      (cartierTwist_pullback (CategoryStruct.id X) D (cartierTwist_idRegular D) m)
+      (cartierTwist_congr (cartierTwist_idData D) m) =
+    (Scheme.Modules.pullbackId X).app (cartierTwist D m) :=
+  cartierTwist_pullback_id D m
+
+example {X Y Z : Scheme.{u}} (f : Quiver.Hom X Y) (g : Quiver.Hom Z X)
+    (D : EffectiveCartierData Y) (hF : IsEffectiveCartierIdeal X (D.val.comap f))
+    (hG : IsEffectiveCartierIdeal Z ((D.val.comap f).comap g)) (m : Nat) :
+    CategoryStruct.comp ((Scheme.Modules.pullbackComp g f).hom.app (cartierTwist D m))
+      (cartierTwist_pullback (CategoryStruct.comp g f) D
+        (cartierTwist_comapComp_regular f g D hG) m).hom =
+    CategoryStruct.comp ((Scheme.Modules.pullback g).map (cartierTwist_pullback f D hF m).hom)
+      (CategoryStruct.comp (cartierTwist_pullback g (Subtype.mk (D.val.comap f) hF) hG m).hom
+        (cartierTwist_congr (cartierTwist_comapComp_data f g D hF hG) m).hom) :=
+  cartierTwist_pullback_comp f g D hF hG m
+
+example {X Y Z : Scheme.{u}} (f : Quiver.Hom X Y) (g : Quiver.Hom Z X) [Flat f] [Flat g]
+    (D : EffectiveCartierData Y) (m : Nat) :
+    let hF := (effectiveCartierData_flatPullback D f).property
+    let hG := (effectiveCartierData_flatPullback (effectiveCartierData_flatPullback D f) g).property
+    CategoryStruct.comp ((Scheme.Modules.pullbackComp g f).hom.app (cartierTwist D m))
+      (cartierTwist_pullback (CategoryStruct.comp g f) D
+        (cartierTwist_comapComp_regular f g D hG) m).hom =
+    CategoryStruct.comp ((Scheme.Modules.pullback g).map (cartierTwist_pullback f D hF m).hom)
+      (CategoryStruct.comp (cartierTwist_pullback g (Subtype.mk (D.val.comap f) hF) hG m).hom
+        (cartierTwist_congr (cartierTwist_comapComp_data f g D hF hG) m).hom) :=
+  cartierTwist_pullback_comp f g D (effectiveCartierData_flatPullback D f).property
+    (effectiveCartierData_flatPullback (effectiveCartierData_flatPullback D f) g).property m
+
+example {X Y : Scheme.{u}} (f : Quiver.Hom X Y) (D : EffectiveCartierData Y)
+    (hD : IsEffectiveCartierIdeal X (D.val.comap f)) (m n : Nat) :
+    CategoryStruct.comp ((Scheme.Modules.pullback f).map (cartierTwist_tensor D m n).hom)
+      (cartierTwist_pullback f D hD (m + n)).hom =
+    CategoryStruct.comp (cartierTwist_tensorPullbackHom f D m n)
+      (CategoryStruct.comp
+        ((PresheafOfModules.sheafification (CategoryStruct.id X.ringCatSheaf.obj)).map
+          (PresheafOfModulesOfCommRing.Monoidal.tensorHom
+            (cartierTwist_pullback f D hD m).hom.val (cartierTwist_pullback f D hD n).hom.val))
+        (cartierTwist_tensor (Subtype.mk (D.val.comap f) hD) m n).hom) :=
+  cartierTwist_pullback_tensor_hom f D hD m n

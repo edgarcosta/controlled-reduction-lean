@@ -3683,4 +3683,788 @@ theorem cartierTwist_pullback_evaluation {Y : Scheme.{u}} (f : Quiver.Hom X Y)
   have he := cartierTwist_affine_evaluation D U t ht hreg m (Over.mk (CategoryStruct.id U.1)) a
   exact hn.trans (congrArg (fun z : Y.presheaf.obj (op U.1) => v.inv ^ m * (f.appLE U V h).hom z) he)
 
+/-- Transport along an equality of Cartier data identifies their reciprocal powers. -/
+def cartierTwist_congr {D E : EffectiveCartierData X} (he : D = E) (m : Nat) :
+    CategoryTheory.Iso (cartierTwist D m) (cartierTwist E m) :=
+  by
+    subst E
+    exact CategoryTheory.Iso.refl _
+
+attribute [irreducible] cartierTwist_congr
+
+private theorem frame_hom_injective (M : X.Modules) (U : X.Opens)
+    (e : CategoryTheory.Iso (M.over U) (SheafOfModules.unit (X.ringCatSheaf.over U))) :
+    Function.Injective (fun a : M.val.obj (op U) =>
+      e.hom.val.app (op (Over.mk (CategoryStruct.id U))) a) :=
+  (CategoryTheory.Iso.toLinearEquiv
+    ((SheafOfModules.evaluation (X.ringCatSheaf.over U)
+      (op (Over.mk (CategoryStruct.id U)))).mapIso e)).injective
+
+private theorem cartierTwist_affine_congr {D E : EffectiveCartierData X} (he : D = E)
+    (U : X.affineOpens) (t : X.presheaf.obj (op U.1))
+    (hD : D.val.ideal U = Ideal.span {t}) (hE : E.val.ideal U = Ideal.span {t})
+    (hr : Function.Injective (fun a : X.presheaf.obj (op U.1) => t * a))
+    (m : Nat) (a : (cartierTwist D m).val.obj (op U.1)) :
+    (cartierTwist_affine E U t hE hr m).hom.val.app (op (Over.mk (CategoryStruct.id U.1)))
+      ((cartierTwist_congr he m).hom.val.app (op U.1) a) =
+    (cartierTwist_affine D U t hD hr m).hom.val.app (op (Over.mk (CategoryStruct.id U.1))) a := by
+  subst E
+  unfold cartierTwist_congr
+  rfl
+
+private theorem id_appLE_apply (U : X.Opens) (r : X.presheaf.obj (op U)) :
+    ((CategoryStruct.id X).appLE U U le_rfl).hom r = r := by
+  change X.presheaf.map (homOfLE (le_rfl : U <= U)).op r = r
+  have hi : homOfLE (le_rfl : U <= U) = CategoryStruct.id U := Subsingleton.elim _ _
+  rw [hi, op_id, X.presheaf.map_id]
+  rfl
+
+/-- The comap of Cartier data along the identity is again Cartier. -/
+theorem cartierTwist_idRegular (D : EffectiveCartierData X) :
+    IsEffectiveCartierIdeal X (D.val.comap (CategoryStruct.id X)) := by
+  rw [D.val.comap_id]
+  exact D.property
+
+/-- The comap of Cartier data along the identity is the original data. -/
+theorem cartierTwist_idData (D : EffectiveCartierData X) :
+    (Subtype.mk (D.val.comap (CategoryStruct.id X)) (cartierTwist_idRegular D) : EffectiveCartierData X) = D :=
+  Subtype.ext D.val.comap_id
+
+private theorem cartierTwist_pullbackSection_id_affine_aux (D : EffectiveCartierData X)
+    (h0 : IsEffectiveCartierIdeal X (D.val.comap (CategoryStruct.id X)))
+    (heq : (Subtype.mk (D.val.comap (CategoryStruct.id X)) h0 : EffectiveCartierData X) = D)
+    (m : Nat)
+    (c : CartierChart D) (a : (cartierTwist D m).val.obj (op c.chartOpen.1)) :
+    (cartierTwist_congr heq m).hom.val.app
+      (op c.chartOpen.1) (cartierTwist_pullbackSection (CategoryStruct.id X) D
+        h0 m
+        c.chartOpen.1 c.chartOpen.1 le_rfl a) = a := by
+  let f := CategoryStruct.id X
+  let E : EffectiveCartierData X := Subtype.mk (D.val.comap f) h0
+  let e := cartierTwist_congr heq m
+  have ht : E.val.ideal c.chartOpen = Ideal.span {c.equation} := by
+    have hval := congrArg (fun C : EffectiveCartierData X => C.val.ideal c.chartOpen) heq
+    exact hval.trans c.principal
+  have hmap : (f.appLE c.chartOpen c.chartOpen le_rfl).hom c.equation = 1 * c.equation := by
+    exact (id_appLE_apply c.chartOpen.1 c.equation).trans (one_mul c.equation).symm
+  let es := cartierTwist_affine D c.chartOpen c.equation c.principal c.regular m
+  apply frame_hom_injective (cartierTwist D m) c.chartOpen.1 es
+  have hc := cartierTwist_affine_congr heq c.chartOpen c.equation ht c.principal c.regular m
+    (cartierTwist_pullbackSection f D E.property m c.chartOpen.1 c.chartOpen.1 le_rfl a)
+  have hn := cartierTwist_pullbackSection_affine f D E.property c.chartOpen c.chartOpen le_rfl
+    c.equation c.equation 1 c.principal ht c.regular c.regular hmap m a
+  have hnum : (1 : Units (X.presheaf.obj (op c.chartOpen.1))).inv ^ m *
+      (f.appLE c.chartOpen c.chartOpen le_rfl).hom
+        ((cartierTwist_affine D c.chartOpen c.equation c.principal c.regular m).hom.val.app
+          (op (Over.mk (CategoryStruct.id c.chartOpen.1))) a) =
+      (cartierTwist_affine D c.chartOpen c.equation c.principal c.regular m).hom.val.app
+        (op (Over.mk (CategoryStruct.id c.chartOpen.1))) a := by
+    change (1 : X.presheaf.obj (op c.chartOpen.1)) ^ m * _ = _
+    rw [one_pow, one_mul, id_appLE_apply]
+  exact hc.trans (hn.trans hnum)
+
+private theorem cartierTwist_pullbackSection_id_affine (D : EffectiveCartierData X) (m : Nat)
+    (c : CartierChart D) (a : (cartierTwist D m).val.obj (op c.chartOpen.1)) :
+    (cartierTwist_congr (cartierTwist_idData D) m).hom.val.app
+      (op c.chartOpen.1) (cartierTwist_pullbackSection (CategoryStruct.id X) D
+        (cartierTwist_idRegular D) m
+        c.chartOpen.1 c.chartOpen.1 le_rfl a) = a :=
+  cartierTwist_pullbackSection_id_affine_aux D
+    (cartierTwist_idRegular D)
+    (cartierTwist_idData D) m c a
+
+private theorem pullbackId_unit (M : X.Modules) (U : X.Opens) (a : M.val.obj (op U)) :
+    ((Scheme.Modules.pullbackId X).hom.app M).val.app (op U)
+      (((Scheme.Modules.pullbackPushforwardAdjunction (CategoryStruct.id X)).unit.app M).val.app
+        (op U) a) = a := by
+  have hh := unit_conjugateEquiv Adjunction.id
+    (Scheme.Modules.pullbackPushforwardAdjunction (CategoryStruct.id X))
+    (Scheme.Modules.pullbackId X).hom M
+  rw [Scheme.Modules.conjugateEquiv_pullbackId_hom] at hh
+  exact (congrArg (fun k => k.val.app (op U) a) hh).symm
+
+
+private theorem pullbackId_eq_of_basis (M N : X.Modules)
+    (a : CategoryTheory.Iso ((Scheme.Modules.pullback (CategoryStruct.id X)).obj M) N)
+    (e : CategoryTheory.Iso N M) {I : Type u} (B : I -> X.Opens)
+    (hB : TopologicalSpace.Opens.IsBasis (Set.range B))
+    (H : forall i (x : M.val.obj (op (B i))),
+      e.hom.val.app (op (B i))
+        (a.hom.val.app (op (B i))
+          (((Scheme.Modules.pullbackPushforwardAdjunction (CategoryStruct.id X)).unit.app M).val.app
+            (op (B i)) x)) = x) :
+    CategoryTheory.Iso.trans a e = (Scheme.Modules.pullbackId X).app M := by
+  apply CategoryTheory.Iso.ext
+  apply ((Scheme.Modules.pullbackPushforwardAdjunction (CategoryStruct.id X)).homEquiv _ _).injective
+  apply (Scheme.Modules.toPresheaf X).map_injective
+  apply TopCat.Sheaf.hom_ext M.presheaf
+    ((SheafOfModules.toSheaf X.ringCatSheaf).obj ((Scheme.Modules.pushforward (CategoryStruct.id X)).obj M)) hB
+  intro i
+  apply AddCommGrpCat.hom_ext
+  ext x
+  exact (H i x).trans (pullbackId_unit M (B i) x).symm
+
+private theorem pullbackSection_full_generic {Y : Scheme.{u}} (f : Quiver.Hom X Y)
+    (M : Y.Modules) (N : X.Modules)
+    (a : Quiver.Hom ((Scheme.Modules.pullback f).obj M) N)
+    (U : Y.Opens) (x : M.val.obj (op U)) :
+    a.val.app _ (((Scheme.Modules.pullback f).obj M).val.map (homOfLE le_rfl).op
+      (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app M).val.app (op U) x)) =
+    a.val.app _ (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app M).val.app (op U) x) := by
+  have hi : homOfLE (le_rfl : (TopologicalSpace.Opens.map f.base).obj U <=
+      (TopologicalSpace.Opens.map f.base).obj U) =
+      CategoryStruct.id ((TopologicalSpace.Opens.map f.base).obj U) := Subsingleton.elim _ _
+  rw [hi, op_id, PresheafOfModules.map_id]
+  rfl
+
+private theorem cartierTwist_pullbackSection_id_full_aux (D : EffectiveCartierData X)
+    (h0 : IsEffectiveCartierIdeal X (D.val.comap (CategoryStruct.id X)))
+    (heq : (Subtype.mk (D.val.comap (CategoryStruct.id X)) h0 : EffectiveCartierData X) = D)
+    (m : Nat) (c : CartierChart D) (a : (cartierTwist D m).val.obj (op c.chartOpen.1)) :
+    (cartierTwist_congr heq m).hom.val.app (op c.chartOpen.1)
+      ((cartierTwist_pullback (CategoryStruct.id X) D h0 m).hom.val.app _
+        (((Scheme.Modules.pullbackPushforwardAdjunction (CategoryStruct.id X)).unit.app
+          (cartierTwist D m)).val.app (op c.chartOpen.1) a)) = a := by
+  have h := cartierTwist_pullbackSection_id_affine_aux D h0 heq m c a
+  have hr := pullbackSection_full_generic (CategoryStruct.id X) (cartierTwist D m)
+    (cartierTwist (Subtype.mk (D.val.comap (CategoryStruct.id X)) h0) m)
+    (cartierTwist_pullback (CategoryStruct.id X) D h0 m).hom c.chartOpen.1 a
+  exact (congrArg ((cartierTwist_congr heq m).hom.val.app (op c.chartOpen.1)) hr).symm.trans h
+
+private theorem cartierTwist_pullback_id_aux (D : EffectiveCartierData X)
+    (h0 : IsEffectiveCartierIdeal X (D.val.comap (CategoryStruct.id X)))
+    (heq : (Subtype.mk (D.val.comap (CategoryStruct.id X)) h0 : EffectiveCartierData X) = D)
+    (m : Nat) :
+    CategoryTheory.Iso.trans (cartierTwist_pullback (CategoryStruct.id X) D h0 m)
+      (cartierTwist_congr heq m) =
+    (Scheme.Modules.pullbackId X).app (cartierTwist D m) :=
+  pullbackId_eq_of_basis (cartierTwist D m) _
+    (cartierTwist_pullback (CategoryStruct.id X) D h0 m)
+    (cartierTwist_congr heq m)
+    (cartierChartBasis D) (cartierChartBasis_isBasis D)
+    (cartierTwist_pullbackSection_id_full_aux D h0 heq m)
+
+/-- Along the identity, the comparison followed by transport along the comap identity is the
+component of `Scheme.Modules.pullbackId`. -/
+theorem cartierTwist_pullback_id (D : EffectiveCartierData X) (m : Nat) :
+    CategoryTheory.Iso.trans
+      (cartierTwist_pullback (CategoryStruct.id X) D (cartierTwist_idRegular D) m)
+      (cartierTwist_congr (cartierTwist_idData D) m) =
+    (Scheme.Modules.pullbackId X).app (cartierTwist D m) :=
+  cartierTwist_pullback_id_aux D (cartierTwist_idRegular D) (cartierTwist_idData D) m
+
+private def twistTensorPushforwardBilinear {Y : Scheme.{u}} (f : Quiver.Hom X Y)
+    {M M' : Y.Modules} {N N' : X.Modules}
+    (a : Quiver.Hom M ((Scheme.Modules.pushforward f).obj N))
+    (b : Quiver.Hom M' ((Scheme.Modules.pushforward f).obj N')) (U : Opposite Y.Opens) :
+    LinearMap (RingHom.id (Y.presheaf.obj U)) (M.val.obj U)
+      (LinearMap (RingHom.id (Y.presheaf.obj U)) (M'.val.obj U)
+        (((Scheme.Modules.pushforward f).obj (twistTensor N N')).val.obj U)) := by
+  let T := (twistTensorBilinearEquiv N N' (twistTensor N N')
+    (CategoryStruct.id (twistTensor N N'))).val
+    (op ((TopologicalSpace.Opens.map f.base).obj U.unop))
+  refine
+    { toFun := fun m =>
+        { toFun := fun n => T (a.val.app U m) (b.val.app U n)
+          map_add' := fun n n' => by rw [map_add, map_add]
+          map_smul' := fun r n => by
+            rw [(b.val.app U).hom.map_smul]
+            change T (a.val.app U m)
+                (HSMul.hSMul (f.app U.unop r)
+                  (show N'.val.obj (op ((TopologicalSpace.Opens.map f.base).obj U.unop)) from
+                    b.val.app U n)) =
+              HSMul.hSMul (f.app U.unop r) (T (a.val.app U m) (b.val.app U n))
+            exact (T (a.val.app U m)).map_smul _ _ }
+      map_add' := ?_
+      map_smul' := ?_ }
+  next =>
+    intro m m'
+    apply LinearMap.ext
+    intro n
+    change T (a.val.app U (m + m')) (b.val.app U n) =
+      T (a.val.app U m) (b.val.app U n) + T (a.val.app U m') (b.val.app U n)
+    rw [map_add, map_add]
+    rfl
+  next =>
+    intro r m
+    apply LinearMap.ext
+    intro n
+    change T (a.val.app U (HSMul.hSMul r m)) (b.val.app U n) =
+      HSMul.hSMul (f.app U.unop r) (T (a.val.app U m) (b.val.app U n))
+    rw [(a.val.app U).hom.map_smul]
+    exact congrArg (fun q => q (b.val.app U n)) (T.map_smul (f.app U.unop r) (a.val.app U m))
+
+private def twistTensorPushforward {Y : Scheme.{u}} (f : Quiver.Hom X Y)
+    {M M' : Y.Modules} {N N' : X.Modules}
+    (a : Quiver.Hom M ((Scheme.Modules.pushforward f).obj N))
+    (b : Quiver.Hom M' ((Scheme.Modules.pushforward f).obj N')) :
+    Quiver.Hom (twistTensor M M') ((Scheme.Modules.pushforward f).obj (twistTensor N N')) :=
+  (twistTensorBilinearEquiv M M' _).symm
+    (Subtype.mk (twistTensorPushforwardBilinear f a b) (by
+      intro U V i m n
+      change (twistTensor N N').val.map ((TopologicalSpace.Opens.map f.base).map i.unop).op
+          (twistTensorSection N N' (op ((TopologicalSpace.Opens.map f.base).obj U.unop))
+            (a.val.app U m) (b.val.app U n)) =
+        twistTensorSection N N' (op ((TopologicalSpace.Opens.map f.base).obj V.unop))
+          (a.val.app V (M.val.map i m)) (b.val.app V (M'.val.map i n))
+      have ht : (twistTensor N N').val.map
+          ((TopologicalSpace.Opens.map f.base).map i.unop).op
+          (twistTensorSection N N' (op ((TopologicalSpace.Opens.map f.base).obj U.unop))
+            (a.val.app U m) (b.val.app U n)) =
+        twistTensorSection N N' (op ((TopologicalSpace.Opens.map f.base).obj V.unop))
+          (N.val.map ((TopologicalSpace.Opens.map f.base).map i.unop).op (a.val.app U m))
+          (N'.val.map ((TopologicalSpace.Opens.map f.base).map i.unop).op (b.val.app U n)) :=
+        (PresheafOfModules.naturality_apply
+          ((PresheafOfModules.sheafificationAdjunction
+            (CategoryStruct.id X.ringCatSheaf.obj)).unit.app
+              (PresheafOfModulesOfCommRing.Monoidal.tensorObj N.val N'.val))
+          ((TopologicalSpace.Opens.map f.base).map i.unop).op
+          (TensorProduct.tmul _ (a.val.app U m) (b.val.app U n))).symm
+      refine ht.trans ?_
+      congr 1
+      exact (PresheafOfModules.naturality_apply a.val i m).symm
+      exact (PresheafOfModules.naturality_apply b.val i n).symm))
+
+private theorem twistTensorPushforward_section {Y : Scheme.{u}} (f : Quiver.Hom X Y)
+    {M M' : Y.Modules} {N N' : X.Modules}
+    (a : Quiver.Hom M ((Scheme.Modules.pushforward f).obj N))
+    (b : Quiver.Hom M' ((Scheme.Modules.pushforward f).obj N')) (U : Opposite Y.Opens)
+    (m : M.val.obj U) (n : M'.val.obj U) :
+    (twistTensorPushforward f a b).val.app U (twistTensorSection M M' U m n) =
+      twistTensorSection N N' (op ((TopologicalSpace.Opens.map f.base).obj U.unop))
+        (a.val.app U m) (b.val.app U n) := by
+  rw [<- twistTensorBilinearEquiv_apply]
+  unfold twistTensorPushforward
+  rw [Equiv.apply_symm_apply]
+  rfl
+
+private theorem twistTensor_hom_ext (M N : X.Modules) {P : X.Modules}
+    (a b : Quiver.Hom (twistTensor M N) P)
+    (H : forall U m n, a.val.app U (twistTensorSection M N U m n) =
+      b.val.app U (twistTensorSection M N U m n)) : a = b := by
+  apply (twistTensorBilinearEquiv M N P).injective
+  apply Subtype.ext
+  funext U
+  apply LinearMap.ext
+  intro m
+  apply LinearMap.ext
+  intro n
+  rw [twistTensorBilinearEquiv_apply, twistTensorBilinearEquiv_apply]
+  exact H U m n
+
+private def twistTensorPullbackHom {Y : Scheme.{u}} (f : Quiver.Hom X Y) (M N : Y.Modules) :
+    Quiver.Hom ((Scheme.Modules.pullback f).obj (twistTensor M N))
+      (twistTensor ((Scheme.Modules.pullback f).obj M) ((Scheme.Modules.pullback f).obj N)) :=
+  ((Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _).symm
+    (twistTensorPushforward f ((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app M)
+      ((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app N))
+
+private theorem twistTensorPullbackHom_adjoint {Y : Scheme.{u}} (f : Quiver.Hom X Y) (M N : Y.Modules) :
+    (Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _ (twistTensorPullbackHom f M N) =
+      twistTensorPushforward f ((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app M)
+        ((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app N) :=
+  Equiv.apply_symm_apply _ _
+
+private theorem twistTensorMap_section {M M' N N' : X.Modules}
+    (a : Quiver.Hom M M') (b : Quiver.Hom N N') (U : Opposite X.Opens)
+    (m : M.val.obj U) (n : N.val.obj U) :
+    (twistTensorMap a b).val.app U (twistTensorSection M N U m n) =
+      twistTensorSection M' N' U (a.val.app U m) (b.val.app U n) := by
+  exact (congrArg (fun k => k.app U (TensorProduct.tmul _ m n))
+    ((PresheafOfModules.sheafificationAdjunction
+      (CategoryStruct.id X.ringCatSheaf.obj)).unit.naturality
+        (PresheafOfModulesOfCommRing.Monoidal.tensorHom a.val b.val))).symm
+
+
+private theorem tensor_square_of_sections {Y : Scheme.{u}} (f : Quiver.Hom X Y)
+    (M N P : Y.Modules) (A B C : X.Modules)
+    (a : Quiver.Hom ((Scheme.Modules.pullback f).obj M) A)
+    (b : Quiver.Hom ((Scheme.Modules.pullback f).obj N) B)
+    (c : Quiver.Hom ((Scheme.Modules.pullback f).obj P) C)
+    (mu : Quiver.Hom (twistTensor M N) P)
+    (nu : Quiver.Hom (twistTensor A B) C)
+    (H : forall (U : Opposite Y.Opens) (x : M.val.obj U) (y : N.val.obj U),
+      c.val.app (op ((TopologicalSpace.Opens.map f.base).obj U.unop))
+        (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app P).val.app U
+          (mu.val.app U (twistTensorSection M N U x y))) =
+      nu.val.app (op ((TopologicalSpace.Opens.map f.base).obj U.unop))
+        (twistTensorSection A B (op ((TopologicalSpace.Opens.map f.base).obj U.unop))
+          (a.val.app _ (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app M).val.app U x))
+          (b.val.app _ (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app N).val.app U y)))) :
+    CategoryStruct.comp ((Scheme.Modules.pullback f).map mu) c =
+      CategoryStruct.comp (twistTensorPullbackHom f M N)
+        (CategoryStruct.comp (twistTensorMap a b) nu) := by
+  apply ((Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _).injective
+  rw [Adjunction.homEquiv_naturality_left, Adjunction.homEquiv_naturality_right,
+    twistTensorPullbackHom_adjoint]
+  apply twistTensor_hom_ext M N
+  intro U x y
+  change c.val.app _
+      (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app P).val.app U
+        (mu.val.app U (twistTensorSection M N U x y))) =
+    nu.val.app _ ((twistTensorMap a b).val.app _
+      ((twistTensorPushforward f
+        ((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app M)
+        ((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app N)).val.app U
+        (twistTensorSection M N U x y)))
+  have hp := twistTensorPushforward_section f
+    ((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app M)
+    ((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app N) U x y
+  have hm := twistTensorMap_section a b
+    (op ((TopologicalSpace.Opens.map f.base).obj U.unop))
+    (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app M).val.app U x)
+    (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app N).val.app U y)
+  exact (H U x y).trans (congrArg (nu.val.app _)
+    ((congrArg ((twistTensorMap a b).val.app _) hp).trans hm)).symm
+/-- The map from the pullback of a tensor product of reciprocal powers to the tensor product of
+their pullbacks, adjoint to the tensor product of the two adjunction units. -/
+def cartierTwist_tensorPullbackHom {Y : Scheme.{u}} (f : Quiver.Hom X Y)
+    (D : EffectiveCartierData Y) (m n : Nat) :
+    Quiver.Hom ((Scheme.Modules.pullback f).obj (twistTensor (cartierTwist D m) (cartierTwist D n)))
+      (twistTensor ((Scheme.Modules.pullback f).obj (cartierTwist D m))
+        ((Scheme.Modules.pullback f).obj (cartierTwist D n))) :=
+  twistTensorPullbackHom f (cartierTwist D m) (cartierTwist D n)
+
+private theorem cartierTwist_pullbackSection_full {Y : Scheme.{u}} (f : Quiver.Hom X Y)
+    (D : EffectiveCartierData Y) (hD : IsEffectiveCartierIdeal X (D.val.comap f)) (m : Nat)
+    (U : Y.Opens) (a : (cartierTwist D m).val.obj (op U)) :
+    cartierTwist_pullbackSection f D hD m U ((TopologicalSpace.Opens.map f.base).obj U) le_rfl a =
+      (cartierTwist_pullback f D hD m).hom.val.app
+        (op ((TopologicalSpace.Opens.map f.base).obj U))
+        (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app (cartierTwist D m)).val.app
+          (op U) a) := by
+  unfold cartierTwist_pullbackSection
+  have hi : homOfLE (le_rfl : (TopologicalSpace.Opens.map f.base).obj U <=
+      (TopologicalSpace.Opens.map f.base).obj U) =
+      CategoryStruct.id ((TopologicalSpace.Opens.map f.base).obj U) := Subsingleton.elim _ _
+  change (cartierTwist_pullback f D hD m).hom.val.app _
+    (((Scheme.Modules.pullback f).obj (cartierTwist D m)).val.map (homOfLE le_rfl).op _) = _
+  rw [hi, op_id, PresheafOfModules.map_id]
+  rfl
+
+/-- Pulling back multiplication and then comparing equals the tensor pullback map, followed by
+the tensor product of the two comparisons and multiplication on the comapped data. -/
+theorem cartierTwist_pullback_tensor_hom {Y : Scheme.{u}} (f : Quiver.Hom X Y)
+    (D : EffectiveCartierData Y) (hD : IsEffectiveCartierIdeal X (D.val.comap f)) (m n : Nat) :
+    CategoryStruct.comp ((Scheme.Modules.pullback f).map (cartierTwist_tensor D m n).hom)
+      (cartierTwist_pullback f D hD (m + n)).hom =
+    CategoryStruct.comp (cartierTwist_tensorPullbackHom f D m n)
+      (CategoryStruct.comp
+        (twistTensorMap (cartierTwist_pullback f D hD m).hom (cartierTwist_pullback f D hD n).hom)
+        (cartierTwist_tensor (Subtype.mk (D.val.comap f) hD) m n).hom) := by
+  apply tensor_square_of_sections f
+    (cartierTwist D m) (cartierTwist D n) (cartierTwist D (m+n))
+    (cartierTwist (Subtype.mk (D.val.comap f) hD) m)
+    (cartierTwist (Subtype.mk (D.val.comap f) hD) n)
+    (cartierTwist (Subtype.mk (D.val.comap f) hD) (m+n))
+  intro U a b
+  have h := cartierTwist_pullback_tensor f D hD m n U.unop
+    ((TopologicalSpace.Opens.map f.base).obj U.unop) le_rfl a b
+  rw [cartierTwist_pullbackSection_full, cartierTwist_pullbackSection_full,
+    cartierTwist_pullbackSection_full] at h
+  exact h
+
+/-- The comap of Cartier data along a composite is Cartier when the successive comap is. -/
+theorem cartierTwist_comapComp_regular {Y Z : Scheme.{u}}
+    (f : Quiver.Hom X Y) (g : Quiver.Hom Z X) (D : EffectiveCartierData Y)
+    (hG : IsEffectiveCartierIdeal Z ((D.val.comap f).comap g)) :
+    IsEffectiveCartierIdeal Z (D.val.comap (CategoryStruct.comp g f)) := by
+  rw [D.val.comap_comp g f]
+  exact hG
+
+/-- Successive comaps of Cartier data agree with the comap along the composite. -/
+theorem cartierTwist_comapComp_data {Y Z : Scheme.{u}}
+    (f : Quiver.Hom X Y) (g : Quiver.Hom Z X) (D : EffectiveCartierData Y)
+    (hF : IsEffectiveCartierIdeal X (D.val.comap f))
+    (hG : IsEffectiveCartierIdeal Z ((D.val.comap f).comap g)) :
+    (Subtype.mk ((Subtype.mk (D.val.comap f) hF : EffectiveCartierData X).val.comap g) hG :
+      EffectiveCartierData Z) =
+      (Subtype.mk (D.val.comap (CategoryStruct.comp g f))
+        (cartierTwist_comapComp_regular f g D hG) : EffectiveCartierData Z) :=
+  Subtype.ext (D.val.comap_comp g f).symm
+
+private theorem comp_appLE_apply {Y Z : Scheme.{u}}
+    (f : Quiver.Hom X Y) (g : Quiver.Hom Z X) (U : Y.Opens) (V : X.Opens) (W : Z.Opens)
+    (hF : V <= (TopologicalSpace.Opens.map f.base).obj U)
+    (hG : W <= (TopologicalSpace.Opens.map g.base).obj V) (a : Y.presheaf.obj (op U)) :
+    (g.appLE V W hG).hom ((f.appLE U V hF).hom a) =
+      ((CategoryStruct.comp g f).appLE U W
+        (hG.trans ((TopologicalSpace.Opens.map g.base).map (homOfLE hF)).le)).hom a :=
+  congrArg (fun k => k.hom a) (Scheme.Hom.appLE_comp_appLE g f U V W hF hG)
+
+private theorem cartierTwist_pullbackSection_mappedFrame {Y : Scheme.{u}} (f : Quiver.Hom X Y)
+    (D : EffectiveCartierData Y) (hD : IsEffectiveCartierIdeal X (D.val.comap f))
+    (U : Y.affineOpens) (V : X.affineOpens)
+    (h : V.1 <= (TopologicalSpace.Opens.map f.base).obj U.1)
+    (t : Y.presheaf.obj (op U.1))
+    (ht : D.val.ideal U = Ideal.span {t})
+    (hs : (D.val.comap f).ideal V = Ideal.span {(f.appLE U V h).hom t})
+    (hr : Function.Injective (fun a : Y.presheaf.obj (op U.1) => t * a))
+    (hregs : Function.Injective (fun a : X.presheaf.obj (op V.1) => (f.appLE U V h).hom t * a))
+    (m : Nat) (a : (cartierTwist D m).val.obj (op U.1)) :
+    (show X.presheaf.obj (op V.1) from
+      (cartierTwist_affine (Subtype.mk (D.val.comap f) hD) V ((f.appLE U V h).hom t) hs hregs m).hom.val.app
+        (op (Over.mk (CategoryStruct.id V.1))) (cartierTwist_pullbackSection f D hD m U.1 V.1 h a)) =
+      (f.appLE U V h).hom ((cartierTwist_affine D U t ht hr m).hom.val.app
+        (op (Over.mk (CategoryStruct.id U.1))) a) := by
+  have hh := cartierTwist_pullbackSection_affine f D hD U V h t ((f.appLE U V h).hom t)
+    1 ht hs hr hregs (by simp) m a
+  simpa using hh
+
+
+private theorem normalized_two_pullbacks {Y Z : Scheme.{u}}
+    (f : Quiver.Hom X Y) (g : Quiver.Hom Z X) (D : EffectiveCartierData Y)
+    (hF : IsEffectiveCartierIdeal X (D.val.comap f))
+    (hG : IsEffectiveCartierIdeal Z ((D.val.comap f).comap g))
+    (U : Y.affineOpens) (V : X.affineOpens) (W : Z.affineOpens)
+    (hUV : V.1 <= (TopologicalSpace.Opens.map f.base).obj U.1)
+    (hVW : W.1 <= (TopologicalSpace.Opens.map g.base).obj V.1)
+    (t : Y.presheaf.obj (op U.1)) (ht : D.val.ideal U = Ideal.span {t})
+    (hr : Function.Injective (fun a : Y.presheaf.obj (op U.1) => t * a))
+    (htF : (D.val.comap f).ideal V = Ideal.span {(f.appLE U V hUV).hom t})
+    (hrF : Function.Injective (fun a : X.presheaf.obj (op V.1) => (f.appLE U V hUV).hom t * a))
+    (htG : ((Subtype.mk (D.val.comap f) hF : EffectiveCartierData X).val.comap g).ideal W =
+      Ideal.span {(g.appLE V W hVW).hom ((f.appLE U V hUV).hom t)})
+    (hrG : Function.Injective (fun a : Z.presheaf.obj (op W.1) =>
+      (g.appLE V W hVW).hom ((f.appLE U V hUV).hom t) * a))
+    (m : Nat) (a : (cartierTwist D m).val.obj (op U.1)) :
+    (cartierTwist_affine (Subtype.mk ((Subtype.mk (D.val.comap f) hF : EffectiveCartierData X).val.comap g) hG) W
+      ((g.appLE V W hVW).hom ((f.appLE U V hUV).hom t)) htG hrG m).hom.val.app
+        (op (Over.mk (CategoryStruct.id W.1)))
+      (cartierTwist_pullbackSection g (Subtype.mk (D.val.comap f) hF) hG m V.1 W.1 hVW
+        (cartierTwist_pullbackSection f D hF m U.1 V.1 hUV a)) =
+      (g.appLE V W hVW).hom ((f.appLE U V hUV).hom
+        ((cartierTwist_affine D U t ht hr m).hom.val.app
+          (op (Over.mk (CategoryStruct.id U.1))) a)) := by
+  exact (cartierTwist_pullbackSection_mappedFrame g (Subtype.mk (D.val.comap f) hF) hG
+    V W hVW ((f.appLE U V hUV).hom t) htF htG hrF hrG m
+    (cartierTwist_pullbackSection f D hF m U.1 V.1 hUV a)).trans
+      (congrArg (g.appLE V W hVW).hom
+        (cartierTwist_pullbackSection_mappedFrame f D hF U V hUV t ht htF hr hrF m a))
+
+private theorem normalized_composite_pullback {Y Z : Scheme.{u}}
+    (f : Quiver.Hom X Y) (g : Quiver.Hom Z X) (D : EffectiveCartierData Y)
+    (hC : IsEffectiveCartierIdeal Z (D.val.comap (CategoryStruct.comp g f)))
+    (U : Y.affineOpens) (V : X.affineOpens) (W : Z.affineOpens)
+    (hUV : V.1 <= (TopologicalSpace.Opens.map f.base).obj U.1)
+    (hVW : W.1 <= (TopologicalSpace.Opens.map g.base).obj V.1)
+    (t : Y.presheaf.obj (op U.1)) (ht : D.val.ideal U = Ideal.span {t})
+    (hr : Function.Injective (fun a : Y.presheaf.obj (op U.1) => t * a))
+    (htC : (D.val.comap (CategoryStruct.comp g f)).ideal W =
+      Ideal.span {(g.appLE V W hVW).hom ((f.appLE U V hUV).hom t)})
+    (hrC : Function.Injective (fun a : Z.presheaf.obj (op W.1) =>
+      (g.appLE V W hVW).hom ((f.appLE U V hUV).hom t) * a))
+    (m : Nat) (a : (cartierTwist D m).val.obj (op U.1)) :
+    (cartierTwist_affine (Subtype.mk (D.val.comap (CategoryStruct.comp g f)) hC) W
+      ((g.appLE V W hVW).hom ((f.appLE U V hUV).hom t)) htC hrC m).hom.val.app
+      (op (Over.mk (CategoryStruct.id W.1)))
+      (cartierTwist_pullbackSection (CategoryStruct.comp g f) D hC m U.1 W.1
+        (hVW.trans ((TopologicalSpace.Opens.map g.base).map (homOfLE hUV)).le) a) =
+      (g.appLE V W hVW).hom ((f.appLE U V hUV).hom
+        ((cartierTwist_affine D U t ht hr m).hom.val.app
+          (op (Over.mk (CategoryStruct.id U.1))) a)) := by
+  have hm : ((CategoryStruct.comp g f).appLE U W
+      (hVW.trans ((TopologicalSpace.Opens.map g.base).map (homOfLE hUV)).le)).hom t =
+      (1 : Units (Z.presheaf.obj (op W.1))).val *
+        (g.appLE V W hVW).hom ((f.appLE U V hUV).hom t) :=
+    (comp_appLE_apply f g U V W hUV hVW t).symm.trans (one_mul _).symm
+  have hn := cartierTwist_pullbackSection_affine (CategoryStruct.comp g f) D hC U W
+    (hVW.trans ((TopologicalSpace.Opens.map g.base).map (homOfLE hUV)).le)
+    t ((g.appLE V W hVW).hom ((f.appLE U V hUV).hom t)) 1 ht htC hr hrC hm m a
+  have hh : (1 : Units (Z.presheaf.obj (op W.1))).inv ^ m *
+      ((CategoryStruct.comp g f).appLE U W
+        (hVW.trans ((TopologicalSpace.Opens.map g.base).map (homOfLE hUV)).le)).hom
+        ((cartierTwist_affine D U t ht hr m).hom.val.app
+          (op (Over.mk (CategoryStruct.id U.1))) a) =
+      (g.appLE V W hVW).hom ((f.appLE U V hUV).hom
+        ((cartierTwist_affine D U t ht hr m).hom.val.app
+          (op (Over.mk (CategoryStruct.id U.1))) a)) := by
+    change (1 : Z.presheaf.obj (op W.1)) ^ m * _ = _
+    rw [one_pow, one_mul]
+    exact (comp_appLE_apply f g U V W hUV hVW _).symm
+  exact hn.trans hh
+
+private theorem cartierTwist_section_eq_of_coordinates {D E : EffectiveCartierData X}
+    (he : D = E) (m : Nat) (U : X.affineOpens) (t : X.presheaf.obj (op U.1))
+    (hD : D.val.ideal U = Ideal.span {t}) (hE : E.val.ideal U = Ideal.span {t})
+    (hr : Function.Injective (fun a : X.presheaf.obj (op U.1) => t * a))
+    (a : (cartierTwist D m).val.obj (op U.1))
+    (b : (cartierTwist E m).val.obj (op U.1))
+    (h : (cartierTwist_affine D U t hD hr m).hom.val.app
+      (op (Over.mk (CategoryStruct.id U.1))) a =
+      (cartierTwist_affine E U t hE hr m).hom.val.app
+      (op (Over.mk (CategoryStruct.id U.1))) b) :
+    (cartierTwist_congr he m).hom.val.app (op U.1) a = b := by
+  subst E
+  unfold cartierTwist_congr
+  exact frame_hom_injective (cartierTwist D m) U.1 (cartierTwist_affine D U t hD hr m) h
+
+private theorem cartier_ideal_congr {D E : EffectiveCartierData X}
+    (he : D = E) (U : X.affineOpens) (t : X.presheaf.obj (op U.1))
+    (hD : D.val.ideal U = Ideal.span {t}) : E.val.ideal U = Ideal.span {t} :=
+  (congrArg (fun C : EffectiveCartierData X => C.val.ideal U) he).symm.trans hD
+
+-- The kernel reduces `cartierTwist_congr` along a non-reflexive equality by comparing the two
+-- comap data, which unfolds them. The composition proofs therefore state transported sections in
+-- one syntactic form, with ascribed Cartier data and explicitly given opens.
+private theorem cartierTwist_comp_affine {Y Z : Scheme.{u}}
+    (f : Quiver.Hom X Y) (g : Quiver.Hom Z X) (D : EffectiveCartierData Y)
+    (hF : IsEffectiveCartierIdeal X (D.val.comap f))
+    (hG : IsEffectiveCartierIdeal Z ((D.val.comap f).comap g))
+    (hC : IsEffectiveCartierIdeal Z (D.val.comap (CategoryStruct.comp g f)))
+    (heq : (Subtype.mk ((Subtype.mk (D.val.comap f) hF : EffectiveCartierData X).val.comap g) hG :
+      EffectiveCartierData Z) =
+      (Subtype.mk (D.val.comap (CategoryStruct.comp g f)) hC : EffectiveCartierData Z))
+    (U : Y.affineOpens) (V : X.affineOpens) (W : Z.affineOpens)
+    (hUV : V.1 <= (TopologicalSpace.Opens.map f.base).obj U.1)
+    (hVW : W.1 <= (TopologicalSpace.Opens.map g.base).obj V.1)
+    (t : Y.presheaf.obj (op U.1)) (ht : D.val.ideal U = Ideal.span {t})
+    (hr : Function.Injective (fun a : Y.presheaf.obj (op U.1) => t * a))
+    (htF : (D.val.comap f).ideal V = Ideal.span {(f.appLE U V hUV).hom t})
+    (hrF : Function.Injective (fun a : X.presheaf.obj (op V.1) => (f.appLE U V hUV).hom t * a))
+    (htG : ((Subtype.mk (D.val.comap f) hF : EffectiveCartierData X).val.comap g).ideal W =
+      Ideal.span {(g.appLE V W hVW).hom ((f.appLE U V hUV).hom t)})
+    (hrG : Function.Injective (fun a : Z.presheaf.obj (op W.1) =>
+      (g.appLE V W hVW).hom ((f.appLE U V hUV).hom t) * a))
+    (m : Nat) (a : (cartierTwist D m).val.obj (op U.1)) :
+    (cartierTwist_congr heq m).hom.val.app (op W.1)
+      (cartierTwist_pullbackSection g (Subtype.mk (D.val.comap f) hF) hG m V.1 W.1 hVW
+        (cartierTwist_pullbackSection f D hF m U.1 V.1 hUV a)) =
+    cartierTwist_pullbackSection (CategoryStruct.comp g f) D hC m U.1 W.1
+      (hVW.trans ((TopologicalSpace.Opens.map g.base).map (homOfLE hUV)).le) a := by
+  let r := (g.appLE V W hVW).hom ((f.appLE U V hUV).hom t)
+  have htC : (D.val.comap (CategoryStruct.comp g f)).ideal W = Ideal.span {r} :=
+    cartier_ideal_congr heq W r htG
+  exact cartierTwist_section_eq_of_coordinates heq m W r htG htC hrG _ _
+    ((normalized_two_pullbacks f g D hF hG U V W hUV hVW
+      t ht hr htF hrF htG hrG m a).trans
+      (normalized_composite_pullback f g D hC U V W hUV hVW
+        t ht hr htC hrG m a).symm)
+
+private theorem cartierTwist_congr_restrict {D E : EffectiveCartierData X} (he : D = E) (m : Nat)
+    (U V : X.Opens) (h : V <= U) (a : (cartierTwist D m).val.obj (op U)) :
+    (cartierTwist E m).val.map (homOfLE h).op ((cartierTwist_congr he m).hom.val.app (op U) a) =
+      (cartierTwist_congr he m).hom.val.app (op V) ((cartierTwist D m).val.map (homOfLE h).op a) :=
+  (PresheafOfModules.naturality_apply (cartierTwist_congr he m).hom.val (homOfLE h).op a).symm
+
+private theorem cartierTwist_comp_restrict {Y Z : Scheme.{u}}
+    (f : Quiver.Hom X Y) (g : Quiver.Hom Z X) (D : EffectiveCartierData Y)
+    (hF : IsEffectiveCartierIdeal X (D.val.comap f))
+    (hG : IsEffectiveCartierIdeal Z ((D.val.comap f).comap g))
+    (hC : IsEffectiveCartierIdeal Z (D.val.comap (CategoryStruct.comp g f)))
+    (heq : (Subtype.mk ((Subtype.mk (D.val.comap f) hF : EffectiveCartierData X).val.comap g) hG :
+      EffectiveCartierData Z) =
+      (Subtype.mk (D.val.comap (CategoryStruct.comp g f)) hC : EffectiveCartierData Z))
+    (m : Nat) (U U' : Y.Opens) (V V' : X.Opens) (W W' : Z.Opens)
+    (hU : U' <= U) (hV : V' <= V) (hW : W' <= W)
+    (hUV : V <= (TopologicalSpace.Opens.map f.base).obj U)
+    (hVW : W <= (TopologicalSpace.Opens.map g.base).obj V)
+    (hUV' : V' <= (TopologicalSpace.Opens.map f.base).obj U')
+    (hVW' : W' <= (TopologicalSpace.Opens.map g.base).obj V')
+    (a : (cartierTwist D m).val.obj (op U)) :
+    (cartierTwist (Subtype.mk (D.val.comap (CategoryStruct.comp g f)) hC) m).val.map
+      (homOfLE hW).op ((cartierTwist_congr heq m).hom.val.app (op W)
+      (cartierTwist_pullbackSection g (Subtype.mk (D.val.comap f) hF) hG m V W hVW
+        (cartierTwist_pullbackSection f D hF m U V hUV a))) =
+    (cartierTwist_congr heq m).hom.val.app (op W')
+      (cartierTwist_pullbackSection g (Subtype.mk (D.val.comap f) hF) hG m V' W' hVW'
+        (cartierTwist_pullbackSection f D hF m U' V' hUV'
+          ((cartierTwist D m).val.map (homOfLE hU).op a))) :=
+  (cartierTwist_congr_restrict heq m W W' hW
+    (cartierTwist_pullbackSection g (Subtype.mk (D.val.comap f) hF) hG m V W hVW
+      (cartierTwist_pullbackSection f D hF m U V hUV a))).trans
+    (congrArg ((cartierTwist_congr heq m).hom.val.app (op W'))
+      ((cartierTwist_pullbackSection_restrict g (Subtype.mk (D.val.comap f) hF) hG m V V' W W'
+        hV hW hVW hVW' (cartierTwist_pullbackSection f D hF m U V hUV a)).trans
+        (congrArg (cartierTwist_pullbackSection g (Subtype.mk (D.val.comap f) hF) hG m V' W' hVW')
+          (cartierTwist_pullbackSection_restrict f D hF m U U' V V' hU hV hUV hUV' a))))
+
+private theorem module_section_ext (N : X.Modules) (W : X.Opens) (s t : N.val.obj (op W))
+    (H : forall p, Membership.mem W p -> Exists fun V : X.Opens => Exists fun hV : V <= W =>
+      And (Membership.mem V p) (N.val.map (homOfLE hV).op s = N.val.map (homOfLE hV).op t)) :
+    s = t :=
+  TopCat.Presheaf.IsSheaf.section_ext N.isSheaf H
+
+private theorem cartierTwist_comp_global {Y Z : Scheme.{u}}
+    (f : Quiver.Hom X Y) (g : Quiver.Hom Z X) (D : EffectiveCartierData Y)
+    (hF : IsEffectiveCartierIdeal X (D.val.comap f))
+    (hG : IsEffectiveCartierIdeal Z ((D.val.comap f).comap g))
+    (hC : IsEffectiveCartierIdeal Z (D.val.comap (CategoryStruct.comp g f)))
+    (heq : (Subtype.mk ((Subtype.mk (D.val.comap f) hF : EffectiveCartierData X).val.comap g) hG :
+      EffectiveCartierData Z) =
+      (Subtype.mk (D.val.comap (CategoryStruct.comp g f)) hC : EffectiveCartierData Z))
+    (m : Nat) (U : Y.Opens) (V : X.Opens) (W : Z.Opens)
+    (hUV : V <= (TopologicalSpace.Opens.map f.base).obj U)
+    (hVW : W <= (TopologicalSpace.Opens.map g.base).obj V)
+    (a : (cartierTwist D m).val.obj (op U)) :
+    (cartierTwist_congr heq m).hom.val.app (op W)
+      (cartierTwist_pullbackSection g (Subtype.mk (D.val.comap f) hF) hG m V W hVW
+        (cartierTwist_pullbackSection f D hF m U V hUV a)) =
+    cartierTwist_pullbackSection (CategoryStruct.comp g f) D hC m U W
+      (hVW.trans ((TopologicalSpace.Opens.map g.base).map (homOfLE hUV)).le) a := by
+  apply module_section_ext (cartierTwist (Subtype.mk (D.val.comap (CategoryStruct.comp g f)) hC) m) W
+  intro p hp
+  choose T hmem hpT hTU using TopologicalSpace.Opens.isBasis_iff_nbhd.mp
+    (cartierChartBasis_isBasis D) (hUV (hVW hp))
+  choose c hc using hmem
+  subst T
+  have hCU : c.chartOpen.1 <= U := hTU
+  choose k hk hpK hKV using pullbackCartierChart_at f D hF c V (g p) (hVW hp) hpT
+  cases k with
+  | mk target A hA hprA hregA =>
+    dsimp only at hk hpK hKV
+    subst target
+    let cA : CartierChart (Subtype.mk (D.val.comap f) hF : EffectiveCartierData X) :=
+      { chartOpen := A, equation := (f.appLE c.chartOpen A hA).hom c.equation,
+        principal := hprA, regular := hregA }
+    choose l hl hpL hLW using pullbackCartierChart_at g (Subtype.mk (D.val.comap f) hF) hG
+      cA W p hp hpK
+    cases l with
+    | mk target B hB hprB hregB =>
+      dsimp only at hl hpL hLW
+      subst target
+      refine Exists.intro B.1 (Exists.intro hLW (And.intro hpL ?_))
+      exact (cartierTwist_comp_restrict f g D hF hG hC heq m
+        U c.chartOpen.1 V A.1 W B.1 hCU hKV hLW hUV hVW hA hB a).trans
+        ((cartierTwist_comp_affine f g D hF hG hC heq c.chartOpen A B hA hB c.equation
+          c.principal c.regular hprA hregA hprB hregB m
+          ((cartierTwist D m).val.map (homOfLE hCU).op a)).trans
+        (cartierTwist_pullbackSection_restrict (CategoryStruct.comp g f) D hC m
+          U c.chartOpen.1 W B.1 hCU hLW
+          (hVW.trans ((TopologicalSpace.Opens.map g.base).map (homOfLE hUV)).le)
+          (hB.trans ((TopologicalSpace.Opens.map g.base).map (homOfLE hA)).le) a).symm)
+
+private theorem pullback_map_unit {Z : Scheme.{u}} (g : Quiver.Hom Z X)
+    (M N : X.Modules) (a : Quiver.Hom M N) (U : X.Opens) (x : M.val.obj (op U)) :
+    ((Scheme.Modules.pullback g).map a).val.app _
+      (((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app M).val.app (op U) x) =
+    ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app N).val.app (op U)
+      (a.val.app (op U) x) :=
+  (congrArg (fun k => k.val.app (op U) x)
+    ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.naturality a)).symm
+
+private theorem pullback_comp_square_of_units {Z : Scheme.{u}}
+    (f : Quiver.Hom X Y) (g : Quiver.Hom Z X)
+    (M : Y.Modules) (N : X.Modules) (P Q : Z.Modules)
+    (a : Quiver.Hom ((Scheme.Modules.pullback f).obj M) N)
+    (b : Quiver.Hom ((Scheme.Modules.pullback g).obj N) P)
+    (c : Quiver.Hom ((Scheme.Modules.pullback (CategoryStruct.comp g f)).obj M) Q)
+    (e : Quiver.Hom P Q)
+    (H : forall (U : Y.Opens) (x : M.val.obj (op U)),
+      e.val.app _ (b.val.app _
+        (((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app N).val.app
+          (op ((TopologicalSpace.Opens.map f.base).obj U))
+          (a.val.app _ (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app M).val.app (op U) x)))) =
+      c.val.app _ (((Scheme.Modules.pullbackPushforwardAdjunction (CategoryStruct.comp g f)).unit.app M).val.app
+        (op U) x)) :
+    CategoryStruct.comp ((Scheme.Modules.pullbackComp g f).hom.app M) c =
+      CategoryStruct.comp ((Scheme.Modules.pullback g).map a) (CategoryStruct.comp b e) := by
+  apply (((Scheme.Modules.pullbackPushforwardAdjunction f).comp
+    (Scheme.Modules.pullbackPushforwardAdjunction g)).homEquiv _ _).injective
+  apply (Scheme.Modules.toPresheaf Y).map_injective
+  apply NatTrans.ext
+  funext U
+  apply AddCommGrpCat.hom_ext
+  ext x
+  have hc := pullbackComp_hom_unit g f M U.unop x
+  have ha := pullback_map_unit g ((Scheme.Modules.pullback f).obj M) N a
+    ((TopologicalSpace.Opens.map f.base).obj U.unop)
+    (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app M).val.app U x)
+  exact (congrArg (c.val.app _) hc).trans
+    ((H U.unop x).symm.trans
+      (congrArg (fun y => e.val.app _ (b.val.app _ y)) ha).symm)
+
+private theorem pullback_comp_square_of_actions {Z : Scheme.{u}}
+    (f : Quiver.Hom X Y) (g : Quiver.Hom Z X)
+    (M : Y.Modules) (N : X.Modules) (P Q : Z.Modules)
+    (a : Quiver.Hom ((Scheme.Modules.pullback f).obj M) N)
+    (b : Quiver.Hom ((Scheme.Modules.pullback g).obj N) P)
+    (c : Quiver.Hom ((Scheme.Modules.pullback (CategoryStruct.comp g f)).obj M) Q)
+    (e : Quiver.Hom P Q)
+    (sF : forall (U : Y.Opens) (V : X.Opens), V <= (TopologicalSpace.Opens.map f.base).obj U ->
+      M.val.obj (op U) -> N.val.obj (op V))
+    (sG : forall (V : X.Opens) (W : Z.Opens), W <= (TopologicalSpace.Opens.map g.base).obj V ->
+      N.val.obj (op V) -> P.val.obj (op W))
+    (sC : forall (U : Y.Opens) (W : Z.Opens),
+      W <= (TopologicalSpace.Opens.map (CategoryStruct.comp g f).base).obj U ->
+      M.val.obj (op U) -> Q.val.obj (op W))
+    (hsF : forall (U : Y.Opens) (x : M.val.obj (op U)),
+      sF U ((TopologicalSpace.Opens.map f.base).obj U) le_rfl x =
+        a.val.app (op ((TopologicalSpace.Opens.map f.base).obj U))
+          (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app M).val.app (op U) x))
+    (hsG : forall (V : X.Opens) (y : N.val.obj (op V)),
+      sG V ((TopologicalSpace.Opens.map g.base).obj V) le_rfl y =
+        b.val.app (op ((TopologicalSpace.Opens.map g.base).obj V))
+          (((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app N).val.app (op V) y))
+    (hsC : forall (U : Y.Opens) (x : M.val.obj (op U)),
+      sC U ((TopologicalSpace.Opens.map (CategoryStruct.comp g f).base).obj U) le_rfl x =
+        c.val.app (op ((TopologicalSpace.Opens.map (CategoryStruct.comp g f).base).obj U))
+          (((Scheme.Modules.pullbackPushforwardAdjunction (CategoryStruct.comp g f)).unit.app M).val.app
+            (op U) x))
+    (H : forall (U : Y.Opens) (x : M.val.obj (op U)),
+      e.val.app (op ((TopologicalSpace.Opens.map (CategoryStruct.comp g f).base).obj U))
+        (sG ((TopologicalSpace.Opens.map f.base).obj U)
+          ((TopologicalSpace.Opens.map (CategoryStruct.comp g f).base).obj U) le_rfl
+          (sF U ((TopologicalSpace.Opens.map f.base).obj U) le_rfl x)) =
+      sC U ((TopologicalSpace.Opens.map (CategoryStruct.comp g f).base).obj U) le_rfl x) :
+    CategoryStruct.comp ((Scheme.Modules.pullbackComp g f).hom.app M) c =
+      CategoryStruct.comp ((Scheme.Modules.pullback g).map a) (CategoryStruct.comp b e) := by
+  apply pullback_comp_square_of_units f g M N P Q a b c e
+  intro U x
+  have h := H U x
+  rw [hsF U x, hsC U x] at h
+  have h2 := hsG ((TopologicalSpace.Opens.map f.base).obj U)
+    (a.val.app (op ((TopologicalSpace.Opens.map f.base).obj U))
+      (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app M).val.app (op U) x))
+  exact (congrArg (e.val.app (op ((TopologicalSpace.Opens.map g.base).obj
+    ((TopologicalSpace.Opens.map f.base).obj U)))) h2).symm.trans h
+
+private theorem cartierTwist_pullback_comp_aux {Y Z : Scheme.{u}}
+    (f : Quiver.Hom X Y) (g : Quiver.Hom Z X) (D : EffectiveCartierData Y)
+    (hF : IsEffectiveCartierIdeal X (D.val.comap f))
+    (hG : IsEffectiveCartierIdeal Z ((D.val.comap f).comap g))
+    (hC : IsEffectiveCartierIdeal Z (D.val.comap (CategoryStruct.comp g f)))
+    (heq : (Subtype.mk ((Subtype.mk (D.val.comap f) hF : EffectiveCartierData X).val.comap g) hG :
+      EffectiveCartierData Z) =
+      (Subtype.mk (D.val.comap (CategoryStruct.comp g f)) hC : EffectiveCartierData Z))
+    (m : Nat) :
+    CategoryStruct.comp ((Scheme.Modules.pullbackComp g f).hom.app (cartierTwist D m))
+      (cartierTwist_pullback (CategoryStruct.comp g f) D hC m).hom =
+    CategoryStruct.comp ((Scheme.Modules.pullback g).map (cartierTwist_pullback f D hF m).hom)
+      (CategoryStruct.comp (cartierTwist_pullback g (Subtype.mk (D.val.comap f) hF) hG m).hom
+        (cartierTwist_congr heq m).hom) :=
+  pullback_comp_square_of_actions f g (cartierTwist D m)
+    (cartierTwist (Subtype.mk (D.val.comap f) hF) m)
+    (cartierTwist (Subtype.mk ((Subtype.mk (D.val.comap f) hF : EffectiveCartierData X).val.comap g) hG) m)
+    (cartierTwist (Subtype.mk (D.val.comap (CategoryStruct.comp g f)) hC) m)
+    (cartierTwist_pullback f D hF m).hom
+    (cartierTwist_pullback g (Subtype.mk (D.val.comap f) hF) hG m).hom
+    (cartierTwist_pullback (CategoryStruct.comp g f) D hC m).hom
+    (cartierTwist_congr heq m).hom
+    (cartierTwist_pullbackSection f D hF m)
+    (cartierTwist_pullbackSection g (Subtype.mk (D.val.comap f) hF) hG m)
+    (cartierTwist_pullbackSection (CategoryStruct.comp g f) D hC m)
+    (cartierTwist_pullbackSection_full f D hF m)
+    (cartierTwist_pullbackSection_full g (Subtype.mk (D.val.comap f) hF) hG m)
+    (cartierTwist_pullbackSection_full (CategoryStruct.comp g f) D hC m)
+    (fun U x => cartierTwist_comp_global f g D hF hG hC heq m U
+      ((TopologicalSpace.Opens.map f.base).obj U)
+      ((TopologicalSpace.Opens.map (CategoryStruct.comp g f).base).obj U) le_rfl le_rfl x)
+
+/-- After `Scheme.Modules.pullbackComp`, the comparison along the composite of `g` and `f` is the
+pullback of the comparison along `f`, then the comparison along `g`, then transport along the
+comap composition. -/
+theorem cartierTwist_pullback_comp {Y Z : Scheme.{u}}
+    (f : Quiver.Hom X Y) (g : Quiver.Hom Z X) (D : EffectiveCartierData Y)
+    (hF : IsEffectiveCartierIdeal X (D.val.comap f))
+    (hG : IsEffectiveCartierIdeal Z ((D.val.comap f).comap g)) (m : Nat) :
+    CategoryStruct.comp ((Scheme.Modules.pullbackComp g f).hom.app (cartierTwist D m))
+      (cartierTwist_pullback (CategoryStruct.comp g f) D
+        (cartierTwist_comapComp_regular f g D hG) m).hom =
+    CategoryStruct.comp ((Scheme.Modules.pullback g).map (cartierTwist_pullback f D hF m).hom)
+      (CategoryStruct.comp (cartierTwist_pullback g (Subtype.mk (D.val.comap f) hF) hG m).hom
+        (cartierTwist_congr (cartierTwist_comapComp_data f g D hF hG) m).hom) :=
+  cartierTwist_pullback_comp_aux f g D hF hG (cartierTwist_comapComp_regular f g D hG)
+    (cartierTwist_comapComp_data f g D hF hG) m
+
 end Projective.GeometricCohomology
