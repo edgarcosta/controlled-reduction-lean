@@ -85,19 +85,14 @@ theorem isBaseChange_logCotangent
         logCotangentScalarMap, LogCotangent.liftLinear]
     · apply Finsupp.lhom_ext
       intro i a
-      have hs : ((0 : Ω[U⁄R]), Finsupp.single i a) =
-          a • (0, Finsupp.single i (1 : U)) := by
-        simp [Prod.smul_mk, Finsupp.smul_single]
-      change logCotangentScalarMap R S U V u
-          ((logRelations R U u).mkQ (0, Finsupp.single i a)) = _
-      rw [hs, map_smul, map_smul]
-      simp only [Submodule.mkQ_apply, LinearMap.coe_comp, LinearMap.coe_restrictScalars,
-        LinearMap.coe_inr, Function.comp_apply]
-      change a • logCotangentScalarMap R S U V u (LogCotangent.dlog R U u i) = _
-      rw [logCotangentScalarMap_dlog]
+      simp only [logCotangentScalarMap, LogCotangent.liftLinear, Submodule.liftQ_mkQ,
+        LinearMap.coprod_inr, Finsupp.linearCombination_single, scalarPresentationMap,
+        LinearMap.coe_comp, LinearMap.coe_restrictScalars, LinearMap.coe_inr,
+        Function.comp_apply, LinearMap.prodMap_apply, map_zero,
+        Finsupp.mapRange.linearMap_apply, Finsupp.mapRange_single, Algebra.linearMap_apply,
+        Submodule.mkQ_apply]
       change (logRelations S V _).mkQ (a • (0, Finsupp.single i (1 : V))) = _
-      simp [scalarPresentationMap, Finsupp.mapRange.linearMap_apply,
-        Prod.smul_mk, Finsupp.smul_single, Algebra.smul_def]
+      simp [Prod.smul_mk, Finsupp.smul_single, Algebra.smul_def]
   · exact IsBaseChange.finsuppPow I (IsBaseChange.linearMap U V)
   · exact IsBaseChange.prodMap _ _ hΩ
       (IsBaseChange.finsuppPow I (IsBaseChange.linearMap U V))
@@ -143,11 +138,9 @@ def logFormsEquivOfIsBaseChange
 
 @[simp] theorem logCotangentScalarMap_self :
     logCotangentScalarMap R R U V u = LogCotangent.restrictionLinear R U u V := by
-  apply LogCotangent.linearMap_ext_d
-  · intro a
-    rw [logCotangentScalarMap_d, LogCotangent.restrictionLinear_d]
-  · intro i
-    rw [logCotangentScalarMap_dlog, LogCotangent.restrictionLinear_dlog]
+  apply LogCotangent.linearMap_ext_d <;> intros <;>
+    simp only [logCotangentScalarMap_d, LogCotangent.restrictionLinear_d,
+      logCotangentScalarMap_dlog, LogCotangent.restrictionLinear_dlog]
 
 /-- Localization commutes with the logarithmic cotangent presentation. -/
 def logLocalizationCotangentEquiv (a : U) [IsLocalization.Away a V] :
@@ -180,9 +173,7 @@ def logLocalizationEquiv (a : U) [IsLocalization.Away a V] (q : ℕ) :
       LinearEquiv.coe_coe,
       logFormsEquivOfIsBaseChange_tmul_ιMulti, logCotangentScalarMap_self, one_smul,
       logFormMap_ιMulti]
-  have hc : c ⊗ₜ[U] w = c • ((1 : V) ⊗ₜ[U] w) := by
-    rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one]
-  rw [hc, map_smul]
+  rw [show c ⊗ₜ[U] w = c • ((1 : V) ⊗ₜ[U] w) by simp [TensorProduct.smul_tmul'], map_smul]
   exact congrArg (c • ·) (LinearMap.congr_fun h w)
 
 variable [Algebra.IsPushout R S U V]

@@ -94,18 +94,12 @@ theorem log_mixed_reduction {J : Type*} [Fintype J] (q : ℕ)
     cases q with
     | zero =>
       rw [coordZeroK_d R K P A y f g e eA hy hyA t hyS ht,
-        show coordZeroK R K P A y t hyS ht f e hy M B =
-          FinitePolarMixedDenominators.mixedCorrection R K (G 0) (HK 0)
-            (divToK R K P y t 0) m M hm c b from
-          coordZeroK_mixedPrimitiveClass R K P A y t hyS ht f e hy m M hm c b]
+        coordZeroK_mixedPrimitiveClass R K P A y t hyS ht f e hy m M hm c b]
       exact FinitePolarMixedDenominators.mixed_reductionDegreeOne R K G HK
         (divToK R K P y t) (fun q => (d q).baseChange K) m M hm c a hDT
     | succ q =>
       rw [coordK_d R K P A y f g e eA hy hyA t hyS ht,
-        show coordinatesK q M B =
-          (FinitePolarMixedDenominators.mixedCorrection R K (G (q + 1)) (HK (q + 1))
-            (divToK R K P y t (q + 1)) m M hm c b, (0 : Fin M → HK q)) from
-          coordK_mixedPrimitiveClass R K P A y t hyS ht f e hy q m M hm c b]
+        coordK_mixedPrimitiveClass R K P A y t hyS ht f e hy q m M hm c b]
       exact FinitePolarMixedDenominators.mixed_reductionPositive R K G HK
         (divToK R K P y t) (fun q => (d q).baseChange K) q m M hm c a hDT
   let Z := X - bd q M B

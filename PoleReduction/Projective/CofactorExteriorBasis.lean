@@ -56,10 +56,8 @@ theorem exists_signed_cofactor_coefficients (w : ⋀[A]^n M) :
         (a i • exteriorPower.ιMulti A n (fun j => b (i.succAbove j))) = w := by
   refine ⟨fun i => (-1 : ℤ) ^ (i : ℕ) • (cofactorExteriorBasis b).repr w i, ?_⟩
   apply Eq.trans _ (cofactorExteriorBasis_sum_repr b w)
-  apply Finset.sum_congr rfl
-  intro i _
-  have hs : (-1 : ℤ) ^ (i : ℕ) * (-1 : ℤ) ^ (i : ℕ) = 1 := by
-    rw [← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow]
-  rw [← smul_assoc, smul_smul, hs, one_smul]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [← smul_assoc, smul_smul, ← mul_pow]
+  simp
 
 end Projective.DifferentialForms

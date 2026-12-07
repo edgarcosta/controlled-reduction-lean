@@ -53,11 +53,8 @@ variable (R K N N' : Type*) [CommRing R] [Field K] [Algebra R K]
 theorem coefficientMap_single (m : ℕ) (i : Fin m) (b : N) :
     PolarCoefficientComplex.coefficientMap R rho m (Pi.single i b) = Pi.single i (rho b) := by
   funext j
-  by_cases h : i = j
-  · subst j
-    simp only [PolarCoefficientComplex.coefficientMap_apply, Pi.single_eq_same]
-  · simp only [PolarCoefficientComplex.coefficientMap_apply, Pi.single_eq_of_ne (Ne.symm h),
-      map_zero]
+  by_cases h : i = j <;> simp [h, PolarCoefficientComplex.coefficientMap_apply,
+    Pi.single_apply]
 
 /-- An integral single weight mapped coefficientwise, still in its own pole stage. -/
 def singleWeightImage (m : ℕ) (i : Fin m) (b : Fin (m + 1) → N) :
@@ -157,10 +154,7 @@ theorem mixedTotal_snd (q : ℕ) (m : J → ℕ) (M : ℕ) (h : ∀ j, m j ≤ M
     (mixedTotal R K G H rho q m M h c x).2 =
       mixedNormal R K (G q) (H q) (rho q) m M h c (fun j => (x j).2) := by
   change (LinearMap.snd K _ _) (∑ j, _) = _
-  rw [map_sum]
-  apply Finset.sum_congr rfl
-  intro j _
-  rw [map_smul]
+  simp only [map_sum, map_smul]
   rfl
 
 /-- The degree-one primitive distributes over the total with each strict native weight range. -/

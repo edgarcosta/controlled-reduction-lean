@@ -148,9 +148,8 @@ theorem balancedNumerator_succ (m : ℕ) (hm : 1 ≤ m) :
         (balancedNumerator R m hm) := by
   apply Subtype.ext
   change equation R ^ (m + 1 - 1) = equation R * equation R ^ (m - 1)
-  rw [Nat.add_sub_cancel]
-  conv_lhs => rw [← Nat.sub_add_cancel hm, pow_succ]
-  exact mul_comm _ _
+  simpa only [Nat.add_sub_cancel, Nat.sub_add_cancel hm] using
+    (pow_succ' (equation R) (m - 1))
 
 omit [CharZero S] in
 /-- The balanced class is literally the pole-one class at every pole order. -/
@@ -280,10 +279,7 @@ theorem wittFraction_charZero : CharZero F := by
       mul_ne_zero (pow_ne_zero _ (WittVector.irreducible p).ne_zero) (Units.ne_zero u)
     exact hn (hu.symm.trans hm))
   let : CharZero W := hW
-  refine ⟨fun {a b} hab => ?_⟩
-  apply Nat.cast_injective (R := W)
-  apply IsFractionRing.injective W F
-  simpa only [map_natCast] using hab
+  exact charZero_of_injective_algebraMap (IsFractionRing.injective W F)
 
 /-- The actual Witt numerator filtration has least clearing exponent zero
 into the selected Griffiths lattice at every pole order for `X_0*X_1`.
@@ -309,8 +305,7 @@ theorem witt_leastClearingExponent_eq_zero (m : ℕ) :
     have hc := all_poles_poleExponent_clears W F p m x hx
     simpa only [poleExponent_eq_zero_of_dim_le_one (n := 1) (Nat.le_refl 1),
       pow_zero, one_smul] using hc
-  refine ⟨⟨0, hz⟩, ?_⟩
-  exact Nat.eq_zero_of_le_zero ((leastClearingExponent_le_iff ⟨0, hz⟩).mpr hz)
+  exact ⟨⟨0, hz⟩, Nat.eq_zero_of_le_zero ((leastClearingExponent_le_iff ⟨0, hz⟩).mpr hz)⟩
 
 end Witt
 

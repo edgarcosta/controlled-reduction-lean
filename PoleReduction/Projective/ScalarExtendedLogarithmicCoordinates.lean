@@ -50,8 +50,7 @@ theorem relativeBoundedPrincipalPartMap_logarithmicStageMap (q m : ℕ)
         (logarithmicStageMap R P A t q m w) =
       logarithmicStageMap S PS AS (algebraMap P PS t) q m
         (relativeFormMap R S P PS q w) := by
-  apply Subtype.ext
-  exact relativePrincipalPartMap_logarithmicMap R S P A PS AS hcomm t q w
+  exact Subtype.ext (relativePrincipalPartMap_logarithmicMap R S P A PS AS hcomm t q w)
 
 variable [Algebra.IsPushout R S P PS] [Algebra.IsPushout R S A AS]
   [Module.Flat R S]
@@ -161,10 +160,8 @@ theorem mem_logarithmic_iff_coordinates (q m : ℕ)
   rw [mem_logarithmic_iff_eq_logarithmicPart R S P A PS AS hcomm t ht hinj q m x]
   constructor
   · intro hx
-    calc
-      _ = coord q (m + 1) (L q m x) := congrArg _ hx
-      _ = _ := ScalarExtendedPrincipalPartCoordinates.logarithmicPart_coordinates
-        R S P A PS AS hcomm t ht hinj q m x
+    simpa only [ScalarExtendedPrincipalPartCoordinates.logarithmicPart_coordinates] using
+      congrArg (coord q (m + 1)) hx
   · intro hx
     apply (coord q (m + 1)).injective
     rw [ScalarExtendedPrincipalPartCoordinates.logarithmicPart_coordinates]

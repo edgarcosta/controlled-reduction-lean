@@ -56,20 +56,16 @@ def normal (q : ℕ) : Coeff R C y q →ₗ[Polynomial C] LogForms R (Polynomial
   induction a using TensorProduct.inductionOn with
   | add a b ha hb => simp only [map_add, ha, hb, Prod.mk_add_mk, add_zero]
   | tmul p w =>
-    have hw : ∀ w : LogForms R C y (q + 1),
-        split R C y q (tangential R C y (q + 1) (p ⊗ₜ[C] w)) = (p ⊗ₜ[C] w, 0) := by
-      intro w
-      induction w using logForms_induction R C y (q + 1) with
-      | hz => simp; rfl
-      | hv a v =>
-        simp only [weightedLogWedge, TensorProduct.tmul_smul, tangential_tmul_ιMulti, split,
-          LinearEquiv.trans_apply, map_smul,
-          polynomialLogExteriorEquiv_tangential_generator, LinearEquiv.prodCongr_apply,
-          Prod.smul_mk, map_zero, ExteriorBaseChange.equiv_ιMulti_one,
-          TensorProduct.smul_tmul', smul_eq_mul, mul_one, smul_zero]
-      | ha w z hw hz =>
-        simp only [TensorProduct.tmul_add, map_add, hw, hz, Prod.mk_add_mk, add_zero]
-    exact hw w
+    induction w using logForms_induction R C y (q + 1) with
+    | hz => simp; rfl
+    | hv a v =>
+      simp only [weightedLogWedge, TensorProduct.tmul_smul, tangential_tmul_ιMulti, split,
+        LinearEquiv.trans_apply, map_smul,
+        polynomialLogExteriorEquiv_tangential_generator, LinearEquiv.prodCongr_apply,
+        Prod.smul_mk, map_zero, ExteriorBaseChange.equiv_ιMulti_one,
+        TensorProduct.smul_tmul', smul_eq_mul, mul_one, smul_zero]
+    | ha w z hw hz =>
+      simp only [TensorProduct.tmul_add, map_add, hw, hz, Prod.mk_add_mk, add_zero]
 
 /-- The normal inclusion is the second summand of the polynomial splitting. -/
 @[simp] theorem split_normal (q : ℕ) (b : Coeff R C y q) :
@@ -77,20 +73,16 @@ def normal (q : ℕ) : Coeff R C y q →ₗ[Polynomial C] LogForms R (Polynomial
   induction b using TensorProduct.inductionOn with
   | add a b ha hb => simp only [map_add, ha, hb, Prod.mk_add_mk, add_zero]
   | tmul p w =>
-    have hw : ∀ w : LogForms R C y q,
-        split R C y q (normal R C y q (p ⊗ₜ[C] w)) = (0, p ⊗ₜ[C] w) := by
-      intro w
-      induction w using logForms_induction R C y q with
-      | hz => simp; rfl
-      | hv a v =>
-        simp only [weightedLogWedge, TensorProduct.tmul_smul, normal_tmul_ιMulti, split,
-          LinearEquiv.trans_apply, map_smul,
-          polynomialLogExteriorEquiv_normal_generator, LinearEquiv.prodCongr_apply,
-          Prod.smul_mk, map_zero, ExteriorBaseChange.equiv_ιMulti_one,
-          TensorProduct.smul_tmul', smul_eq_mul, mul_one, smul_zero]
-      | ha w z hw hz =>
-        simp only [TensorProduct.tmul_add, map_add, hw, hz, Prod.mk_add_mk, add_zero]
-    exact hw w
+    induction w using logForms_induction R C y q with
+    | hz => simp; rfl
+    | hv a v =>
+      simp only [weightedLogWedge, TensorProduct.tmul_smul, normal_tmul_ιMulti, split,
+        LinearEquiv.trans_apply, map_smul,
+        polynomialLogExteriorEquiv_normal_generator, LinearEquiv.prodCongr_apply,
+        Prod.smul_mk, map_zero, ExteriorBaseChange.equiv_ιMulti_one,
+        TensorProduct.smul_tmul', smul_eq_mul, mul_one, smul_zero]
+    | ha w z hw hz =>
+      simp only [TensorProduct.tmul_add, map_add, hw, hz, Prod.mk_add_mk, add_zero]
 
 /-- The inverse splitting reconstructs the two summands with dX first. -/
 theorem split_symm (q : ℕ) (a : Coeff R C y (q + 1)) (b : Coeff R C y q) :

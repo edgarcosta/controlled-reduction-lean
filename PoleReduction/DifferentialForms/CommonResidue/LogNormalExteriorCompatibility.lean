@@ -175,23 +175,19 @@ theorem logNormalExteriorEquiv_parameter_smul (q r : ℕ)
     | ha w z hw hz => simp only [map_add, smul_add, hw, hz]
     | hv a v =>
       have hc : h (Polynomial.X * u a) = Ideal.Quotient.mk _ (t * a) := by
-        calc
-          _ = h Polynomial.X * h (u a) := map_mul h _ _
-          _ = Ideal.Quotient.mk _ t * Ideal.Quotient.mk _ a := congrArg₂ (· * ·) hX (hu a)
-          _ = Ideal.Quotient.mk _ (t * a) := (map_mul (Ideal.Quotient.mk _) t a).symm
+        rw [map_mul, hX]
+        exact (congrArg (Ideal.Quotient.mk _ t * ·) (hu a)).trans (map_mul _ _ _).symm
       have hf := logNormalExteriorEquiv_weightedLogWedge_of_images R P y hyS t ht q r
         (t * a) v (Polynomial.X * u a) (fun i => (v i).map u id) hc
         (fun i => by cases v i with
           | inl b => exact congrArg Sum.inl (hu b)
           | inr l => rfl)
       have hg := logNormalExteriorEquiv_weightedLogWedge_of_lifts R P y hyS t ht q r u hu a v
-      have htaw : (t • weightedLogWedge R P y q a v : LogForms R P y q) = weightedLogWedge R P y q (t * a) v := by
-        simp only [weightedLogWedge, smul_smul]
-      have hXaw : ((Polynomial.X : Polynomial C) • weightedLogWedge R (Polynomial C) yPoly q
-          (u a) (fun i => (v i).map u id) : LogForms R (Polynomial C) yPoly q) =
-          weightedLogWedge R (Polynomial C) yPoly q
-            (Polynomial.X * u a) (fun i => (v i).map u id) := by
-        simp only [weightedLogWedge, smul_smul]
+      have htaw := smul_smul t a
+        (exteriorPower.ιMulti P q (logDifferentialGenerator R P y ∘ v))
+      have hXaw := smul_smul (Polynomial.X : Polynomial C) (u a)
+        (exteriorPower.ιMulti (Polynomial C) q
+          (logDifferentialGenerator R (Polynomial C) yPoly ∘ fun i => (v i).map u id))
       exact (congrArg N ((j.map_smul t _).symm.trans (congrArg j htaw))).trans
         (hf.trans ((congrArg ((Polynomial.X : Polynomial C) • ·) hg).trans
           ((k.map_smul Polynomial.X _).symm.trans (congrArg k hXaw))).symm)

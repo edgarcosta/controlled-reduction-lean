@@ -65,8 +65,7 @@ def sign (x : StandardCechRecordedForms R n f hf c m depth a q) (r : Nat) :
 @[simp]
 theorem value_sign (x : StandardCechRecordedForms R n f hf c m depth a q) (r : Nat) :
     (x.sign r).value K = (-1 : K) ^ r • x.value K := by
-  funext I
-  exact StandardRecordedForm.value_sign K (x I) r
+  exact funext fun I => StandardRecordedForm.value_sign K (x I) r
 
 /-- Alternating restriction retains every summand of every face separately. -/
 def delta (x : StandardCechRecordedForms R n f hf c m depth a q) :

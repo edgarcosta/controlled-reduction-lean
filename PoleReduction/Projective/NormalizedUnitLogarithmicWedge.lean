@@ -31,8 +31,7 @@ theorem normalizedUnitLogarithmicWedge_eq (c : K) (q : Nat) (u : Fin q → Aˣ) 
       c ^ q • exteriorPower.ιMulti A q (fun k => (↑(u k)⁻¹ : A) • D K A (u k : A)) := by
   have hv : (fun k => c • ((↑(u k)⁻¹ : A) • D K A (u k : A))) =
       fun k => algebraMap K A c • ((↑(u k)⁻¹ : A) • D K A (u k : A)) := by
-    funext k
-    exact (IsScalarTower.algebraMap_smul A c _).symm
+    exact funext fun k => (IsScalarTower.algebraMap_smul A c _).symm
   rw [normalizedUnitLogarithmicWedge, hv, AlternatingMap.map_smul_univ]
   simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin, ← map_pow]
   exact IsScalarTower.algebraMap_smul A (c ^ q) _

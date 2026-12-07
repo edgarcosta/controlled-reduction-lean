@@ -200,9 +200,8 @@ theorem residue_mixedRegularNumerator (q : ℕ) (c : J → R) (w : J → Forms R
         formMap K PK (PK ⧸ Ideal.span {algebraMap P PK t}) q
           (relativeFormMap R K P PK q (w j)) := by
   rw [IntrinsicLogarithmicResidue.residue_generator, mixedRegularNumerator, map_sum]
-  apply Finset.sum_congr rfl
-  intro j _
-  exact (formMap K PK (PK ⧸ Ideal.span {algebraMap P PK t}) q).map_smul _ _
+  exact Finset.sum_congr rfl fun _ _ =>
+    (formMap K PK (PK ⧸ Ideal.span {algebraMap P PK t}) q).map_smul _ _
 
 include hcomm ht hinj f g fK in
 /-- The actual mixed local correction has intrinsic residue with only its

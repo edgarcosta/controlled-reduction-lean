@@ -85,13 +85,11 @@ theorem numeratorClass_eq_zero (hmap : map (algebraMap R S) f ≠ 0)
   obtain ⟨i, c, hc, hcn⟩ := exists_nonzero_constant_partial R S f hf hmap
   induction m with
   | zero =>
-    have hb : b = 0 := complementNumeratorSpace_eq_zero_of_neg R 0 (by simp; omega) b
-    rw [hb, map_zero]
+    rw [complementNumeratorSpace_eq_zero_of_neg R 0 (by simp; omega) b, map_zero]
   | succ m ih =>
     by_cases hm : m = 0
     · subst m
-      have hb : b = 0 := complementNumeratorSpace_eq_zero_of_neg R 1 (by simp; omega) b
-      rw [hb, map_zero]
+      rw [complementNumeratorSpace_eq_zero_of_neg R 1 (by simp; omega) b, map_zero]
     · let a := partialCoefficients R i b.val
       have ha := partialCoefficients_homogeneous R i m b
       have h := complementNumeratorClass_jacobian_reduction R S f hf (Nat.zero_lt_one)
@@ -126,8 +124,7 @@ theorem geometric_all_poles_zero_clears
       (complementGeometricPoleSubmodule R f hf S (Nat.zero_lt_one) (n + 1)) p m 0 := by
   intro x hx
   rw [geometricPoleSubmodule_eq_bot R S f hf hmap m, Submodule.mem_bot] at hx
-  rw [hx, smul_zero]
-  exact Submodule.zero_mem _
+  simp [hx]
 
 end Reduction
 
@@ -147,9 +144,8 @@ theorem globalNumeratorClass_eq_zero (m : ℕ) (b : complementNumeratorSpace K n
     simpa only [Algebra.algebraMap_self, map_id] using h0
   have h := numeratorClass_eq_zero K K f hf hmap m b
   rw [complementNumeratorClass_eq_mapped_global] at h
-  have hb : complementNumeratorMap K K m b = b := by
-    apply Subtype.ext
-    exact MvPolynomial.map_id b.val
+  have hb : complementNumeratorMap K K m b = b :=
+    Subtype.ext (MvPolynomial.map_id b.val)
   have ht (g : Coordinates K (n + 1)) (hg : g.IsHomogeneous 1)
       (he : g = map (algebraMap K K) f) :
       complementGlobalTopClass K g hg (Nat.zero_lt_one)
@@ -164,8 +160,7 @@ set_option maxHeartbeats 1200000 in
 theorem globalCohomology_eq_zero
     (c : (complementGlobalDeRhamComplex K f hf (Nat.zero_lt_one)).homology (n + 1)) : c = 0 := by
   obtain ⟨m, b, hb⟩ := exists_complementGlobalNumerator_class K f hf h0 (Nat.zero_lt_one) c
-  rw [← hb]
-  exact globalNumeratorClass_eq_zero K f hf h0 m b
+  exact hb ▸ globalNumeratorClass_eq_zero K f hf h0 m b
 
 /-- The actual global homology module is the zero module. -/
 theorem globalCohomology_subsingleton :
@@ -220,10 +215,8 @@ theorem witt_geometric_leastClearingExponent_eq_zero (m : ℕ) :
       (wittGriffithsNumeratorLattice (p := p) (k := k) F f hf (Nat.zero_lt_one)) p m 0 := by
     intro x hx
     rw [geometricPoleSubmodule_eq_bot W F f hf hmap m, Submodule.mem_bot] at hx
-    rw [hx, smul_zero]
-    exact Submodule.zero_mem _
-  refine ⟨⟨0, hz⟩, ?_⟩
-  exact Nat.eq_zero_of_le_zero ((leastClearingExponent_le_iff ⟨0, hz⟩).mpr hz)
+    simp [hx]
+  exact ⟨⟨0, hz⟩, Nat.eq_zero_of_le_zero ((leastClearingExponent_le_iff ⟨0, hz⟩).mpr hz)⟩
 
 end Witt
 

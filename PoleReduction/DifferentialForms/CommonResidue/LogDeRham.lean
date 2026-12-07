@@ -45,10 +45,7 @@ theorem logExteriorBasis_is_weightedLogWedge (q : ℕ) (s : Set.powersetCard σ 
   choose v hv using logCoordinateBasis_is_generator R A y f e hy
   refine ⟨fun j => v (Set.powersetCard.ofFinEmbEquiv.symm s j), ?_⟩
   simp only [exteriorPower.basis_apply, exteriorPower.ιMulti_family,
-    weightedLogWedge, one_smul]
-  congr 1
-  funext j
-  exact hv _
+    weightedLogWedge, one_smul, Function.comp_def, hv]
 
 /-- Logarithmic exterior differentiation squares to zero in every degree. -/
 theorem logExteriorDerivative_sq (q : ℕ) (w : LogForms R A y q) :

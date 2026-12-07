@@ -136,16 +136,14 @@ set_option maxHeartbeats 2000000 in
 theorem logarithmicResidue_injective (q : ℕ) :
     Function.Injective (logarithmicResidue R P A y t hyS ht f e hy q) := by
   intro x z hxz
-  obtain ⟨w, hw⟩ := x.property
-  obtain ⟨v, hv⟩ := z.property
-  have hx : logGeneratorInRange R P A y t q w = x := Subtype.ext hw
-  have hz : logGeneratorInRange R P A y t q v = z := Subtype.ext hv
-  rw [← hx, ← hz, logarithmicResidue_generator, logarithmicResidue_generator] at hxz
+  obtain ⟨w, rfl⟩ := (logGenerator R P A y t q).surjective_rangeRestrict x
+  obtain ⟨v, rfl⟩ := (logGenerator R P A y t q).surjective_rangeRestrict z
+  erw [logarithmicResidue_generator, logarithmicResidue_generator] at hxz
   have he : logStage R P A y t q 0 w = logStage R P A y t q 0 v := by
     apply (coordinates q 1).injective
     rw [coord_logStage, coord_logStage, hxz]
   apply Subtype.ext
-  exact hw.symm.trans ((congrArg Subtype.val he).trans hv)
+  exact congrArg (fun z : PP R P A y t (q + 1) 1 => z.val) he
 
 /-- Every divisor form occurs as a geometric logarithmic residue. -/
 theorem logarithmicResidue_surjective (q : ℕ) :

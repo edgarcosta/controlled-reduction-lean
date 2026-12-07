@@ -71,8 +71,7 @@ theorem ambientStandardCechToComplement_derivative (a b : Nat)
         (ambientStandardCechExteriorDerivative R n a b x) =
       integralStandardCechExteriorDerivative R n f hf a b
         (ambientStandardCechToComplement R n f hf a b x) := by
-  funext I
-  exact formMap_exteriorDerivative R (StandardIntersectionRing R n I.val.val)
+  exact funext fun I => formMap_exteriorDerivative R (StandardIntersectionRing R n I.val.val)
     (StandardComplementIntersectionRing R n f hf I.val)
     (standardIntersectionPolynomial R n I.val)
     (standardComplementIntersectionPolynomial R n f hf I.val) b (x I)
@@ -100,8 +99,7 @@ theorem ambientStandardCechToComplement_range (a b : Nat)
 theorem ambientStandardCechToComplement_injective [IsDomain R] (hf0 : f ≠ 0)
     (a b : Nat) : Function.Injective (ambientStandardCechToComplement R n f hf a b) := by
   intro x y h
-  funext I
-  exact standardIntersectionRegularFormMap_injective R n f hf hf0 I.val b
+  exact funext fun I => standardIntersectionRegularFormMap_injective R n f hf hf0 I.val b
     (congrFun h I)
 
 /-- The integral ambient total diagonal included in the complement diagonal. -/
@@ -134,13 +132,10 @@ theorem ambientStandardCechTotalToComplement_head (a q : Nat)
         (ambientStandardCechTotalHead R n a q x) =
       integralStandardCechTotalHead R n f hf a q
         (ambientStandardCechToComplement R n f hf a q x) := by
-  cases q with
-  | zero => rfl
-  | succ q =>
-      change (ambientStandardCechToComplement R n f hf a (q + 1) x,
-        ambientStandardCechTotalToComplement R n f hf (a + 1) q 0) =
-          (ambientStandardCechToComplement R n f hf a (q + 1) x, 0)
-      rw [map_zero]
+  cases q <;> simp only [ambientStandardCechTotalToComplement_zero,
+    ambientStandardCechTotalToComplement_succ, ambientStandardCechTotalHead_zero,
+    ambientStandardCechTotalHead_succ, integralStandardCechTotalHead_zero,
+    integralStandardCechTotalHead_succ, map_zero]
 
 /-- The actual integral ambient inclusion commutes with the total differential. -/
 theorem ambientStandardCechTotalToComplement_differential (a q : Nat)
@@ -151,23 +146,16 @@ theorem ambientStandardCechTotalToComplement_differential (a q : Nat)
         (ambientStandardCechTotalToComplement R n f hf a q x) := by
   induction q generalizing a with
   | zero =>
-      change (ambientStandardCechToComplement R n f hf a 1
-          ((-1 : R) ^ a • ambientStandardCechExteriorDerivative R n a 0 x),
-        ambientStandardCechToComplement R n f hf (a + 1) 0
-          (ambientStandardCechDelta R n a 0 x)) = _
-      rw [map_smul, ambientStandardCechToComplement_derivative,
-        ambientStandardCechToComplement_delta]
-      rfl
+      simp only [ambientStandardCechTotalDifferential_zero,
+        ambientStandardCechTotalToComplement_succ, ambientStandardCechTotalToComplement_zero,
+        integralStandardCechTotalDifferential_zero, map_smul,
+        ambientStandardCechToComplement_derivative, ambientStandardCechToComplement_delta]
   | succ q ih =>
-      change (ambientStandardCechToComplement R n f hf a (q + 2)
-          ((-1 : R) ^ a • ambientStandardCechExteriorDerivative R n a (q + 1) x.1),
-        ambientStandardCechTotalToComplement R n f hf (a + 1) (q + 1)
-          (ambientStandardCechTotalHead R n (a + 1) (q + 1)
-            (ambientStandardCechDelta R n a (q + 1) x.1) +
-              ambientStandardCechTotalDifferential R n (a + 1) q x.2)) = _
-      rw [map_smul, ambientStandardCechToComplement_derivative, map_add,
-        ambientStandardCechTotalToComplement_head, ambientStandardCechToComplement_delta, ih]
-      rfl
+      simp only [ambientStandardCechTotalDifferential_succ,
+        ambientStandardCechTotalToComplement_succ, integralStandardCechTotalDifferential_succ,
+        map_add, map_smul, ambientStandardCechTotalHead_succ, integralStandardCechTotalHead_succ,
+        map_zero, ambientStandardCechToComplement_derivative,
+        ambientStandardCechToComplement_delta, ih]
 
 /-- Regularity on every component of the actual integral total diagonal. -/
 def IntegralStandardCechTotalRegular (a q : Nat) :

@@ -46,10 +46,8 @@ theorem chartLaurentExponent_sum (i : Fin (n + 2)) (q : ℤ)
 theorem chartLaurentExponent_injective (i : Fin (n + 2)) (q : ℤ) :
     Function.Injective (chartLaurentExponent i q) := by
   intro e e' h
-  apply Finsupp.ext
-  intro j
-  have hj := congrFun h (i.succAbove j)
-  simpa only [chartLaurentExponent_succAbove, Int.natCast_inj] using hj
+  ext j
+  simpa only [chartLaurentExponent_succAbove, Int.natCast_inj] using congrFun h (i.succAbove j)
 
 /-- Evaluate affine coordinates at the actual Laurent ratios on chart `i`. -/
 def chartPolynomialToLaurent (i : Fin (n + 2)) :
@@ -109,12 +107,8 @@ theorem normalizeLaurent_homogeneous (i : Fin (n + 2)) (q : ℤ)
   | monomial e c =>
     intro v hv
     rw [normalizeLaurent_monomial] at hv
-    by_cases h : chartLaurentExponent i q e = v
-    · rw [← h]
-      exact chartLaurentExponent_sum i q e
-    · simp only [AddMonoidAlgebra.coeff_single, Finsupp.single_apply,
-        ite_eq_right h] at hv
-      exact (hv rfl).elim
+    obtain ⟨rfl, _⟩ := Finsupp.single_apply_ne_zero.mp hv
+    exact chartLaurentExponent_sum i q e
 
 /-- No coordinate other than the chosen chart coordinate acquires a negative exponent. -/
 theorem normalizeLaurent_chartRegular (i : Fin (n + 2)) (q : ℤ)
@@ -130,14 +124,9 @@ theorem normalizeLaurent_chartRegular (i : Fin (n + 2)) (q : ℤ)
   | monomial e c =>
     intro v hv j hji
     rw [normalizeLaurent_monomial] at hv
-    by_cases h : chartLaurentExponent i q e = v
-    · rw [← h]
-      obtain ⟨l, rfl⟩ := Fin.exists_succAbove_eq hji
-      rw [chartLaurentExponent_succAbove]
-      exact Int.natCast_nonneg _
-    · simp only [AddMonoidAlgebra.coeff_single, Finsupp.single_apply,
-        ite_eq_right h] at hv
-      exact (hv rfl).elim
+    obtain ⟨rfl, _⟩ := Finsupp.single_apply_ne_zero.mp hv
+    obtain ⟨l, rfl⟩ := Fin.exists_succAbove_eq hji
+    simp only [chartLaurentExponent_succAbove, Int.natCast_nonneg]
 
 /-- The transported polynomial lies in the image of the actual coordinate localization. -/
 theorem normalizeLaurent_mem_coordinateLocalization (i : Fin (n + 2)) (q : ℤ)
@@ -160,8 +149,7 @@ theorem normalizeLaurent_coeff (i : Fin (n + 2)) (q : ℤ)
 theorem normalizeLaurent_injective (i : Fin (n + 2)) (q : ℤ) :
     Function.Injective (normalizeLaurent R i q) := by
   intro b c h
-  apply MvPolynomial.ext
-  intro e
+  ext e
   rw [← normalizeLaurent_coeff R i q b e, ← normalizeLaurent_coeff R i q c e, h]
 
 @[simp]

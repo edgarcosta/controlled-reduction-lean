@@ -71,14 +71,9 @@ theorem evaluateJet_normal_generator (q m : ℕ) (a : Polynomial C)
         (Fin.cons (Sum.inl Polynomial.X) v))) = 0 := by
   rw [evaluateJet_mk, LogFormMaps.map_weightedLogWedge]
   simp only [weightedLogWedge]
-  have hz : (exteriorPower.ιMulti C (q + 1))
-      (logDifferentialGenerator R C y ∘
-        (fun i => ((Fin.cons (Sum.inl (Polynomial.X : Polynomial C)) v :
-            Fin (q + 1) → Sum (Polynomial C) I) i).map
-          (CoefficientDeRham.evaluationHom R C) id)) = 0 := by
-    apply (exteriorPower.ιMulti C (q + 1)).map_coord_zero 0
-    simp [logDifferentialGenerator]
-  rw [hz, smul_zero]
+  apply smul_eq_zero_of_right
+  apply (exteriorPower.ιMulti C (q + 1)).map_coord_zero 0
+  simp [logDifferentialGenerator]
 
 end LogCoefficientDifferential
 

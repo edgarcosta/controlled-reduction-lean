@@ -61,9 +61,7 @@ theorem standardCechDelta_globalAugmentation (hd : 0 < d) (q : Nat)
   obtain ⟨i, j, hne, hI⟩ := Finset.card_eq_two.mp I.property
   rcases lt_or_gt_of_ne hne with hij | hji
   · have h : I = StandardCechIndex.pair i j hij := by
-      apply Subtype.ext
-      apply Subtype.ext
-      exact hI
+      exact Subtype.ext (Subtype.ext (hI))
     subst I
     exact pair_zero i j hij
   · have h : I = StandardCechIndex.pair j i hji := by
@@ -79,8 +77,7 @@ theorem standardCechExteriorDerivative_globalAugmentation_top
     (w : Forms R (ComplementRing R n f) n) :
     standardCechExteriorDerivative R K n f hf 0 n
       (standardCechGlobalAugmentation R K n f hf n w) = 0 := by
-  funext I
-  exact standardGlobalFormRestrictionTensor_top_closed R K n f hf I.val w
+  exact funext fun I => standardGlobalFormRestrictionTensor_top_closed R K n f hf I.val w
 
 end Projective.Hypersurface
 
@@ -110,7 +107,6 @@ theorem standardCechGlobalAugmentation_derivative (q : Nat)
         (complementGlobalDerivative R f hf hd q w) =
       standardCechExteriorDerivative R K (n + 1) f hf 0 q
         (standardCechGlobalAugmentation R K (n + 1) f hf q w) := by
-  funext I
-  exact standardGlobalFormRestrictionTensor_derivative R K f hf hd I.val q w
+  exact funext fun I => standardGlobalFormRestrictionTensor_derivative R K f hf hd I.val q w
 
 end Projective.Hypersurface

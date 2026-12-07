@@ -36,25 +36,19 @@ theorem subset_insert {a : Nat} (I : Index ι a) (j : ι) (hj : j ∉ I.val.val)
 /-- Deleting the newly inserted chart recovers the original intersection. -/
 theorem face_insert_self {a : Nat} (I : Index ι a) (j : ι) (hj : j ∉ I.val.val) :
     (I.insert j hj).face ⟨j, Finset.mem_insert_self _ _⟩ = I := by
-  apply Subtype.ext
-  apply Subtype.ext
-  exact Finset.erase_insert hj
+  exact Subtype.ext (Subtype.ext (Finset.erase_insert hj))
 
 /-- Inserting the chart just deleted from a positive-degree intersection recovers it. -/
 theorem insert_face_self {a : Nat} (I : Index ι (a + 1)) (j : I.val.val) :
     (I.face j).insert j.val (Finset.notMem_erase _ _) = I := by
-  apply Subtype.ext
-  apply Subtype.ext
-  exact Finset.insert_erase j.property
+  exact Subtype.ext (Subtype.ext (Finset.insert_erase j.property))
 
 /-- Distinct deletion and insertion operations commute on the ordered indices. -/
 theorem face_insert_ne {a : Nat} (I : Index ι (a + 1)) (j : ι)
     (hj : j ∉ I.val.val) (i : I.val.val) :
     (I.insert j hj).face ⟨i.val, Finset.mem_insert_of_mem i.property⟩ =
       (I.face i).insert j (fun h => hj (Finset.mem_of_mem_erase h)) := by
-  apply Subtype.ext
-  apply Subtype.ext
-  exact Finset.erase_insert_of_ne (fun h => hj (h ▸ i.property))
+  exact Subtype.ext (Subtype.ext (Finset.erase_insert_of_ne (fun h => hj (h ▸ i.property))))
 
 end Index
 
@@ -127,7 +121,6 @@ theorem starPrimitive_of_notMem (j : ι) (a : Nat) (x : CommonCochains (ι := ι
     starPrimitive K V j a x I = sign K (Insert.insert j I.val.val) j • x (I.insert j hj) := by
   simp [starPrimitive, hj]
 
-
 /-- On an intersection already containing the chosen chart, signed insertion is a right inverse. -/
 theorem commonDelta_starPrimitive_of_mem (j : ι) (a : Nat)
     (x : CommonCochains (ι := ι) V (a + 1)) (I : Index ι (a + 1))
@@ -148,8 +141,7 @@ theorem commonDelta_starPrimitive_of_mem (j : ι) (a : Nat)
     have hji : j ≠ i.val := fun he => hij (Subtype.ext he.symm)
     have hm : j ∈ (I.face i).val.val := Finset.mem_erase.mpr ⟨hji, hj⟩
     rw [starPrimitive_of_mem K V j a x (I.face i) hm, smul_zero]
-  · intro h
-    exact False.elim (h (Finset.mem_univ _))
+  · simp
 
 /-- Off the chosen chart, the cocycle equation supplies the missing insertion term. -/
 theorem commonDelta_starPrimitive_of_notMem (j : ι) (a : Nat)
@@ -233,7 +225,6 @@ theorem starPrimitive_mem (P : NonemptySet ι → Submodule K V) (j : ι) (a : N
   · rw [starPrimitive_of_notMem K V j a x I hj]
     exact (P I.val).smul_mem _ (hP I hj (hx (I.insert j hj)))
 
-
 section EmbeddedCoefficients
 
 variable (M : NonemptySet ι → Type*)
@@ -269,9 +260,8 @@ theorem exists_primitive_of_insert_extendable
       exact (LinearMap.range (E I.val)).smul_mem _ (hExtend I hj)
   choose y hy using hmem
   refine ⟨y, ?_⟩
-  have hmap : map K M (fun _ : NonemptySet ι => V) E a y = starPrimitive K V j a xb := by
-    funext I
-    exact hy I
+  have hmap : map K M (fun _ : NonemptySet ι => V) E a y = starPrimitive K V j a xb :=
+    funext hy
   have h := LinearMap.congr_fun (delta_map K M res
     (fun _ : NonemptySet ι => V) (fun _ => LinearMap.id) E
     (fun hIJ z => (hE hIJ z).symm) a) y

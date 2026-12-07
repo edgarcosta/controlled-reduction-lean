@@ -62,16 +62,12 @@ private theorem polynomialLogTo_d_C (c : C) :
     polynomialLogToCoordinates R C yC
       (LogCotangent.d R C[X] (fun i => Polynomial.C (yC i)) (Polynomial.C c)) =
       ((1 : C[X]) ⊗ₜ[C] LogCotangent.d R C yC c, 0) := by
-  simp only [LogCotangent.d_apply, polynomialLogToCoordinates,
-    LogCotangent.liftLinear_ofKaehler]
-  exact polynomialOrdinaryCoordinates_C R C yC c
+  simp [LogCotangent.d_apply, polynomialLogToCoordinates, polynomialOrdinaryCoordinates_C]
 
 private theorem polynomialLogTo_d_X :
     polynomialLogToCoordinates R C yC
       (LogCotangent.d R C[X] (fun i => Polynomial.C (yC i)) X) = (0, 1) := by
-  simp only [LogCotangent.d_apply, polynomialLogToCoordinates,
-    LogCotangent.liftLinear_ofKaehler]
-  exact polynomialOrdinaryCoordinates_X R C yC
+  simp [LogCotangent.d_apply, polynomialLogToCoordinates, polynomialOrdinaryCoordinates_X]
 
 private theorem polynomialLogTo_dlog (i : I) :
     polynomialLogToCoordinates R C yC
@@ -222,13 +218,10 @@ theorem polynomialLogExteriorEquiv_ιMulti (q : ℕ)
   change ExteriorRankOne.equiv _ _ q
     (exteriorPower.map (q + 1) (polynomialLogCotangentEquiv R C yC).toLinearMap _) = _
   rw [exteriorPower.map_apply_ιMulti]
-  have h : (fun i => polynomialLogCotangentEquiv R C yC
-      (LogCotangent.restrictionLinear R C yC C[X] (v i))) =
-      (fun i => ((1 : C[X]) ⊗ₜ[C] v i, 0)) :=
-    funext fun i => polynomialLogCotangentEquiv_restriction R C yC (v i)
-  change ExteriorRankOne.equiv _ _ q (exteriorPower.ιMulti C[X] (q + 1) _) = _
-  simp only [Function.comp_def, LinearEquiv.coe_coe]
-  rw [h, ExteriorRankOne.equiv_tangential_generator]
+  simpa only [Function.comp_def, LinearEquiv.coe_coe,
+    polynomialLogCotangentEquiv_restriction] using
+    ExteriorRankOne.equiv_tangential_generator C[X] (C[X] ⊗[C] LogCotangent R C yC) q
+      (fun i => (1 : C[X]) ⊗ₜ[C] v i)
 
 @[simp] theorem polynomialLogExteriorEquiv_normal_generator (q : ℕ)
     (v : Fin q → LogCotangent R C yC) :
@@ -240,21 +233,11 @@ theorem polynomialLogExteriorEquiv_ιMulti (q : ℕ)
   change ExteriorRankOne.equiv _ _ q
     (exteriorPower.map (q + 1) (polynomialLogCotangentEquiv R C yC).toLinearMap _) = _
   rw [exteriorPower.map_apply_ιMulti]
-  have h : (fun (i : Fin (q + 1)) => polynomialLogCotangentEquiv R C yC
-      ((Fin.cons (LogCotangent.d R C[X] (fun i => Polynomial.C (yC i)) X)
-        (fun j => LogCotangent.restrictionLinear R C yC C[X] (v j)) :
-          Fin (q + 1) → LogCotangent R C[X] (fun i => Polynomial.C (yC i))) i)) =
-      Fin.cons (ExteriorRankOne.normalVector C[X] (C[X] ⊗[C] LogCotangent R C yC))
-        (fun i => ((1 : C[X]) ⊗ₜ[C] v i, 0)) := by
-    funext i
-    refine Fin.cases ?_ (fun j => ?_) i
-    · simp only [Fin.cons_zero]
-      exact polynomialLogCotangentEquiv_d_X R C yC
-    · simp only [Fin.cons_succ]
-      exact polynomialLogCotangentEquiv_restriction R C yC (v _)
-  change ExteriorRankOne.equiv _ _ q (exteriorPower.ιMulti C[X] (q + 1) _) = _
-  simp only [Function.comp_def, LinearEquiv.coe_coe]
-  rw [h, ExteriorRankOne.equiv_normal_generator]
+  simp only [LinearEquiv.coe_coe, Fin.comp_cons, polynomialLogCotangentEquiv_d_X]
+  simpa only [Function.comp_def, polynomialLogCotangentEquiv_restriction,
+    ExteriorRankOne.normalVector] using
+    ExteriorRankOne.equiv_normal_generator C[X] (C[X] ⊗[C] LogCotangent R C yC) q
+      (fun i => (1 : C[X]) ⊗ₜ[C] v i)
 
 @[simp] theorem polynomialLogExteriorEquiv_dlog_generator (q : ℕ) (v : Fin (q + 1) → I) :
     polynomialLogExteriorEquiv R C yC q

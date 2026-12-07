@@ -51,12 +51,9 @@ def normalWeight (m : ℕ) : (Fin m → M) →ₗ[R] (Fin (m + 1) → M) where
     cases i using Fin.cases <;> simp [add_comm]
   map_smul' c a := by
     funext i
-    cases i using Fin.cases with
-    | zero => simp
-    | succ i =>
-      change -((i.val + 1) • (c • a i)) = c • (-((i.val + 1) • a i))
-      rw [smul_neg]
-      exact congrArg Neg.neg (smul_comm (i.val + 1) c (a i))
+    cases i using Fin.cases <;> simp only [Fin.cons_zero, Fin.cons_succ, Pi.smul_apply,
+      smul_zero, smul_neg]
+    exact congrArg Neg.neg (smul_comm _ _ _)
 
 @[simp]
 theorem normalWeight_zero (m : ℕ) (a : Fin m → M) :
@@ -83,11 +80,7 @@ theorem normalWeight_extend (m : ℕ) (a : Fin m → M) :
 /-- Reversing an increasing-order numerator inclusion appends zero to Laurent weights. -/
 theorem reverse_cons (m : ℕ) (a : Fin m → M) :
     (fun i : Fin (m + 1) => (Fin.cons (0 : M) a : Fin (m + 1) → M) i.rev) =
-      extend R M m (fun i => a i.rev) := by
-  funext i
-  change (Fin.cons (0 : M) a : Fin (m + 1) → M) i.rev =
-    (Fin.snoc (fun j => a j.rev) 0 : Fin (m + 1) → M) i
-  exact Fin.cons_rev 0 a i
+      extend R M m (fun i => a i.rev) := funext (Fin.cons_rev 0 a)
 
 /-- Reversing `(T*partial_T-m)` gives the negative positive-weight operator. -/
 theorem reverse_weightedNumerator (m : ℕ) (a : Fin m → M) :
@@ -183,15 +176,10 @@ theorem positive_reverseNumerator (m q : ℕ) (a : Fin m → G (q + 1)) (b : Fin
         (Fin.snoc (fun j : Fin m => -((m - j.val) • a j)) 0 : Fin (m + 1) → G (q + 1)) i.rev -
         (Fin.cons (0 : G (q + 1)) (fun j => d q (b j)) : Fin (m + 1) → G (q + 1)) i.rev)) =
       positive R G d m q ((fun i => a i.rev), (fun i => b i.rev)) := by
-  apply Prod.ext
-  · exact reverse_cons R (G (q + 2)) m (fun j => d (q + 1) (a j))
-  · change
-      (fun i : Fin (m + 1) =>
-        (Fin.snoc (fun j : Fin m => -((m - j.val) • a j)) 0 : Fin (m + 1) → G (q + 1)) i.rev) -
-      (fun i : Fin (m + 1) =>
-        (Fin.cons (0 : G (q + 1)) (fun j => d q (b j)) : Fin (m + 1) → G (q + 1)) i.rev) = _
-    rw [reverse_weightedNumerator R (G (q + 1)), reverse_cons R (G (q + 1))]
-    rfl
+  simp only [positive_apply, tangential_apply, ← Pi.sub_def]
+  rw [reverse_cons R (G (q + 2)), reverse_weightedNumerator R (G (q + 1)),
+    reverse_cons R (G (q + 1))]
+  rfl
 
 /-- Increase the ordinary pole bound for positive-degree polar coefficients. -/
 def includePositive (m q : ℕ) : ((Fin m → G (q + 1)) × (Fin m → G q)) →ₗ[R]
@@ -294,10 +282,7 @@ theorem residue_positive (m q : ℕ)
     (x : (Fin (m + 1) → G (q + 1)) × (Fin (m + 1) → G q)) :
     residue R G (m + 1) (q + 1) (positive R G d (m + 1) q x) =
       -d q (residue R G m q x) := by
-  rcases x with ⟨a, b⟩
-  change normalWeight R (G (q + 1)) (m + 1) a 0 -
-      (Fin.snoc (fun i => d q (b i)) 0 : Fin (m + 2) → G (q + 1)) 0 = -d q (b 0)
-  simp
+  simp [residue, positive, tangential, extend, normalWeight]
 
 /-- A differentiated polar function has zero normal residue. -/
 theorem residue_degreeZero (m : ℕ) (a : Fin m → G 0) :
@@ -308,8 +293,7 @@ theorem residue_includePositive (m q : ℕ)
     (x : (Fin (m + 1) → G (q + 1)) × (Fin (m + 1) → G q)) :
     residue R G (m + 1) q (includePositive R G (m + 1) q x) =
       residue R G m q x := by
-  change (Fin.snoc x.2 0 : Fin (m + 2) → G q) 0 = x.2 0
-  simp
+  simp [residue, includePositive, extend]
 
 /-- The pair at positive weight `i+1`; the absent top normal term is zero. -/
 def weightComponent (m q : ℕ) (i : Fin m) :

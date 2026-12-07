@@ -197,15 +197,13 @@ theorem normalExteriorEquiv_parameterWedge (q m : Nat) (x : RegularJet R A t q m
   have hlow := normalExteriorEquiv_weighted_exact_wedge_of_lifts
     R A t ht q m a v u w hu' hw'
   have hA : (fun i : Fin (q + 1) => D R A ((Fin.cons t v : Fin (q + 1) → A) i)) =
-      Fin.cons (D R A t) (fun i => D R A (v i)) := by
-    funext i
-    exact Fin.cases rfl (fun _ => rfl) i
+      Fin.cons (D R A t) (fun i => D R A (v i)) :=
+    Fin.comp_cons (D R A) t v
   have hP : (fun i : Fin (q + 1) => D R (Polynomial (A ⧸ Ideal.span {t}))
       ((Fin.cons Polynomial.X w : Fin (q + 1) → Polynomial (A ⧸ Ideal.span {t})) i)) =
       Fin.cons (D R (Polynomial (A ⧸ Ideal.span {t})) Polynomial.X)
-        (fun i => D R (Polynomial (A ⧸ Ideal.span {t})) (w i)) := by
-    funext i
-    exact Fin.cases rfl (fun _ => rfl) i
+        (fun i => D R (Polynomial (A ⧸ Ideal.span {t})) (w i)) :=
+    Fin.comp_cons (D R (Polynomial (A ⧸ Ideal.span {t}))) Polynomial.X w
   simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, parameterWedgeJet_mk,
     map_smul, wedgeLeft_ιMulti, hlow]
   simpa only [hA, hP] using hhigh

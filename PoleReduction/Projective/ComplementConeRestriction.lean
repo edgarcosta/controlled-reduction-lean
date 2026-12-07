@@ -46,8 +46,8 @@ theorem complementProductConeMap_mk (f : Coordinates R (n + 1))
         (Localization.mk b ⟨(X i * f) ^ m, by use m⟩) =
       complementChartSpecialization R f hf i b *
         IsLocalization.Away.invSelf (S := ComplementChartRing R (n + 1) f hf i)
-          (chartEquation R (n + 1) f hf i) ^ m := by
-  exact Localization.awayLift_mk (complementChartSpecialization R f hf i).toRingHom
+          (chartEquation R (n + 1) f hf i) ^ m :=
+  Localization.awayLift_mk (complementChartSpecialization R f hf i).toRingHom
     (X i * f) b _ (complementProductConeMap_denominator R f hf i) m
 
 /-- The homogeneous intersection ring normalized to its original chart coordinates. -/
@@ -91,11 +91,7 @@ theorem complementHomogeneousChartNormalize_eq (f : Coordinates R (n + 1))
     (hf : f.IsHomogeneous d) (i : Fin (n + 2)) :
     complementHomogeneousChartNormalize R f hf i =
       (complementChartHomogeneousEquiv R (n + 1) f hf i).symm.toAlgHom := by
-  apply AlgHom.ext
-  intro z
-  suffices h : (complementHomogeneousChartNormalize R f hf i).toRingHom =
-      (complementChartHomogeneousEquiv R (n + 1) f hf i).symm.toRingHom from
-    RingHom.congr_fun h z
+  apply AlgHom.coe_ringHom_injective
   apply IsLocalization.ringHom_ext (Submonoid.powers (chartEquation R (n + 1) f hf i))
   apply RingHom.ext
   intro a

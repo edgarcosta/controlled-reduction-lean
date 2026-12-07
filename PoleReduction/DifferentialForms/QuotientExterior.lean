@@ -61,26 +61,21 @@ def descendAlternating : N [⋀^Fin q]→ₗ[A] P where
     let w : Fin q → M := fun j => Function.surjInv hf (v j)
     let a : M := Function.surjInv hf x
     let b : M := Function.surjInv hf y
-    have hw (j) : f (w j) = v j := Function.surjInv_eq hf _
-    have ha : f a = x := Function.surjInv_eq hf _
-    have hb : f b = y := Function.surjInv_eq hf _
     rw [descendFun_of_lift f hf F hF _ (Function.update w i (a + b))
-      (by intro j; by_cases hj : j = i <;> simp [hj, hw, ha, hb]),
+      (by intro j; by_cases hj : j = i <;> simp [hj, w, a, b, Function.surjInv_eq]),
       descendFun_of_lift f hf F hF _ (Function.update w i a)
-      (by intro j; by_cases hj : j = i <;> simp [hj, hw, ha]),
+      (by intro j; by_cases hj : j = i <;> simp [hj, w, a, Function.surjInv_eq]),
       descendFun_of_lift f hf F hF _ (Function.update w i b)
-      (by intro j; by_cases hj : j = i <;> simp [hj, hw, hb])]
+      (by intro j; by_cases hj : j = i <;> simp [hj, w, b, Function.surjInv_eq])]
     exact F.map_update_add w i a b
   map_update_smul' v i a x := by
     classical
     let w : Fin q → M := fun j => Function.surjInv hf (v j)
     let b : M := Function.surjInv hf x
-    have hw (j) : f (w j) = v j := Function.surjInv_eq hf _
-    have hb : f b = x := Function.surjInv_eq hf _
     rw [descendFun_of_lift f hf F hF _ (Function.update w i (a • b))
-      (by intro j; by_cases hj : j = i <;> simp [hj, hw, hb]),
+      (by intro j; by_cases hj : j = i <;> simp [hj, w, b, Function.surjInv_eq]),
       descendFun_of_lift f hf F hF _ (Function.update w i b)
-      (by intro j; by_cases hj : j = i <;> simp [hj, hw, hb])]
+      (by intro j; by_cases hj : j = i <;> simp [hj, w, b, Function.surjInv_eq])]
     exact F.map_update_smul w i a b
   map_eq_zero_of_eq' v i j hij hne :=
     F.map_eq_zero_of_eq _ (congrArg (Function.surjInv hf) hij) hne
@@ -100,9 +95,6 @@ variable {M N : Type*} [AddCommGroup M] [Module A M]
 
 local instance exteriorScalarModule (q : Nat) : Module A (⋀[A ⧸ I]^q N) :=
   Module.compHom _ (algebraMap A (A ⧸ I))
-
-local instance exteriorScalarTower (q : Nat) : IsScalarTower A (A ⧸ I) (⋀[A ⧸ I]^q N) :=
-  IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
 
 /-- The actual exterior map with the change of coefficient ring explicit. -/
 def exteriorMap (f : M →ₗ[A] N) (q : Nat) : (⋀[A]^q M) →ₗ[A] (⋀[A ⧸ I]^q N) := by
@@ -247,9 +239,7 @@ theorem inverse_comp_comparison (r : A) (hI : I ≤ Ideal.span {r})
     ext v
     simp only [LinearMap.compAlternatingMap_apply, LinearMap.comp_apply,
       exteriorMap_ιMulti, inverseBeforeQuotient_ιMulti, Submodule.mkQ_apply]
-  apply Submodule.quot_hom_ext
-  intro w
-  exact LinearMap.congr_fun h w
+  exact Submodule.quot_hom_ext _ _ _ (LinearMap.congr_fun h)
 
 theorem comparison_comp_inverse (r : A) (hI : I ≤ Ideal.span {r})
     (f : M →ₗ[A] N) (hf : Function.Surjective f)
@@ -263,9 +253,7 @@ theorem comparison_comp_inverse (r : A) (hI : I ≤ Ideal.span {r})
     have hv : (fun i => f (u i)) = v := funext hu
     simp only [LinearMap.comp_apply, ← hv, inverseBeforeQuotient_ιMulti,
       comparison_mk, exteriorMap_ιMulti, Submodule.mkQ_apply]
-  apply Submodule.quot_hom_ext
-  intro w
-  exact LinearMap.congr_fun h w
+  exact Submodule.quot_hom_ext _ _ _ (LinearMap.congr_fun h)
 
 /-- Exterior powers of a surjection with kernel killed modulo `r` agree after
 reduction by `r`, provided its quotient coefficient ideal is also killed.

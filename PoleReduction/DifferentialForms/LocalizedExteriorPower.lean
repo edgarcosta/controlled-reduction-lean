@@ -15,12 +15,9 @@ variable (f : M →ₗ[R] N) [IsLocalizedModule S f]
 local instance (priority := low) localizedExteriorModule (q : ℕ) : Module R (⋀[A]^q N) :=
   Module.compHom _ (algebraMap R A)
 
-local instance localizedExteriorTower (q : ℕ) : IsScalarTower R A (⋀[A]^q N) :=
-  IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
-
 /-- The canonical map on exterior powers, with the change of scalar ring explicit. -/
 def localizedExteriorMap (q : ℕ) : (⋀[R]^q M) →ₗ[R] (⋀[A]^q N) := by
-  letI := localizedExteriorTower R A (N := N) q
+  letI : IsScalarTower R A (⋀[A]^q N) := Submodule.isScalarTower _
   let e : N [⋀^Fin q]→ₗ[R] (⋀[A]^q N) :=
     { toMultilinearMap := (exteriorPower.ιMulti A q (M := N)).toMultilinearMap.restrictScalars R
       map_eq_zero_of_eq' := (exteriorPower.ιMulti A q (M := N)).map_eq_zero_of_eq }
