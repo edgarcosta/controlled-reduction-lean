@@ -195,3 +195,37 @@ example {X Y : Scheme.{u}} (f : Quiver.Hom X Y)
           (op U.1) ((cartierTwist_affine D U t ht hreg m).inv.val.app
             (op (Over.mk (CategoryStruct.id U.1))) (1 : Y.presheaf.obj (op U.1)))) :=
   cartierTwist_pullbackFrame_unit f D U t ht hreg m V h
+
+example {X Y : Scheme.{u}} (f : Quiver.Hom X Y) (D : EffectiveCartierData Y)
+    (h : IsEffectiveCartierIdeal X (D.val.comap f)) (m : Nat) :
+    CategoryTheory.Iso ((Scheme.Modules.pullback f).obj (cartierTwist D m))
+      (cartierTwist (Subtype.mk (D.val.comap f) h) m) :=
+  cartierTwist_pullback f D h m
+
+example {X Y : Scheme.{u}} (f : Quiver.Hom X Y) [Flat f]
+    (D : EffectiveCartierData Y) (m : Nat) :
+    CategoryTheory.Iso ((Scheme.Modules.pullback f).obj (cartierTwist D m))
+      (cartierTwist (effectiveCartierData_flatPullback D f) m) :=
+  cartierTwist_pullback f D (effectiveCartierData_flatPullback D f).property m
+
+example {X Y : Scheme.{u}} (f : Quiver.Hom X Y)
+    (D : EffectiveCartierData Y) (hD : IsEffectiveCartierIdeal X (D.val.comap f))
+    (U : Y.affineOpens) (V : X.affineOpens)
+    (h : V.1 <= (TopologicalSpace.Opens.map f.base).obj U.1)
+    (t : Y.presheaf.obj (op U.1)) (s : X.presheaf.obj (op V.1))
+    (v : Units (X.presheaf.obj (op V.1)))
+    (ht : D.val.ideal U = Ideal.span {t})
+    (hs : (D.val.comap f).ideal V = Ideal.span {s})
+    (hreg : Function.Injective (fun a : Y.presheaf.obj (op U.1) => t * a))
+    (hregs : Function.Injective (fun a : X.presheaf.obj (op V.1) => s * a))
+    (hv : (f.appLE U V h).hom t = v.val * s) (m : Nat) (a : Y.presheaf.obj (op U.1)) :
+    (show X.presheaf.obj (op V.1) from
+      (cartierTwist_affine (Subtype.mk (D.val.comap f) hD) V s hs hregs m).hom.val.app
+        (op (Over.mk (CategoryStruct.id V.1)))
+        ((cartierTwist_pullback f D hD m).hom.val.app (op V.1)
+          (((Scheme.Modules.pullback f).obj (cartierTwist D m)).val.map (homOfLE h).op
+            (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app (cartierTwist D m)).val.app
+              (op U.1) ((cartierTwist_affine D U t ht hreg m).inv.val.app
+                (op (Over.mk (CategoryStruct.id U.1))) a))))) =
+      v.inv ^ m * (f.appLE U V h).hom a :=
+  cartierTwist_pullback_affine f D hD U V h t s v ht hs hreg hregs hv m a
