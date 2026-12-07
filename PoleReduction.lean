@@ -14,6 +14,8 @@ import PoleReduction.DifferentialForms.CommonResidue.IntrinsicLogDifferential
 import PoleReduction.DifferentialForms.CommonResidue.IntrinsicResidue
 import PoleReduction.DifferentialForms.CommonResidue.IntrinsicLocalReduction
 import PoleReduction.DifferentialForms.CommonResidue.TerminalTransport
+import PoleReduction.DifferentialForms.CommonResidue.SNCAdaptedAtlas
+import PoleReduction.DifferentialForms.SheafBaseLinear
 
 import PoleReduction.Algorithm.VerifiedProjectiveAlgorithm
 import PoleReduction.Algorithm.VerifiedToricAlgorithm
