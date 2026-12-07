@@ -1,0 +1,40 @@
+import PoleReduction.Projective.ProjectiveSheafComparison
+
+/-! Projective chart sections commute with geometric restriction. -/
+
+noncomputable section
+open CategoryTheory AlgebraicGeometry Opposite
+open Projective Projective.Hypersurface Projective.DifferentialForms
+open Projective.GeometricCohomology
+attribute [local instance]
+  MvPolynomial.gradedAlgebra projectiveSectionModule
+  instAlgebraCarrierObjOppositeOpensCarrierCarrierCommRingCatSpecOfPresheaf_poleReduction
+
+variable (R : Type) [CommRing R] (n : Nat)
+
+set_option backward.isDefEq.respectTransparency false in
+example {I J : StandardIntersectionIndex n} (h : I.val ⊆ J.val) (q : Nat)
+    (w : Forms R (StandardIntersectionRing R n I.val) q) :
+    (((baseLinear (toBase R n)).obj (omega (toBase R n) q)).obj.map
+      (homOfLE (omegaChartRange_le (projectiveAffineInclusion R n I)
+        (projectiveAffineInclusion R n J) _
+        (projectiveAffineInclusion_restrict R n h))).op)
+      ((projectiveChartSections R n I q).symm w) =
+    (projectiveChartSections R n J q).symm
+      (ambientStandardCechRestriction R n q h w) :=
+  by
+    simpa only [projectiveChartSections, ambientStandardCechRestriction] using
+      projectiveChartSections_inv_restrict R n h q w
+
+example (q : Nat) :
+    SecR (toBase R 0) (omega (toBase R 0) q)
+      (projectiveAffineInclusion R 0 (FiniteOrderedCech.Index.singleton (0 : Fin 1)).val).opensRange
+      ≃ₗ[R] Forms R
+        (StandardIntersectionRing R 0 (FiniteOrderedCech.Index.singleton (0 : Fin 1)).val.val) q :=
+  projectiveChartSections R 0 _ q
+
+example (I : StandardIntersectionIndex n) (q : Nat) (hq : n < q)
+    (s : SecR (toBase R n) (omega (toBase R n) q)
+      (projectiveAffineInclusion R n I).opensRange) : s = 0 :=
+  projectiveChartSections_zero_above_dimension R n I q hq s
+
