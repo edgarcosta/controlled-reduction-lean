@@ -225,3 +225,28 @@ example :
     (projectiveOrderedCover R n) (projectiveDeRham_acyclic R n)
     (complementDeRham_acyclic R n f hf hd) m
 end Projective.GeometricCohomology
+
+open scoped TensorProduct
+example (S : Type) [CommRing S] [Algebra R S] (I : StandardIntersectionIndex n) :
+    S ⊗[R] StandardIntersectionRing R n I.val ≃ₐ[S] StandardIntersectionRing S n I.val :=
+  projectiveIntersectionTensorIso R S n I
+example (S : Type) [CommRing S] [Algebra R S] (I : StandardIntersectionIndex n)
+    (a : StandardIntersectionRing R n I.val) :
+    projectiveIntersectionTensorIso R S n I ((1 : S) ⊗ₜ[R] a) =
+      projectiveIntersectionCoefficientMap R n (algebraMap R S) I a :=
+  projectiveIntersectionTensorIso_right R S n I a
+example {d : Nat} (f : Coordinates R n) (hf : f.IsHomogeneous d) (m : Nat) :
+    (ambientComplementMap R n f hf).f m =
+      ModuleCat.ofHom (ambientStandardCechTotalToComplement R n f hf 0 m) :=
+  ambientComplementMap_f R n f hf m
+example (d m : Nat) :
+    (ambientComplementMap R 0 0 (MvPolynomial.isHomogeneous_zero (σ := Fin 1) (R := R) d)).f m =
+      ModuleCat.ofHom (ambientStandardCechTotalToComplement R 0 0
+        (MvPolynomial.isHomogeneous_zero (σ := Fin 1) (R := R) d) 0 m) :=
+  ambientComplementMap_f R 0 0 _ m
+example (d m : Nat) :
+    (ambientComplementMap (ZMod 2) 1 0
+      (MvPolynomial.isHomogeneous_zero (σ := Fin 2) (R := ZMod 2) d)).f m =
+      ModuleCat.ofHom (ambientStandardCechTotalToComplement (ZMod 2) 1 0
+        (MvPolynomial.isHomogeneous_zero (σ := Fin 2) (R := ZMod 2) d) 0 m) :=
+  ambientComplementMap_f (ZMod 2) 1 0 _ m

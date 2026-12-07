@@ -1,3 +1,4 @@
+import PoleReduction.Projective.AmbientStandardCechInclusion
 import PoleReduction.Projective.ProjectiveIntersectionSchemes
 import PoleReduction.Projective.ProjectiveHodgeRows
 import PoleReduction.Projective.ProjectiveTotalCohomology
@@ -2052,4 +2053,138 @@ theorem openCechDeRhamComparison (U : FinOpenCover (TopCat.of X) I)
   exact h.trans (congrArg (fun z => (cechComparison U (deRham pX) hK m).hom ≫
     ModuleCat.ofHom (hyperHPullback V.ι.base z m)) (openDeRham_factor pX V).symm)
 
+end Projective.GeometricCohomology
+
+open scoped TensorProduct
+open MvPolynomial
+namespace Projective.GeometricCohomology
+variable (R K : Type) [CommRing R] [CommRing K] [Algebra R K] (n : Nat)
+attribute [local instance] MvPolynomial.gradedAlgebra Algebra.TensorProduct.rightAlgebra
+attribute [local instance] LocalizedPresentationBaseChange.polynomialAlgebra
+  LocalizedPresentationBaseChange.polynomialScalarTower LocalizedPresentationBaseChange.isLocalization
+private theorem intersectionPolynomial_coefficient (I : StandardIntersectionIndex n) :
+    MvPolynomial.map (algebraMap R K) (standardIntersectionPolynomial R n I) =
+      standardIntersectionPolynomial K n I := by
+  simp only [standardIntersectionPolynomial, intersectionChartDenominator, map_prod]
+  apply Finset.prod_congr rfl
+  intro j hj
+  have hji : j ≠ I.anchor := (Finset.mem_erase.mp hj).1
+  obtain ⟨k, hk⟩ := Fin.exists_succAbove_eq hji
+  rw [← hk, chartAlgEquivFin_coordinate, chartAlgEquivFin_coordinate, MvPolynomial.map_X]
+private instance intersectionCoefficientAway (I : StandardIntersectionIndex n) :
+    IsLocalization.Away
+      (MvPolynomial.map (algebraMap R K) (standardIntersectionPolynomial R n I))
+      (StandardIntersectionRing K n I.val) := by
+  rw [intersectionPolynomial_coefficient R K n I]
+  infer_instance
+def projectiveIntersectionTensorIso (I : StandardIntersectionIndex n) :
+    (K ⊗[R] StandardIntersectionRing R n I.val) ≃ₐ[K] StandardIntersectionRing K n I.val :=
+  (IsLocalization.algEquiv
+    (Submonoid.powers (MvPolynomial.map (algebraMap R K) (standardIntersectionPolynomial R n I)))
+      ((K ⊗[R] StandardIntersectionRing R n I.val)) (StandardIntersectionRing K n I.val)).restrictScalars K
+
+theorem projectiveIntersectionTensorIso_polynomial (I : StandardIntersectionIndex n)
+    (p : MvPolynomial (Fin n) K) :
+    projectiveIntersectionTensorIso R K n I
+        (algebraMap (MvPolynomial (Fin n) K) (K ⊗[R] StandardIntersectionRing R n I.val) p) =
+      algebraMap (MvPolynomial (Fin n) K) (StandardIntersectionRing K n I.val) p := by
+  exact (IsLocalization.algEquiv
+    (Submonoid.powers (MvPolynomial.map (algebraMap R K) (standardIntersectionPolynomial R n I)))
+      (K ⊗[R] StandardIntersectionRing R n I.val) (StandardIntersectionRing K n I.val)).commutes p
+
+theorem projectiveIntersectionTensorIso_coefficientPolynomial
+    (I : StandardIntersectionIndex n) (p : MvPolynomial (Fin n) R) :
+    projectiveIntersectionTensorIso R K n I
+        ((1 : K) ⊗ₜ[R] algebraMap (MvPolynomial (Fin n) R) (StandardIntersectionRing R n I.val) p) =
+      algebraMap (MvPolynomial (Fin n) K) (StandardIntersectionRing K n I.val)
+        (MvPolynomial.map (algebraMap R K) p) := by
+  rw [← LocalizedPresentationBaseChange.algebraMap_map R K (StandardIntersectionRing R n I.val)
+    (Fin n) p]
+  exact projectiveIntersectionTensorIso_polynomial R K n I _
+
+private theorem intersectionEquation_coordinate (I : StandardIntersectionIndex n) (k : Fin n) :
+    standardIntersectionEquation R n (MvPolynomial.X (I.anchor.succAbove k))
+        (isHomogeneous_X R _) I =
+      algebraMap (MvPolynomial (Fin n) R) (StandardIntersectionRing R n I.val)
+        (MvPolynomial.X k) := by
+  change (chartToStandardIntersection R n I.val I.anchor I.anchor_mem)
+      (chartEquation R n (MvPolynomial.X (I.anchor.succAbove k)) (isHomogeneous_X R _) I.anchor) =
+    (chartToStandardIntersection R n I.val I.anchor I.anchor_mem)
+      ((chartAlgEquivFin R n I.anchor).symm (MvPolynomial.X k))
+  rw [chartAlgEquivFin_symm_X]
+  rfl
+
+private theorem intersectionEquation_constant (I : StandardIntersectionIndex n) (r : R) :
+    standardIntersectionEquation R n (MvPolynomial.C r)
+        (MvPolynomial.isHomogeneous_C (σ := Fin (n + 1)) (R := R) r) I =
+      algebraMap R (StandardIntersectionRing R n I.val) r := by
+  change (chartToStandardIntersection R n I.val I.anchor I.anchor_mem)
+      (chartEquation R n (MvPolynomial.C r)
+        (MvPolynomial.isHomogeneous_C (σ := Fin (n + 1)) (R := R) r) I.anchor) = _
+  change (chartToStandardIntersection R n I.val I.anchor I.anchor_mem)
+      (algebraMap R (ChartRing R n I.anchor) r) = _
+  exact (chartToStandardIntersection R n I.val I.anchor I.anchor_mem).commutes r
+
+
+private theorem coefficientMap_polynomial (I : StandardIntersectionIndex n)
+    (p : MvPolynomial (Fin n) R) :
+    projectiveIntersectionCoefficientMap R n (algebraMap R K) I
+        (algebraMap (MvPolynomial (Fin n) R) (StandardIntersectionRing R n I.val) p) =
+      algebraMap (MvPolynomial (Fin n) K) (StandardIntersectionRing K n I.val)
+        (MvPolynomial.map (algebraMap R K) p) := by
+  have hx (k : Fin n) : projectiveIntersectionCoefficientMap R n (algebraMap R K) I
+      (algebraMap (MvPolynomial (Fin n) R) (StandardIntersectionRing R n I.val) (MvPolynomial.X k)) =
+      algebraMap (MvPolynomial (Fin n) K) (StandardIntersectionRing K n I.val) (MvPolynomial.X k) := by
+    rw [← intersectionEquation_coordinate R n I k, projectiveIntersectionCoefficientMap_equation]
+    simpa only [MvPolynomial.map_X] using intersectionEquation_coordinate K n I k
+  have hc (r : R) : projectiveIntersectionCoefficientMap R n (algebraMap R K) I
+      (algebraMap (MvPolynomial (Fin n) R) (StandardIntersectionRing R n I.val) (MvPolynomial.C r)) =
+      algebraMap (MvPolynomial (Fin n) K) (StandardIntersectionRing K n I.val)
+        (MvPolynomial.C (algebraMap R K r)) := by
+    rw [show algebraMap (MvPolynomial (Fin n) R) (StandardIntersectionRing R n I.val) (MvPolynomial.C r) =
+      algebraMap R (StandardIntersectionRing R n I.val) r by
+        exact (IsScalarTower.algebraMap_apply R (MvPolynomial (Fin n) R)
+          (StandardIntersectionRing R n I.val) r).symm]
+    rw [← intersectionEquation_constant R n I r, projectiveIntersectionCoefficientMap_equation]
+    simpa only [MvPolynomial.map_C, MvPolynomial.algebraMap_eq] using (intersectionEquation_constant K n I (algebraMap R K r)).trans
+      (IsScalarTower.algebraMap_apply K (MvPolynomial (Fin n) K)
+        (StandardIntersectionRing K n I.val) (algebraMap R K r))
+  induction p using MvPolynomial.induction_on with
+  | C r => simpa only [MvPolynomial.map_C] using hc r
+  | add p q hp hq => simp only [map_add, hp, hq]
+  | mul_X p k hp => simp only [map_mul, MvPolynomial.map_X, hp, hx]
+
+theorem projectiveIntersectionTensorIso_right (I : StandardIntersectionIndex n)
+    (a : StandardIntersectionRing R n I.val) :
+    projectiveIntersectionTensorIso R K n I ((1 : K) ⊗ₜ[R] a) =
+      projectiveIntersectionCoefficientMap R n (algebraMap R K) I a := by
+  let f : StandardIntersectionRing R n I.val →+* StandardIntersectionRing K n I.val :=
+    (projectiveIntersectionTensorIso R K n I).toRingHom.comp
+      (Algebra.TensorProduct.includeRight : StandardIntersectionRing R n I.val →ₐ[R]
+        K ⊗[R] StandardIntersectionRing R n I.val).toRingHom
+  have hh : f = projectiveIntersectionCoefficientMap R n (algebraMap R K) I := by
+    apply IsLocalization.ringHom_ext (Submonoid.powers (standardIntersectionPolynomial R n I))
+    apply RingHom.ext
+    intro p
+    exact (projectiveIntersectionTensorIso_coefficientPolynomial R K n I p).trans
+      (coefficientMap_polynomial R K n I p).symm
+  exact RingHom.congr_fun hh a
+
+end Projective.GeometricCohomology
+
+
+namespace Projective.GeometricCohomology
+variable (R : Type) [CommRing R] (n : Nat)
+  {d : Nat} (f : Coordinates R n) (hf : f.IsHomogeneous d)
+def ambientComplementMap : ambientStandardCechTotalComplex R n 0 ⟶
+    integralStandardCechTotalComplex R n f hf 0 :=
+  CochainComplex.ofHom (fun m => ModuleCat.ofHom (ambientStandardCechTotalToComplement R n f hf 0 m))
+    (fun m => by
+      rw [ambientStandardCechTotalComplex_d, integralStandardCechTotalComplex_d]
+      apply ModuleCat.hom_ext
+      ext x
+      exact (ambientStandardCechTotalToComplement_differential R n f hf 0 m x).symm)
+theorem ambientComplementMap_f (m : Nat) :
+    (ambientComplementMap R n f hf).f m =
+      ModuleCat.ofHom (ambientStandardCechTotalToComplement R n f hf 0 m) := rfl
 end Projective.GeometricCohomology
