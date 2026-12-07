@@ -4467,4 +4467,108 @@ theorem cartierTwist_pullback_comp {Y Z : Scheme.{u}}
   cartierTwist_pullback_comp_aux f g D hF hG (cartierTwist_comapComp_regular f g D hG)
     (cartierTwist_comapComp_data f g D hF hG) m
 
+private theorem dualMap_id (M : X.Modules) :
+    dualMap (CategoryStruct.id M) = CategoryStruct.id (dualPresheaf M) := by
+  apply PresheafOfModules.hom_ext
+  intro U
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro a
+  apply Subtype.ext
+  funext V
+  apply LinearMap.ext
+  intro x
+  rfl
+
+private theorem dualMap_comp {M N P : X.Modules} (f : Quiver.Hom M N) (g : Quiver.Hom N P) :
+    dualMap (CategoryStruct.comp f g) = CategoryStruct.comp (dualMap g) (dualMap f) := by
+  apply PresheafOfModules.hom_ext
+  intro U
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro a
+  apply Subtype.ext
+  funext V
+  apply LinearMap.ext
+  intro x
+  rfl
+
+private theorem sheafification_counit_apply (P : X.PresheafOfModules) (M : X.Modules)
+    (g : Quiver.Hom P M.val) (U : Opposite X.Opens) (z : P.obj U) :
+    (CategoryStruct.comp
+        ((PresheafOfModules.sheafification (CategoryStruct.id X.ringCatSheaf.obj)).map g)
+        ((PresheafOfModules.sheafificationAdjunction
+          (CategoryStruct.id X.ringCatSheaf.obj)).counit.app M)).val.app U
+      (((PresheafOfModules.sheafificationAdjunction
+        (CategoryStruct.id X.ringCatSheaf.obj)).unit.app P).app U z) = g.app U z := by
+  let A := PresheafOfModules.sheafificationAdjunction (CategoryStruct.id X.ringCatSheaf.obj)
+  have h : CategoryStruct.comp
+      ((PresheafOfModules.sheafification (CategoryStruct.id X.ringCatSheaf.obj)).map g)
+      (A.counit.app M) = (A.homEquiv P M).symm g := by
+    rw [Adjunction.homEquiv_counit]
+  have hn := congrArg (A.homEquiv P M) h
+  rw [Equiv.apply_symm_apply, Adjunction.homEquiv_unit] at hn
+  exact congrArg (fun k => k.app U z) hn
+
+private theorem tensorUnitIso_hom_section (M : X.Modules) (U : Opposite X.Opens)
+    (r : X.presheaf.obj U) (x : M.val.obj U) :
+    (tensorUnitIso M).hom.val.app U
+        (twistTensorSection (SheafOfModules.unit X.ringCatSheaf) M U r x) =
+      HSMul.hSMul r x := by
+  unfold tensorUnitIso twistTensorSection
+  exact (sheafification_counit_apply _ M _ U _).trans (TensorProduct.lid_tmul x r)
+
+private theorem emptyIdealIso_section (X : Scheme.{u}) (U : Opposite X.Opens)
+    (a : (cartierIdeal (zeroCartierData X)).val.obj U) :
+    (emptyIdealIso X).hom.val.app U a = idealSection (zeroCartierData X) U a := by
+  have h : (emptyIdealIso X).hom =
+      (Limits.kernelSubobject (idealQuotientMap (zeroCartierData X).val)).arrow := by
+    simp [emptyIdealIso]
+  rw [h]
+  rfl
+
+private theorem emptyIdealPowerIso_step (X : Scheme.{u}) (m : Nat) :
+    CategoryStruct.comp (idealPowerStep (zeroCartierData X) m) (emptyIdealPowerIso X m).hom =
+      (emptyIdealPowerIso X (m + 1)).hom := by
+  refine twistTensor_hom_ext (cartierIdeal (zeroCartierData X))
+    (cartierIdealPower (zeroCartierData X) m) _ _ (fun U a b => ?_)
+  change (emptyIdealPowerIso X m).hom.val.app U
+      ((idealPowerStep (zeroCartierData X) m).val.app U
+        (twistTensorSection (cartierIdeal (zeroCartierData X))
+          (cartierIdealPower (zeroCartierData X) m) U a b)) =
+    (tensorUnitIso (SheafOfModules.unit X.ringCatSheaf)).hom.val.app U
+      ((twistTensorMap (emptyIdealIso X).hom (emptyIdealPowerIso X m).hom).val.app U
+        (twistTensorSection (cartierIdeal (zeroCartierData X))
+          (cartierIdealPower (zeroCartierData X) m) U a b))
+  rw [idealPowerStep_section, twistTensorMap_section, tensorUnitIso_hom_section,
+    emptyIdealIso_section]
+  exact ((emptyIdealPowerIso X m).hom.val.app U).hom.map_smul _ _
+
+/-- For the empty divisor, the canonical section is inverse to the evaluation
+identification `cartierTwist_empty`. -/
+theorem cartierTwistSection_empty (X : Scheme.{u}) (m : Nat) :
+    CategoryStruct.comp (cartierTwistSection (zeroCartierData X) m) (cartierTwist_empty X m).hom =
+      CategoryStruct.id (SheafOfModules.unit X.ringCatSheaf) := by
+  rw [CategoryTheory.Iso.comp_hom_eq_id]
+  induction m with
+  | zero =>
+    change (cartierTwist_zero (zeroCartierData X)).inv =
+      CategoryStruct.comp (cartierTwist_zero (zeroCartierData X)).inv
+        ((PresheafOfModules.sheafification (CategoryStruct.id X.ringCatSheaf.obj)).map
+          (dualMap (CategoryStruct.id (cartierIdealPower (zeroCartierData X) 0))))
+    rw [dualMap_id, CategoryTheory.Functor.map_id]
+    exact (Category.comp_id _).symm
+  | succ m ih =>
+    rw [cartierTwistSection_succ, ih]
+    change CategoryStruct.comp
+        (CategoryStruct.comp (cartierTwist_zero (zeroCartierData X)).inv
+          ((PresheafOfModules.sheafification (CategoryStruct.id X.ringCatSheaf.obj)).map
+            (dualMap (emptyIdealPowerIso X m).hom)))
+        ((PresheafOfModules.sheafification (CategoryStruct.id X.ringCatSheaf.obj)).map
+          (dualMap (idealPowerStep (zeroCartierData X) m))) =
+      CategoryStruct.comp (cartierTwist_zero (zeroCartierData X)).inv
+        ((PresheafOfModules.sheafification (CategoryStruct.id X.ringCatSheaf.obj)).map
+          (dualMap (emptyIdealPowerIso X (m + 1)).hom))
+    rw [<- emptyIdealPowerIso_step, dualMap_comp, CategoryTheory.Functor.map_comp, Category.assoc]
+
 end Projective.GeometricCohomology
