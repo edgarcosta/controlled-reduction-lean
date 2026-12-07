@@ -229,3 +229,41 @@ example {X Y : Scheme.{u}} (f : Quiver.Hom X Y)
                 (op (Over.mk (CategoryStruct.id U.1))) a))))) =
       v.inv ^ m * (f.appLE U V h).hom a :=
   cartierTwist_pullback_affine f D hD U V h t s v ht hs hreg hregs hv m a
+
+example {X Y : Scheme.{u}} (f : Quiver.Hom X Y)
+    (D : EffectiveCartierData Y) (hD : IsEffectiveCartierIdeal X (D.val.comap f)) (m : Nat) :
+    CategoryStruct.comp ((Scheme.Modules.pullback f).map (cartierTwistSucc D m))
+      (cartierTwist_pullback f D hD (m + 1)).hom =
+    CategoryStruct.comp (cartierTwist_pullback f D hD m).hom
+      (cartierTwistSucc (Subtype.mk (D.val.comap f) hD) m) :=
+  cartierTwistSucc_pullback f D hD m
+
+example {X Y : Scheme.{u}} (f : Quiver.Hom X Y)
+    (D : EffectiveCartierData Y) (hD : IsEffectiveCartierIdeal X (D.val.comap f)) (m : Nat) :
+    CategoryStruct.comp ((Scheme.Modules.pullback f).map (cartierTwistSection D m))
+      (cartierTwist_pullback f D hD m).hom =
+    CategoryStruct.comp (cartierTwist_unitPullbackIso f).hom
+      (cartierTwistSection (Subtype.mk (D.val.comap f) hD) m) :=
+  cartierTwistSection_pullback f D hD m
+
+example {X : Scheme.{u}} (D E : EffectiveCartierData X)
+    (h : IsEffectiveCartierIdeal D.val.subscheme (E.val.comap D.val.subschemeι)) (m : Nat) :
+    CategoryTheory.Iso ((Scheme.Modules.pullback D.val.subschemeι).obj (cartierTwist E m))
+      (cartierTwist (Subtype.mk (E.val.comap D.val.subschemeι) h) m) :=
+  cartierTwist_pullback D.val.subschemeι E h m
+
+example {R K : Type u} [CommRing R] [IsDomain R] [Field K] [Algebra R K] [IsFractionRing R K]
+    {X : Scheme.{u}} (pX : Quiver.Hom X (Spec (CommRingCat.of R)))
+    (D : EffectiveCartierData X) (m : Nat) :
+    let f := CategoryTheory.Limits.pullback.fst pX
+      (Spec.map (CommRingCat.ofHom (algebraMap R K)))
+    Exists fun h : IsEffectiveCartierIdeal _ (D.val.comap f) =>
+      Nonempty (CategoryTheory.Iso ((Scheme.Modules.pullback f).obj (cartierTwist D m))
+        (cartierTwist (Subtype.mk (D.val.comap f) h) m)) := by
+  let phi := CommRingCat.ofHom (algebraMap R K)
+  have hf : phi.hom.Flat :=
+    RingHom.flat_algebraMap_iff.mpr (IsLocalization.flat K (nonZeroDivisors R))
+  letI : Flat (Spec.map phi) := Flat.SpecMap_iff.mpr hf
+  let f := CategoryTheory.Limits.pullback.fst pX (Spec.map phi)
+  exact Exists.intro (effectiveCartierData_flatPullback D f).property
+    (Nonempty.intro (cartierTwist_pullback f D (effectiveCartierData_flatPullback D f).property m))

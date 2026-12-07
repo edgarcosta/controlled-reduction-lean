@@ -3167,4 +3167,324 @@ theorem cartierTwist_pullback_affine {Y : Scheme.{u}} (f : Quiver.Hom X Y)
   exact mul_comm _ _
 
 
+
+private theorem cartierTwist_hom_ext (D : EffectiveCartierData X) (m : Nat)
+    {N : X.Modules} (g h : Quiver.Hom (cartierTwist D m) N)
+    (H : forall c : CartierChart D,
+      g.val.app (op c.chartOpen.1) (localGenerator _ c.chartOpen.1
+        (cartierTwist_affine D c.chartOpen c.equation c.principal c.regular m).symm
+        c.chartOpen.1 le_rfl) =
+      h.val.app (op c.chartOpen.1) (localGenerator _ c.chartOpen.1
+        (cartierTwist_affine D c.chartOpen c.equation c.principal c.regular m).symm
+        c.chartOpen.1 le_rfl)) : g = h := by
+  apply (Scheme.Modules.toPresheaf X).map_injective
+  apply TopCat.Sheaf.hom_ext (cartierTwist D m).presheaf
+    ((SheafOfModules.toSheaf X.ringCatSheaf).obj N) (cartierChartBasis_isBasis D)
+  intro c
+  apply AddCommGrpCat.hom_ext
+  ext x
+  change g.val.app (op c.chartOpen.1) x = h.val.app (op c.chartOpen.1) x
+  have hx := localCoordinates_cancel (cartierTwist D m) c.chartOpen.1
+    (cartierTwist_affine D c.chartOpen c.equation c.principal c.regular m).symm
+    c.chartOpen.1 le_rfl x
+  rw [<- hx]
+  erw [map_smul, map_smul]
+  rw [H c]
+
+private def twistPushforward {Y : Scheme.{u}} (f : Quiver.Hom X Y)
+    (D : EffectiveCartierData Y) (hD : IsEffectiveCartierIdeal X (D.val.comap f)) (m : Nat) :
+    Quiver.Hom (cartierTwist D m)
+      ((Scheme.Modules.pushforward f).obj (cartierTwist (Subtype.mk (D.val.comap f) hD) m)) :=
+  (Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _ (cartierTwist_pullback f D hD m).hom
+
+private theorem twistPushforward_affine {Y : Scheme.{u}} (f : Quiver.Hom X Y)
+    (D : EffectiveCartierData Y) (hD : IsEffectiveCartierIdeal X (D.val.comap f))
+    (U : Y.affineOpens) (V : X.affineOpens)
+    (h : V.1 <= (TopologicalSpace.Opens.map f.base).obj U.1)
+    (t : Y.presheaf.obj (op U.1)) (s : X.presheaf.obj (op V.1))
+    (v : Units (X.presheaf.obj (op V.1)))
+    (ht : D.val.ideal U = Ideal.span {t})
+    (hs : (D.val.comap f).ideal V = Ideal.span {s})
+    (hreg : Function.Injective (fun a : Y.presheaf.obj (op U.1) => t * a))
+    (hregs : Function.Injective (fun a : X.presheaf.obj (op V.1) => s * a))
+    (hv : (f.appLE U V h).hom t = v.val * s) (m : Nat) (a : Y.presheaf.obj (op U.1)) :
+    (show X.presheaf.obj (op V.1) from
+      (cartierTwist_affine (Subtype.mk (D.val.comap f) hD) V s hs hregs m).hom.val.app
+        (op (Over.mk (CategoryStruct.id V.1)))
+        ((cartierTwist (Subtype.mk (D.val.comap f) hD) m).val.map (homOfLE h).op
+          ((twistPushforward f D hD m).val.app (op U.1)
+            ((cartierTwist_affine D U t ht hreg m).inv.val.app
+              (op (Over.mk (CategoryStruct.id U.1))) a)))) =
+      v.inv ^ m * (f.appLE U V h).hom a := by
+  unfold twistPushforward
+  rw [Adjunction.homEquiv_unit]
+  change (cartierTwist_affine (Subtype.mk (D.val.comap f) hD) V s hs hregs m).hom.val.app
+    (op (Over.mk (CategoryStruct.id V.1)))
+    ((cartierTwist (Subtype.mk (D.val.comap f) hD) m).val.map (homOfLE h).op
+      ((cartierTwist_pullback f D hD m).hom.val.app
+        (op ((TopologicalSpace.Opens.map f.base).obj U.1))
+        (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app (cartierTwist D m)).val.app
+          (op U.1) ((cartierTwist_affine D U t ht hreg m).inv.val.app
+            (op (Over.mk (CategoryStruct.id U.1))) a)))) = _
+  rw [<- PresheafOfModules.naturality_apply]
+  exact cartierTwist_pullback_affine f D hD U V h t s v ht hs hreg hregs hv m a
+
+private theorem cartierTwistSucc_generator (D : EffectiveCartierData X)
+    (c : CartierChart D) (m : Nat) :
+    (cartierTwistSucc D m).val.app (op c.chartOpen.1)
+      (localGenerator _ c.chartOpen.1
+        (cartierTwist_affine D c.chartOpen c.equation c.principal c.regular m).symm
+        c.chartOpen.1 le_rfl) =
+      (cartierTwist_affine D c.chartOpen c.equation c.principal c.regular (m + 1)).inv.val.app
+        (op (Over.mk (CategoryStruct.id c.chartOpen.1))) c.equation := by
+  let e := cartierTwist_affine D c.chartOpen c.equation c.principal c.regular (m + 1)
+  apply (CategoryTheory.Iso.toLinearEquiv
+    ((SheafOfModules.evaluation (X.ringCatSheaf.over c.chartOpen.1)
+      (op (Over.mk (CategoryStruct.id c.chartOpen.1)))).mapIso e)).injective
+  have hn := cartierTwistSucc_affine D c.chartOpen c.equation c.principal c.regular m
+    (localGenerator _ c.chartOpen.1
+      (cartierTwist_affine D c.chartOpen c.equation c.principal c.regular m).symm
+      c.chartOpen.1 le_rfl)
+  change localCoordinates _ c.chartOpen.1 e.symm c.chartOpen.1 le_rfl _ =
+    c.equation * localCoordinates _ c.chartOpen.1
+      (cartierTwist_affine D c.chartOpen c.equation c.principal c.regular m).symm
+      c.chartOpen.1 le_rfl _ at hn
+  rw [localCoordinates_generator, mul_one] at hn
+  exact hn.trans (congrArg (fun k => k.val.app
+    (op (Over.mk (CategoryStruct.id c.chartOpen.1))) c.equation) e.inv_hom_id).symm
+
+private theorem twistPushforward_succ {Y : Scheme.{u}} (f : Quiver.Hom X Y)
+    (D : EffectiveCartierData Y) (hD : IsEffectiveCartierIdeal X (D.val.comap f)) (m : Nat) :
+    CategoryStruct.comp (cartierTwistSucc D m) (twistPushforward f D hD (m + 1)) =
+      CategoryStruct.comp (twistPushforward f D hD m)
+        ((Scheme.Modules.pushforward f).map
+          (cartierTwistSucc (Subtype.mk (D.val.comap f) hD) m)) := by
+  let E : EffectiveCartierData X := Subtype.mk (D.val.comap f) hD
+  apply cartierTwist_hom_ext D m
+  intro c
+  let z := localGenerator _ c.chartOpen.1
+    (cartierTwist_affine D c.chartOpen c.equation c.principal c.regular m).symm
+    c.chartOpen.1 le_rfl
+  change (twistPushforward f D hD (m + 1)).val.app (op c.chartOpen.1)
+      ((cartierTwistSucc D m).val.app (op c.chartOpen.1) z) =
+    (cartierTwistSucc E m).val.app
+      (op ((TopologicalSpace.Opens.map f.base).obj c.chartOpen.1))
+      ((twistPushforward f D hD m).val.app (op c.chartOpen.1) z)
+  apply TopCat.Presheaf.IsSheaf.section_ext (cartierTwist E (m + 1)).isSheaf
+  intro p hp
+  choose k hk hpK hK using pullbackCartierChart_at f D hD c
+    ((TopologicalSpace.Opens.map f.base).obj c.chartOpen.1) p hp hp
+  cases k with
+  | mk target V hV hpr hreg =>
+    dsimp only at hk hpK hK
+    subst target
+    refine Exists.intro V.1 (Exists.intro hV (And.intro hpK ?_))
+    let tm : X.presheaf.obj (op V.1) := (f.appLE c.chartOpen V hV).hom c.equation
+    let e := cartierTwist_affine E V tm hpr hreg (m + 1)
+    apply (CategoryTheory.Iso.toLinearEquiv
+      ((SheafOfModules.evaluation (X.ringCatSheaf.over V.1)
+        (op (Over.mk (CategoryStruct.id V.1)))).mapIso e)).injective
+    have hbase : (cartierTwist_affine E V tm hpr hreg m).hom.val.app
+        (op (Over.mk (CategoryStruct.id V.1)))
+        ((cartierTwist E m).val.map (homOfLE hV).op
+          ((twistPushforward f D hD m).val.app (op c.chartOpen.1) z)) =
+        (1 : X.presheaf.obj (op V.1)) := by
+      have hb := twistPushforward_affine f D hD c.chartOpen V hV c.equation tm 1
+        c.principal hpr c.regular hreg (by simp [tm]) m 1
+      simpa [z, localGenerator] using hb
+    have hnext := twistPushforward_affine f D hD c.chartOpen V hV c.equation tm 1
+      c.principal hpr c.regular hreg (by simp [tm]) (m + 1) c.equation
+    have hnat := PresheafOfModules.naturality_apply (cartierTwistSucc E m).val
+      (homOfLE hV).op ((twistPushforward f D hD m).val.app (op c.chartOpen.1) z)
+    have hnum := cartierTwistSucc_affine E V tm hpr hreg m
+      ((cartierTwist E m).val.map (homOfLE hV).op
+        ((twistPushforward f D hD m).val.app (op c.chartOpen.1) z))
+    rw [hbase, mul_one] at hnum
+    change e.hom.val.app (op (Over.mk (CategoryStruct.id V.1)))
+        ((cartierTwist E (m + 1)).val.map (homOfLE hV).op
+          ((twistPushforward f D hD (m + 1)).val.app (op c.chartOpen.1)
+            ((cartierTwistSucc D m).val.app (op c.chartOpen.1) z))) =
+      e.hom.val.app (op (Over.mk (CategoryStruct.id V.1)))
+        ((cartierTwist E (m + 1)).val.map (homOfLE hV).op
+          ((cartierTwistSucc E m).val.app
+            (op ((TopologicalSpace.Opens.map f.base).obj c.chartOpen.1))
+            ((twistPushforward f D hD m).val.app (op c.chartOpen.1) z)))
+    rw [cartierTwistSucc_generator D c m, <- hnat]
+    have hl : e.hom.val.app (op (Over.mk (CategoryStruct.id V.1)))
+        ((cartierTwist E (m + 1)).val.map (homOfLE hV).op
+          ((twistPushforward f D hD (m + 1)).val.app (op c.chartOpen.1)
+            ((cartierTwist_affine D c.chartOpen c.equation c.principal c.regular (m + 1)).inv.val.app
+              (op (Over.mk (CategoryStruct.id c.chartOpen.1))) c.equation))) = tm := by
+      simpa [tm] using hnext
+    exact hl.trans hnum.symm
+/-- Successor maps commute with pullback whenever the comapped ideal is Cartier. -/
+theorem cartierTwistSucc_pullback {Y : Scheme.{u}} (f : Quiver.Hom X Y)
+    (D : EffectiveCartierData Y) (hD : IsEffectiveCartierIdeal X (D.val.comap f)) (m : Nat) :
+    CategoryStruct.comp ((Scheme.Modules.pullback f).map (cartierTwistSucc D m))
+      (cartierTwist_pullback f D hD (m + 1)).hom =
+    CategoryStruct.comp (cartierTwist_pullback f D hD m).hom
+      (cartierTwistSucc (Subtype.mk (D.val.comap f) hD) m) := by
+  apply ((Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _).injective
+  rw [Adjunction.homEquiv_naturality_left, Adjunction.homEquiv_naturality_right]
+  exact twistPushforward_succ f D hD m
+
+/-- Flat pullback preserves the successor maps of reciprocal Cartier powers. -/
+theorem cartierTwistSucc_flatPullback {Y : Scheme.{u}} (f : Quiver.Hom X Y) [Flat f]
+    (D : EffectiveCartierData Y) (m : Nat) :
+    CategoryStruct.comp ((Scheme.Modules.pullback f).map (cartierTwistSucc D m))
+      (cartierTwist_pullback f D (effectiveCartierData_flatPullback D f).property (m + 1)).hom =
+    CategoryStruct.comp
+      (cartierTwist_pullback f D (effectiveCartierData_flatPullback D f).property m).hom
+      (cartierTwistSucc (effectiveCartierData_flatPullback D f) m) :=
+  cartierTwistSucc_pullback f D (effectiveCartierData_flatPullback D f).property m
+
+/-- Open pullback preserves the successor maps of reciprocal Cartier powers. -/
+theorem cartierTwistSucc_openPullback {Y : Scheme.{u}} (f : Quiver.Hom X Y) [IsOpenImmersion f]
+    (D : EffectiveCartierData Y) (m : Nat) :
+    CategoryStruct.comp ((Scheme.Modules.pullback f).map (cartierTwistSucc D m))
+      (cartierTwist_pullback f D (effectiveCartierData_flatPullback D f).property (m + 1)).hom =
+    CategoryStruct.comp
+      (cartierTwist_pullback f D (effectiveCartierData_flatPullback D f).property m).hom
+      (cartierTwistSucc (effectiveCartierData_flatPullback D f) m) :=
+  cartierTwistSucc_flatPullback f D m
+
+private theorem cartierTwistSection_generator (D : EffectiveCartierData X)
+    (c : CartierChart D) (m : Nat) :
+    (cartierTwistSection D m).val.app (op c.chartOpen.1) (1 : X.presheaf.obj (op c.chartOpen.1)) =
+      (cartierTwist_affine D c.chartOpen c.equation c.principal c.regular m).inv.val.app
+        (op (Over.mk (CategoryStruct.id c.chartOpen.1))) (c.equation ^ m) := by
+  let e := cartierTwist_affine D c.chartOpen c.equation c.principal c.regular m
+  apply (CategoryTheory.Iso.toLinearEquiv
+    ((SheafOfModules.evaluation (X.ringCatSheaf.over c.chartOpen.1)
+      (op (Over.mk (CategoryStruct.id c.chartOpen.1)))).mapIso e)).injective
+  have hn := cartierTwistSection_affine D c.chartOpen c.equation c.principal c.regular m 1
+  rw [mul_one] at hn
+  exact hn.trans (congrArg (fun k => k.val.app
+    (op (Over.mk (CategoryStruct.id c.chartOpen.1))) (c.equation ^ m)) e.inv_hom_id).symm
+
+private theorem pushforward_restrict {Y : Scheme.{u}} (f : Quiver.Hom X Y)
+    (M : Y.Modules) (N : X.Modules) (g : Quiver.Hom M ((Scheme.Modules.pushforward f).obj N))
+    (U U' : Y.Opens) (hU : U' <= U) (V : X.Opens)
+    (hV : V <= (TopologicalSpace.Opens.map f.base).obj U') (s : M.val.obj (op U)) :
+    N.val.map (homOfLE (hV.trans
+      ((TopologicalSpace.Opens.map f.base).map (homOfLE hU)).le)).op (g.val.app (op U) s) =
+      N.val.map (homOfLE hV).op (g.val.app (op U') (M.val.map (homOfLE hU).op s)) := by
+  have hn := PresheafOfModules.naturality_apply g.val (homOfLE hU).op s
+  change g.val.app (op U') (M.val.map (homOfLE hU).op s) =
+    N.val.map ((TopologicalSpace.Opens.map f.base).map (homOfLE hU)).op
+      (g.val.app (op U) s) at hn
+  rw [hn, <- PresheafOfModules.map_comp_apply]
+  rfl
+
+private theorem twistPushforward_section {Y : Scheme.{u}} (f : Quiver.Hom X Y)
+    (D : EffectiveCartierData Y) (hD : IsEffectiveCartierIdeal X (D.val.comap f)) (m : Nat) :
+    CategoryStruct.comp (cartierTwistSection D m) (twistPushforward f D hD m) =
+      CategoryStruct.comp (unitToPushforwardUnit f)
+        ((Scheme.Modules.pushforward f).map
+          (cartierTwistSection (Subtype.mk (D.val.comap f) hD) m)) := by
+  let E : EffectiveCartierData X := Subtype.mk (D.val.comap f) hD
+  let N := cartierTwist E m
+  apply (unitGlobalEquiv ((Scheme.Modules.pushforward f).obj N)).injective
+  change (twistPushforward f D hD m).val.app (op Top.top)
+      ((cartierTwistSection D m).val.app (op Top.top) (1 : Y.presheaf.obj (op Top.top))) =
+    (cartierTwistSection E m).val.app
+      (op ((TopologicalSpace.Opens.map f.base).obj Top.top)) (f.app Top.top 1)
+  have hf : f.app Top.top (1 : Y.presheaf.obj (op Top.top)) =
+      (1 : X.presheaf.obj (op ((TopologicalSpace.Opens.map f.base).obj Top.top))) := map_one _
+  rw [hf]
+  apply TopCat.Presheaf.IsSheaf.section_ext N.isSheaf
+  intro p hp
+  choose U hpU t ht hreg using D.property (f p)
+  let c : CartierChart D := { chartOpen := U, equation := t, principal := ht, regular := hreg }
+  choose k hk hpK hK using pullbackCartierChart_at f D hD c Top.top p (by trivial) hpU
+  cases k with
+  | mk target V hV hpr hr =>
+    dsimp only at hk hpK hK
+    subst target
+    refine Exists.intro V.1 (Exists.intro hK (And.intro hpK ?_))
+    let tm : X.presheaf.obj (op V.1) := (f.appLE U V hV).hom t
+    let e := cartierTwist_affine E V tm hpr hr m
+    apply (CategoryTheory.Iso.toLinearEquiv
+      ((SheafOfModules.evaluation (X.ringCatSheaf.over V.1)
+        (op (Over.mk (CategoryStruct.id V.1)))).mapIso e)).injective
+    have hsrc := PresheafOfModules.naturality_apply (cartierTwistSection D m).val
+      (homOfLE (le_top : U.1 <= Top.top)).op (1 : Y.presheaf.obj (op Top.top))
+    change (cartierTwistSection D m).val.app (op U.1)
+        (Y.presheaf.map (homOfLE (le_top : U.1 <= Top.top)).op 1) =
+      (cartierTwist D m).val.map (homOfLE (le_top : U.1 <= Top.top)).op
+        ((cartierTwistSection D m).val.app (op Top.top) (1 : Y.presheaf.obj (op Top.top))) at hsrc
+    rw [map_one] at hsrc
+    have hl := pushforward_restrict f (cartierTwist D m) N (twistPushforward f D hD m)
+      Top.top U.1 le_top V.1 hV
+      ((cartierTwistSection D m).val.app (op Top.top) (1 : Y.presheaf.obj (op Top.top)))
+    rw [<- hsrc, cartierTwistSection_generator D c m] at hl
+    have htgt := PresheafOfModules.naturality_apply (cartierTwistSection E m).val
+      (homOfLE hK).op (1 : X.presheaf.obj (op Top.top))
+    change (cartierTwistSection E m).val.app (op V.1)
+        (X.presheaf.map (homOfLE hK).op 1) =
+      N.val.map (homOfLE hK).op
+        ((cartierTwistSection E m).val.app (op Top.top) (1 : X.presheaf.obj (op Top.top))) at htgt
+    rw [map_one] at htgt
+    have ha := twistPushforward_affine f D hD U V hV t tm 1 ht hpr hreg hr
+      (by simp [tm]) m (t ^ m)
+    have hb := cartierTwistSection_affine E V tm hpr hr m 1
+    rw [mul_one] at hb
+    change e.hom.val.app (op (Over.mk (CategoryStruct.id V.1)))
+        (N.val.map (homOfLE hK).op
+          ((twistPushforward f D hD m).val.app (op Top.top)
+            ((cartierTwistSection D m).val.app (op Top.top) (1 : Y.presheaf.obj (op Top.top))))) =
+      e.hom.val.app (op (Over.mk (CategoryStruct.id V.1)))
+        (N.val.map (homOfLE hK).op
+          ((cartierTwistSection E m).val.app (op Top.top) (1 : X.presheaf.obj (op Top.top))))
+    erw [hl, <- htgt]
+    have ha' : e.hom.val.app (op (Over.mk (CategoryStruct.id V.1)))
+        (N.val.map (homOfLE hV).op ((twistPushforward f D hD m).val.app (op U.1)
+          ((cartierTwist_affine D U t ht hreg m).inv.val.app
+            (op (Over.mk (CategoryStruct.id U.1))) (t ^ m)))) = tm ^ m := by
+      simpa [tm, map_pow] using ha
+    exact ha'.trans hb.symm
+
+/-- The pullback of the structure sheaf is identified by its ring map on sections. -/
+def cartierTwist_unitPullbackIso {Y : Scheme.{u}} (f : Quiver.Hom X Y) :
+    CategoryTheory.Iso ((Scheme.Modules.pullback f).obj (SheafOfModules.unit Y.ringCatSheaf))
+      (SheafOfModules.unit X.ringCatSheaf) := unitPullbackIso f
+
+/-- The canonical section commutes with every admissible pullback. -/
+theorem cartierTwistSection_pullback {Y : Scheme.{u}} (f : Quiver.Hom X Y)
+    (D : EffectiveCartierData Y) (hD : IsEffectiveCartierIdeal X (D.val.comap f)) (m : Nat) :
+    CategoryStruct.comp ((Scheme.Modules.pullback f).map (cartierTwistSection D m))
+      (cartierTwist_pullback f D hD m).hom =
+    CategoryStruct.comp (cartierTwist_unitPullbackIso f).hom
+      (cartierTwistSection (Subtype.mk (D.val.comap f) hD) m) := by
+  apply ((Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _).injective
+  rw [Adjunction.homEquiv_naturality_left, Adjunction.homEquiv_naturality_right]
+  change CategoryStruct.comp (cartierTwistSection D m) (twistPushforward f D hD m) =
+    CategoryStruct.comp ((Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _
+      (unitPullbackHom f)) ((Scheme.Modules.pushforward f).map
+        (cartierTwistSection (Subtype.mk (D.val.comap f) hD) m))
+  have ha := unitPullbackHom_adjoint f
+  change (Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _ (unitPullbackHom f) =
+    unitToPushforwardUnit f at ha
+  rw [ha]
+  exact twistPushforward_section f D hD m
+
+/-- Flat pullback preserves the canonical section of each reciprocal Cartier power. -/
+theorem cartierTwistSection_flatPullback {Y : Scheme.{u}} (f : Quiver.Hom X Y) [Flat f]
+    (D : EffectiveCartierData Y) (m : Nat) :
+    CategoryStruct.comp ((Scheme.Modules.pullback f).map (cartierTwistSection D m))
+      (cartierTwist_pullback f D (effectiveCartierData_flatPullback D f).property m).hom =
+    CategoryStruct.comp (cartierTwist_unitPullbackIso f).hom
+      (cartierTwistSection (effectiveCartierData_flatPullback D f) m) :=
+  cartierTwistSection_pullback f D (effectiveCartierData_flatPullback D f).property m
+
+/-- Open pullback preserves the canonical section of each reciprocal Cartier power. -/
+theorem cartierTwistSection_openPullback {Y : Scheme.{u}} (f : Quiver.Hom X Y) [IsOpenImmersion f]
+    (D : EffectiveCartierData Y) (m : Nat) :
+    CategoryStruct.comp ((Scheme.Modules.pullback f).map (cartierTwistSection D m))
+      (cartierTwist_pullback f D (effectiveCartierData_flatPullback D f).property m).hom =
+    CategoryStruct.comp (cartierTwist_unitPullbackIso f).hom
+      (cartierTwistSection (effectiveCartierData_flatPullback D f) m) :=
+  cartierTwistSection_flatPullback f D m
+
+
 end Projective.GeometricCohomology
