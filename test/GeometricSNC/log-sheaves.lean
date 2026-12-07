@@ -97,4 +97,47 @@ theorem transverse_strata (s : Finset G.J) :
       (IsEmpty ((s.sup (genericPair G K).boundary JOIN (genericPair G K).transverse).subscheme)) :=
   (genericPair G K).transverseStrata s
 
+local instance sectionAlgebra (U : G.X.affineOpens) : Algebra R (AffineSections G.X U) :=
+  (baseOn (beta G) U).toAlgebra
+
+theorem function_tensor (U : G.X.affineOpens) (a : AffineSections G.X U) :
+    genericOpenTensorEquiv G K U (genericOpenFunctionMap G K U a) =
+      TensorProduct.tmul R (1 : K) a :=
+  genericOpenTensorEquiv_function G K U a
+
+theorem scalar_tensor (U : G.X.affineOpens) (k : K) :
+    genericOpenTensorEquiv G K U
+      (baseOn (beta (genericPair G K)) (genericOpen G K U) k) =
+      TensorProduct.tmul R k (1 : AffineSections G.X U) :=
+  genericOpenTensorEquiv_scalar G K U k
+
+theorem empty_open_tensor :
+    let U : G.X.affineOpens := Subtype.mk Bot.bot (isAffineOpen_bot G.X)
+    letI : Algebra R (AffineSections G.X U) := (baseOn (beta G) U).toAlgebra
+    Nonempty (RingEquiv (AffineSections (genericPair G K).X (genericOpen G K U))
+      (TensorProduct R K (AffineSections G.X U))) := by
+  dsimp only
+  exact Nonempty.intro (genericOpenTensorEquiv G K _)
+
+attribute [local instance] Algebra.TensorProduct.rightAlgebra
+
+theorem tensor_first_projection (U : G.X.affineOpens) :
+    (genericOpenTensorSpecIso G K U).hom THEN (genericOpenIso G K U).hom THEN
+      pullback.fst _ _ =
+    Spec.map (CommRingCat.ofHom
+      (algebraMap (AffineSections G.X U) (TensorProduct R K (AffineSections G.X U)))) THEN
+        U.property.isoSpec.inv :=
+  genericOpenTensorSpecIso_fst G K U
+
+theorem tensor_second_projection (U : G.X.affineOpens) :
+    (genericOpenTensorSpecIso G K U).hom THEN (genericOpenIso G K U).hom THEN
+      pullback.snd _ _ =
+    Spec.map (CommRingCat.ofHom (algebraMap K (TensorProduct R K (AffineSections G.X U)))) :=
+  genericOpenTensorSpecIso_snd G K U
+
+theorem open_second_projection (U : G.X.affineOpens) :
+    (genericOpenIso G K U).hom THEN pullback.snd _ _ =
+      openInclusion (genericOpen G K U).val THEN genericToBase G K :=
+  genericOpen_snd G K U
+
 end GenericGeometryInputTests

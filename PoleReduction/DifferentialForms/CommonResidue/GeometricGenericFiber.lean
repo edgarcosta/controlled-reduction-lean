@@ -280,4 +280,145 @@ def genericOpenFunctionMap (U : G.X.affineOpens) : AlgHom R
     rw [ht] at hr
     exact hr
 
+private abbrev specSectionsIso (A : CommRingCat) : Iso (GlobalSections (Spec A)) A := by
+  exact?
+
+private theorem specSectionsIso_inv_naturality {A B : CommRingCat} (f : Quiver.Hom A B) :
+    f THEN (specSectionsIso B).inv = (specSectionsIso A).inv THEN (Spec.map f).appTop := by
+  unfold specSectionsIso
+  exact?
+
+omit domainR fractionRK in
+set_option backward.isDefEq.respectTransparency false in
+private theorem affineFromSpec_base (U : G.X.affineOpens) :
+    U.property.fromSpec THEN G.toBase = Spec.map (CommRingCat.ofHom (baseOn (beta G) U)) := by
+  have h := IsAffineOpen.SpecMap_appLE_fromSpec G.toBase
+    (isAffineOpen_top _) U.property
+    (show U.val <= TopologicalSpace.Opens.comap G.toBase.base.hom Top.top from le_top)
+  rw [IsAffineOpen.fromSpec_top, Scheme.isoSpec_Spec_inv, <- Spec.map_comp] at h
+  rw [<- h]
+  congr 1
+
+attribute [local instance] Algebra.TensorProduct.rightAlgebra
+
+set_option backward.isDefEq.respectTransparency false in
+def genericOpenTensorSpecIso (U : G.X.affineOpens) :
+    Iso (Spec (CommRingCat.of (TensorProduct R K (AffineSections G.X U))))
+      (genericOpen G K U).val.toScheme :=
+  Iso.trans (Projective.GeometricCohomology.omegaAffineBaseChangeSpecIso
+    R K (AffineSections G.X U) (TensorProduct R K (AffineSections G.X U)))
+    (Iso.trans (asIso (pullback.map _ _ (openInclusion U.val THEN G.toBase) (scalarExtension R K)
+      U.property.isoSpec.inv (CategoryStruct.id _) (CategoryStruct.id _)
+      (by
+        rw [Category.comp_id]
+        change Spec.map (CommRingCat.ofHom (baseOn (beta G) U)) =
+          U.property.fromSpec THEN G.toBase
+        exact (affineFromSpec_base G U).symm)
+      (by rfl))) (genericOpenIso G K U).symm)
+
+set_option backward.isDefEq.respectTransparency false in
+def genericOpenTensorEquiv (U : G.X.affineOpens) :
+    RingEquiv (AffineSections (genericPair G K).X (genericOpen G K U))
+      (TensorProduct R K (AffineSections G.X U)) :=
+  (Iso.trans (genericOpen G K U).val.topIso.symm
+    (Iso.trans (asIso (genericOpenTensorSpecIso G K U).hom.appTop)
+      (specSectionsIso _))).commRingCatIsoToRingEquiv
+
+set_option backward.isDefEq.respectTransparency false in
+theorem genericOpenTensorSpecIso_fst (U : G.X.affineOpens) :
+    (genericOpenTensorSpecIso G K U).hom THEN (genericOpenIso G K U).hom THEN pullback.fst _ _ =
+      Spec.map (CommRingCat.ofHom
+        (algebraMap (AffineSections G.X U) (TensorProduct R K (AffineSections G.X U)))) THEN
+          U.property.isoSpec.inv := by
+  simp only [genericOpenTensorSpecIso, Iso.trans_hom, asIso_hom, Iso.symm_hom,
+    Category.assoc, Iso.inv_hom_id_assoc, pullback.map, pullback.lift_fst]
+  rw [<- Category.assoc, Projective.GeometricCohomology.omegaAffineBaseChangeSpecIso_fst]
+
+set_option backward.isDefEq.respectTransparency false in
+theorem genericOpenTensorSpecIso_snd (U : G.X.affineOpens) :
+    (genericOpenTensorSpecIso G K U).hom THEN (genericOpenIso G K U).hom THEN pullback.snd _ _ =
+      Spec.map (CommRingCat.ofHom
+        (algebraMap K (TensorProduct R K (AffineSections G.X U)))) := by
+  simp only [genericOpenTensorSpecIso, Iso.trans_hom, asIso_hom, Iso.symm_hom,
+    Category.assoc, Iso.inv_hom_id_assoc, pullback.map, pullback.lift_snd, Category.comp_id]
+  exact Projective.GeometricCohomology.omegaAffineBaseChangeSpecIso_snd _ _ _ _
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem affineSections_map {X Y : Scheme} (f : Quiver.Hom X Y)
+    (U : Y.affineOpens) (V : X.affineOpens)
+    (hpre : V.val <= TopologicalSpace.Opens.comap f.base.hom U.val)
+    (B : Type) [CommRing B] (i : Iso (Spec (CommRingCat.of B)) V.val.toScheme)
+    (rho : RingHom (AffineSections Y U) B)
+    (hs : i.hom THEN f.resLE U.val V.val hpre =
+      Spec.map (CommRingCat.ofHom rho) THEN U.property.isoSpec.inv)
+    (a : AffineSections Y U) :
+    (Iso.trans V.val.topIso.symm (Iso.trans (asIso i.hom.appTop)
+      (specSectionsIso _))).commRingCatIsoToRingEquiv
+      ((f.appLE U.val V.val hpre).hom a) = rho a := by
+  have ht := congrArg Scheme.Hom.appTop hs
+  have ht' := congrArg (fun f => U.val.topIso.inv THEN f THEN
+    (specSectionsIso (CommRingCat.of B)).hom) ht
+  simp only [Scheme.Hom.comp_appTop, Scheme.Hom.appTop, Scheme.Hom.resLE_app_top,
+    IsAffineOpen.isoSpec_inv_appTop, Category.assoc, Iso.inv_hom_id_assoc] at ht'
+  simp only [<- Category.assoc] at ht'
+  erw [<- specSectionsIso_inv_naturality] at ht'
+  simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id] at ht'
+  exact ConcreteCategory.congr_hom ht' a
+
+set_option backward.isDefEq.respectTransparency false in
+theorem genericOpenTensorEquiv_function (U : G.X.affineOpens) (a : AffineSections G.X U) :
+    genericOpenTensorEquiv G K U (genericOpenFunctionMap G K U a) =
+      TensorProduct.tmul R (1 : K) a := by
+  have hrestrict : (genericOpenIso G K U).hom THEN pullback.fst _ _ =
+      (genericProjection G K).resLE U.val (genericOpen G K U).val le_rfl := by
+    have hr : (genericProjection G K).resLE U.val (genericOpen G K U).val le_rfl =
+        morphismRestrict (genericProjection G K) U.val := Scheme.Hom.resLE_eq_morphismRestrict _
+    rw [hr]
+    simp only [genericOpenIso, Iso.trans_hom, Iso.symm_hom, Category.assoc,
+      pullbackRightPullbackFstIso_hom_fst, morphismRestrict]
+    change (pullbackRestrictIsoRestrict (genericProjection G K) U.val).inv THEN
+      (pullbackSymmetry (genericProjection G K) (openInclusion U.val)).hom THEN
+        pullback.fst (openInclusion U.val) (genericProjection G K) = _
+    rw [pullbackSymmetry_hom_comp_fst]
+    rfl
+  have hs := genericOpenTensorSpecIso_fst G K U
+  rw [hrestrict] at hs
+  have hmap : (genericProjection G K).appLE U.val (genericOpen G K U).val le_rfl =
+      (genericProjection G K).app U.val := Scheme.Hom.appLE_eq_app _
+  change genericOpenTensorEquiv G K U (((genericProjection G K).app U.val).hom a) = _
+  simpa only [genericOpenTensorEquiv, hmap, Algebra.TensorProduct.right_algebraMap_apply]
+    using! affineSections_map (genericProjection G K) U (genericOpen G K U) le_rfl
+      (TensorProduct R K (AffineSections G.X U)) (genericOpenTensorSpecIso G K U)
+      (algebraMap (AffineSections G.X U) (TensorProduct R K (AffineSections G.X U))) hs a
+
+set_option backward.isDefEq.respectTransparency false in
+theorem genericOpenTensorEquiv_scalar (U : G.X.affineOpens) (k : K) :
+    genericOpenTensorEquiv G K U (baseOn (beta (genericPair G K)) (genericOpen G K U) k) =
+      TensorProduct.tmul R k (1 : AffineSections G.X U) := by
+  have h : (genericOpenTensorEquiv G K U).toRingHom.comp
+      (baseOn (beta (genericPair G K)) (genericOpen G K U)) =
+        algebraMap K (TensorProduct R K (AffineSections G.X U)) := by
+    apply IsLocalization.ringHom_ext (nonZeroDivisors R)
+    ext r
+    change genericOpenTensorEquiv G K U (algebraMap R
+      (AffineSections (genericPair G K).X (genericOpen G K U)) r) = _
+    rw [<- (genericOpenFunctionMap G K U).commutes r, genericOpenTensorEquiv_function]
+    change TensorProduct.tmul R (1 : K) (algebraMap R (AffineSections G.X U) r) =
+      algebraMap R (TensorProduct R K (AffineSections G.X U)) r
+    exact (Algebra.TensorProduct.algebraMap_apply' r).symm
+  exact RingHom.congr_fun h k
+
+set_option backward.isDefEq.respectTransparency false in
+theorem genericOpen_snd (U : G.X.affineOpens) :
+    (genericOpenIso G K U).hom THEN pullback.snd _ _ =
+      openInclusion (genericOpen G K U).val THEN genericToBase G K := by
+  simp only [genericOpenIso, Iso.trans_hom, Iso.symm_hom, Category.assoc,
+    pullbackRightPullbackFstIso_hom_snd]
+  change (pullbackRestrictIsoRestrict (genericProjection G K) U.val).inv THEN
+    (pullbackSymmetry (genericProjection G K) (openInclusion U.val)).hom THEN
+      pullback.snd (openInclusion U.val) (genericProjection G K) THEN genericToBase G K = _
+  rw [pullbackSymmetry_hom_comp_snd_assoc]
+  exact pullbackRestrictIsoRestrict_inv_fst_assoc (genericProjection G K) U.val
+    (genericToBase G K)
+
 end Projective.CommonResidue.GeometricSNC
