@@ -206,3 +206,22 @@ example (d : Nat) (hd : 0 < d) :
 example : ambientStandardCechTotalComplex (ZMod 2) 1 0 ≅
     cech (projectiveOrderedCover (ZMod 2) 1) (deRham (toBase (ZMod 2) 1)) :=
   projectiveDeRhamCechIso (ZMod 2) 1
+
+namespace Projective.GeometricCohomology
+open CategoryTheory AlgebraicGeometry
+variable {R : Type} [CommRing R] (n m : Nat)
+  {d : Nat} (f : Hypersurface.Coordinates R n) (hf : f.IsHomogeneous d) (hd : 0 < d)
+example : restrictComplex (Hypersurface.complementOpen R n f)
+    (deRham (Hypersurface.toBase R n)) ≅ deRham (Hypersurface.complementToBase R n f) :=
+  openDeRhamIso (Hypersurface.toBase R n) (Hypersurface.complementOpen R n f)
+example :
+    HomologicalComplex.homologyMap
+        (openCechDeRhamMap (Hypersurface.toBase R n) (Hypersurface.complementOpen R n f)
+          (projectiveOrderedCover R n)) m ≫
+      (complementCechDeRhamComparison R n f hf hd m).hom =
+    (projectiveCechDeRhamComparison R n m).hom ≫
+      ModuleCat.ofHom (deRhamPullback (Hypersurface.complementOpen R n f).ι rfl m) :=
+  openCechDeRhamComparison (Hypersurface.toBase R n) (Hypersurface.complementOpen R n f)
+    (projectiveOrderedCover R n) (projectiveDeRham_acyclic R n)
+    (complementDeRham_acyclic R n f hf hd) m
+end Projective.GeometricCohomology

@@ -1869,3 +1869,187 @@ end Complement
 
 end Projective.GeometricCohomology
 
+
+namespace Projective.GeometricCohomology
+variable {R : Type} [CommRing R] {X : Scheme}
+    (pX : X ⟶ Spec (CommRingCat.of R)) (V : X.Opens)
+private def openBaseLinearIso (M : X.Modules) :
+    (V.sheafRestrict (C := ModuleCat R)).obj ((baseLinear pX).obj M) ≅
+      (baseLinear (V.ι ≫ pX)).obj (M.restrict V.ι) := by
+  refine ObjectProperty.isoMk _ (NatIso.ofComponents (fun U =>
+    (baseLinearRestrictSections pX V.ι M U.unop).toModuleIso) ?_)
+  intros
+  rfl
+private def openFormsIso (q : Nat) :
+    (V.sheafRestrict (C := ModuleCat R)).obj ((baseLinear pX).obj (omega pX q)) ≅
+      (baseLinear (V.ι ≫ pX)).obj (omega (V.ι ≫ pX) q) :=
+  openBaseLinearIso pX V (omega pX q) ≪≫
+    (baseLinear (V.ι ≫ pX)).mapIso (omegaRestrictIso pX V.ι q)
+
+private theorem moduleOpenAdjoint {Y : Scheme} (j : Y ⟶ X) [IsOpenImmersion j]
+    (M : X.Modules) (N : Y.Modules) (phi : M.restrict j ⟶ N) :
+    (Scheme.Modules.pullbackPushforwardAdjunction j).homEquiv _ _
+      ((Scheme.Modules.restrictFunctorIsoPullback j).inv.app M ≫ phi) =
+    (Scheme.Modules.restrictAdjunction j).homEquiv _ _ phi := by
+  rw [Adjunction.homEquiv_apply, Adjunction.homEquiv_apply]
+  rw [← Adjunction.unit_leftAdjointUniq_hom_app
+    (Scheme.Modules.restrictAdjunction j) (Scheme.Modules.pullbackPushforwardAdjunction j) M]
+  simp only [Functor.map_comp, ← Category.assoc]
+  rw [Category.assoc, ← Functor.map_comp]
+  simp only [Scheme.Modules.restrictFunctorIsoPullback]
+  rw [Category.assoc, ← Functor.map_comp, Iso.hom_inv_id_app_assoc]
+
+private theorem openForms_factor (q : Nat) :
+    (deRhamPullbackComplex V.ι (rfl : V.ι ≫ pX = V.ι ≫ pX)).f q =
+      CechOpenResolution.restrictionUnit V ((baseLinear pX).obj (omega pX q)) ≫
+        (TopCat.Sheaf.pushforward (ModuleCat R) V.ι.base).map (openFormsIso pX V q).hom := by
+  rw [deRhamPullbackComplex_open_f]
+  simp only [eqToHom_refl, Category.comp_id]
+  rw [moduleOpenAdjoint]
+  apply Sheaf.hom_ext
+  ext U z
+  rfl
+
+
+private theorem openRestricted_hom_ext (M : RSheaf R (TopCat.of X))
+    {N : RSheaf R (TopCat.of V)}
+    {f g : (V.sheafRestrict (C := ModuleCat R)).obj M ⟶ N}
+    (h : CechOpenResolution.restrictionUnit V M ≫
+        (TopCat.Sheaf.pushforward (ModuleCat R) V.ι.base).map f =
+      CechOpenResolution.restrictionUnit V M ≫
+        (TopCat.Sheaf.pushforward (ModuleCat R) V.ι.base).map g) : f = g := by
+  apply Sheaf.hom_ext
+  apply NatTrans.ext
+  funext U
+  cases U using Opposite.rec with | op U => ?_
+  let A := V.isOpenEmbedding.functor.obj U
+  have hA : A ≤ V := by
+    rintro x ⟨y, hy, rfl⟩
+    exact y.property
+  have := CechOpenResolution.restrictionUnit_isIso V M A hA
+  have hh := congrArg (fun k : M ⟶
+    (TopCat.Sheaf.pushforward (ModuleCat R) V.ι.base).obj N => k.hom.app (op A)) h
+  change (CechOpenResolution.restrictionUnit V M).hom.app (op A) ≫
+      f.hom.app (op ((TopologicalSpace.Opens.map (CechOpenResolution.inclusion V)).obj A)) =
+    (CechOpenResolution.restrictionUnit V M).hom.app (op A) ≫
+      g.hom.app (op ((TopologicalSpace.Opens.map (CechOpenResolution.inclusion V)).obj A)) at hh
+  have hi := (cancel_epi ((CechOpenResolution.restrictionUnit V M).hom.app (op A))).mp hh
+  have he : (TopologicalSpace.Opens.map (CechOpenResolution.inclusion V)).obj A = U := by
+    exact TopologicalSpace.Opens.map_functor_eq U
+  exact he ▸ hi
+
+set_option backward.isDefEq.respectTransparency true in
+private theorem openForms_chain (q : Nat) :
+    (openFormsIso pX V q).hom ≫ (deRham (V.ι ≫ pX)).d q (q + 1) =
+      (V.sheafRestrict (C := ModuleCat R)).map ((deRham pX).d q (q + 1)) ≫
+        (openFormsIso pX V (q + 1)).hom := by
+  let P := TopCat.Sheaf.pushforward (ModuleCat R) V.ι.base
+  let F := (V.sheafRestrict (C := ModuleCat R))
+  have hq := openForms_factor pX V q
+  have hs := openForms_factor pX V (q + 1)
+  have hn := CechOpenResolution.restrictionUnit_naturality V ((deRham pX).d q (q+1))
+  have hc : (deRhamPullbackComplex V.ι (rfl : V.ι ≫ pX = V.ι ≫ pX)).f q ≫
+      P.map ((deRham (V.ι ≫ pX)).d q (q+1)) =
+      (deRham pX).d q (q+1) ≫
+        (deRhamPullbackComplex V.ι (rfl : V.ι ≫ pX = V.ι ≫ pX)).f (q+1) :=
+    (deRhamPullbackComplex V.ι (rfl : V.ι ≫ pX = V.ι ≫ pX)).comm q (q+1)
+  apply openRestricted_hom_ext V ((deRham pX).X q)
+  change CechOpenResolution.restrictionUnit V ((deRham pX).X q) ≫
+      P.map ((openFormsIso pX V q).hom ≫ (deRham (V.ι ≫ pX)).d q (q+1)) =
+    CechOpenResolution.restrictionUnit V ((deRham pX).X q) ≫
+      P.map (F.map ((deRham pX).d q (q+1)) ≫ (openFormsIso pX V (q+1)).hom)
+  have e1 := congrArg
+    (fun z => CechOpenResolution.restrictionUnit V ((deRham pX).X q) ≫ z)
+    (P.map_comp (openFormsIso pX V q).hom ((deRham (V.ι ≫ pX)).d q (q+1)))
+  have e2 := congrArg
+    (fun z => z ≫ P.map ((deRham (V.ι ≫ pX)).d q (q+1))) hq.symm
+  have e3 := congrArg (fun z => (deRham pX).d q (q+1) ≫ z) hs
+  have e4 := congrArg (fun z => z ≫ P.map (openFormsIso pX V (q+1)).hom) hn
+  have e5 := congrArg
+    (fun z => CechOpenResolution.restrictionUnit V ((deRham pX).X q) ≫ z)
+    (P.map_comp (F.map ((deRham pX).d q (q+1))) (openFormsIso pX V (q+1)).hom).symm
+  exact e1.trans ((Category.assoc _ _ _).symm.trans
+    (e2.trans (hc.trans (e3.trans ((Category.assoc _ _ _).symm.trans
+      (e4.trans ((Category.assoc _ _ _).trans e5)))))))
+
+def openDeRhamIso : restrictComplex V (deRham pX) ≅ deRham (V.ι ≫ pX) :=
+  HomologicalComplex.Hom.isoOfComponents (fun q => openFormsIso pX V q)
+    (by
+      intro a b h
+      obtain rfl : a + 1 = b := h
+      exact openForms_chain pX V a)
+
+private theorem openDeRham_factor :
+    deRhamPullbackComplex V.ι (rfl : V.ι ≫ pX = V.ι ≫ pX) =
+      restrictionUnitComplex V (deRham pX) ≫
+        (rSheafComplexPushforward R V.ι.base).map (openDeRhamIso pX V).hom := by
+  apply HomologicalComplex.hom_ext
+  intro q
+  exact openForms_factor pX V q
+
+
+private def intrinsicSheafHIso {T : TopCat.{0}} {M N : RSheaf R T}
+    (e : M ≅ N) (r : Nat) : SheafH M r ≅ SheafH N r :=
+  HomologicalComplex.homologyMapIso ((RGammaFunctor R T).mapIso
+    ((CochainComplex.single₀ _).mapIso e)) r
+
+variable {I : Type} [Fintype I] [LinearOrder I]
+
+set_option backward.isDefEq.respectTransparency true in
+private theorem openDeRham_acyclic (U : FinOpenCover (TopCat.of X) I)
+    (hV : AcyclicOn (U.restrict V) (deRham (V.ι ≫ pX))) :
+    AcyclicOn (U.restrict V) (restrictComplex V (deRham pX)) := by
+  intro q a J r hr
+  let W := inter (U.restrict V) J
+  let e := (W.sheafRestrict (C := ModuleCat R)).mapIso (openFormsIso pX V q)
+  let h := intrinsicSheafHIso e r
+  have hv := hV q a J r hr
+  exact ⟨fun x y => h.toLinearEquiv.injective (hv.allEq _ _)⟩
+
+def openCechDeRhamMap (U : FinOpenCover (TopCat.of X) I) :
+    cech U (deRham pX) ⟶ cech (U.restrict V) (deRham (V.ι ≫ pX)) :=
+  cechRestrict U V (deRham pX) ≫ cechMap (U.restrict V) (openDeRhamIso pX V).hom
+
+
+private theorem openHyperHPullback (m : Nat) :
+    hyperHPullback V.ι.base (deRhamPullbackComplex V.ι (rfl : V.ι ≫ pX = V.ι ≫ pX)) m =
+      (HomologicalComplex.homologyMap ((RGammaFunctor R (TopCat.of V)).map
+        (openDeRhamIso pX V).hom) m).hom.comp
+          (hyperHPullback V.ι.base (restrictionUnitComplex V (deRham pX)) m) := by
+  have hf := congrArg (fun z => hyperHPullback V.ι.base z m) (openDeRham_factor pX V)
+  exact hf.trans (hyperHPullback_postcomp V.ι.base
+    (restrictionUnitComplex V (deRham pX)) (openDeRhamIso pX V).hom m)
+
+private theorem cechComparison_restrict_postcomp
+    {T : TopCat.{0}} (U : FinOpenCover T I) (V : TopologicalSpace.Opens T)
+    (K : RSheafComplex R T) (L : RSheafComplex R (TopCat.of V))
+    (e : restrictComplex V K ⟶ L) (hK : AcyclicOn U K)
+    (hR : AcyclicOn (U.restrict V) (restrictComplex V K))
+    (hL : AcyclicOn (U.restrict V) L) (m : Nat) :
+    HomologicalComplex.homologyMap (cechRestrict U V K ≫ cechMap (U.restrict V) e) m ≫
+        (cechComparison (U.restrict V) L hL m).hom =
+      (cechComparison U K hK m).hom ≫ ModuleCat.ofHom
+        (hyperHPullback (CechOpenResolution.inclusion V)
+          (restrictionUnitComplex V K ≫ (rSheafComplexPushforward R _).map e) m) := by
+  have hn := cechComparison_naturality (U.restrict V) e hR hL m
+  have hr := cechComparison_restrict U V K hK hR m
+  have hp := hyperHPullback_postcomp (CechOpenResolution.inclusion V)
+    (restrictionUnitComplex V K) e m
+  rw [HomologicalComplex.homologyMap_comp, Category.assoc, hn, ← Category.assoc, hr, Category.assoc]
+  congr 1
+  exact (congrArg ModuleCat.ofHom hp).symm
+
+theorem openCechDeRhamComparison (U : FinOpenCover (TopCat.of X) I)
+    (hK : AcyclicOn U (deRham pX))
+    (hV : AcyclicOn (U.restrict V) (deRham (V.ι ≫ pX))) (m : Nat) :
+    HomologicalComplex.homologyMap (openCechDeRhamMap pX V U) m ≫
+        (cechComparison (U.restrict V) (deRham (V.ι ≫ pX)) hV m).hom =
+      (cechComparison U (deRham pX) hK m).hom ≫ ModuleCat.ofHom
+        (hyperHPullback V.ι.base
+          (deRhamPullbackComplex V.ι (rfl : V.ι ≫ pX = V.ι ≫ pX)) m) := by
+  have h := cechComparison_restrict_postcomp U V (deRham pX) (deRham (V.ι ≫ pX))
+    (openDeRhamIso pX V).hom hK (openDeRham_acyclic pX V U hV) hV m
+  exact h.trans (congrArg (fun z => (cechComparison U (deRham pX) hK m).hom ≫
+    ModuleCat.ofHom (hyperHPullback V.ι.base z m)) (openDeRham_factor pX V).symm)
+
+end Projective.GeometricCohomology
