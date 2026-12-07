@@ -284,5 +284,212 @@ theorem projectiveIntersection_acyclic (I : StandardIntersectionIndex n)
   exact ⟨fun x y => e.injective (hv.allEq _ _)⟩
 
 
+private theorem projectiveSectionTransportRestriction {T : TopCat.{0}}
+    (F : (TopologicalSpace.Opens T)ᵒᵖ ⥤ ModuleCat R)
+    {U V U' V' : TopologicalSpace.Opens T} (hU : U = U') (hV : V = V')
+    (h : V ≤ U) (h' : V' ≤ U') (x : F.obj (op U')) :
+    (F.mapIso (eqToIso hV).op).toLinearEquiv (F.map (homOfLE h').op x) =
+      F.map (homOfLE h).op ((F.mapIso (eqToIso hU).op).toLinearEquiv x) := by
+  subst U'
+  subst V'
+  change F.map (𝟙 (op V)) (F.map (homOfLE h').op x) =
+    F.map (homOfLE h).op (F.map (𝟙 (op U)) x)
+  rw [F.map_id, F.map_id]
+  rfl
+
+section RowConcentration
+open CategoryTheory.Limits CategoryTheory.Preadditive
+
+variable {R} {T : TopCat.{0}}
+  {I : Type} [Fintype I] [LinearOrder I]
+
+private theorem projectiveRowTermZero (U : FinOpenCover T I) (M : RSheaf R T)
+    (a q : Nat) (hq : q ≠ 0) :
+    IsZero (ModuleCat.of R (doubleTerm U (degreeZero M) a q)) := by
+  change IsZero ((OrderedSections.functor U a).obj ((degreeZero M).X q))
+  exact (OrderedSections.functor U a).map_isZero
+    (HomologicalComplex.isZero_single_obj_X _ _ _ q hq)
+
+private def projectiveRowOrdinaryInclusion (U : FinOpenCover T I) (M : RSheaf R T) :
+    OrderedSections.complex U M ⟶ cech U (degreeZero M) where
+  f a := cechInject U (degreeZero M) a 0 a (by simp)
+  comm' a b h := by
+    obtain rfl : a + 1 = b := h
+    erw [cechInject_d]
+    have hz : OrderedSections.map U ((degreeZero M).d 0 1) a = 0 := by
+      rw [show (degreeZero M).d 0 1 = 0 from HomologicalComplex.single_obj_d _ _ _ _ _,
+        show OrderedSections.map U (0 : (degreeZero M).X 0 ⟶ (degreeZero M).X 1) a = 0
+          from (OrderedSections.functor U a).map_zero _ _]
+    dsimp only [cechKPart]
+    rw [hz, zero_comp, smul_zero, add_zero]
+    change OrderedSections.delta U M a ≫ _ =
+      (OrderedSections.complex U M).d a (a + 1) ≫ _
+    dsimp only [OrderedSections.complex, CochainComplex.of]
+    erw [CochainComplex.of_d]
+
+private def projectiveRowOrdinaryProjection (U : FinOpenCover T I) (M : RSheaf R T) (n : Nat) :
+    (cech U (degreeZero M)).X n ⟶ (OrderedSections.complex U M).X n :=
+  (cechBicomplex U (degreeZero M)).totalDesc (fun a q h =>
+    if hq : q = 0 then by
+      subst q
+      exact (HomologicalComplex.XIsoOfEq (OrderedSections.complex U M)
+        (show a = n by simpa using h)).hom
+    else 0)
+
+private theorem projectiveRowOrdinaryInclusion_projection (U : FinOpenCover T I) (M : RSheaf R T) (n : Nat) :
+    (projectiveRowOrdinaryInclusion U M).f n ≫ projectiveRowOrdinaryProjection U M n = 𝟙 _ := by
+  change (cechBicomplex U (degreeZero M)).ιTotal _ n 0 n _ ≫
+    (cechBicomplex U (degreeZero M)).totalDesc _ = _
+  erw [HomologicalComplex₂.ι_totalDesc]
+  simp
+
+private theorem projectiveRowOrdinaryProjection_inclusion (U : FinOpenCover T I) (M : RSheaf R T) (n : Nat) :
+    projectiveRowOrdinaryProjection U M n ≫ (projectiveRowOrdinaryInclusion U M).f n = 𝟙 _ := by
+  apply HomologicalComplex₂.total.hom_ext
+  intro a q h
+  change _ ≫ projectiveRowOrdinaryProjection U M n ≫ _ = _ ≫ _
+  dsimp only [projectiveRowOrdinaryProjection]
+  erw [HomologicalComplex₂.ι_totalDesc_assoc]
+  by_cases hq : q = 0
+  · subst q
+    have ha : a = n := by simpa using h
+    subst a
+    erw [dite_eq_left rfl]
+    erw [Category.id_comp]
+  · exact (projectiveRowTermZero U M a q hq).eq_of_src _ _
+
+private theorem projectiveRowOrdinaryInclusion_isIso (U : FinOpenCover T I) (M : RSheaf R T) : IsIso (projectiveRowOrdinaryInclusion U M) := by
+  have (n : Nat) : IsIso ((projectiveRowOrdinaryInclusion U M).f n) :=
+    ⟨⟨projectiveRowOrdinaryProjection U M n, projectiveRowOrdinaryInclusion_projection U M n, projectiveRowOrdinaryProjection_inclusion U M n⟩⟩
+  exact HomologicalComplex.Hom.isIso_of_components _
+
+private def projectiveRowOrdinaryTotalIso (U : FinOpenCover T I) (M : RSheaf R T) :
+    OrderedSections.complex U M ≅ cech U (degreeZero M) := by
+  letI := projectiveRowOrdinaryInclusion_isIso U M
+  exact asIso (projectiveRowOrdinaryInclusion U M)
+
+end RowConcentration
+
+def projectiveOrderedCover :
+    FinOpenCover (TopCat.of (space R n)) (Fin (n + 1)) :=
+  ⟨projectiveCover R n, projectiveCover_iSup R n⟩
+
+theorem projectiveOrderedCover_inter (a : Nat)
+    (J : FiniteOrderedCech.Index (Fin (n + 1)) a) :
+    inter (projectiveOrderedCover R n) J = projectiveIntersection R n J.val :=
+  Finset.inf_eq_iInf J.val.val (projectiveCover R n)
+
+def projectiveOrderedTransport (I : StandardIntersectionIndex n) (q : Nat) :
+    OrderedSections.coefficients (R := R) (projectiveOrderedCover R n)
+      ((baseLinear (toBase R n)).obj (omega (toBase R n) q)) I ≃ₗ[R]
+        SecR (toBase R n) (omega (toBase R n) q)
+          (projectiveAffineInclusion R n I).opensRange :=
+  ((((baseLinear (toBase R n)).obj (omega (toBase R n) q)).obj.mapIso
+    (eqToIso ((projectiveAffineInclusion_range R n I).trans
+      (Finset.inf_eq_iInf I.val (projectiveCover R n)).symm)).op).toLinearEquiv)
+
+def projectiveOrderedSections (I : StandardIntersectionIndex n) (q : Nat) :
+    OrderedSections.coefficients (R := R) (projectiveOrderedCover R n)
+      ((baseLinear (toBase R n)).obj (omega (toBase R n) q)) I ≃ₗ[R]
+        Forms R (StandardIntersectionRing R n I.val) q :=
+  (projectiveOrderedTransport R n I q).trans (projectiveChartSections R n I q)
+
+def projectiveOrderedTransport_restrict {I J : StandardIntersectionIndex n}
+    (h : I.val ⊆ J.val) (q : Nat)
+    (s : OrderedSections.coefficients (R := R) (projectiveOrderedCover R n)
+      ((baseLinear (toBase R n)).obj (omega (toBase R n) q)) I) :=
+  projectiveSectionTransportRestriction R
+    (((baseLinear (toBase R n)).obj (omega (toBase R n) q)).obj)
+    ((projectiveAffineInclusion_range R n I).trans
+      (Finset.inf_eq_iInf I.val (projectiveCover R n)).symm)
+    ((projectiveAffineInclusion_range R n J).trans
+      (Finset.inf_eq_iInf J.val (projectiveCover R n)).symm)
+    (omegaChartRange_le (projectiveAffineInclusion R n I)
+      (projectiveAffineInclusion R n J) _ (projectiveAffineInclusion_restrict R n h))
+    (OrderedSections.inter_le (projectiveOrderedCover R n) h) s
+
+private theorem projectiveSectionTransportInverseRestriction {T : TopCat.{0}}
+    (F : (TopologicalSpace.Opens T)ᵒᵖ ⥤ ModuleCat R)
+    {U V U' V' : TopologicalSpace.Opens T} (hU : U = U') (hV : V = V')
+    (h : V ≤ U) (h' : V' ≤ U') (x : F.obj (op U)) :
+    F.map (homOfLE h').op ((F.mapIso (eqToIso hU).op).toLinearEquiv.symm x) =
+      (F.mapIso (eqToIso hV).op).toLinearEquiv.symm (F.map (homOfLE h).op x) := by
+  subst U'
+  subst V'
+  change F.map (homOfLE h').op (F.map (𝟙 (op U)) x) =
+    F.map (𝟙 (op V)) (F.map (homOfLE h).op x)
+  rw [F.map_id, F.map_id]
+  rfl
+
+def projectiveOrderedSections_inv_restrict {I J : StandardIntersectionIndex n}
+    (h : I.val ⊆ J.val) (q : Nat)
+    (w : Forms R (StandardIntersectionRing R n I.val) q) :=
+  let F := ((baseLinear (toBase R n)).obj (omega (toBase R n) q)).obj
+  let hI := (projectiveAffineInclusion_range R n I).trans
+    (Finset.inf_eq_iInf I.val (projectiveCover R n)).symm
+  let hJ := (projectiveAffineInclusion_range R n J).trans
+    (Finset.inf_eq_iInf J.val (projectiveCover R n)).symm
+  (projectiveSectionTransportInverseRestriction R F hI hJ
+    (omegaChartRange_le (projectiveAffineInclusion R n I)
+      (projectiveAffineInclusion R n J) _ (projectiveAffineInclusion_restrict R n h))
+    (OrderedSections.inter_le (projectiveOrderedCover R n) h)
+    ((projectiveChartSections R n I q).symm w)).trans
+      (congrArg (projectiveOrderedTransport R n J q).symm
+        (projectiveChartSections_inv_restrict R n h q w))
+
+set_option backward.isDefEq.respectTransparency true in
+def projectiveRowComponents (q a : Nat) :=
+  (LinearEquiv.piCongrRight (R := R)
+    (fun J : FiniteOrderedCech.Index (Fin (n + 1)) a =>
+      projectiveOrderedSections R n J.val q)).symm
+
+set_option backward.isDefEq.respectTransparency false in
+theorem projectiveRowComponents_delta (q a : Nat) (x : AmbientStandardCechForms R n a q) :
+    OrderedSections.delta (R := R) (projectiveOrderedCover R n)
+      ((baseLinear (toBase R n)).obj (omega (toBase R n) q)) a
+        (projectiveRowComponents R n q a x) =
+      projectiveRowComponents R n q (a + 1) (ambientStandardCechDelta R n a q x) := by
+  exact LinearMap.congr_fun
+    (FiniteOrderedCech.delta_map R
+      (fun I => Forms R (StandardIntersectionRing R n I.val) q)
+      (fun h => ambientStandardCechRestriction R n q h)
+      (OrderedSections.coefficients (R := R) (projectiveOrderedCover R n)
+        ((baseLinear (toBase R n)).obj (omega (toBase R n) q)))
+      (OrderedSections.restrict (R := R) (projectiveOrderedCover R n)
+        ((baseLinear (toBase R n)).obj (omega (toBase R n) q)))
+      (fun I => (projectiveOrderedTransport R n I q).symm.toLinearMap.comp
+        (projectiveChartSections R n I q).symm.toLinearMap)
+      (fun h w => by
+        simpa only [projectiveOrderedTransport, projectiveChartSections,
+          ambientStandardCechRestriction, OrderedSections.restrict, LinearMap.comp_apply,
+          LinearEquiv.coe_coe, OrderedSections.coefficients, sections,
+          projectiveOrderedCover, ModuleCat.Hom.hom] using projectiveOrderedSections_inv_restrict R n h q w) a) x
+
+def projectiveRowOrderedIso (q : Nat) :
+    ambientStandardCechComplex R n q ≅
+      OrderedSections.complex (R := R) (projectiveOrderedCover R n)
+        ((baseLinear (toBase R n)).obj (omega (toBase R n) q)) :=
+  HomologicalComplex.Hom.isoOfComponents
+    (fun a => (projectiveRowComponents R n q a).toModuleIso)
+    (by
+      intro a b h
+      obtain rfl : a + 1 = b := h
+      rw [ambientStandardCechComplex_d]
+      dsimp only [OrderedSections.complex]
+      erw [CochainComplex.of_d]
+      apply ModuleCat.hom_ext
+      ext x
+      exact projectiveRowComponents_delta R n q a x)
+
+
+
+def projectiveRowCechIso (q : Nat) :
+    ambientStandardCechComplex R n q ≅
+      cech (projectiveOrderedCover R n)
+        (degreeZero ((baseLinear (toBase R n)).obj (omega (toBase R n) q))) :=
+  projectiveRowOrderedIso R n q ≪≫
+    projectiveRowOrdinaryTotalIso (projectiveOrderedCover R n)
+      ((baseLinear (toBase R n)).obj (omega (toBase R n) q))
+
 end Projective.GeometricCohomology
 

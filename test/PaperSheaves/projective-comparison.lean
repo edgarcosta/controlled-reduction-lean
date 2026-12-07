@@ -51,3 +51,16 @@ example (I : StandardIntersectionIndex n) (q r : Nat) (hr : 0 < r) :
       (((projectiveIntersection R n I).sheafRestrict (C := ModuleCat R)).obj
         ((baseLinear (toBase R n)).obj (omega (toBase R n) q))) r) :=
   projectiveIntersection_acyclic R n I q r hr
+
+example (q : Nat) :
+    ambientStandardCechComplex R n q ≅
+      cech (projectiveOrderedCover R n)
+        (degreeZero ((baseLinear (toBase R n)).obj (omega (toBase R n) q))) :=
+  projectiveRowCechIso R n q
+
+example (q a : Nat) (x : AmbientStandardCechForms R n a q) :
+    OrderedSections.delta (projectiveOrderedCover R n)
+      ((baseLinear (toBase R n)).obj (omega (toBase R n) q)) a
+        (projectiveRowComponents R n q a x) =
+      projectiveRowComponents R n q (a + 1) (ambientStandardCechDelta R n a q x) :=
+  projectiveRowComponents_delta R n q a x
