@@ -3487,4 +3487,200 @@ theorem cartierTwistSection_openPullback {Y : Scheme.{u}} (f : Quiver.Hom X Y) [
   cartierTwistSection_flatPullback f D m
 
 
+/-- Pullback of a twist section uses the adjunction unit and the constructed comparison. -/
+def cartierTwist_pullbackSection {Y : Scheme.{u}} (f : Quiver.Hom X Y)
+    (D : EffectiveCartierData Y) (hD : IsEffectiveCartierIdeal X (D.val.comap f))
+    (m : Nat) (U : Y.Opens) (V : X.Opens)
+    (h : V <= (TopologicalSpace.Opens.map f.base).obj U)
+    (a : (cartierTwist D m).val.obj (op U)) :
+    (cartierTwist (Subtype.mk (D.val.comap f) hD) m).val.obj (op V) :=
+  (cartierTwist_pullback f D hD m).hom.val.app (op V) (pullSection f (cartierTwist D m) U V h a)
+
+/-- Restricting a pulled-back section agrees with pulling back its restriction. -/
+theorem cartierTwist_pullbackSection_restrict {Y : Scheme.{u}} (f : Quiver.Hom X Y)
+    (D : EffectiveCartierData Y) (hD : IsEffectiveCartierIdeal X (D.val.comap f)) (m : Nat)
+    (U U' : Y.Opens) (V V' : X.Opens) (hU : U' <= U) (hV : V' <= V)
+    (h : V <= (TopologicalSpace.Opens.map f.base).obj U)
+    (h' : V' <= (TopologicalSpace.Opens.map f.base).obj U')
+    (a : (cartierTwist D m).val.obj (op U)) :
+    (cartierTwist (Subtype.mk (D.val.comap f) hD) m).val.map (homOfLE hV).op
+      (cartierTwist_pullbackSection f D hD m U V h a) =
+    cartierTwist_pullbackSection f D hD m U' V' h' ((cartierTwist D m).val.map (homOfLE hU).op a) := by
+  have hn := PresheafOfModules.naturality_apply (cartierTwist_pullback f D hD m).hom.val
+    (homOfLE hV).op (pullSection f (cartierTwist D m) U V h a)
+  exact hn.symm.trans (congrArg ((cartierTwist_pullback f D hD m).hom.val.app (op V'))
+    (pullSection_restrict f (cartierTwist D m) U U' V V' hU hV h h' a))
+
+/-- The affine numerator rule applies to every section of the source twist. -/
+theorem cartierTwist_pullbackSection_affine {Y : Scheme.{u}} (f : Quiver.Hom X Y)
+    (D : EffectiveCartierData Y) (hD : IsEffectiveCartierIdeal X (D.val.comap f))
+    (U : Y.affineOpens) (V : X.affineOpens)
+    (h : V.1 <= (TopologicalSpace.Opens.map f.base).obj U.1)
+    (t : Y.presheaf.obj (op U.1)) (s : X.presheaf.obj (op V.1))
+    (v : Units (X.presheaf.obj (op V.1)))
+    (ht : D.val.ideal U = Ideal.span {t})
+    (hs : (D.val.comap f).ideal V = Ideal.span {s})
+    (hreg : Function.Injective (fun a : Y.presheaf.obj (op U.1) => t * a))
+    (hregs : Function.Injective (fun a : X.presheaf.obj (op V.1) => s * a))
+    (hv : (f.appLE U V h).hom t = v.val * s) (m : Nat)
+    (a : (cartierTwist D m).val.obj (op U.1)) :
+    (show X.presheaf.obj (op V.1) from
+      (cartierTwist_affine (Subtype.mk (D.val.comap f) hD) V s hs hregs m).hom.val.app
+        (op (Over.mk (CategoryStruct.id V.1))) (cartierTwist_pullbackSection f D hD m U.1 V.1 h a)) =
+    v.inv ^ m * (f.appLE U V h).hom
+      ((cartierTwist_affine D U t ht hreg m).hom.val.app (op (Over.mk (CategoryStruct.id U.1))) a) := by
+  let e := cartierTwist_affine D U t ht hreg m
+  let b : Y.presheaf.obj (op U.1) := e.hom.val.app (op (Over.mk (CategoryStruct.id U.1))) a
+  have hb : e.inv.val.app (op (Over.mk (CategoryStruct.id U.1))) b = a :=
+    congrArg (fun k => k.val.app (op (Over.mk (CategoryStruct.id U.1))) a) e.hom_inv_id
+  have hn := cartierTwist_pullback_affine f D hD U V h t s v ht hs hreg hregs hv m b
+  erw [hb] at hn
+  exact hn
+
+/-- Pullback commutes with multiplication of affine reciprocal sections. -/
+theorem cartierTwist_pullback_tensor_affine {Y : Scheme.{u}} (f : Quiver.Hom X Y)
+    (D : EffectiveCartierData Y) (hD : IsEffectiveCartierIdeal X (D.val.comap f))
+    (U : Y.affineOpens) (V : X.affineOpens)
+    (h : V.1 <= (TopologicalSpace.Opens.map f.base).obj U.1)
+    (t : Y.presheaf.obj (op U.1)) (s : X.presheaf.obj (op V.1))
+    (v : Units (X.presheaf.obj (op V.1)))
+    (ht : D.val.ideal U = Ideal.span {t})
+    (hs : (D.val.comap f).ideal V = Ideal.span {s})
+    (hreg : Function.Injective (fun a : Y.presheaf.obj (op U.1) => t * a))
+    (hregs : Function.Injective (fun a : X.presheaf.obj (op V.1) => s * a))
+    (hv : (f.appLE U V h).hom t = v.val * s) (m n : Nat)
+    (a : (cartierTwist D m).val.obj (op U.1)) (b : (cartierTwist D n).val.obj (op U.1)) :
+    cartierTwist_pullbackSection f D hD (m + n) U.1 V.1 h
+      ((cartierTwist_tensor D m n).hom.val.app (op U.1)
+        (twistTensorSection (cartierTwist D m) (cartierTwist D n) (op U.1) a b)) =
+    (cartierTwist_tensor (Subtype.mk (D.val.comap f) hD) m n).hom.val.app (op V.1)
+      (twistTensorSection (cartierTwist (Subtype.mk (D.val.comap f) hD) m)
+        (cartierTwist (Subtype.mk (D.val.comap f) hD) n) (op V.1)
+        (cartierTwist_pullbackSection f D hD m U.1 V.1 h a)
+        (cartierTwist_pullbackSection f D hD n U.1 V.1 h b)) := by
+  let E : EffectiveCartierData X := Subtype.mk (D.val.comap f) hD
+  let e := cartierTwist_affine E V s hs hregs (m + n)
+  apply (CategoryTheory.Iso.toLinearEquiv
+    ((SheafOfModules.evaluation (X.ringCatSheaf.over V.1)
+      (op (Over.mk (CategoryStruct.id V.1)))).mapIso e)).injective
+  let am : Y.presheaf.obj (op U.1) :=
+    (cartierTwist_affine D U t ht hreg m).hom.val.app (op (Over.mk (CategoryStruct.id U.1))) a
+  let bn : Y.presheaf.obj (op U.1) :=
+    (cartierTwist_affine D U t ht hreg n).hom.val.app (op (Over.mk (CategoryStruct.id U.1))) b
+  have hl := cartierTwist_pullbackSection_affine f D hD U V h t s v ht hs hreg hregs hv (m + n)
+    ((cartierTwist_tensor D m n).hom.val.app (op U.1)
+      (twistTensorSection (cartierTwist D m) (cartierTwist D n) (op U.1) a b))
+  have hmul : (cartierTwist_affine D U t ht hreg (m + n)).hom.val.app
+      (op (Over.mk (CategoryStruct.id U.1)))
+      ((cartierTwist_tensor D m n).hom.val.app (op U.1)
+        (twistTensorSection (cartierTwist D m) (cartierTwist D n) (op U.1) a b)) = am * bn :=
+    cartierTwist_tensor_affine D U t ht hreg m n a b
+  have hl' := hl.trans (congrArg (fun z : Y.presheaf.obj (op U.1) =>
+    v.inv ^ (m + n) * (f.appLE U V h).hom z) hmul)
+  have hr := cartierTwist_tensor_affine E V s hs hregs m n
+    (cartierTwist_pullbackSection f D hD m U.1 V.1 h a)
+    (cartierTwist_pullbackSection f D hD n U.1 V.1 h b)
+  have hm := cartierTwist_pullbackSection_affine f D hD U V h t s v ht hs hreg hregs hv m a
+  have hn := cartierTwist_pullbackSection_affine f D hD U V h t s v ht hs hreg hregs hv n b
+  let nb : X.presheaf.obj (op V.1) :=
+    (cartierTwist_affine E V s hs hregs n).hom.val.app (op (Over.mk (CategoryStruct.id V.1)))
+      (cartierTwist_pullbackSection f D hD n U.1 V.1 h b)
+  have hh := congrArg (fun r : X.presheaf.obj (op V.1) => r * nb) hm
+  have hh' := congrArg (fun z : X.presheaf.obj (op V.1) =>
+    (v.inv ^ m * (f.appLE U V h).hom am) * z) hn
+  have hr' := hr.trans (hh.trans hh')
+  refine hl'.trans (Eq.trans ?_ hr'.symm)
+  rw [pow_add, map_mul]
+  ac_rfl
+
+private theorem cartierTwist_product_restrict (D : EffectiveCartierData X) (m n : Nat)
+    (U V : X.Opens) (h : V <= U)
+    (a : (cartierTwist D m).val.obj (op U)) (b : (cartierTwist D n).val.obj (op U)) :
+    (cartierTwist D (m + n)).val.map (homOfLE h).op
+      ((cartierTwist_tensor D m n).hom.val.app (op U)
+        (twistTensorSection (cartierTwist D m) (cartierTwist D n) (op U) a b)) =
+    (cartierTwist_tensor D m n).hom.val.app (op V)
+      (twistTensorSection (cartierTwist D m) (cartierTwist D n) (op V)
+        ((cartierTwist D m).val.map (homOfLE h).op a)
+        ((cartierTwist D n).val.map (homOfLE h).op b)) := by
+  have hn := PresheafOfModules.naturality_apply (cartierTwist_tensor D m n).hom.val
+    (homOfLE h).op (twistTensorSection (cartierTwist D m) (cartierTwist D n) (op U) a b)
+  exact hn.symm.trans (congrArg ((cartierTwist_tensor D m n).hom.val.app (op V))
+    (twistTensorSection_restrict (cartierTwist D m) (cartierTwist D n) h a b))
+
+/-- Pullback preserves multiplication of reciprocal sections on arbitrary opens. -/
+theorem cartierTwist_pullback_tensor {Y : Scheme.{u}} (f : Quiver.Hom X Y)
+    (D : EffectiveCartierData Y) (hD : IsEffectiveCartierIdeal X (D.val.comap f))
+    (m n : Nat) (U : Y.Opens) (V : X.Opens)
+    (h : V <= (TopologicalSpace.Opens.map f.base).obj U)
+    (a : (cartierTwist D m).val.obj (op U)) (b : (cartierTwist D n).val.obj (op U)) :
+    cartierTwist_pullbackSection f D hD (m + n) U V h
+      ((cartierTwist_tensor D m n).hom.val.app (op U)
+        (twistTensorSection (cartierTwist D m) (cartierTwist D n) (op U) a b)) =
+    (cartierTwist_tensor (Subtype.mk (D.val.comap f) hD) m n).hom.val.app (op V)
+      (twistTensorSection (cartierTwist (Subtype.mk (D.val.comap f) hD) m)
+        (cartierTwist (Subtype.mk (D.val.comap f) hD) n) (op V)
+        (cartierTwist_pullbackSection f D hD m U V h a)
+        (cartierTwist_pullbackSection f D hD n U V h b)) := by
+  let E : EffectiveCartierData X := Subtype.mk (D.val.comap f) hD
+  let N := cartierTwist E (m + n)
+  apply TopCat.Presheaf.IsSheaf.section_ext N.isSheaf
+  intro p hp
+  choose W hmem hpW hWU using TopologicalSpace.Opens.isBasis_iff_nbhd.mp
+    (cartierChartBasis_isBasis D) (h hp)
+  choose c hc using hmem
+  subst W
+  choose k hk hpK hKV using pullbackCartierChart_at f D hD c V p hp hpW
+  cases k with
+  | mk target T hT hpr hreg =>
+    dsimp only at hk hpK hKV
+    subst target
+    refine Exists.intro T.1 (Exists.intro hKV (And.intro hpK ?_))
+    let tm : X.presheaf.obj (op T.1) := (f.appLE c.chartOpen T hT).hom c.equation
+    change N.val.map (homOfLE hKV).op
+        (cartierTwist_pullbackSection f D hD (m + n) U V h
+          ((cartierTwist_tensor D m n).hom.val.app (op U)
+            (twistTensorSection (cartierTwist D m) (cartierTwist D n) (op U) a b))) =
+      N.val.map (homOfLE hKV).op
+        ((cartierTwist_tensor E m n).hom.val.app (op V)
+          (twistTensorSection (cartierTwist E m) (cartierTwist E n) (op V)
+            (cartierTwist_pullbackSection f D hD m U V h a)
+            (cartierTwist_pullbackSection f D hD n U V h b)))
+    erw [cartierTwist_pullbackSection_restrict f D hD (m + n) U c.chartOpen.1 V T.1
+      hWU hKV h hT]
+    rw [cartierTwist_product_restrict D m n U c.chartOpen.1 hWU a b,
+      cartierTwist_product_restrict E m n V T.1 hKV]
+    erw [cartierTwist_pullbackSection_restrict f D hD m U c.chartOpen.1 V T.1 hWU hKV h hT,
+      cartierTwist_pullbackSection_restrict f D hD n U c.chartOpen.1 V T.1 hWU hKV h hT]
+    exact cartierTwist_pullback_tensor_affine f D hD c.chartOpen T hT c.equation tm 1
+      c.principal hpr c.regular hreg (by simp [tm]) m n
+      ((cartierTwist D m).val.map (homOfLE hWU).op a)
+      ((cartierTwist D n).val.map (homOfLE hWU).op b)
+
+/-- Pullback respects evaluation of a local functional on the actual ideal-power frame. -/
+theorem cartierTwist_pullback_evaluation {Y : Scheme.{u}} (f : Quiver.Hom X Y)
+    (D : EffectiveCartierData Y) (hD : IsEffectiveCartierIdeal X (D.val.comap f))
+    (U : Y.affineOpens) (V : X.affineOpens)
+    (h : V.1 <= (TopologicalSpace.Opens.map f.base).obj U.1)
+    (t : Y.presheaf.obj (op U.1)) (s : X.presheaf.obj (op V.1))
+    (v : Units (X.presheaf.obj (op V.1)))
+    (ht : D.val.ideal U = Ideal.span {t})
+    (hs : (D.val.comap f).ideal V = Ideal.span {s})
+    (hreg : Function.Injective (fun a : Y.presheaf.obj (op U.1) => t * a))
+    (hregs : Function.Injective (fun a : X.presheaf.obj (op V.1) => s * a))
+    (hv : (f.appLE U V h).hom t = v.val * s) (m : Nat)
+    (a : cartierTwistLocalFunctional D m U.1) :
+    (show X.presheaf.obj (op V.1) from
+      (cartierTwist_affine (Subtype.mk (D.val.comap f) hD) V s hs hregs m).hom.val.app
+        (op (Over.mk (CategoryStruct.id V.1)))
+        (cartierTwist_pullbackSection f D hD m U.1 V.1 h (cartierTwistOfFunctional D m U.1 a))) =
+    v.inv ^ m * (f.appLE U V h).hom
+      (a.val (Subtype.mk U.1 le_rfl)
+        ((idealPowerOnAffine D U t ht hreg m).hom.val.app
+          (op (Over.mk (CategoryStruct.id U.1))) (1 : Y.presheaf.obj (op U.1)))) := by
+  have hn := cartierTwist_pullbackSection_affine f D hD U V h t s v ht hs hreg hregs hv m
+    (cartierTwistOfFunctional D m U.1 a)
+  have he := cartierTwist_affine_evaluation D U t ht hreg m (Over.mk (CategoryStruct.id U.1)) a
+  exact hn.trans (congrArg (fun z : Y.presheaf.obj (op U.1) => v.inv ^ m * (f.appLE U V h).hom z) he)
+
 end Projective.GeometricCohomology

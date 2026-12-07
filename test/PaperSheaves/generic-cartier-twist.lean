@@ -267,3 +267,25 @@ example {R K : Type u} [CommRing R] [IsDomain R] [Field K] [Algebra R K] [IsFrac
   let f := CategoryTheory.Limits.pullback.fst pX (Spec.map phi)
   exact Exists.intro (effectiveCartierData_flatPullback D f).property
     (Nonempty.intro (cartierTwist_pullback f D (effectiveCartierData_flatPullback D f).property m))
+
+example {X Y : Scheme.{u}} (f : Quiver.Hom X Y) (D : EffectiveCartierData Y)
+    (hD : IsEffectiveCartierIdeal X (D.val.comap f)) (m : Nat) (U : Y.Opens) (V : X.Opens)
+    (h : V <= (TopologicalSpace.Opens.map f.base).obj U)
+    (a : (cartierTwist D m).val.obj (op U)) :
+    (cartierTwist (Subtype.mk (D.val.comap f) hD) m).val.obj (op V) :=
+  cartierTwist_pullbackSection f D hD m U V h a
+
+example {X Y : Scheme.{0}} (f : Quiver.Hom X Y)
+    (D : EffectiveCartierData Y) (hD : IsEffectiveCartierIdeal X (D.val.comap f))
+    (m n : Nat) (U : Y.Opens) (V : X.Opens)
+    (h : V <= (TopologicalSpace.Opens.map f.base).obj U)
+    (a : (cartierTwist D m).val.obj (op U)) (b : (cartierTwist D n).val.obj (op U)) :
+    cartierTwist_pullbackSection f D hD (m + n) U V h
+      ((cartierTwist_tensor D m n).hom.val.app (op U)
+        (sheafTensorSection (cartierTwist D m) (cartierTwist D n) (op U) a b)) =
+    (cartierTwist_tensor (Subtype.mk (D.val.comap f) hD) m n).hom.val.app (op V)
+      (sheafTensorSection (cartierTwist (Subtype.mk (D.val.comap f) hD) m)
+        (cartierTwist (Subtype.mk (D.val.comap f) hD) n) (op V)
+        (cartierTwist_pullbackSection f D hD m U V h a)
+        (cartierTwist_pullbackSection f D hD n U V h b)) :=
+  cartierTwist_pullback_tensor f D hD m n U V h a b
