@@ -4960,6 +4960,45 @@ theorem omegaLogRestrictIso_comp (q : Nat) :
 end Projective.GeometricCohomology
 
 namespace Projective.GeometricCohomology
+universe v w
+variable {R : Type} [CommRing R] {X Y : Scheme}
+  (pX : X ⟶ Spec (CommRingCat.of R)) (B : LabelledCartierBoundary.{0, v} X) (i : Y ⟶ X)
+
+/-- Transport of the exterior pullback along equal structure maps and equal boundaries. -/
+theorem omegaLogPullbackTo_transport {pY pY' : Y ⟶ Spec (CommRingCat.of R)} (hY : pY = pY')
+    {C C' : LabelledCartierBoundary.{0, w} Y} (hCC : C = C') (hp : i ≫ pX = pY)
+    (hp' : i ≫ pX = pY') (k : B.J -> C.J) (k' : B.J -> C'.J) (hk : HEq k k')
+    (hC : forall j, (C.component (k j)).val = (B.component j).val.comap i)
+    (hC' : forall j, (C'.component (k' j)).val = (B.component j).val.comap i) (q : Nat)
+    (hO : omegaLog pY C q = omegaLog pY' C' q) :
+    ((Scheme.Modules.pullbackPushforwardAdjunction i).homEquiv _ _).symm
+        (omegaLogPushforwardTo pX B i pY hp C k hC q) ≫ eqToHom hO =
+      ((Scheme.Modules.pullbackPushforwardAdjunction i).homEquiv _ _).symm
+        (omegaLogPushforwardTo pX B i pY' hp' C' k' hC' q) := by
+  subst hY hCC
+  cases hk
+  simp only [eqToHom_refl, Category.comp_id]
+
+/-- The constructor on the identity open subscheme is the original one. -/
+theorem omegaLog_identityTransport (q : Nat) :
+    omegaLog (𝟙 X ≫ pX) (flatPullbackBoundary B (𝟙 X)) q = omegaLog pX B q := by
+  rw [Category.id_comp, flatPullbackBoundary_id]
+
+/-- Restriction along the identity is the identity, after the evident transport. -/
+theorem omegaLogRestrictIso_id (q : Nat)
+    (hO : omegaLog (𝟙 X ≫ pX) (flatPullbackBoundary B (𝟙 X)) q = omegaLog pX B q) :
+    (Scheme.Modules.restrictFunctorIsoPullback (𝟙 X)).inv.app (omegaLog pX B q) ≫
+      (omegaLogRestrictIso pX B (𝟙 X) q).hom ≫ eqToHom hO =
+      (Scheme.Modules.pullbackId X).hom.app (omegaLog pX B q) := by
+  rw [← Category.assoc, ← omegaLogPullbackTo_open,
+    omegaLogPullbackTo_transport pX B (𝟙 X) (Category.id_comp pX) (flatPullbackBoundary_id B)
+      rfl (Category.id_comp pX) id id HEq.rfl (fun _ => rfl)
+      (fun j => (Scheme.IdealSheafData.comap_id (B.component j).val).symm) q hO]
+  exact omegaLogPullbackTo_id pX B _ q
+
+end Projective.GeometricCohomology
+
+namespace Projective.GeometricCohomology
 universe v w x y
 variable {R : Type} [CommRing R] {X D U W : Scheme}
   (pX : X ⟶ Spec (CommRingCat.of R)) (B : LabelledCartierBoundary.{0, v} X)

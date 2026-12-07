@@ -467,3 +467,10 @@ def fibreDivisorForms (q : Nat) :=
   omegaLog_fractionFieldBaseChange (D.val.subschemeι ≫ pX)
     (restrictBoundary B D.val.subschemeι h) K q
 end PaperSheaves.GenericLogForms.Fibres
+
+namespace PaperSheaves.GenericLogForms.Restriction
+variable {R : Type} [CommRing R] {X : Scheme}
+  (pX : X ⟶ Spec (CommRingCat.of R)) (B : LabelledCartierBoundary.{0, 3} X)
+
+example (q : Nat) := omegaLogRestrictIso_id pX B q (omegaLog_identityTransport pX B q)
+end PaperSheaves.GenericLogForms.Restriction
