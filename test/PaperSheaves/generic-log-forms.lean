@@ -376,3 +376,94 @@ theorem flat_base_change_adjoint (q : Nat) :
         BS id (fun _ => rfl) q :=
   omegaLogBaseChangeHom_adjoint_scalar pX B S q
 end PaperSheaves.GenericLogForms.Scalar
+
+namespace PaperSheaves.GenericLogForms.Flat
+universe v
+open CategoryTheory.Limits
+variable {R : Type} [CommRing R] {X : Scheme}
+  (pX : X ⟶ Spec (CommRingCat.of R)) (B : LabelledCartierBoundary.{0, v} X)
+  (S : Type) [CommRing S] [Algebra R S] [Module.Flat R S]
+local notation "f" => Spec.map (CommRingCat.ofHom (algebraMap R S))
+
+def flatForms (q : Nat) :
+    (Scheme.Modules.pullback (pullback.fst pX f)).obj (omegaLog pX B q) ≅
+      omegaLog (pullback.snd pX f) (flatPullbackBoundary B (pullback.fst pX f)) q :=
+  omegaLog_flatBaseChange pX B S q
+
+theorem flatForms_hom (q : Nat) :
+    (flatForms pX B S q).hom = omegaLogBaseChangeHom pX B S q :=
+  omegaLog_flatBaseChange_hom pX B S q
+
+example (p q : Nat) := omegaLog_flatBaseChange_inv_wedge pX B S p q
+
+example := omegaLog_flatBaseChange_zero pX B S
+
+example (U : X.Opensᵒᵖ) (t t' : LogFrame B U.unop) (hl : t.label = t'.label)
+    (u : (X.presheaf.obj U)ˣ) (he : t.value = (u : X.presheaf.obj U) * t'.value) :=
+  logCotangentBaseChangeHom_adjoint_unitFrame pX B S U t t' hl u he
+
+example {U : Scheme} (j : U ⟶ X) [IsOpenImmersion j] (q : Nat) :=
+  omegaLogBaseChangeHom_natural pX B S j (j ≫ pX) rfl (flatPullbackBoundary B j) id
+    (fun _ => rfl)
+    (pullback.lift (pullback.fst (j ≫ pX) f ≫ j) (pullback.snd (j ≫ pX) f)
+      (by rw [Category.assoc]; exact pullback.condition))
+    (pullback.lift_fst _ _ _) (pullback.lift_snd _ _ _) q
+
+example (T : Type) [CommRing T] [Algebra S T] [Algebra R T] [IsScalarTower R S T]
+    [Module.Flat S T] [Module.Flat R T] (q : Nat) :=
+  omegaLogBaseChangeHom_comp S T pX B q
+end PaperSheaves.GenericLogForms.Flat
+
+namespace PaperSheaves.GenericLogForms.Boundary
+universe v
+open CategoryTheory.Limits
+variable {R : Type} [CommRing R] {X : Scheme}
+  (pX : X ⟶ Spec (CommRingCat.of R)) (B : LabelledCartierBoundary.{0, v} X)
+  (D : EffectiveCartierData X)
+  (h : forall a, IsEffectiveCartierIdeal D.val.subscheme
+    ((B.component a).val.comap D.val.subschemeι))
+
+example (S : Type) [CommRing S] [Algebra R S] [Module.Flat R S] (q : Nat) :=
+  omegaLog_restrictBoundary_flatBaseChange pX B S D.val.subschemeι h
+    (pullback.lift
+      (pullback.fst (D.val.subschemeι ≫ pX) (Spec.map (CommRingCat.ofHom (algebraMap R S))) ≫
+        D.val.subschemeι)
+      (pullback.snd (D.val.subschemeι ≫ pX) (Spec.map (CommRingCat.ofHom (algebraMap R S))))
+      (by rw [Category.assoc]; exact pullback.condition))
+    (pullback.lift_fst _ _ _) (pullback.lift_snd _ _ _) q
+
+example {U : Scheme} (j : U ⟶ X) [IsOpenImmersion j] (q : Nat) :=
+  omegaLog_restrictBoundary_open pX B D.val.subschemeι h j
+    (pullback.fst D.val.subschemeι j) (pullback.snd D.val.subschemeι j)
+    (pullback.fst D.val.subschemeι j ≫ D.val.subschemeι ≫ pX) rfl
+    (by rw [← Category.assoc, ← pullback.condition, Category.assoc])
+    (flatPullbackBoundary (restrictBoundary B D.val.subschemeι h)
+      (pullback.fst D.val.subschemeι j)) id (fun _ => rfl)
+    (fun c => by
+      change ((B.component c).val.comap D.val.subschemeι).comap _ =
+        ((B.component c).val.comap j).comap _
+      rw [← Scheme.IdealSheafData.comap_comp, ← Scheme.IdealSheafData.comap_comp,
+        pullback.condition])
+    pullback.condition q
+
+example {U V : Scheme} (j₁ : U ⟶ X) [IsOpenImmersion j₁] (j₂ : V ⟶ U) [IsOpenImmersion j₂]
+    (q : Nat) :=
+  omegaLogRestrictIso_comp pX B j₁ j₂ q
+end PaperSheaves.GenericLogForms.Boundary
+
+namespace PaperSheaves.GenericLogForms.Fibres
+variable {R : Type} [CommRing R] [IsDomain R] {X : Scheme}
+  (pX : X ⟶ Spec (CommRingCat.of R)) (K : Type) [Field K] [Algebra R K] [IsFractionRing R K]
+  (B : LabelledCartierBoundary.{0, 3} X) (D : EffectiveCartierData X)
+  (h : forall a, IsEffectiveCartierIdeal D.val.subscheme
+    ((B.component a).val.comap D.val.subschemeι))
+
+def fibreForms (q : Nat) := omegaLog_fractionFieldBaseChange pX B K q
+
+def fibreAdjoinedForms (q : Nat) :=
+  omegaLog_fractionFieldBaseChange pX (adjoinBoundary B D) K q
+
+def fibreDivisorForms (q : Nat) :=
+  omegaLog_fractionFieldBaseChange (D.val.subschemeι ≫ pX)
+    (restrictBoundary B D.val.subschemeι h) K q
+end PaperSheaves.GenericLogForms.Fibres
