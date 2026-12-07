@@ -1,5 +1,4 @@
 import PoleReduction.Projective.AmbientStandardCechTotalZeroProjection
-import PoleReduction.Projective.AmbientStandardCechZeroCocycleWeights
 
 /-!
 # Integral reduction of actual ambient total cocycles to weight zero

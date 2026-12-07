@@ -7,9 +7,6 @@ For every commutative ring, one generator survives in even degrees from zero to 
 
 noncomputable section
 set_option autoImplicit false
-set_option maxSynthPendingDepth 8
-set_option maxRecDepth 2048
-set_option backward.isDefEq.respectTransparency false
 open CategoryTheory CategoryTheory.Limits
 open Projective Projective.Hypersurface Projective.DifferentialForms
 

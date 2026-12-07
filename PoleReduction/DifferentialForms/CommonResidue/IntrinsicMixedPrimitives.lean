@@ -5,10 +5,6 @@ import PoleReduction.DifferentialForms.CommonResidue.LogMixedPrimitives
 
 noncomputable section
 set_option autoImplicit false
-set_option maxSynthPendingDepth 8
-set_option maxRecDepth 2048
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 800000
 open scoped Pointwise TensorProduct BigOperators
 
 namespace Projective.CommonResidue.Intrinsic
@@ -78,6 +74,8 @@ def mixedPrimitiveClass (q : ℕ) (m : J → ℕ) (M : ℕ) (h : ∀ j, m j ≤ 
     incKLE R K P A y t q ((Nat.succ_le_of_lt k.isLt).trans (h j))
       (1 ⊗ₜ[R] primitiveClass R P A y t hyS ht q (m j) (b j) k)
 
+set_option maxHeartbeats 800000 in
+-- Comparing the mixed primitive coordinates exceeds the default heartbeat budget.
 theorem mixedPrimitiveClass_class (q : ℕ) (s : J → ℕ) (M : ℕ)
     (h : ∀ j, s j - 1 ≤ M) (c : J → R) (b : (j : J) → Fin (s j - 1 + 1) → G q) :
     classK R K P A y q (mixedPrimitive R K P A y q s c
@@ -95,6 +93,10 @@ theorem mixedPrimitiveClass_class (q : ℕ) (s : J → ℕ) (M : ℕ)
   exact congrArg (fun z => (algebraMap R K (c j) * ((k.val + 1 : ℕ) : K))⁻¹ •
     (1 ⊗ₜ[R] z)) (primitiveLift_class R P A y t hyS ht q (s j - 1) (b j) k)
 
+set_option maxHeartbeats 800000 in
+-- The zero-degree comparison exceeds the default heartbeat budget.
+set_option maxRecDepth 2048 in
+-- The zero-degree comparison exceeds the default recursion depth.
 theorem coordZeroK_mixedPrimitiveClass (m : J → ℕ) (M : ℕ) (h : ∀ j, m j ≤ M)
     (c : J → R) (b : (j : J) → Fin (m j + 1) → G 0) :
     coordZeroK R K P A y t hyS ht M
@@ -115,6 +117,8 @@ theorem coordZeroK_mixedPrimitiveClass (m : J → ℕ) (M : ℕ) (h : ∀ j, m j
   rw [LinearEquiv.apply_symm_apply]
   rfl
 
+set_option maxHeartbeats 800000 in
+-- Comparing the mixed primitive coordinates exceeds the default heartbeat budget.
 theorem coordK_mixedPrimitiveClass (q : ℕ) (m : J → ℕ) (M : ℕ) (h : ∀ j, m j ≤ M)
     (c : J → R) (b : (j : J) → Fin (m j + 1) → G (q + 1)) :
     coordinatesK q M (mixedPrimitiveClass R K P A y t hyS ht (q + 1) m M h c b) =

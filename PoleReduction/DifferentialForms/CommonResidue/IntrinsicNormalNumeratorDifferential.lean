@@ -5,10 +5,6 @@ import PoleReduction.DifferentialForms.CommonResidue.LogarithmicNormalResidue
 
 noncomputable section
 set_option autoImplicit false
-set_option maxSynthPendingDepth 8
-set_option maxRecDepth 2048
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 800000
 open scoped Pointwise TensorProduct BigOperators
 
 namespace Projective.CommonResidue.Intrinsic
@@ -43,6 +39,8 @@ theorem normalNumeratorD_coordinate (q s : ℕ)
   exact congrArg (fun z => N (q + 1) (s + 1) (numeratorJetD R P y t q s z))
     ((N q s).symm_apply_apply x)
 
+set_option maxRecDepth 2048 in
+-- Transporting the numerator differential exceeds the default recursion depth.
 theorem normalNumeratorD_original (q s : ℕ) (w : LogForms R P y q) :
     normalNumeratorD R P y t hyS ht q s (N q s (Submodule.Quotient.mk w)) =
       (Polynomial.X : Polynomial C) • normalJetD R P y t hyS ht q (s + 1)

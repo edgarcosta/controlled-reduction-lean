@@ -5,10 +5,6 @@ They detect the localization kernel without a choice of polynomial chart. -/
 
 noncomputable section
 set_option autoImplicit false
-set_option maxSynthPendingDepth 8
-set_option maxRecDepth 2048
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 800000
 open scoped Pointwise TensorProduct
 
 namespace Projective.CommonResidue.Intrinsic

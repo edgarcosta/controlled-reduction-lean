@@ -1,5 +1,5 @@
 import PoleReduction.Toric.ToricChartPolynomial
-import Mathlib.Tactic
+import Mathlib.Tactic.Linarith
 
 /-! # Reduction of a weighted finite sum
 

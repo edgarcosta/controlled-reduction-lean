@@ -13,9 +13,6 @@ and a retraction that preserves every power of this lattice.
 
 noncomputable section
 
-set_option backward.isDefEq.respectTransparency true
-set_option maxSynthPendingDepth 8
-
 namespace Projective.VerifiedAlgorithm
 
 open Matrix Projective.Toric Projective.ToricChart
@@ -96,6 +93,13 @@ structure CompactInteriorComparison : Prop where
     ((toricCoordinateClass I).comp
       ((compactInteriorColumns I).map (algebraMap W K)).mulVecLin)
   dimension : Module.finrank K (compactInteriorSpace I) = compactRank I
+
+theorem toricInterior_finite (hint : CompactInteriorComparison I) :
+    Module.Finite K (toricInteriorSpace I) := by
+  have : Module.Finite K (compactInteriorSpace I) := by
+    rw [hint.bounded]
+    infer_instance
+  exact Module.Finite.equiv (LinearEquiv.ofEq _ _ (compactInteriorSpace_eq I))
 
 section MinorSearch
 
@@ -673,23 +677,8 @@ theorem compactLatticeComparison (x : H) (hx : x ∈ toricOpenLattice I)
 theorem compactLattice_clears (e : Nat) (x : H) (hV : x ∈ compactInteriorSpace I)
     (hx : (C.p : W) ^ e • x ∈ toricOpenLattice I) :
     (C.p : W) ^ e • (⟨x, hV⟩ : compactInteriorSpace I) ∈ compactLattice I hcheck hcomp hint := by
-  let LV := (compactLattice I hcheck hcomp hint).map
-    ((compactInteriorSpace I).subtype.restrictScalars W)
-  have hc : ∀ y ∈ toricOpenLattice I, y ∈ compactInteriorSpace I -> (C.p : W) ^ 0 • y ∈ LV := by
-    intro y hy hVy
-    apply Submodule.mem_map.mpr
-    refine ⟨⟨y, hVy⟩, ?_, by simp⟩
-    simpa only [compactExtractionExponent, pow_zero, one_smul] using
-      compactLatticeComparison I hcheck hcomp hint y hy hVy
-  have he := Submodule.pow_smul_mem_of_lattice_comparison (toricOpenLattice I) LV
-    (compactInteriorSpace I) C.p e 0 hc x hV hx
-  obtain ⟨z, hz, hez⟩ := he
-  have hz' : z = (C.p : W) ^ e • (⟨x, hV⟩ : compactInteriorSpace I) := by
-    apply Subtype.ext
-    change z.val = (C.p : W) ^ e • x
-    change z.val = (C.p : W) ^ (e + 0) • x at hez
-    simpa only [add_zero] using hez
-  exact hz' ▸ hz
+  rw [compactLattice_eq_intersection]
+  exact hx
 
 /-- Retraction carries an ambient rounding error of order e into p^e S. -/
 theorem compactExtraction_error (e : Nat) (x y : H)

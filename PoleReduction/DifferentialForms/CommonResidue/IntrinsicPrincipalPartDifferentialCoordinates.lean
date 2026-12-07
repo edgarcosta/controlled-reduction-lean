@@ -6,10 +6,6 @@ import PoleReduction.DifferentialForms.CommonResidue.LogPrincipalPartDifferentia
 
 noncomputable section
 set_option autoImplicit false
-set_option maxSynthPendingDepth 8
-set_option maxRecDepth 2048
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 800000
 open scoped Pointwise TensorProduct BigOperators
 
 namespace Projective.CommonResidue.Intrinsic
@@ -30,6 +26,8 @@ local notation "G" => fun q : ℕ => (LogForms R C yC q : Type _)
 local notation "dB" => dC R P y t
 local notation "D" => normalNumeratorD R P y t hyS ht
 
+set_option maxRecDepth 2048 in
+-- Expanding the normal numerator coefficients exceeds the default recursion depth.
 theorem normalNumeratorD_coefficients (q s : ℕ)
     (x : QuotSMulTop ((Polynomial.X : Polynomial C) ^ s)
       (LogForms R (Polynomial C) yPoly (q + 1))) :
@@ -57,6 +55,8 @@ theorem normalNumeratorD_coefficients (q s : ℕ)
       (congrArg (fun b : Fin s → G q =>
         (Fin.cons (0 : G (q + 1)) (fun i => dB q (b i)) : Fin (s + 1) → G (q + 1))) hb)
 
+set_option maxRecDepth 2048 in
+-- Expanding the normal numerator coefficients exceeds the default recursion depth.
 theorem normalNumeratorD_zero_coefficients (s : ℕ)
     (x : QuotSMulTop ((Polynomial.X : Polynomial C) ^ s)
       (LogForms R (Polynomial C) yPoly 0)) :

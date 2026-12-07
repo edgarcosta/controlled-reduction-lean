@@ -5,10 +5,6 @@ import PoleReduction.DifferentialForms.CommonResidue.LogScalarMembership
 
 noncomputable section
 set_option autoImplicit false
-set_option maxSynthPendingDepth 8
-set_option maxRecDepth 2048
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 800000
 open scoped Pointwise TensorProduct BigOperators
 
 namespace Projective.CommonResidue.Intrinsic
@@ -25,6 +21,8 @@ local notation "HK" => H R K P y t
 local notation "coordinates" => coord R P y hyS t ht A
 local notation "coordinatesK" => coordK R K P A y t hyS ht
 
+set_option maxHeartbeats 800000 in
+-- The base-change membership comparison exceeds the default heartbeat budget.
 theorem ppK_log_membership (q m : ℕ) (x : PPK R K P A y t (q + 1) (m + 1)) :
     ppKMap R K P A y t (q + 1) (m + 1) x ∈
         ((LinearMap.range (logGenerator R P A y t q)).restrictScalars R).baseChange K ↔

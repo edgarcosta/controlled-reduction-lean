@@ -1,6 +1,4 @@
-import PoleReduction.DifferentialForms.GeneralFormMaps
 import PoleReduction.DifferentialForms.NormalJetExterior
-import PoleReduction.DifferentialForms.PolynomialCoefficientExteriorJets
 import PoleReduction.DifferentialForms.PolynomialSplitRepresentatives
 import PoleReduction.DifferentialForms.PolynomialModuleJetDifferential
 import PoleReduction.DifferentialForms.PolynomialFormSequences

@@ -6,9 +6,6 @@ retains linearity over the original ring. -/
 
 noncomputable section
 set_option autoImplicit false
-set_option maxSynthPendingDepth 8
-set_option maxRecDepth 2048
-set_option backward.isDefEq.respectTransparency false
 
 open scoped Pointwise
 open Projective Projective.DifferentialForms
@@ -109,6 +106,8 @@ include hy ht hsmP hsmC
 set_option maxHeartbeats 800000 in
 -- The quotient and range constructions retain several scalar actions.
 set_option linter.unusedSectionVars false in
+set_option backward.isDefEq.respectTransparency false in
+-- The residue rewrite must unfold the induced kernel and quotient maps.
 /-- Finite normal coordinates identify logarithmic forms modulo regular forms
 with forms on the divisor; the residue sends `dt/t` wedges to restriction. -/
 theorem exists_surjective_residue_with_regular_kernel (q : Nat) :

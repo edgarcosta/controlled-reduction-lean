@@ -6,7 +6,6 @@ import PoleReduction.DifferentialForms.CommonResidue.IntrinsicResidueCompatibili
 
 noncomputable section
 set_option autoImplicit false
-set_option maxSynthPendingDepth 8
 open scoped BigOperators TensorProduct
 open MvPolynomial Module
 open Projective
@@ -20,13 +19,15 @@ variable (R K P A : Type*) [CommRing R] [Field K] [CharZero K] [Algebra R K]
   (t : P) (ht : Function.Injective fun x : P => t*x)
   [hsmC : Algebra.FormallySmooth (MvPolynomial I R) (P ⧸ Ideal.span {t})]
 variable [IsLocalization.Away t A]
-set_option backward.isDefEq.respectTransparency false
-set_option maxRecDepth 2048
-set_option maxHeartbeats 400000
 variable (dgen : (q : Nat) -> EK R K P A y q →ₗ[K] EK R K P A y (q+1))
   (hgen : ∀ q a v, dgen q (toK R K P A y q (weightedLogWedge R A (fun i => algebraMap P A (y i)) q a v)) =
   toK R K P A y (q+1) (weightedLogWedge R A (fun i => algebraMap P A (y i)) (q+1) 1 (Fin.cons (Sum.inl a) v)))
 include hy ht hgen hsmP hsmC
+/-- On the smooth logarithmic chart above, let `eta j` have pole order at most `s j`.
+A finite sum of forms `eta j / c j` whose differential is logarithmic becomes logarithmic
+after subtracting an exact form.
+Assume each `c j` has nonzero image in `K`. The primitive has terms with pole order
+at most `k + 1` and scalar denominator `c j * (k + 1)`, for `k < s j - 1`. -/
 theorem intrinsic_mixed_denominator_reduction {J : Type*} [Fintype J] (q : Nat) (s : J -> Nat) (c : J -> R)
     (hc : ∀ j, algebraMap R K (c j) ≠ 0)
     (eta : J -> LogForms R A (fun i => algebraMap P A (y i)) (q+1))
@@ -47,6 +48,9 @@ theorem intrinsic_mixed_denominator_reduction {J : Type*} [Fintype J] (q : Nat) 
   refine ⟨beta, hb, ?_⟩
   simpa only [mixedInput, mixedPrimitive, Nat.cast_add, Nat.cast_one] using hl
 
+/-- On the smooth logarithmic chart above, a degree-zero form over `K` whose
+differential is logarithmic is itself logarithmic. Here `K` has characteristic zero,
+is flat over `R`, and the supplied differential satisfies the generator rule `hgen`. -/
 theorem intrinsic_terminal_regularity (x : EK R K P A y 0)
     (hx : dgen 0 x ∈ LK R K P A y t 1) :
     x ∈ LK R K P A y t 0 := by

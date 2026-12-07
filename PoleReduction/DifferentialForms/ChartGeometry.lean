@@ -1,4 +1,3 @@
-import PoleReduction.DifferentialForms.ChartAlgebra
 import PoleReduction.DifferentialForms.ChartOverlap
 import PoleReduction.DifferentialForms.IdealSheafGlue
 import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Proper

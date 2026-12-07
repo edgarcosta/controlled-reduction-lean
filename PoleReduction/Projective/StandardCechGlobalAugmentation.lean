@@ -1,5 +1,4 @@
 import PoleReduction.Projective.TensorStandardGlobalRestriction
-import PoleReduction.Projective.StandardCechComplex
 import PoleReduction.Projective.StandardCechPairSigns
 
 /-!

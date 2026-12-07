@@ -1,5 +1,4 @@
 import PoleReduction.Algorithm.CoefficientInput
-import PoleReduction.DifferentialForms.HypersurfaceJacobian
 import PoleReduction.DifferentialForms.ChartSupport
 import PoleReduction.DifferentialForms.JacobianIdeal
 import PoleReduction.DifferentialForms.WittJacobianReduction
@@ -60,8 +59,6 @@ theorem formallySmooth_of_jacobian_relation {R : Type*} [CommRing R]
 end Projective.Hypersurface
 
 namespace Projective.VerifiedAlgorithm
-
-set_option maxSynthPendingDepth 8
 
 open MvPolynomial AlgebraicGeometry CategoryTheory
 open Projective.Hypersurface
