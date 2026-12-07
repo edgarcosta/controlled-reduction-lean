@@ -150,27 +150,12 @@ theorem tensorAmbientStandardCechTotalDifferential_sq_apply (a q : Nat)
       · rw [map_add, ih (a + 1) x.2, add_zero]
         exact total_mixed_cancel R K n a (q + 1) x.1
 
-/-- Square-zero as an equality of the actual total linear maps. -/
-theorem tensorAmbientStandardCechTotalDifferential_comp (a q : Nat) :
-    (tensorAmbientStandardCechTotalDifferential R K n a (q + 1)).comp
-      (tensorAmbientStandardCechTotalDifferential R K n a q) = 0 := by
-  ext x
-  exact tensorAmbientStandardCechTotalDifferential_sq_apply R K n a q x
-
 /-- The actual finite diagonals, bundled as an ordinary cochain complex. -/
 def tensorAmbientStandardCechTotalComplex (a : Nat) : CochainComplex (ModuleCat K) Nat :=
   DifferentialForms.linearCochainComplex K
     (fun q => TensorAmbientStandardCechTotalForms R K n a q)
     (fun q => tensorAmbientStandardCechTotalDifferential R K n a q)
     (fun q x => tensorAmbientStandardCechTotalDifferential_sq_apply R K n a q x)
-
-theorem tensorAmbientStandardCechTotalComplex_d (a q : Nat) :
-    (tensorAmbientStandardCechTotalComplex R K n a).d q (q + 1) =
-      ModuleCat.ofHom (tensorAmbientStandardCechTotalDifferential R K n a q) :=
-  DifferentialForms.linearCochainComplex_d K
-    (fun q => TensorAmbientStandardCechTotalForms R K n a q)
-    (fun q => tensorAmbientStandardCechTotalDifferential R K n a q)
-    (fun q x => tensorAmbientStandardCechTotalDifferential_sq_apply R K n a q x) q
 
 /-- A primitive for a diagonal of exterior length zero has no components. -/
 def TensorAmbientStandardCechPrimitiveForms (a q : Nat) : Type u :=
@@ -194,29 +179,5 @@ def tensorAmbientStandardCechPrimitiveCons (a q : Nat) (x : TensorAmbientStandar
   match q with
   | 0 => x
   | _ + 1 => (x, y)
-
-/-- The boundary retains both the signed vertical part and the face defect. -/
-theorem tensorAmbientStandardCechPrimitiveDifferential_cons (a q : Nat)
-    (x : TensorAmbientStandardCechForms R K n a q)
-    (y : TensorAmbientStandardCechPrimitiveForms R K n (a + 1) q) :
-    tensorAmbientStandardCechPrimitiveDifferential R K n a (q + 1)
-        (tensorAmbientStandardCechPrimitiveCons R K n a q x y) =
-      ((-1 : K) ^ a • tensorAmbientStandardCechExteriorDerivative R K n a q x,
-        tensorAmbientStandardCechTotalHead R K n (a + 1) q
-          (tensorAmbientStandardCechDelta R K n a q x) +
-        tensorAmbientStandardCechPrimitiveDifferential R K n (a + 1) q y) := by
-  cases q <;> simp [tensorAmbientStandardCechPrimitiveDifferential,
-    tensorAmbientStandardCechPrimitiveCons]
-
-/-- Every chosen primitive has a closed total boundary, including the terminal case. -/
-theorem tensorAmbientStandardCechTotalDifferential_primitive (a q : Nat)
-    (x : TensorAmbientStandardCechPrimitiveForms R K n a q) :
-    tensorAmbientStandardCechTotalDifferential R K n a q
-      (tensorAmbientStandardCechPrimitiveDifferential R K n a q x) = 0 := by
-  cases q with
-  | zero =>
-      change tensorAmbientStandardCechTotalDifferential R K n a 0 0 = 0
-      exact map_zero _
-  | succ q => exact tensorAmbientStandardCechTotalDifferential_sq_apply R K n a q x
 
 end Projective.Hypersurface

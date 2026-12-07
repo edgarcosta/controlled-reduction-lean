@@ -148,32 +148,19 @@ theorem standardLaurentCommonDelta_mem_supported (q a : Nat)
 section Domain
 variable [IsDomain R]
 
-/-- Constant logarithmic forms have no torsion by a nonzero base coefficient. -/
-theorem standardLaurentFormWeight_zero_smul_eq_zero
-    (q : Nat) (c : R) (hc : c ≠ 0) (w : Forms R L q)
-    (hw : w ∈ standardLaurentFormWeight R n q 0) (h : c • w = 0) : w = 0 := by
+/-- Nonzero base scalars act faithfully on Laurent forms. -/
+theorem standardLaurentForm_smul_eq_zero
+    (q : Nat) (c : R) (hc : c ≠ 0) (w : Forms R L q) (h : c • w = 0) : w = 0 := by
   apply (standardLaurentExteriorBasis R n q).repr.injective
   apply Finsupp.ext
   intro s
+  simp only [map_zero, Finsupp.zero_apply]
   have he := congrArg (fun v : Forms R L q => (standardLaurentExteriorBasis R n q).repr v s) h
-  have hwc := standardLaurentFormWeight_zero_coefficient R n q hw s
-  let r := ((standardLaurentExteriorBasis R n q).repr w s).coeff 0
-  have hcr : c * r = 0 := by
-    have he' : algebraMap R L (c * r) = 0 := by
-      calc
-        _ = algebraMap R L c * (standardLaurentExteriorBasis R n q).repr w s := by
-          rw [map_mul, hwc]
-        _ = (standardLaurentExteriorBasis R n q).repr (c • w) s := by
-          change _ = (standardLaurentExteriorBasis R n q).repr ((algebraMap R L c) • w) s
-          rw [map_smul, Finsupp.smul_apply, smul_eq_mul]
-        _ = 0 := he.trans (by simp)
-    have hc' := congrArg (fun z : L => z.coeff 0) he'
-    change (AddMonoidAlgebra.single 0 (c * r)).coeff 0 = (0 : L).coeff 0 at hc'
-    simpa using hc'
-  have hr : r = 0 := (mul_eq_zero.mp hcr).resolve_left hc
-  rw [hwc, show ((standardLaurentExteriorBasis R n q).repr w s).coeff 0 = 0 from hr,
-    map_zero, map_zero, Finsupp.zero_apply]
-
+  change (standardLaurentExteriorBasis R n q).repr ((algebraMap R L c) • w) s = _ at he
+  simp only [map_smul, Finsupp.smul_apply, smul_eq_mul, map_zero, Finsupp.zero_apply] at he
+  have he' : c • (standardLaurentExteriorBasis R n q).repr w s = 0 := by
+    simpa only [Algebra.smul_def] using he
+  exact (smul_eq_zero.mp he').resolve_left hc
 
 set_option maxHeartbeats 1000000 in
 -- The induction retains literal cochains and dependent supported submodules.
@@ -223,8 +210,7 @@ theorem standardLaurentZeroHorizontalCommon_delta_saturated
               congrArg (standardLaurentCommonCechContraction R n 0 q) hcu
           have hv0 : v = 0 := by
             funext I
-            exact standardLaurentFormWeight_zero_smul_eq_zero R n q c hc (v I)
-              (standardLaurentZeroHorizontalForms_weight R n I.val.val q (hv I))
+            exact standardLaurentForm_smul_eq_zero R n q c hc (v I)
               (congrFun hcv I)
           exact ⟨u, fun I => ⟨hu I, congrFun hv0 I⟩, hux⟩
       | succ a =>

@@ -113,17 +113,4 @@ theorem exteriorDerivative_sq (q : ℕ) (w : Forms R A q) :
   exactDifferentialSpan_le_ker R A f q
     (exteriorDerivative_mem_exactDifferentialSpan R A f q w)
 
-/-- Degree-zero exterior differentiation is the universal Kaehler derivation. -/
-theorem exteriorDerivative_zero (a : A) :
-    exteriorDerivative R A f 0 ((exteriorPower.zeroEquiv A Ω[A⁄R]).symm a) =
-      (exteriorPower.oneEquiv A Ω[A⁄R]).symm (D R A a) := by
-  have h := exteriorDerivative_smul_exact_wedge R A f 0 a Fin.elim0
-  rw [exteriorPower.zeroEquiv_symm_apply, exteriorPower.oneEquiv_symm_apply]
-  convert h using 1
-  · congr 3
-  · congr 1
-    funext i
-    fin_cases i
-    rfl
-
 end Projective.DifferentialForms

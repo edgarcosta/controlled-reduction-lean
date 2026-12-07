@@ -44,56 +44,11 @@ abbrev chartJetTruncate {d : ℕ} (f : Coordinates R n) (hf : f.IsHomogeneous d)
     ChartJetRing R n f hf i t →ₐ[R] ChartJetRing R n f hf i s :=
   NormalJets.truncate R (Ideal.span {chartEquation R n f hf i}) h
 
-/-- Actual smooth projective divisor geometry supplies sections compatible
-under truncation on every fixed ambient chart. -/
-theorem exists_compatible_chart_jet_sections {d : ℕ} (f : Coordinates R n)
-    (hf : f.IsHomogeneous d) [Smooth (divisorToBase R n f hf)] (i : Fin (n + 1)) :
-    ∃ σ : (s : ℕ) → DivisorChartRing R n f hf i →ₐ[R] ChartJetRing R n f hf i s,
-      (∀ s, (chartJetReduction R n f hf i s).comp (σ s) =
-        AlgHom.id R (DivisorChartRing R n f hf i)) ∧
-      (∀ s, (chartJetTransition R n f hf i s).comp (σ (s + 1)) = σ s) := by
-  have := divisorChart_formallySmooth R n f hf i
-  exact NormalJets.exists_compatible_sections R (Ideal.span {chartEquation R n f hf i})
-
 /-- A chosen compatible section on each actual projective chart. -/
 def chartJetSection {d : ℕ} (f : Coordinates R n) (hf : f.IsHomogeneous d)
     [Smooth (divisorToBase R n f hf)] (i : Fin (n + 1)) (s : ℕ) :
     DivisorChartRing R n f hf i →ₐ[R] ChartJetRing R n f hf i s := by
   have := divisorChart_formallySmooth R n f hf i
   exact NormalJets.sections R (Ideal.span {chartEquation R n f hf i}) s
-
-@[simp]
-theorem chartJetReduction_comp_section {d : ℕ} (f : Coordinates R n)
-    (hf : f.IsHomogeneous d) [Smooth (divisorToBase R n f hf)]
-    (i : Fin (n + 1)) (s : ℕ) :
-    (chartJetReduction R n f hf i s).comp (chartJetSection R n f hf i s) =
-      AlgHom.id R (DivisorChartRing R n f hf i) := by
-  have := divisorChart_formallySmooth R n f hf i
-  exact NormalJets.reduction_comp_sections R (Ideal.span {chartEquation R n f hf i}) s
-
-@[simp]
-theorem chartJetTransition_comp_section {d : ℕ} (f : Coordinates R n)
-    (hf : f.IsHomogeneous d) [Smooth (divisorToBase R n f hf)]
-    (i : Fin (n + 1)) (s : ℕ) :
-    (chartJetTransition R n f hf i s).comp (chartJetSection R n f hf i (s + 1)) =
-      chartJetSection R n f hf i s := by
-  have := divisorChart_formallySmooth R n f hf i
-  exact NormalJets.transition_comp_sections R (Ideal.span {chartEquation R n f hf i}) s
-
-@[simp]
-theorem chartJetTruncate_comp_section {d : ℕ} (f : Coordinates R n)
-    (hf : f.IsHomogeneous d) [Smooth (divisorToBase R n f hf)]
-    (i : Fin (n + 1)) {s t : ℕ} (h : s ≤ t) :
-    (chartJetTruncate R n f hf i h).comp (chartJetSection R n f hf i t) =
-      chartJetSection R n f hf i s := by
-  have := divisorChart_formallySmooth R n f hf i
-  exact NormalJets.truncate_comp_sections R (Ideal.span {chartEquation R n f hf i}) h
-
-theorem chartJetSection_injective {d : ℕ} (f : Coordinates R n)
-    (hf : f.IsHomogeneous d) [Smooth (divisorToBase R n f hf)]
-    (i : Fin (n + 1)) (s : ℕ) :
-    Function.Injective (chartJetSection R n f hf i s) := by
-  have := divisorChart_formallySmooth R n f hf i
-  exact NormalJets.sections_injective R (Ideal.span {chartEquation R n f hf i}) s
 
 end Projective.Hypersurface

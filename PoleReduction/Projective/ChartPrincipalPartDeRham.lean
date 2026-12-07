@@ -4,18 +4,13 @@ import PoleReduction.DifferentialForms.PrincipalPartDifferential
 import PoleReduction.DifferentialForms.NormalPrincipalPartCoordinates
 
 /-!
-# Actual principal-part de Rham calculus on the original projective charts
+# Principal-part differentials on the original projective charts
 
-The regular ring is the original homogeneous chart, and the localized ring
-is its original complement chart. Ordered polynomial coordinates supply
-the actual exterior derivative, while the divisor-chart coefficients in
-finite normal coordinates remain the original quotient ring.
-
-The quotient differential and pole bound need no smoothness assumption.
-For the finite coordinate equivalences, regularity and formal smoothness
-are derived from a nonzero homogeneous equation over a domain and actual
-smoothness of the projective divisor. No characteristic or degree
-invertibility condition is imposed.
+The regular ring is the homogeneous chart, and the localized ring is its
+complement chart. Ordered polynomial coordinates define the quotient
+differential and its pole bound. A nonzero homogeneous equation over a
+domain makes regular-form restriction injective and identifies numerator
+jets with bounded principal parts.
 -/
 
 noncomputable section
@@ -72,16 +67,6 @@ def chartPrincipalPartDifferential {d : ℕ} (f : Coordinates R n)
     (1 : MvPolynomial (Fin n) R)
     (chartAlgEquivFin R n i (chartEquation R n f hf i)) q
 
-omit [IsDomain R] in
-theorem chartPrincipalPartDifferential_sq {d : ℕ} (f : Coordinates R n)
-    (hf : f.IsHomogeneous d) (i : Fin (n + 1)) (q : ℕ)
-    (w : ChartPrincipalParts R n f hf i q) :
-    chartPrincipalPartDifferential R n f hf i (q + 1)
-      (chartPrincipalPartDifferential R n f hf i q w) = 0 :=
-  principalPartDifferential_sq R (ChartRing R n i) (ComplementChartRing R n f hf i)
-    (1 : MvPolynomial (Fin n) R)
-    (chartAlgEquivFin R n i (chartEquation R n f hf i)) q w
-
 /-- The actual bounded differential raises the original chart pole bound by one. -/
 def chartBoundedPrincipalPartDifferential {d : ℕ} (f : Coordinates R n)
     (hf : f.IsHomogeneous d) (i : Fin (n + 1)) (q m : ℕ) :
@@ -90,13 +75,6 @@ def chartBoundedPrincipalPartDifferential {d : ℕ} (f : Coordinates R n)
   boundedPrincipalPartDifferential R (ChartRing R n i) (ComplementChartRing R n f hf i)
     (1 : MvPolynomial (Fin n) R)
     (chartAlgEquivFin R n i (chartEquation R n f hf i)) (chartEquation R n f hf i) q m
-
-/-- The principal-part cochain complex is constructed from the actual chart quotient. -/
-def chartPrincipalPartDeRhamComplex {d : ℕ} (f : Coordinates R n)
-    (hf : f.IsHomogeneous d) (i : Fin (n + 1)) : CochainComplex (ModuleCat R) ℕ :=
-  principalPartDeRhamComplex R (ChartRing R n i) (ComplementChartRing R n f hf i)
-    (1 : MvPolynomial (Fin n) R)
-    (chartAlgEquivFin R n i (chartEquation R n f hf i))
 
 /-- The regular-form image has the expected injective restriction in all exterior degrees. -/
 theorem chartRegularFormMap_injective {d : ℕ} (f : Coordinates R n)
@@ -123,43 +101,5 @@ def chartPoleNumeratorEquiv {d : ℕ} (f : Coordinates R n)
   poleNumeratorJetEquivPrincipalParts R (ChartRing R n i)
     (ComplementChartRing R n f hf i) (chartEquation R n f hf i) q m
     (chartRegularFormMap_injective R n f hf hf0 i q)
-
-/-- The independently defined original chart differential has the actual numerator formula. -/
-theorem chartPoleNumeratorEquiv_differential {d : ℕ} (f : Coordinates R n)
-    (hf : f.IsHomogeneous d) (hf0 : f ≠ 0) (i : Fin (n + 1)) (q m : ℕ)
-    (w : PoleNumeratorJet R (ChartRing R n i) (chartEquation R n f hf i) q m) :
-    chartPoleNumeratorEquiv R n f hf hf0 i (q + 1) (m + 1)
-        (poleNumeratorJetDifferential R (ChartRing R n i) (1 : MvPolynomial (Fin n) R)
-          (chartEquation R n f hf i) q m w) =
-      chartBoundedPrincipalPartDifferential R n f hf i q m
-        (chartPoleNumeratorEquiv R n f hf hf0 i q m w) :=
-  poleNumeratorJetEquivPrincipalParts_differential R (ChartRing R n i)
-    (ComplementChartRing R n f hf i) (1 : MvPolynomial (Fin n) R)
-    (chartAlgEquivFin R n i (chartEquation R n f hf i)) (chartEquation R n f hf i) q m
-    (chartRegularFormMap_injective R n f hf hf0 i q)
-    (chartRegularFormMap_injective R n f hf hf0 i (q + 1)) w
-
-/-- Finite positive-degree coordinates use the actual divisor-chart coefficient forms. -/
-def chartFinitePrincipalPartCoordinates {d : ℕ} (f : Coordinates R n)
-    (hf : f.IsHomogeneous d) (hf0 : f ≠ 0) [Smooth (divisorToBase R n f hf)]
-    (i : Fin (n + 1)) (q m : ℕ) :
-    ChartPrincipalPartStage R n f hf i (q + 1) m ≃ₗ[R]
-      (Fin m → DivisorChartExterior R n f hf i (q + 1)) ×
-        (Fin m → DivisorChartExterior R n f hf i q) := by
-  have := divisorChart_formallySmooth R n f hf i
-  exact NormalPrincipalPartCoordinates.finitePrincipalPartCoordinates R (ChartRing R n i)
-    (chartEquation R n f hf i) (chartEquation_mul_injective R n f hf hf0 i)
-    (ComplementChartRing R n f hf i) q m (chartRegularFormMap_injective R n f hf hf0 i (q + 1))
-
-/-- Degree-zero finite coordinates also retain the actual divisor-chart exterior module. -/
-def chartFiniteZeroPrincipalPartCoordinates {d : ℕ} (f : Coordinates R n)
-    (hf : f.IsHomogeneous d) (hf0 : f ≠ 0) [Smooth (divisorToBase R n f hf)]
-    (i : Fin (n + 1)) (m : ℕ) :
-    ChartPrincipalPartStage R n f hf i 0 m ≃ₗ[R]
-      (Fin m → DivisorChartExterior R n f hf i 0) := by
-  have := divisorChart_formallySmooth R n f hf i
-  exact NormalPrincipalPartCoordinates.finiteZeroPrincipalPartCoordinates R (ChartRing R n i)
-    (chartEquation R n f hf i) (chartEquation_mul_injective R n f hf hf0 i)
-    (ComplementChartRing R n f hf i) m (chartRegularFormMap_injective R n f hf hf0 i 0)
 
 end Projective.Hypersurface

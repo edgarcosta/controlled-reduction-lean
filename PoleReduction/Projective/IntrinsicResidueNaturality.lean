@@ -97,11 +97,6 @@ def divisorRestriction : (P ⧸ Ideal.span {t}) →ₐ[R] Q ⧸ Ideal.span {hP t
     rw [Set.mem_singleton_iff.mp hp]
     exact Ideal.subset_span (Set.mem_singleton (hP t)))
 
-@[simp]
-theorem divisorRestriction_mk (p : P) :
-    divisorRestriction R P Q hP t (Ideal.Quotient.mk _ p) =
-      Ideal.Quotient.mk _ (hP p) := rfl
-
 /-- Restriction of actual divisor forms is the quotient of the ambient form restriction. -/
 theorem divisorRestriction_formMap (q : ℕ) (w : Forms R P q) :
     formMapOfHom R (P ⧸ Ideal.span {t}) (Q ⧸ Ideal.span {hP t})

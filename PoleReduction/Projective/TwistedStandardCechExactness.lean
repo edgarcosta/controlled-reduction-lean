@@ -51,28 +51,6 @@ theorem twistedStandardCechDelta_zero (a q : Nat) :
   simp only [standardIntersectionTwistedFormRestriction_zero]
   rfl
 
-/-- The original numerator transitions compose on every positive-dimensional projective space. -/
-theorem standardIntersectionTwistedFormRestriction_comp (t q : Nat)
-    {I J K : StandardIntersectionIndex (n + 1)}
-    (hIJ : I.val ⊆ J.val) (hJK : J.val ⊆ K.val) :
-    (standardIntersectionTwistedFormRestriction R (n + 1) t q hJK).comp
-      (standardIntersectionTwistedFormRestriction R (n + 1) t q hIJ) =
-        standardIntersectionTwistedFormRestriction R (n + 1) t q (hIJ.trans hJK) := by
-  apply LinearMap.ext
-  intro w
-  apply standardIntersectionTwistedFormToLaurent_injective R n t q K
-  simp only [LinearMap.comp_apply, standardIntersectionTwistedFormToLaurent_restriction]
-
-/-- Alternating restriction squares to zero for the actual twisted numerator modules. -/
-theorem twistedStandardCechDelta_sq (t a q : Nat)
-    (x : AmbientStandardCechForms R (n + 1) a q) :
-    twistedStandardCechDelta R (n + 1) t (a + 1) q
-      (twistedStandardCechDelta R (n + 1) t a q x) = 0 := by
-  exact LinearMap.congr_fun (FiniteOrderedCech.delta_comp R
-    (fun I => Forms R (StandardIntersectionRing R (n + 1) I.val) q)
-    (fun hIJ => standardIntersectionTwistedFormRestriction R (n + 1) t q hIJ)
-    (fun hIJ hJK => standardIntersectionTwistedFormRestriction_comp R n t q hIJ hJK) a) x
-
 /-- The union of actual component supports is finite. -/
 def twistedStandardCechWeightSupport (t a q : Nat)
     (x : AmbientStandardCechForms R n a q) : Finset (Fin (n + 1) → Int) :=

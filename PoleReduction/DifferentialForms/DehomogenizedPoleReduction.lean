@@ -111,21 +111,4 @@ theorem dehomogenized_splitting_pole_reduction {d m : ℕ}
     dehomogenized_pole_reduction R A i f b.val d hf
       (fun j => s.coefficient j b) (s.equation b) k ha u hu
 
-/-- The reduced chart class is independent of the integral splitting. -/
-theorem dehomogenized_splitting_class_independent {d m : ℕ}
-    (i : Fin (n + 2)) (f : MvPolynomial (Fin (n + 2)) R)
-    (hd : 1 ≤ d) (hf : f.IsHomogeneous d)
-    (s t : Koszul.HomogeneousSplitting
-      (fun j => pderiv j f) (d - 1) (fun _ => hf.pderiv) m)
-    (b : Koszul.coefficientSpace R (Fin (n + 2)) (m : ℤ))
-    (k : ℕ) (hm : m + (n + 2) = (k + 1) * d)
-    (u : A) (hu : u * algebraMap (MvPolynomial (Fin (n + 1)) R) A
-      (dehomogenize R i f) = 1) :
-    (exactDifferentialSpan R A n).mkQ
-        (poleForm R A u (dehomogenize R i (s.reductionOperator b)) k) =
-      (exactDifferentialSpan R A n).mkQ
-        (poleForm R A u (dehomogenize R i (t.reductionOperator b)) k) :=
-  (dehomogenized_splitting_pole_reduction R A i f hd hf s b k hm u hu).symm.trans
-    (dehomogenized_splitting_pole_reduction R A i f hd hf t b k hm u hu)
-
 end Projective.DifferentialForms

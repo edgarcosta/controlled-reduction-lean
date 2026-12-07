@@ -58,13 +58,6 @@ theorem polePrincipalPartsInclusion_coe (q : ℕ) {m n : ℕ} (h : m ≤ n)
     (polePrincipalPartsInclusion R P A f q h x : LocalizedPrincipalParts R P A q) =
       (x : LocalizedPrincipalParts R P A q) := rfl
 
-/-- Actual stage inclusions are injective even before choosing numerator coordinates. -/
-theorem polePrincipalPartsInclusion_injective (q : ℕ) {m n : ℕ} (h : m ≤ n) :
-    Function.Injective (polePrincipalPartsInclusion R P A f q h) := by
-  intro x y hxy
-  exact Subtype.ext (congrArg
-    (fun z : polePrincipalParts R P A f q n => (z : LocalizedPrincipalParts R P A q)) hxy)
-
 @[simp]
 theorem polePrincipalPartsInclusion_refl (q m : ℕ) :
     polePrincipalPartsInclusion R P A f q (le_refl m) = LinearMap.id := by
@@ -116,19 +109,6 @@ theorem poleNumeratorJetPoleMap_refl (q m : ℕ) :
   simp only [poleNumeratorJetPoleMap_mk, Nat.sub_self, pow_zero, one_smul,
     LinearMap.id_coe, id_eq]
 
-/-- Numerator rescaling is compatible with composition of pole inclusions. -/
-theorem poleNumeratorJetPoleMap_comp (q : ℕ) {m n l : ℕ}
-    (hmn : m ≤ n) (hnl : n ≤ l) :
-    (poleNumeratorJetPoleMap R P f q hnl).comp
-        (poleNumeratorJetPoleMap R P f q hmn) =
-      poleNumeratorJetPoleMap R P f q (hmn.trans hnl) := by
-  apply LinearMap.ext
-  intro x
-  obtain ⟨w, rfl⟩ := (poleNumeratorMultiples R P f q m).mkQ_surjective x
-  simp only [LinearMap.comp_apply, poleNumeratorJetPoleMap_mk, smul_smul, ← pow_add]
-  have hsum : l - n + (n - m) = l - m := by omega
-  rw [hsum]
-
 /-- The established numerator/principal-part equivalence takes multiplication
 by the missing denominator power to the actual pole-stage inclusion. -/
 theorem poleNumeratorJetEquivPrincipalParts_poleMap (q : ℕ) {m n : ℕ} (h : m ≤ n)
@@ -142,29 +122,5 @@ theorem poleNumeratorJetEquivPrincipalParts_poleMap (q : ℕ) {m n : ℕ} (h : m
   apply Subtype.ext
   simp only [poleNumeratorJetPoleMap_mk, poleNumeratorJetEquivPrincipalParts_mk,
     polePrincipalPartsInclusion_coe, polePrincipalPartMap_raise_le R P A f q h]
-
-/-- Under injective regular restriction the numerator rescaling maps are injective. -/
-theorem poleNumeratorJetPoleMap_injective (q : ℕ) {m n : ℕ} (h : m ≤ n)
-    (hinj : Function.Injective (formMapAlgebraLinear R P A q)) :
-    Function.Injective (poleNumeratorJetPoleMap R P f q h) := by
-  intro x y hxy
-  apply (poleNumeratorJetEquivPrincipalParts R P A f q m hinj).injective
-  apply polePrincipalPartsInclusion_injective R P A f q h
-  rw [← poleNumeratorJetEquivPrincipalParts_poleMap,
-    ← poleNumeratorJetEquivPrincipalParts_poleMap, hxy]
-
-/-- The order-zero numerator quotient is zero in every exterior degree. -/
-theorem poleNumeratorJet_zero_eq (q : ℕ) (x : PoleNumeratorJet R P f q 0) : x = 0 := by
-  obtain ⟨w, rfl⟩ := (poleNumeratorMultiples R P f q 0).mkQ_surjective x
-  apply (Submodule.Quotient.mk_eq_zero _).mpr
-  refine ⟨w, ?_⟩
-  simp only [LinearMap.id_apply, pow_zero, one_smul]
-
-/-- The order-zero actual stage has only its zero principal part. -/
-theorem polePrincipalParts_zero_eq (q : ℕ) (x : polePrincipalParts R P A f q 0) :
-    x = 0 := by
-  apply Subtype.ext
-  simpa only [pow_zero, one_smul, Submodule.coe_zero] using
-    polePrincipalParts_annihilated R P A f q 0 x x.2
 
 end Projective.DifferentialForms

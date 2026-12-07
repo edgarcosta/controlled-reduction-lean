@@ -92,33 +92,6 @@ theorem logNormalExteriorEquiv_weightedLogWedge_of_lifts (q r : ℕ)
   | inl b => exact congrArg Sum.inl (hu b)
   | inr j => rfl
 
-/-- Boundary dlog wedges become constant polynomial logarithmic forms. -/
-theorem logNormalExteriorEquiv_dlog_wedge (q r : ℕ) (v : Fin q → I) :
-    logNormalExteriorEquiv R P y hyS t ht q r
-      (Submodule.Quotient.mk (weightedLogWedge R P y q 1 (fun i => Sum.inr (v i)))) =
-      Submodule.Quotient.mk (weightedLogWedge R (Polynomial C) yPoly q 1
-        (fun i => Sum.inr (v i))) := by
-  apply logNormalExteriorEquiv_weightedLogWedge_of_images R P y hyS t ht q r
-  · simp only [map_one]
-  · intro i
-    rfl
-
-/-- The normal differential remains first, and the boundary dlog factors remain constant. -/
-theorem logNormalExteriorEquiv_normal_dlog_wedge (q r : ℕ) (v : Fin q → I) :
-    logNormalExteriorEquiv R P y hyS t ht (q + 1) r
-      (Submodule.Quotient.mk (weightedLogWedge R P y (q + 1) 1
-        (Fin.cons (Sum.inl t) (fun i => Sum.inr (v i))))) =
-      Submodule.Quotient.mk (weightedLogWedge R (Polynomial C) yPoly (q + 1) 1
-        (Fin.cons (Sum.inl Polynomial.X) (fun i => Sum.inr (v i)))) := by
-  apply logNormalExteriorEquiv_weightedLogWedge_of_images R P y hyS t ht (q + 1) r
-  · simp only [map_one]
-  · intro i
-    refine Fin.cases ?_ (fun j => rfl) i
-    apply congrArg Sum.inl
-    exact ((NormalJets.normalCoordinateEquiv (MvPolynomial I R) t ht r).symm_apply_eq.mp
-      (NormalJetDifferentials.normalCoordinateEquiv_symm_parameter
-        (MvPolynomial I R) P t ht r)).symm
-
 set_option maxHeartbeats 800000 in
 -- The finite quotient actions require additional normalization.
 /-- Truncation commutes with boundary-fixed logarithmic normal coordinates. -/

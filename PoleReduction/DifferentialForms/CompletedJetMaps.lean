@@ -4,8 +4,7 @@ import Mathlib.RingTheory.AdicCompletion.Completeness
 
 Compatible maps from source order `m+r` to target order `m` induce an actual
 base-linear map of adic completions. The order loss is retained in the
-coordinate formula and continuity estimate. Compatible finite square-zero
-maps yield square-zero maps of completions.
+coordinate formula and continuity estimate.
 -/
 
 noncomputable section
@@ -51,16 +50,6 @@ theorem completedMapOfFinite_eval (m : ℕ) (x : AdicCompletion I M) :
     AdicCompletion.eval I N m (completedMapOfFinite R A I M N r F hF x) =
       F m (AdicCompletion.eval I M (m + r) x) := rfl
 
-/-- If the finite maps lift an original map, so does the completed map. -/
-theorem completedMapOfFinite_of (f : M →ₗ[R] N)
-    (hf : ∀ m w, F m ((I ^ (m + r) • (⊤ : Submodule A M)).mkQ w) =
-      (I ^ m • (⊤ : Submodule A N)).mkQ (f w)) (w : M) :
-    completedMapOfFinite R A I M N r F hF (AdicCompletion.of I M w) =
-      AdicCompletion.of I N (f w) := by
-  apply AdicCompletion.ext
-  intro m
-  exact hf m w
-
 /-- The same order estimate holds on the completed modules themselves. -/
 theorem completedMapOfFinite_maps_idealPower (hI : I.FG) (m : ℕ)
     (x : AdicCompletion I M)
@@ -69,27 +58,5 @@ theorem completedMapOfFinite_maps_idealPower (hI : I.FG) (m : ℕ)
       I ^ m • (⊤ : Submodule A (AdicCompletion I N)) := by
   rw [AdicCompletion.pow_smul_top_eq_ker_eval hI, LinearMap.mem_ker] at hx ⊢
   rw [completedMapOfFinite_eval, hx, map_zero]
-
-variable {Q : Type*} [AddCommGroup Q] [Module A Q] [Module R Q]
-  [IsScalarTower R A Q]
-variable (s : ℕ)
-  (G : ∀ m : ℕ, (N ⧸ (I ^ (m + s) • (⊤ : Submodule A N))) →ₗ[R]
-    Q ⧸ (I ^ m • (⊤ : Submodule A Q)))
-  (hG : ∀ {m n : ℕ} (h : m ≤ n),
-    ((AdicCompletion.transitionMap I Q h).restrictScalars R).comp (G n) =
-      (G m).comp ((AdicCompletion.transitionMap I N
-        (Nat.add_le_add_right h s)).restrictScalars R))
-
-/-- A zero composite at every finite order remains zero after completion. -/
-theorem completedMapOfFinite_comp_eq_zero
-    (hzero : ∀ m (x : M ⧸ (I ^ ((m + s) + r) • (⊤ : Submodule A M))),
-      G m (F (m + s) x) = 0) :
-    (completedMapOfFinite R A I N Q s G hG).comp
-      (completedMapOfFinite R A I M N r F hF) = 0 := by
-  apply LinearMap.ext
-  intro x
-  apply AdicCompletion.ext
-  intro m
-  exact hzero m (x.val ((m + s) + r))
 
 end Projective.AdicMaps

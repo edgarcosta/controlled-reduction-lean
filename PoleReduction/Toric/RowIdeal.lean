@@ -133,26 +133,6 @@ theorem exists_rowOrder [Finite ι] (m : ι → R) (hm : ∃ i, m i ≠ 0) :
   exact Finset.min'_le S _ (Finset.mem_image.mpr ⟨t, by simp, rfl⟩)
 
 omit [Fintype ι] in
-/-- Minimum valuation gives both divisibility and an attaining unit multiple. -/
-theorem rowOrder_factorization (π : R) (hπ : Irreducible π) (m : ι → R) (b : ℕ)
-    (hmin : ∀ i, (b : ℕ∞) ≤ IsDiscreteValuationRing.addVal R (m i))
-    (hatt : ∃ i, IsDiscreteValuationRing.addVal R (m i) = b) :
-    (∀ i, π ^ b ∣ m i) ∧ ∃ i, ∃ u : Rˣ, m i = ↑u * π ^ b := by
-  constructor
-  · intro i
-    rw [← IsDiscreteValuationRing.addVal_le_iff_dvd, hπ.addVal_pow]
-    exact hmin i
-  · obtain ⟨i, hi⟩ := hatt
-    have hn : m i ≠ 0 := by
-      intro hz
-      simp [hz] at hi
-    obtain ⟨n, u, hu⟩ := IsDiscreteValuationRing.eq_unit_mul_pow_irreducible hn hπ
-    have he : n = b := by
-      rw [hu, IsDiscreteValuationRing.addVal_def' u hπ] at hi
-      exact ENat.natCast_inj.mp hi
-    exact ⟨i, u, he ▸ hu⟩
-
-omit [Fintype ι] in
 /-- A nonzero denominator has a finite additive valuation. -/
 theorem exists_denominatorOrder (k : R) (hk : k ≠ 0) :
     ∃ s : ℕ, IsDiscreteValuationRing.addVal R k = s := by
@@ -202,9 +182,12 @@ theorem rowError_eq_fractionalPower (π : R) (hπ : Irreducible π) (m : ι → 
     (hk : IsDiscreteValuationRing.addVal R k = s) :
     rowError (K := K) π m k N = fractionalPower π ((N : ℤ) + b - s) := by
   obtain ⟨u, hu⟩ := factorization_of_addVal π hπ k s hk
-  obtain ⟨hb, hunit⟩ := rowOrder_factorization π hπ m b hmin hatt
+  obtain ⟨i, hi⟩ := hatt
+  obtain ⟨v, hv⟩ := factorization_of_addVal π hπ (m i) b hi
   exact rowError_eq_fractionalPower_of_factorization π m k N b s u
-    ((map_ne_zero_iff _ (IsFractionRing.injective R K)).mpr hπ.ne_zero) hu hb hunit
+    ((map_ne_zero_iff _ (IsFractionRing.injective R K)).mpr hπ.ne_zero) hu
+    (fun i => IsDiscreteValuationRing.addVal_le_iff_dvd.mp (by
+      rw [hπ.addVal_pow]; exact hmin i)) ⟨i, v, hv⟩
 
 /-- Every nonzero finite row has an exact, attained precision order. -/
 theorem exists_exact_rowOrder (π : R) (hπ : Irreducible π) (m : ι → R)

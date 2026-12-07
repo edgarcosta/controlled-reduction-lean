@@ -100,32 +100,6 @@ theorem numeratorClass_eq_zero (hmap : map (algebraMap R S) f ≠ 0)
       exact (smul_eq_zero.mp h).resolve_left
         (mul_ne_zero (Nat.cast_ne_zero.mpr hm) hcn)
 
-/-- Every integral numerator pole stage has zero image in field cohomology. -/
-theorem poleSubmodule_eq_bot (hmap : map (algebraMap R S) f ≠ 0) (m : ℕ) :
-    complementNumeratorPoleSubmodule R S f hf (Nat.zero_lt_one) m = ⊥ := by
-  rw [complementNumeratorPoleSubmodule_eq_range]
-  apply eq_bot_iff.mpr
-  rintro z ⟨b, rfl⟩
-  exact (Submodule.mem_bot _).mpr (numeratorClass_eq_zero R S f hf hmap m b)
-
-variable [IsDomain R]
-
-/-- Vanishing holds for the independently defined geometric pole filtration. -/
-theorem geometricPoleSubmodule_eq_bot (hmap : map (algebraMap R S) f ≠ 0) (m : ℕ) :
-    complementGeometricPoleSubmodule R f hf S (Nat.zero_lt_one) m = ⊥ := by
-  have h0 : f ≠ 0 := fun h => hmap (by rw [h, map_zero])
-  rw [complementGeometricPoleFiltration_eq_numerator R S f hf h0 (Nat.zero_lt_one)]
-  exact poleSubmodule_eq_bot R S f hf hmap m
-
-/-- The sharp all-pole inclusion holds with exponent zero for every linear equation. -/
-theorem geometric_all_poles_zero_clears
-    (hmap : map (algebraMap R S) f ≠ 0) (p m : ℕ) :
-    Clears (complementGeometricPoleSubmodule R f hf S (Nat.zero_lt_one))
-      (complementGeometricPoleSubmodule R f hf S (Nat.zero_lt_one) (n + 1)) p m 0 := by
-  intro x hx
-  rw [geometricPoleSubmodule_eq_bot R S f hf hmap m, Submodule.mem_bot] at hx
-  simp [hx]
-
 end Reduction
 
 section Global
@@ -162,62 +136,7 @@ theorem globalCohomology_eq_zero
   obtain ⟨m, b, hb⟩ := exists_complementGlobalNumerator_class K f hf h0 (Nat.zero_lt_one) c
   exact hb ▸ globalNumeratorClass_eq_zero K f hf h0 m b
 
-/-- The actual global homology module is the zero module. -/
-theorem globalCohomology_subsingleton :
-    Subsingleton ((complementGlobalDeRhamComplex K f hf (Nat.zero_lt_one)).homology (n + 1)) := by
-  refine ⟨fun x y => ?_⟩
-  rw [globalCohomology_eq_zero K f hf h0 x, globalCohomology_eq_zero K f hf h0 y]
-
-theorem globalCohomology_finrank :
-    Module.finrank K
-      ((complementGlobalDeRhamComplex K f hf (Nat.zero_lt_one)).homology (n + 1)) = 0 := by
-  let := globalCohomology_subsingleton K f hf h0
-  exact Module.finrank_zero_of_subsingleton
-
 end Global
 
-section Witt
-
-variable {p : ℕ} [Fact p.Prime] {k : Type u} [Field k] [CharP k p]
-variable {n : ℕ}
-local notation "W" => WittVector p k
-local notation "F" => FractionRing W
-variable (f : MvPolynomial (Fin (n + 2)) (WittVector p k))
-  (hf : f.IsHomogeneous 1) (h0 : f ≠ 0)
-include h0
-
-/-- The selected Witt span is zero for every nonzero linear equation. -/
-theorem witt_lattice_eq_bot :
-    wittGriffithsNumeratorLattice (p := p) (k := k) F f hf (Nat.zero_lt_one) = ⊥ := by
-  let : CharZero F := BinaryQuadratic.wittFraction_charZero (p := p) (k := k)
-  have hmap : map (algebraMap W F) f ≠ 0 := by
-    intro hz
-    exact h0 ((MvPolynomial.map_injective (algebraMap W F) (IsFractionRing.injective W F))
-      (hz.trans (map_zero _).symm))
-  have h := wittGriffithsNumeratorSubmodule_le (p := p) (k := k) F f hf
-    (Nat.zero_lt_one) (n + 1)
-  rw [poleSubmodule_eq_bot W F f hf hmap (n + 1)] at h
-  exact eq_bot_iff.mpr h
-
-/-- The geometric sharp bound for degree one has least exponent zero at
-every pole order and every prime, without a dimension restriction. -/
-theorem witt_geometric_leastClearingExponent_eq_zero (m : ℕ) :
-    ∃ h : ∃ t, Clears (complementGeometricPoleSubmodule W f hf F (Nat.zero_lt_one))
-      (wittGriffithsNumeratorLattice (p := p) (k := k) F f hf (Nat.zero_lt_one)) p m t,
-      leastClearingExponent (complementGeometricPoleSubmodule W f hf F (Nat.zero_lt_one))
-        (wittGriffithsNumeratorLattice (p := p) (k := k) F f hf (Nat.zero_lt_one)) p m h = 0 := by
-  let : CharZero F := BinaryQuadratic.wittFraction_charZero (p := p) (k := k)
-  have hmap : map (algebraMap W F) f ≠ 0 := by
-    intro hz
-    exact h0 ((MvPolynomial.map_injective (algebraMap W F) (IsFractionRing.injective W F))
-      (hz.trans (map_zero _).symm))
-  have hz : Clears (complementGeometricPoleSubmodule W f hf F (Nat.zero_lt_one))
-      (wittGriffithsNumeratorLattice (p := p) (k := k) F f hf (Nat.zero_lt_one)) p m 0 := by
-    intro x hx
-    rw [geometricPoleSubmodule_eq_bot W F f hf hmap m, Submodule.mem_bot] at hx
-    simp [hx]
-  exact ⟨⟨0, hz⟩, Nat.eq_zero_of_le_zero ((leastClearingExponent_le_iff ⟨0, hz⟩).mpr hz)⟩
-
-end Witt
 
 end Projective.DifferentialForms.LinearHypersurface

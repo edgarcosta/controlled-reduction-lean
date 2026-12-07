@@ -15,41 +15,6 @@ namespace Projective.CommonResidue
 variable (R A : Type*) [CommRing R] [CommRing A] [Algebra R A]
   {I : Type*} (y : I → A)
 
-theorem logDifferentialGenerator_span :
-    Submodule.span A (Set.range (logDifferentialGenerator R A y)) = ⊤ := by
-  let S := Submodule.span A (Set.range (logDifferentialGenerator R A y))
-  have h : S.mkQ = 0 := by
-    apply LogCotangent.linearMap_ext_d
-    · intro a
-      exact (Submodule.Quotient.mk_eq_zero _).mpr (Submodule.subset_span ⟨Sum.inl a, rfl⟩)
-    · intro i
-      exact (Submodule.Quotient.mk_eq_zero _).mpr (Submodule.subset_span ⟨Sum.inr i, rfl⟩)
-  apply top_unique
-  intro w _
-  exact (Submodule.Quotient.mk_eq_zero _).mp (LinearMap.congr_fun h w)
-
-/-- Weighted mixed wedges suffice for additive induction, in every degree. -/
-theorem logForms_induction (q : ℕ) {p : LogForms R A y q → Prop}
-    (hz : p 0) (ha : ∀ w z, p w → p z → p (w + z))
-    (hv : ∀ a v, p (weightedLogWedge R A y q a v)) (w : LogForms R A y q) : p w := by
-  have hs := exteriorPower.ιMulti_span_of_span A q (LogCotangent R A y)
-    (logDifferentialGenerator_span R A y)
-  have hw : w ∈ Submodule.span A (exteriorPower.ιMulti A q ''
-      {v | Set.range v ⊆ Set.range (logDifferentialGenerator R A y)}) := by
-    rw [hs]
-    trivial
-  have hp : ∀ a : A, p (a • w) := by
-    induction hw using Submodule.span_induction with
-    | mem x hx =>
-      obtain ⟨v, hv', rfl⟩ := hx
-      choose z hz' using fun i => hv' ⟨i, rfl⟩
-      intro a
-      simpa only [weightedLogWedge, Function.comp_def, hz'] using hv a z
-    | zero => intro a; simpa using hz
-    | add x z _ _ hx hz' => intro a; simpa only [smul_add] using ha _ _ (hx a) (hz' a)
-    | smul b x _ hx => intro a; simpa only [smul_smul] using hx (a * b)
-  simpa using hp 1
-
 namespace LogFormMaps
 
 variable (B : Type*) [CommRing B] [Algebra R B] (z : I → B)

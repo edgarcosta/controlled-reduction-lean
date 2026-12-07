@@ -49,15 +49,4 @@ theorem cofactorExteriorBasis_sum_repr (w : ⋀[A]^n M) :
       exteriorPower.ιMulti A n (fun j => b (i.succAbove j)) = w := by
   simpa only [cofactorExteriorBasis_apply] using (cofactorExteriorBasis b).sum_repr w
 
-/-- The signed cofactor expansion used before Euler contraction. -/
-theorem exists_signed_cofactor_coefficients (w : ⋀[A]^n M) :
-    ∃ a : Fin (n + 1) → A,
-      ∑ i : Fin (n + 1), (-1 : ℤ) ^ (i : ℕ) •
-        (a i • exteriorPower.ιMulti A n (fun j => b (i.succAbove j))) = w := by
-  refine ⟨fun i => (-1 : ℤ) ^ (i : ℕ) • (cofactorExteriorBasis b).repr w i, ?_⟩
-  apply Eq.trans _ (cofactorExteriorBasis_sum_repr b w)
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [← smul_assoc, smul_smul, ← mul_pow]
-  simp
-
 end Projective.DifferentialForms

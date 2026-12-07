@@ -99,14 +99,6 @@ def complementIso {d : ℕ} (f : Coordinates R n) (hf : f.IsHomogeneous d) (hd :
     complement R n f ≅ Spec (.of (Away (grading R n) f)) :=
   Proj.basicOpenIsoSpec _ _ hf hd
 
-/-- Smoothness of the divisor morphism implies formal smoothness on affine opens. -/
-theorem affine_formallySmooth {d : ℕ} (f : Coordinates R n) (hf : f.IsHomogeneous d)
-    [Smooth (divisorToBase R n f hf)]
-    (V : (Spec (.of R)).affineOpens) (W : (divisor R n f hf).affineOpens)
-    (h : W.1 ≤ divisorToBase R n f hf ⁻¹ᵁ V.1) :
-    ((divisorToBase R n f hf).appLE V.1 W.1 h).hom.FormallySmooth :=
-  ((divisorToBase R n f hf).smooth_appLE V.2 W.2 h).formallySmooth
-
 /-- Euler's implication uses invertibility of the degree in the field. -/
 theorem eval_eq_zero_of_partials {F : Type*} [Field F] {d : ℕ}
     (f : Coordinates R n) (hf : f.IsHomogeneous d) (c : R →+* F)

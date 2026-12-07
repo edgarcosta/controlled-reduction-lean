@@ -106,14 +106,6 @@ theorem exists_mem_complementGeometricPoleForms (q : ℕ)
     (ComplementChartRing R (n + 1) f hf i) (dehomogenize R i f) q
     (Finset.le_sup (Finset.mem_univ i)) (hm i)
 
-/-- The independent geometric filtration exhausts actual global forms in every degree. -/
-theorem iSup_complementGeometricPoleForms (q : ℕ) :
-    (⨆ m : ℕ, complementGeometricPoleForms R f hf q m) = ⊤ := by
-  apply top_unique
-  intro w _
-  obtain ⟨m, hm⟩ := exists_mem_complementGeometricPoleForms R f hf q w
-  exact (le_iSup (complementGeometricPoleForms R f hf q) m) hm
-
 /-- Polynomial coordinate volume is preserved by the actual localization map. -/
 theorem formMap_polynomialVolume (A : Type*) [CommRing A] [Algebra R A]
     [Algebra (MvPolynomial (Fin (n + 1)) R) A]

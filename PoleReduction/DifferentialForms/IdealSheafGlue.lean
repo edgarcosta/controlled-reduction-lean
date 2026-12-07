@@ -97,17 +97,4 @@ theorem ker_SpecQuotient {A : Type u} [CommRing A] (I : Ideal A) :
   congr 1
   exact Ideal.mk_ker
 
-theorem finite_support_iInf {X : Scheme} {ι : Type*} [Finite ι] [Nonempty ι]
-    (I : ι → X.IdealSheafData) :
-    ((⨅ i, I i).support : Set X) = ⋃ i, (I i).support := by
-  suffices ∀ U : X.affineOpens,
-      ((⨅ i, I i).support : Set X) ∩ U = (⋃ i, ((I i).support : Set X)) ∩ U by
-    ext x
-    obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
-      X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
-    simpa [hxU] using congr(x ∈ $(this ⟨U, hU⟩))
-  intro U
-  simp only [Set.iUnion_inter, Scheme.IdealSheafData.coe_support_inter,
-    Scheme.IdealSheafData.ideal_iInf, iInf_apply, Scheme.zeroLocus_iInf_of_nonempty]
-
 end Projective.IdealGlue

@@ -105,23 +105,6 @@ theorem eq_logarithmicPart_iff (m q : ℕ)
     · intro i
       rw [hx, logarithmicPart_apply, weightComponent_residueSection]
 
-/-- The positive weight differential criterion for logarithmic differentiation. -/
-theorem positive_eq_logarithmicPart_iff (m q : ℕ)
-    (x : (Fin (m + 1) → G (q + 1)) × (Fin (m + 1) → G q)) :
-    positive R G d (m + 1) q x =
-        logarithmicPart R G (m + 1) (q + 1) (positive R G d (m + 1) q x) ↔
-      ∀ i : Fin (m + 1),
-        WeightedCoefficientHomotopy.positive R G d ((i.val + 1 : ℕ) : R) q
-          (weightComponent R G (m + 1) q i x) = 0 := by
-  rw [eq_logarithmicPart_iff]
-  constructor
-  · intro h i
-    simpa only [weightComponent_positive] using h i.castSucc
-  · intro h i
-    cases i using Fin.lastCases with
-    | last => exact weightComponent_last_positive R G d (m + 1) q x
-    | cast i => rw [weightComponent_positive, h]
-
 /-- Subtracting the logarithmic projection removes the residue. -/
 theorem residue_sub_logarithmicPart (m q : ℕ)
     (x : (Fin (m + 1) → G (q + 1)) × (Fin (m + 1) → G q)) :

@@ -133,40 +133,6 @@ def standardComplementNormalizedEquationForm (I : StandardIntersectionIndex n)
     (TensorStandardComplementIntersectionRing R K n f hf I)
     (standardComplementChartEquationUnit R K n f hf I j)
 
-/-- Normalized equation forms commute with restriction whenever the chart is present. -/
-theorem standardComplementNormalizedEquationForm_restriction
-    {I J : StandardIntersectionIndex n} (hIJ : I.val ⊆ J.val)
-    (j : Fin (n + 1)) (hj : j ∈ I.val) :
-    formMapOfHom K _ _ (tensorStandardComplementIntersectionMap R K n f hf hIJ) 1
-      (standardComplementNormalizedEquationForm R K n f hf I j) =
-        standardComplementNormalizedEquationForm R K n f hf J j := by
-  let F := formMapOfHom K _ _ (tensorStandardComplementIntersectionMap R K n f hf hIJ) 1
-  let u := standardComplementChartEquationUnit R K n f hf I j
-  change F (-((d : K)⁻¹) • unitLogarithmicForm K _ u) = _
-  exact (F.map_smul _ _).trans
-    ((congrArg (fun w => -((d : K)⁻¹) • w)
-      (formMapOfHom_unitLogarithmicForm K _ _
-        (tensorStandardComplementIntersectionMap R K n f hf hIJ) u)).trans
-      (congrArg (fun v => -((d : K)⁻¹) • unitLogarithmicForm K _ v)
-        (standardComplementChartEquationUnit_restriction R K n f hf hIJ j hj)))
-
-/-- Each actual normalized equation form is closed. -/
-theorem standardComplementNormalizedEquationForm_closed
-    (I : StandardIntersectionIndex n) (j : Fin (n + 1)) :
-    exteriorDerivative K (TensorStandardComplementIntersectionRing R K n f hf I)
-      (MvPolynomial.map (algebraMap R K) (standardComplementIntersectionPolynomial R n f hf I)) 1
-        (standardComplementNormalizedEquationForm R K n f hf I j) = 0 := by
-  let D' := exteriorDerivative K (TensorStandardComplementIntersectionRing R K n f hf I)
-    (MvPolynomial.map (algebraMap R K) (standardComplementIntersectionPolynomial R n f hf I)) 1
-  let u := standardComplementChartEquationUnit R K n f hf I j
-  change D' (-((d : K)⁻¹) • unitLogarithmicForm K _ u) = 0
-  exact (D'.map_smul _ _).trans
-    ((congrArg (fun w => -((d : K)⁻¹) • w)
-      (exteriorDerivative_unitLogarithmicForm K _
-        (MvPolynomial.map (algebraMap R K)
-          (standardComplementIntersectionPolynomial R n f hf I)) u)).trans
-      (smul_zero _))
-
 /-- The difference has the original positive `dlog(x_j/x_i)` sign. -/
 theorem standardComplementNormalizedEquationForm_difference [CharZero K]
     (hd : 0 < d) (I : StandardIntersectionIndex n)

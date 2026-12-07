@@ -109,20 +109,4 @@ theorem sum_hilbertFunction {n : ℕ}
     exact hilbertFunction_eq_coeff_hilbertPolynomial g hpowers d hg q
   exact_mod_cast heq
 
-theorem jacobian_hilbertFunction_eq_coeff {n D : ℕ} (f : MvPolynomial (Fin n) K)
-    (hf : f.IsHomogeneous D)
-    (hpowers : ∀ i, ∃ e : ℕ, X i ^ e ∈ Ideal.span (Set.range fun j => pderiv j f)) (q : ℕ) :
-    (hilbertFunction (Ideal.span (Set.range fun j => pderiv j f)) (q : ℤ) : ℤ) =
-      (hilbertPolynomial n (D - 1)).coeff q :=
-  hilbertFunction_eq_coeff_hilbertPolynomial (fun j => pderiv j f) hpowers (D - 1)
-    (fun _ => hf.pderiv) q
-
-theorem sum_jacobian_hilbertFunction {n D : ℕ} (f : MvPolynomial (Fin n) K)
-    (hf : f.IsHomogeneous D)
-    (hpowers : ∀ i, ∃ e : ℕ, X i ^ e ∈ Ideal.span (Set.range fun j => pderiv j f)) :
-    ∑ q ∈ Finset.range (n * (D - 2) + 1),
-      hilbertFunction (Ideal.span (Set.range fun j => pderiv j f)) (q : ℤ) = (D - 1) ^ n := by
-  simpa only [Nat.sub_sub, Nat.reduceAdd] using
-    sum_hilbertFunction (fun j => pderiv j f) hpowers (D - 1) (fun _ => hf.pderiv)
-
 end Projective.Koszul

@@ -58,13 +58,6 @@ def tensorAmbientStandardCechToComplement (a b : Nat) :
     (fun I => formMap K (TensorStandardIntersectionRing R K n I)
       (TensorStandardComplementIntersectionRing R K n f hf I) b) a
 
-@[simp]
-theorem tensorAmbientStandardCechToComplement_apply (a b : Nat)
-    (x : TensorAmbientStandardCechForms R K n a b) (I : StandardCechIndex n a) :
-    tensorAmbientStandardCechToComplement R K n f hf a b x I =
-      formMap K (TensorStandardIntersectionRing R K n I.val)
-        (TensorStandardComplementIntersectionRing R K n f hf I.val) b (x I) := rfl
-
 /-- Ambient inclusion commutes with alternating restriction. -/
 theorem tensorAmbientStandardCechToComplement_delta (a b : Nat)
     (x : TensorAmbientStandardCechForms R K n a b) :

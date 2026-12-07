@@ -2,6 +2,7 @@ import PoleReduction.DifferentialForms.LogarithmicPrincipalParts
 import PoleReduction.DifferentialForms.LocalizedFormRestriction
 import PoleReduction.DifferentialForms.CoefficientExteriorDerivative
 import PoleReduction.DifferentialForms.PolynomialModuleDifferential
+import PoleReduction.DifferentialForms.PolynomialSplitDifferential
 
 /-!
 # Normal order-zero coefficients are actual divisor restriction
@@ -56,23 +57,14 @@ theorem evaluate_tangentialInclusion (q : ℕ) (a : CoefficientForms R B q) :
     ((tangentialInclusion R B q).restrictScalars R)
   let G := coefficientEvaluation R B q
   have hFG : F = G := by
-    apply PolynomialModuleDifferential.tensorLinearMap_ext R B (Forms R B q)
-    intro n w
-    let jn := ((TensorProduct.mk B B[X] (Forms R B q)) (X ^ n)).restrictScalars R
-    have hn : F.comp jn = G.comp jn := by
-      apply forms_linearMap_ext_general R B q
-      intro b v
-      change formMapOfHom R B[X] B (evaluationHom R B) q
-          (tangentialInclusion R B q ((X ^ n : B[X]) ⊗ₜ[B]
-            (b • exteriorPower.ιMulti B q (fun i => D R B (v i))))) =
-        coefficientEvaluation R B q ((X ^ n : B[X]) ⊗ₜ[B]
-          (b • exteriorPower.ιMulti B q (fun i => D R B (v i))))
-      simp only [← PolynomialModuleDifferential.monomial_tmul]
-      rw [tangentialInclusion_tmul_ιMulti]
-      simp only [KaehlerDifferential.map_D, Polynomial.algebraMap_eq]
-      rw [formMapOfHom_smul, formMapOfHom_exact_wedge, coefficientEvaluation_tmul]
-      simp only [evaluationHom_eq_coeff_zero, Polynomial.coeff_C, ite_true]
-    exact LinearMap.congr_fun hn w
+    apply PolynomialSplitDifferential.coefficientForms_linearMap_ext R B q
+    intro n b v
+    dsimp only [F, G, LinearMap.comp_apply, LinearMap.restrictScalars_apply]
+    simp only [← PolynomialModuleDifferential.monomial_tmul]
+    rw [tangentialInclusion_tmul_ιMulti]
+    simp only [KaehlerDifferential.map_D, Polynomial.algebraMap_eq]
+    rw [formMapOfHom_smul, formMapOfHom_exact_wedge, coefficientEvaluation_tmul]
+    simp only [evaluationHom_eq_coeff_zero, Polynomial.coeff_C, ite_true]
   exact LinearMap.congr_fun hFG a
 
 /-- Actual form evaluation removes the normal differential. -/

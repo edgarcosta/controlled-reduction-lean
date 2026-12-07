@@ -191,15 +191,6 @@ theorem includePositive_apply (m q : ℕ) (a : Fin m → G (q + 1)) (b : Fin m �
     includePositive R G m q (a, b) =
       (extend R (G (q + 1)) m a, extend R (G q) m b) := rfl
 
-/-- The tangential differential respects the pole inclusions. -/
-theorem tangential_extend (m q : ℕ) (a : Fin m → G q) :
-    tangential R G d (m + 1) q (extend R (G q) m a) =
-      extend R (G (q + 1)) (m + 1) (tangential R G d m q a) := by
-  change extend R (G (q + 1)) (m + 1)
-      (coefficientMap R (d q) (m + 1) (extend R (G q) m a)) = _
-  rw [coefficientMap_extend]
-  rfl
-
 /-- The weight and coefficient derivatives commute with the shifted bounds. -/
 theorem tangential_normalWeight (m q : ℕ) (a : Fin m → G q) :
     tangential R G d (m + 1) q (normalWeight R (G q) m a) =
@@ -245,28 +236,6 @@ theorem positive_sq (m q : ℕ) (x : (Fin m → G (q + 1)) × (Fin m → G q)) :
         (normalWeight R (G (q + 1)) m a - tangential R G d m q b) = 0
     rw [map_sub, tangential_normalWeight, tangential_sq R G d hd, sub_zero, sub_self]
 
-/-- Degree-zero differentiation commutes with increasing the pole bound. -/
-theorem degreeZero_extend (m : ℕ) (a : Fin m → G 0) :
-    degreeZero R G d (m + 1) (extend R (G 0) m a) =
-      includePositive R G (m + 1) 0 (degreeZero R G d m a) := by
-  apply Prod.ext
-  · exact tangential_extend R G d m 0 a
-  · exact normalWeight_extend R (G 0) m a
-
-/-- Positive-degree differentiation commutes with the pole-stage maps. -/
-theorem positive_includePositive (m q : ℕ)
-    (x : (Fin m → G (q + 1)) × (Fin m → G q)) :
-    positive R G d (m + 1) q (includePositive R G m q x) =
-      includePositive R G (m + 1) (q + 1) (positive R G d m q x) := by
-  rcases x with ⟨a, b⟩
-  apply Prod.ext
-  · exact tangential_extend R G d m (q + 1) a
-  · change normalWeight R (G (q + 1)) (m + 1) (extend R (G (q + 1)) m a) -
-      tangential R G d (m + 1) q (extend R (G q) m b) =
-      extend R (G (q + 1)) (m + 1)
-        (normalWeight R (G (q + 1)) m a - tangential R G d m q b)
-    rw [normalWeight_extend, tangential_extend, map_sub]
-
 /-- Weight zero is the normal residue coefficient. -/
 def residue (m q : ℕ) :
     ((Fin (m + 1) → G (q + 1)) × (Fin (m + 1) → G q)) →ₗ[R] G q :=
@@ -288,13 +257,6 @@ theorem residue_positive (m q : ℕ)
 theorem residue_degreeZero (m : ℕ) (a : Fin m → G 0) :
     residue R G m 0 (degreeZero R G d m a) = 0 := normalWeight_zero R (G 0) m a
 
-/-- Pole inclusion preserves the residue. -/
-theorem residue_includePositive (m q : ℕ)
-    (x : (Fin (m + 1) → G (q + 1)) × (Fin (m + 1) → G q)) :
-    residue R G (m + 1) q (includePositive R G (m + 1) q x) =
-      residue R G m q x := by
-  simp [residue, includePositive, extend]
-
 /-- The pair at positive weight `i+1`; the absent top normal term is zero. -/
 def weightComponent (m q : ℕ) (i : Fin m) :
     ((Fin m → G (q + 1)) × (Fin m → G q)) →ₗ[R] G (q + 1) × G q :=
@@ -305,23 +267,6 @@ def weightComponent (m q : ℕ) (i : Fin m) :
 theorem weightComponent_apply (m q : ℕ) (i : Fin m)
     (x : (Fin m → G (q + 1)) × (Fin m → G q)) :
     weightComponent R G m q i x = (x.1 i, extend R (G q) m x.2 i.succ) := rfl
-
-/-- Each old positive weight is preserved by the pole inclusion. -/
-theorem weightComponent_includePositive (m q : ℕ) (i : Fin m)
-    (x : (Fin m → G (q + 1)) × (Fin m → G q)) :
-    weightComponent R G (m + 1) q i.castSucc (includePositive R G m q x) =
-      weightComponent R G m q i x := by
-  rcases x with ⟨a, b⟩
-  simp only [includePositive_apply, weightComponent_apply, extend_castSucc,
-    Fin.succ_castSucc]
-
-/-- Pole inclusion adds no new highest positive weight. -/
-theorem weightComponent_last_includePositive (m q : ℕ)
-    (x : (Fin m → G (q + 1)) × (Fin m → G q)) :
-    weightComponent R G (m + 1) q (Fin.last m) (includePositive R G m q x) = 0 := by
-  rcases x with ⟨a, b⟩
-  simp only [includePositive_apply, weightComponent_apply, extend_last, Fin.succ_last]
-  rfl
 
 /-- The finite differential restricts to the integral normal-first weight matrix. -/
 theorem weightComponent_positive (m q : ℕ) (i : Fin m)

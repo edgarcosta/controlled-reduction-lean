@@ -180,46 +180,6 @@ theorem standardIntersectionTensorIntrinsicResidue_differential (I : StandardInt
     (MvPolynomial.map (algebraMap R K) (standardIntersectionPolynomial R n I))
     (MvPolynomial.map (algebraMap R K) (standardComplementIntersectionPolynomial R n f hf I)) q x
 
-set_option backward.isDefEq.respectTransparency true in
-set_option maxHeartbeats 1000000 in
--- The residue equivalence compares the actual logarithmic quotient modules on both intersections.
-include hf0 in
-/-- Tensor logarithmic restrictions commute with the actual quotient differential. -/
-theorem tensorStandardIntersectionLogarithmicRestriction_differential (hIJ : I.val ⊆ J.val)
-    (q : Nat) (x : logarithmicPrincipalParts K PiK AiK tiK (q + 1)) :
-    tensorStandardIntersectionLogarithmicRestriction R K n f hf hIJ (q + 1)
-        (logarithmicDifferential K PiK AiK tiK
-          (MvPolynomial.map (algebraMap R K) (standardIntersectionPolynomial R n I))
-          (MvPolynomial.map (algebraMap R K) (standardComplementIntersectionPolynomial R n f hf I))
-          (q + 1) x) =
-      logarithmicDifferential K PjK AjK tjK
-        (MvPolynomial.map (algebraMap R K) (standardIntersectionPolynomial R n J))
-        (MvPolynomial.map (algebraMap R K) (standardComplementIntersectionPolynomial R n f hf J))
-        (q + 1) (tensorStandardIntersectionLogarithmicRestriction R K n f hf hIJ q x) := by
-  let dx := logarithmicDifferential K PiK AiK tiK
-    (MvPolynomial.map (algebraMap R K) (standardIntersectionPolynomial R n I))
-    (MvPolynomial.map (algebraMap R K) (standardComplementIntersectionPolynomial R n f hf I))
-    (q + 1) x
-  let xJ := tensorStandardIntersectionLogarithmicRestriction R K n f hf hIJ q x
-  let fmapNext := formMapOfHom K (TensorStandardDivisorIntersectionRing R K n f hf I)
-    (TensorStandardDivisorIntersectionRing R K n f hf J)
-    (tensorStandardDivisorIntersectionMap R K n f hf hIJ) (q + 1)
-  have hNatDx := standardIntersectionTensorIntrinsicResidue_restriction
-    R K n f hf hf0 hIJ (q + 1) dx
-  have hSignI := standardIntersectionTensorIntrinsicResidue_differential
-    R K n f hf hf0 I q x
-  have hNatX := standardIntersectionTensorIntrinsicResidue_restriction
-    R K n f hf hf0 hIJ q x
-  have hSignJ := standardIntersectionTensorIntrinsicResidue_differential
-    R K n f hf hf0 J q xJ
-  have hDiv := tensorStandardDivisorIntersectionMap_differential R K n f hf hf0 hIJ q
-    (standardIntersectionTensorIntrinsicResidue R K n f hf I hf0 q x)
-  apply (standardIntersectionTensorIntrinsicResidue R K n f hf J hf0 (q + 1)).injective
-  exact hNatDx.trans ((congrArg fmapNext hSignI).trans ((fmapNext.map_neg _).trans
-    ((congrArg Neg.neg hDiv).trans
-      ((congrArg (fun z => -standardIntersectionTensorDivisorDifferential
-        R K n f hf hf0 J q z) hNatX.symm).trans hSignJ.symm))))
-
 end IntrinsicResidue
 
 end Projective.Hypersurface

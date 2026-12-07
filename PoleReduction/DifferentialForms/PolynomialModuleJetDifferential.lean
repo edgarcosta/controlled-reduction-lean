@@ -1,14 +1,7 @@
 import PoleReduction.DifferentialForms.PolynomialModuleDifferential
 import PoleReduction.DifferentialForms.PolynomialModuleJets
 
-/-!
-# Shifted finite coefficient operators
-
-The coefficientwise operator and the normal derivative descend from source
-order `m+1` to target order `m`. The coordinate definitions are identified
-with the quotients of the original polynomial-module operators on every
-representative, and commute with further truncation.
--/
+/-! # Shifted finite coefficient operators -/
 
 noncomputable section
 set_option maxSynthPendingDepth 8
@@ -89,39 +82,5 @@ theorem tensorJetNormalDerivative_mk (m : ℕ) (p : B[X] ⊗[B] M) :
   rw [tensorJetNormalDerivative_apply, tensorJetEquiv_mk, tensorJetEquiv_mk]
   simp only [tensorNormalDerivative, LinearMap.comp_apply, LinearMap.restrictScalars_apply,
     LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply, normalDerivative_coeff, Fin.val_succ]
-
-/-- All further truncations commute with the coefficientwise map. -/
-theorem tensorJetCoefficientMap_compatible (d : M →ₗ[R] N) {m n : ℕ} (h : m ≤ n) :
-    (LinearMap.restrictScalars R
-      (AdicCompletion.transitionMap (parameterIdeal B) (B[X] ⊗[B] N) h)).comp
-        (tensorJetCoefficientMap R B M N d n) =
-    (tensorJetCoefficientMap R B M N d m).comp
-      ((AdicCompletion.transitionMap (parameterIdeal B) (B[X] ⊗[B] M)
-        (Nat.add_le_add_right h 1)).restrictScalars R) := by
-  apply LinearMap.ext
-  intro x
-  obtain ⟨p, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-  simp only [LinearMap.comp_apply, LinearMap.restrictScalars_apply,
-    tensorJetCoefficientMap_mk]
-  change Submodule.Quotient.mk (tensorCoefficientMap R B M N d p) =
-    tensorJetCoefficientMap R B M N d m (Submodule.Quotient.mk p)
-  rw [tensorJetCoefficientMap_mk]
-
-/-- All further truncations commute with normal differentiation. -/
-theorem tensorJetNormalDerivative_compatible {m n : ℕ} (h : m ≤ n) :
-    (LinearMap.restrictScalars R
-      (AdicCompletion.transitionMap (parameterIdeal B) (B[X] ⊗[B] M) h)).comp
-        (tensorJetNormalDerivative R B M n) =
-    (tensorJetNormalDerivative R B M m).comp
-      ((AdicCompletion.transitionMap (parameterIdeal B) (B[X] ⊗[B] M)
-        (Nat.add_le_add_right h 1)).restrictScalars R) := by
-  apply LinearMap.ext
-  intro x
-  obtain ⟨p, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-  simp only [LinearMap.comp_apply, LinearMap.restrictScalars_apply,
-    tensorJetNormalDerivative_mk]
-  change Submodule.Quotient.mk (tensorNormalDerivative B M p) =
-    tensorJetNormalDerivative R B M m (Submodule.Quotient.mk p)
-  rw [tensorJetNormalDerivative_mk]
 
 end Projective.PolynomialModuleDifferential

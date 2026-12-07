@@ -92,20 +92,4 @@ theorem existsUnique_homogeneous_polynomial_of_chart_regular [Nontrivial ι]
   apply CHK.polynomialToLaurent_injective R
   exact hb.2.trans (polynomialToLaurent_clearedPolynomial_of_nonnegative R h hpos).symm
 
-omit [DecidableEq ι] in
-/-- Negative-degree homogeneous Laurent sections regular on all charts vanish. -/
-theorem homogeneous_laurent_eq_zero_of_chart_regular_of_negative [Nontrivial ι]
-    (h : CHK.LaurentRing (ι := ι) R) (q : ℤ) (hq : q < 0)
-    (hhom : LaurentHomogeneous R h q)
-    (hreg : ∀ i, LaurentChartRegular R h i) : h = 0 := by
-  have hpos := laurent_nonnegative_of_chart_regular R h hreg
-  apply AddMonoidAlgebra.coeff_injective
-  apply Finsupp.ext
-  intro v
-  change h.coeff v = 0
-  by_contra hv
-  have hs : 0 ≤ ∑ i, v i := Finset.sum_nonneg (fun i _ => hpos v hv i)
-  have ht := hhom v hv
-  omega
-
 end Projective

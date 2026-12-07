@@ -99,13 +99,6 @@ theorem eulerReductionPrimitive_eq_contraction {n : ℕ}
     contraction_ιMulti, ht, coordinateEulerForm, Fin.removeNth]
   rfl
 
-/-- In positive degree the primitive is horizontal because contraction squares to zero. -/
-theorem eulerReductionPrimitive_horizontal {n : ℕ}
-    (e : Ω[A⁄R] →ₗ[A] A) (t a : Fin (n + 3) → A)
-    (ht : ∀ i, e (D R A (t i)) = t i) (u : A) (k : ℕ) :
-    contraction R A e n (eulerReductionPrimitive R A t a u k) = 0 := by
-  rw [eulerReductionPrimitive_eq_contraction R A e t a ht, contraction_contraction]
-
 section Polynomial
 
 variable {n : ℕ} [Algebra (MvPolynomial (Fin (n + 2)) R) A]

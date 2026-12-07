@@ -35,9 +35,4 @@ def complex : CochainComplex (ModuleCat R) ℕ :=
       intro w
       exact differential_sq R A f t ht q w)
 
-theorem complex_d (q : ℕ) :
-    (complex R A f t ht).d q (q + 1) =
-      ModuleCat.ofHom (differential R A f t ht q) := by
-  simp only [complex, CochainComplex.of_d]
-
 end Projective.CoefficientDeRham

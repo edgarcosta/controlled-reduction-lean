@@ -39,23 +39,6 @@ def eulerPoleForm (u : A) (b : MvPolynomial (Fin (n + 2)) R) (k : ℕ) :
     Forms R A (n + 1) :=
   (algebraMap (MvPolynomial (Fin (n + 2)) R) A b * u ^ k) • eulerVolumeForm R A
 
-omit [IsScalarTower R (MvPolynomial (Fin (n + 2)) R) A] in
-theorem contraction_poleForm (e : Ω[A⁄R] →ₗ[A] A)
-    (he : ∀ i : Fin (n + 2),
-      e (D R A (polynomialCoordinates R A i)) = polynomialCoordinates R A i)
-    (u : A) (b : MvPolynomial (Fin (n + 2)) R) (k : ℕ) :
-    contraction R A e (n + 1) (poleForm R A u b k) = eulerPoleForm R A u b k := by
-  simp only [poleForm, map_smul, contraction_volumeForm R A e he, eulerPoleForm]
-
-omit [IsScalarTower R (MvPolynomial (Fin (n + 2)) R) A] in
-/-- The numerator form is horizontal for the Euler vector field. -/
-theorem eulerPoleForm_horizontal (e : Ω[A⁄R] →ₗ[A] A)
-    (he : ∀ i : Fin (n + 2),
-      e (D R A (polynomialCoordinates R A i)) = polynomialCoordinates R A i)
-    (u : A) (b : MvPolynomial (Fin (n + 2)) R) (k : ℕ) :
-    contraction R A e n (eulerPoleForm R A u b k) = 0 := by
-  rw [← contraction_poleForm R A e he, contraction_contraction]
-
 omit [Algebra (MvPolynomial (Fin (n + 2)) R) A]
     [IsScalarTower R (MvPolynomial (Fin (n + 2)) R) A] in
 /-- One contracted slot identity, with exactness justified by the primitive's weight. -/
@@ -142,35 +125,5 @@ theorem euler_localized_pole_reduction
   euler_polynomial_pole_reduction R A (eulerFunctional R A f)
     (eulerFunctional_D_coordinate R A f) f b d hf a hsum k ha _
     (by rw [mul_comm]; exact IsLocalization.Away.mul_invSelf f)
-
-/-- A fixed integral splitting yields the contracted pole-reduction identity
-at the projective homogeneous numerator degree. -/
-theorem euler_splitting_pole_reduction {d m : ℕ}
-    (f : MvPolynomial (Fin (n + 2)) R) [IsLocalization.Away f A]
-    (hd : 1 ≤ d) (hf : f.IsHomogeneous d)
-    (s : Koszul.HomogeneousSplitting (fun i => pderiv i f) (d - 1) (fun _ => hf.pderiv) m)
-    (b : Koszul.coefficientSpace R (Fin (n + 2)) (m : ℤ))
-    (k : ℕ) (hm : m + (n + 2) = (k + 1) * d) :
-    k • (exactDifferentialSpan R A n).mkQ
-        (eulerPoleForm R A (IsLocalization.Away.invSelf (S := A) f) b.val (k + 1)) =
-      (exactDifferentialSpan R A n).mkQ
-        (eulerPoleForm R A (IsLocalization.Away.invSelf (S := A) f)
-          (s.reductionOperator b) k) := by
-  have hdeg : (m : ℤ) - ((d - 1 : ℕ) : ℤ) =
-      (k : ℤ) * (d : ℤ) - (n + 1 : ℕ) := by
-    have hm' : (m : ℤ) + ((n : ℤ) + 2) = ((k : ℤ) + 1) * (d : ℤ) := by
-      exact_mod_cast hm
-    rw [Nat.cast_sub hd]
-    push_cast
-    nlinarith only [hm']
-  have ha (i : Fin (n + 2)) :
-      (s.coefficient i b).IsWeightedHomogeneous (1 : Fin (n + 2) → ℤ)
-        ((k : ℤ) * (d : ℤ) - (n + 1 : ℕ)) := by
-    have hi : (s.coefficient i b).IsWeightedHomogeneous (1 : Fin (n + 2) → ℤ)
-        ((m : ℤ) - ((d - 1 : ℕ) : ℤ)) := (s.sectionMap b i).property
-    simpa only [hdeg] using hi
-  simpa only [Koszul.HomogeneousSplitting.reductionOperator_apply, numeratorDivergence] using
-    euler_localized_pole_reduction R A f b.val d hf
-      (fun i => s.coefficient i b) (s.equation b) k ha
 
 end Projective.DifferentialForms

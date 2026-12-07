@@ -77,22 +77,6 @@ theorem tensorStandardIntersectionMap_comp {I J L : StandardIntersectionIndex n}
   simp only [tensorStandardIntersectionMap, ← Algebra.TensorProduct.map_id_comp,
     standardIntersectionMap_comp]
 
-/-- Identity restriction remains the identity after literal scalar extension. -/
-theorem tensorStandardIntersectionMap_refl (I : StandardIntersectionIndex n) :
-    tensorStandardIntersectionMap R K n (show I.val ⊆ I.val from fun _ h => h) =
-      AlgHom.id K (TensorStandardIntersectionRing R K n I) := by
-  simp only [tensorStandardIntersectionMap, standardIntersectionMap_refl,
-    Algebra.TensorProduct.map_id]
-
-/-- The two ambient coface routes are equal before applying any form functor. -/
-theorem tensorStandardIntersectionMap_coface {I J J' L : StandardIntersectionIndex n}
-    (hIJ : I.val ⊆ J.val) (hJL : J.val ⊆ L.val)
-    (hIJ' : I.val ⊆ J'.val) (hJ'L : J'.val ⊆ L.val) :
-    (tensorStandardIntersectionMap R K n hJL).comp (tensorStandardIntersectionMap R K n hIJ) =
-      (tensorStandardIntersectionMap R K n hJ'L).comp
-        (tensorStandardIntersectionMap R K n hIJ') := by
-  rw [tensorStandardIntersectionMap_comp, tensorStandardIntersectionMap_comp]
-
 /-- The transition unit is the scalar extension of the original integral unit. -/
 def tensorStandardIntersectionEquationUnit (d : Nat)
     {I J : StandardIntersectionIndex n} (hIJ : I.val ⊆ J.val) :
@@ -120,15 +104,6 @@ theorem tensorStandardIntersectionEquationUnit_cocycle_coe (d : Nat)
       (standardIntersectionEquationUnit R n d (hIJ.trans hJL) : StandardIntersectionRing R n L.val)
   rw [tensorStandardIntersectionMap_includeRight, ← map_mul,
     standardIntersectionEquationUnit_cocycle_coe]
-
-/-- The same tensor cocycle as an equality of actual units. -/
-theorem tensorStandardIntersectionEquationUnit_cocycle (d : Nat)
-    {I J L : StandardIntersectionIndex n} (hIJ : I.val ⊆ J.val) (hJL : J.val ⊆ L.val) :
-    Units.map (tensorStandardIntersectionMap R K n hJL).toMonoidHom
-        (tensorStandardIntersectionEquationUnit R K n d hIJ) *
-      tensorStandardIntersectionEquationUnit R K n d hJL =
-      tensorStandardIntersectionEquationUnit R K n d (hIJ.trans hJL) :=
-  Units.ext (tensorStandardIntersectionEquationUnit_cocycle_coe R K n d hIJ hJL)
 
 variable {d : Nat} (f : Coordinates R n) (hf : f.IsHomogeneous d)
   {I J L : StandardIntersectionIndex n}
@@ -194,23 +169,6 @@ theorem tensorStandardComplementIntersectionMap_comp
   simp only [tensorStandardComplementIntersectionMap, ← Algebra.TensorProduct.map_id_comp,
     standardComplementIntersectionMap_comp]
 
-theorem tensorStandardComplementIntersectionMap_refl (I : StandardIntersectionIndex n) :
-    tensorStandardComplementIntersectionMap R K n f hf
-        (show I.val ⊆ I.val from fun _ h => h) =
-      AlgHom.id K (TensorStandardComplementIntersectionRing R K n f hf I) := by
-  simp only [tensorStandardComplementIntersectionMap, standardComplementIntersectionMap_refl,
-    Algebra.TensorProduct.map_id]
-
-/-- Both coface routes are equal as maps of actual coefficient-extended complement rings. -/
-theorem tensorStandardComplementIntersectionMap_coface {J' : StandardIntersectionIndex n}
-    (hIJ : I.val ⊆ J.val) (hJL : J.val ⊆ L.val)
-    (hIJ' : I.val ⊆ J'.val) (hJ'L : J'.val ⊆ L.val) :
-    (tensorStandardComplementIntersectionMap R K n f hf hJL).comp
-        (tensorStandardComplementIntersectionMap R K n f hf hIJ) =
-      (tensorStandardComplementIntersectionMap R K n f hf hJ'L).comp
-        (tensorStandardComplementIntersectionMap R K n f hf hIJ') := by
-  rw [tensorStandardComplementIntersectionMap_comp, tensorStandardComplementIntersectionMap_comp]
-
 /-- Actual form restriction preserves the same coface composition identities. -/
 theorem tensorStandardComplementIntersectionForm_comp
     (hIJ : I.val ⊆ J.val) (hJL : J.val ⊆ L.val) (q : Nat) :
@@ -265,14 +223,6 @@ theorem tensorStandardComplementIntersectionMap_poleNumerator (hIJ : I.val ⊆ J
       (tensorStandardIntersectionEquationUnit R K n d hIJ) q m
       (formMapOfHom K PiK PjK (tensorStandardIntersectionMap R K n hIJ) q w))
 
-/-- Every prescribed ordinary pole bound survives tensor restriction in all degrees. -/
-theorem tensorStandardComplementIntersectionMap_mem_pole (hIJ : I.val ⊆ J.val)
-    (q m : Nat) (w : Forms K AiK q) (hw : w ∈ localizedPoleForms K PiK AiK tiK q m) :
-    formMapOfHom K AiK AjK (tensorStandardComplementIntersectionMap R K n f hf hIJ) q w ∈
-      localizedPoleForms K PjK AjK tjK q m := by
-  obtain ⟨v, rfl⟩ := hw
-  exact ⟨_, (tensorStandardComplementIntersectionMap_poleNumerator R K n f hf hIJ q m v).symm⟩
-
 /-- Actual logarithmic forms restrict to actual logarithmic forms, including degree zero. -/
 theorem tensorStandardComplementIntersectionMap_mem_logarithmic (hIJ : I.val ⊆ J.val)
     (q : Nat) (w : Forms K AiK q)
@@ -320,16 +270,6 @@ theorem tensorStandardDivisorIntersectionMap_comp
   intro a
   exact congrArg (Ideal.Quotient.mk _)
     (AlgHom.congr_fun (tensorStandardIntersectionMap_comp R K n hIJ hJL) a)
-
-/-- The divisor coface maps agree through either intermediate intersection. -/
-theorem tensorStandardDivisorIntersectionMap_coface {J' : StandardIntersectionIndex n}
-    (hIJ : I.val ⊆ J.val) (hJL : J.val ⊆ L.val)
-    (hIJ' : I.val ⊆ J'.val) (hJ'L : J'.val ⊆ L.val) :
-    (tensorStandardDivisorIntersectionMap R K n f hf hJL).comp
-        (tensorStandardDivisorIntersectionMap R K n f hf hIJ) =
-      (tensorStandardDivisorIntersectionMap R K n f hf hJ'L).comp
-        (tensorStandardDivisorIntersectionMap R K n f hf hIJ') := by
-  rw [tensorStandardDivisorIntersectionMap_comp, tensorStandardDivisorIntersectionMap_comp]
 
 /-- Divisor form restriction is induced by the actual ambient restriction. -/
 theorem tensorStandardDivisorIntersectionMap_formMap (hIJ : I.val ⊆ J.val)

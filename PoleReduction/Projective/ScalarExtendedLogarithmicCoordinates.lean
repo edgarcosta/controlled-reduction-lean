@@ -69,20 +69,6 @@ theorem finitePrincipalPartsBaseChangeEquiv_tmul_logarithmicStageMap
   exact (((logarithmicStageMap S PS AS (algebraMap P PS t) q m).restrictScalars S).map_smul
     s (relativeFormMap R S P PS q w)).symm
 
-/-- The actual finite-stage logarithmic generator map commutes with scalar extension. -/
-theorem finitePrincipalPartsBaseChangeEquiv_logarithmicStageMap
-    (q m : ℕ) (z : S ⊗[R] Forms R P q) :
-    E (q + 1) (m + 1)
-        (((logarithmicStageMap R P A t q m).restrictScalars R).baseChange S z) =
-      logarithmicStageMap S PS AS (algebraMap P PS t) q m
-        (formsBaseChangeEquiv R S P PS q z) := by
-  induction z using TensorProduct.inductionOn with
-  | tmul s w =>
-    rw [LinearMap.baseChange_tmul, LinearMap.restrictScalars_apply]
-    exact finitePrincipalPartsBaseChangeEquiv_tmul_logarithmicStageMap
-      R S P A PS AS hcomm t q m s w
-  | add x y hx hy => simp only [map_add, hx, hy]
-
 variable [Algebra.FormallySmooth R (P ⧸ Ideal.span {t})]
   (ht : Function.Injective (t * ·))
   (hinj : ∀ q, Function.Injective (formMapAlgebraLinear R P A q))

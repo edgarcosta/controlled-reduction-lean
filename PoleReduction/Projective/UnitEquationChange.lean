@@ -84,19 +84,6 @@ theorem localizedPoleForms_unit_mul (q m : ℕ) :
     rw [localizedPoleFormMap_unit_mul, smul_smul, ← mul_pow,
       Units.inv_mul, one_pow, one_smul]
 
-/-- The same numerator change holds in the actual quotient by regular forms. -/
-theorem polePrincipalPartMap_unit_mul (q m : ℕ) (w : Forms R P q) :
-    polePrincipalPartMap R P A ((u : P) * t) q m w =
-      polePrincipalPartMap R P A t q m ((((u⁻¹ : Pˣ) : P) ^ m) • w) := by
-  simp only [polePrincipalPartMap_apply, localizedPoleFormMap_unit_mul]
-
-/-- Every bounded actual principal-part stage is unchanged by a unit multiple. -/
-theorem polePrincipalParts_unit_mul (q m : ℕ) :
-    polePrincipalParts R P A ((u : P) * t) q m =
-      polePrincipalParts R P A t q m := by
-  ext x
-  simp only [mem_polePrincipalParts_iff, localizedPoleForms_unit_mul]
-
 /-- The actual logarithmic generator changes by an explicitly regular form. -/
 theorem logarithmicFormMap_unit_mul (q : ℕ) (w : Forms R P q) :
     logarithmicFormMap R P A ((u : P) * t) q w =

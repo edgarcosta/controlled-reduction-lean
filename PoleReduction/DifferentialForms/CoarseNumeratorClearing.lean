@@ -157,22 +157,4 @@ theorem complementNumerator_leastClearingExponent_le_factorial (h0 : f ≠ 0)
       (complementNumeratorPoleSubmodule_padic_factorial_clears S f hf hd h0 hpd hd2 m x hx)
   exact ⟨⟨_, hc⟩, (leastClearingExponent_le_iff _).mpr hc⟩
 
-/-- In the range `m <= p`, the actual numerator least-clearing exponent is zero
-without the unproved sharp global pole hypothesis. -/
-theorem complementNumerator_leastClearingExponent_smooth_eq_zero (h0 : f ≠ 0)
-    [Smooth (divisorToBase W (n + 1) f hf)] (hpd : ¬p ∣ d) (hd2 : 2 ≤ d)
-    (hp : n + 1 < p) (m : ℕ) (hmp : m ≤ p) :
-    ∃ h : ∃ t, Clears (complementNumeratorPoleSubmodule W S f hf hd)
-      (wittGriffithsNumeratorLattice S f hf hd) p m t,
-      leastClearingExponent (complementNumeratorPoleSubmodule W S f hf hd)
-        (wittGriffithsNumeratorLattice S f hf hd) p m h = 0 := by
-  obtain ⟨h, hle⟩ := complementNumerator_leastClearingExponent_le_factorial
-    S f hf hd h0 hpd hd2 hp m
-  have hnot : ¬p ∣ (m - 1).factorial := by
-    rw [(Fact.out : p.Prime).dvd_factorial]
-    omega
-  have hz : padicValNat p (m - 1).factorial = 0 := by
-    simp only [padicValNat, Nat.maxPowDvdDiv_of_not_dvd hnot]
-  exact ⟨h, by rw [hz] at hle; omega⟩
-
 end Projective.DifferentialForms

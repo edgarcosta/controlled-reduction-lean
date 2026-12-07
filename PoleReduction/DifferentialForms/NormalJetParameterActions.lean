@@ -101,11 +101,6 @@ theorem parameterWedgeJet_mk (t : A) (q m : Nat) (w : Forms R A q) :
     parameterWedgeJet R A t q m (Submodule.Quotient.mk w) =
       Submodule.Quotient.mk (wedgeLeft R A q (D R A t) w) := rfl
 
-theorem parameterWedgeJet_sq (t : A) (q m : Nat) (x : RegularJet R A t q m) :
-    parameterWedgeJet R A t (q + 1) m (parameterWedgeJet R A t q m x) = 0 := by
-  obtain ⟨w, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-  simp only [parameterWedgeJet_mk, wedgeLeft_self, Submodule.Quotient.mk_zero]
-
 /-- The change from principal scalar quotients to ideal-power quotients is linear over `A`. -/
 theorem formAdicQuotientEquiv_smul (t : A) (q m : Nat) (a : A)
     (x : RegularJet R A t q m) :

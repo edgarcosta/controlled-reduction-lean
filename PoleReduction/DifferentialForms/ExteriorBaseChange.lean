@@ -123,16 +123,10 @@ theorem fromTensor_tmul_ιMulti (q : ℕ) (a : A) (v : Fin q → M) :
 
 private theorem span_one_tmul :
     Submodule.span A (Set.range (fun m : M => (1 : A) ⊗ₜ[R] m)) = ⊤ := by
-  apply top_unique
-  intro x hx
-  clear hx
-  induction x using TensorProduct.inductionOn with
-  | tmul a m =>
-    have h := Submodule.smul_mem
-      (Submodule.span A (Set.range (fun m : M => (1 : A) ⊗ₜ[R] m))) a
-      (Submodule.subset_span ⟨m, rfl⟩)
-    simpa only [TensorProduct.smul_tmul', smul_eq_mul, mul_one] using h
-  | add x y hx hy => exact Submodule.add_mem _ hx hy
+  have h := Submodule.baseChange_top (R := R) (A := A) (M := M)
+  rw [Submodule.baseChange_eq_span, Submodule.map_top, LinearMap.coe_range] at h
+  convert h using 1
+  congr 2
 
 theorem toTensor_fromTensor (q : ℕ) (x : A ⊗[R] (⋀[R]^q M)) :
     toTensor R A M q (fromTensor R A M q x) = x := by
@@ -175,16 +169,6 @@ theorem equiv_ιMulti_one (q : ℕ) (v : Fin q → M) :
     equiv R A M q (exteriorPower.ιMulti A q (fun i => (1 : A) ⊗ₜ[R] v i)) =
       (1 : A) ⊗ₜ[R] exteriorPower.ιMulti R q v :=
   toTensor_ιMulti_one R A M q v
-
-/-- Pure tensor wedges include the product of all scalar coefficients. -/
-theorem equiv_ιMulti_tmul (q : ℕ) (a : Fin q → A) (v : Fin q → M) :
-    equiv R A M q (exteriorPower.ιMulti A q (fun i => a i ⊗ₜ[R] v i)) =
-      (∏ i, a i) ⊗ₜ[R] exteriorPower.ιMulti R q v := by
-  have h : (fun i => a i ⊗ₜ[R] v i) = fun i => a i • ((1 : A) ⊗ₜ[R] v i) := by
-    funext i
-    simp only [TensorProduct.smul_tmul', smul_eq_mul, mul_one]
-  rw [h, AlternatingMap.map_smul_univ, map_smul, equiv_ιMulti_one]
-  simp only [TensorProduct.smul_tmul', smul_eq_mul, mul_one]
 
 @[simp]
 theorem equiv_symm_tmul_ιMulti (q : ℕ) (a : A) (v : Fin q → M) :

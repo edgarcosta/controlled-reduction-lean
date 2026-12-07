@@ -30,13 +30,6 @@ instance degreeMonomials_finite [Finite σ] (q : ℤ) : Finite (degreeMonomials 
   change u.degree ≤ q.toNat
   omega
 
-/-- A negative homogeneous degree has no exponent vectors. -/
-theorem degreeMonomials_isEmpty {q : ℤ} (hq : q < 0) : IsEmpty (degreeMonomials σ q) := by
-  refine ⟨fun u => ?_⟩
-  have h := u.property
-  rw [weight_one_int] at h
-  omega
-
 /-- The coefficient-one monomial in the actual homogeneous space. -/
 def homogeneousMonomial (q : ℤ) (u : degreeMonomials σ q) : coefficientSpace R σ q :=
   ⟨monomial u.val 1, isWeightedHomogeneous_monomial _ _ _ u.property⟩
@@ -139,12 +132,6 @@ theorem quotientMonomialBasis_val (I : Ideal (MvPolynomial σ K)) (q : ℤ)
     (quotientMonomialBasis K σ I q u).val = I.mkQ (monomial u.val.val 1) := by
   rw [quotientMonomialBasis_apply]
   rfl
-
-/-- The selected index set is empty in every negative degree. -/
-theorem quotientMonomialBasisIndex_isEmpty (I : Ideal (MvPolynomial σ K))
-    {q : ℤ} (hq : q < 0) : IsEmpty (quotientMonomialBasisIndex K σ I q) := by
-  let := degreeMonomials_isEmpty σ hq
-  infer_instance
 
 /-- The selected count is the dimension of the actual quotient piece. -/
 theorem card_quotientMonomialBasisIndex [Finite σ] (I : Ideal (MvPolynomial σ K)) (q : ℤ) :

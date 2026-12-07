@@ -118,15 +118,10 @@ theorem value_initial (K : Type u) [Field K] [Algebra R K] (c : R) (m : Nat)
 
 /-- Negation is placed in the integral numerator, leaving every denominator unchanged. -/
 def neg (x : StandardRecordedForm R n f hf I c m depth q) :
-    StandardRecordedForm R n f hf I c m depth q where
-  Index := x.Index
-  finiteIndex := x.finiteIndex
-  current := x.current
-  records := x.records
-  originalScalar_eq := x.originalScalar_eq
-  length_eq := x.length_eq
-  numerator := fun j => -x.numerator j
-  numerator_mem := fun j => Submodule.neg_mem _ (x.numerator_mem j)
+    StandardRecordedForm R n f hf I c m depth q :=
+  { x with
+    numerator := fun j => -x.numerator j
+    numerator_mem := fun j => Submodule.neg_mem _ (x.numerator_mem j) }
 
 @[simp]
 theorem value_neg (K : Type u) [Field K] [Algebra R K]
@@ -137,15 +132,10 @@ theorem value_neg (K : Type u) [Field K] [Algebra R K]
 
 /-- An alternating face sign acts only on the actual integral numerators. -/
 def sign (x : StandardRecordedForm R n f hf I c m depth q) (a : Nat) :
-    StandardRecordedForm R n f hf I c m depth q where
-  Index := x.Index
-  finiteIndex := x.finiteIndex
-  current := x.current
-  records := x.records
-  originalScalar_eq := x.originalScalar_eq
-  length_eq := x.length_eq
-  numerator := fun j => if Even a then x.numerator j else -x.numerator j
-  numerator_mem := fun j => by split_ifs <;> simpa using x.numerator_mem j
+    StandardRecordedForm R n f hf I c m depth q :=
+  { x with
+    numerator := fun j => if Even a then x.numerator j else -x.numerator j
+    numerator_mem := fun j => by split_ifs <;> simpa using x.numerator_mem j }
 
 @[simp]
 theorem value_sign (K : Type u) [Field K] [Algebra R K]
@@ -164,19 +154,14 @@ theorem sign_records (x : StandardRecordedForm R n f hf I c m depth q)
 
 /-- Actual restriction preserves each own pole bound and the complete record. -/
 def restrict (x : StandardRecordedForm R n f hf I c m depth q)
-    (hIJ : I.val ⊆ J.val) : StandardRecordedForm R n f hf J c m depth q where
-  Index := x.Index
-  finiteIndex := x.finiteIndex
-  current := x.current
-  records := x.records
-  originalScalar_eq := x.originalScalar_eq
-  length_eq := x.length_eq
-  numerator := fun j => formMapOfHom R
-    (StandardComplementIntersectionRing R n f hf I)
-    (StandardComplementIntersectionRing R n f hf J)
-    (standardComplementIntersectionMap R n f hf hIJ) q (x.numerator j)
-  numerator_mem := fun j => standardComplementIntersectionMap_mem_pole
-    R n f hf hIJ q (x.current j) (x.numerator j) (x.numerator_mem j)
+    (hIJ : I.val ⊆ J.val) : StandardRecordedForm R n f hf J c m depth q :=
+  { x with
+    numerator := fun j => formMapOfHom R
+      (StandardComplementIntersectionRing R n f hf I)
+      (StandardComplementIntersectionRing R n f hf J)
+      (standardComplementIntersectionMap R n f hf hIJ) q (x.numerator j)
+    numerator_mem := fun j => standardComplementIntersectionMap_mem_pole
+      R n f hf hIJ q (x.current j) (x.numerator j) (x.numerator_mem j) }
 
 /-- Restriction retains the same denominator record, literally. -/
 @[simp]

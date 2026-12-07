@@ -116,24 +116,11 @@ local instance complementOverlapLeftAlgHomParameterIsLocalization :
 local instance complementOverlapRightAlgHomParameterIsLocalization :
     IsLocalization.Away (RP tj) C := inferInstanceAs (IsLocalization.Away tR C)
 
-/-- Both original overlap equations define the same module at each ordinary pole bound. -/
-theorem complementOverlap_localizedPoleForms_equations (q m : ℕ) :
-    localizedPoleForms R O C tL q m = localizedPoleForms R O C tR q m := by
-  simpa only [overlap_left_eq_unit_mul_right R n f hf i j] using
-    UnitEquationChange.localizedPoleForms_unit_mul R O C tR uij q m
-
 /-- Both original equations define the same actual geometric logarithmic forms. -/
 theorem complementOverlap_logarithmicForms_equations (q : ℕ) :
     logarithmicForms R O C tL q = logarithmicForms R O C tR q := by
   simpa only [overlap_left_eq_unit_mul_right R n f hf i j] using
     UnitEquationChange.logarithmicForms_unit_mul R O C tR uij q
-
-/-- Left restriction keeps the actual numerator and the same ordinary pole denominator. -/
-theorem complementOverlapLeft_localizedPoleFormMap (q m : ℕ) (w : Forms R Pi q) :
-    formMapOfHom R Ai C L q (localizedPoleFormMap R Pi Ai ti q m w) =
-      localizedPoleFormMap R O C tL q m (formMapOfHom R Pi O LP q w) :=
-  LocalizedFormRestriction.formMapOfHom_localizedPoleFormMap R Pi Ai O C LP L
-    (complementOverlapLeft_map R n f hf i j) ti q m w
 
 /-- Right restriction first retains its own original restricted equation and numerator. -/
 theorem complementOverlapRight_localizedPoleFormMap_ownEquation (q m : ℕ)
@@ -152,13 +139,6 @@ theorem complementOverlapRight_localizedPoleFormMap (q m : ℕ) (w : Forms R Pj 
     (localizedPoleFormMap_to_unit_equation R O C tR tL uij
       (overlap_left_eq_unit_mul_right R n f hf i j) q m (formMapOfHom R Pj O RP q w))
 
-/-- Arbitrary left integral forms retain their own pole bound on the original overlap. -/
-theorem complementOverlapLeft_mem_localizedPoleForms (q m : ℕ) (w : Forms R Ai q)
-    (hw : w ∈ localizedPoleForms R Pi Ai ti q m) :
-    formMapOfHom R Ai C L q w ∈ localizedPoleForms R O C tL q m :=
-  LocalizedFormRestriction.formMapOfHom_mem_localizedPoleForms R Pi Ai O C LP L
-    (complementOverlapLeft_map R n f hf i j) ti q m w hw
-
 /-- Arbitrary right integral forms retain the same bound in the chosen left overlap equation. -/
 theorem complementOverlapRight_mem_localizedPoleForms (q m : ℕ) (w : Forms R Aj q)
     (hw : w ∈ localizedPoleForms R Pj Aj tj q m) :
@@ -166,13 +146,6 @@ theorem complementOverlapRight_mem_localizedPoleForms (q m : ℕ) (w : Forms R A
   obtain ⟨v, rfl⟩ := hw
   exact ⟨((uij : O) ^ m) • formMapOfHom R Pj O RP q v,
     (complementOverlapRight_localizedPoleFormMap R n f hf i j q m v).symm⟩
-
-/-- Left restriction preserves actual geometric logarithmic membership in every degree. -/
-theorem complementOverlapLeft_mem_logarithmicForms (q : ℕ) (w : Forms R Ai q)
-    (hw : w ∈ logarithmicForms R Pi Ai ti q) :
-    formMapOfHom R Ai C L q w ∈ logarithmicForms R O C tL q :=
-  LocalizedFormRestriction.formMapOfHom_mem_logarithmicForms R Pi Ai O C LP L
-    (complementOverlapLeft_map R n f hf i j) ti q w hw
 
 /-- Right logarithmic forms land in the same geometric logarithmic module as the left side. -/
 theorem complementOverlapRight_mem_logarithmicForms (q : ℕ) (w : Forms R Aj q)
@@ -229,23 +202,5 @@ theorem complementOverlapLogarithmicLeft_coe (q : ℕ) (w : logarithmicForms R P
 theorem complementOverlapLogarithmicRight_coe (q : ℕ) (w : logarithmicForms R Pj Aj tj q) :
     (complementOverlapLogarithmicRight R n f hf i j q w : Forms R C q) =
       formMapOfHom R Aj C M q w.1 := rfl
-
-/-- Left restriction preserves the actual exterior derivative, in every form degree. -/
-theorem complementOverlapLeft_exteriorDerivative (q : ℕ) (w : Forms R Ai q) :
-    formMapOfHom R Ai C L (q + 1)
-        (exteriorDerivative R Ai (chartAlgEquivFin R n i ti) q w) =
-      exteriorDerivative R C (complementOverlapPolynomial R n f hf i j) q
-        (formMapOfHom R Ai C L q w) :=
-  formMapOfHom_exteriorDerivative R Ai C (chartAlgEquivFin R n i ti)
-    (complementOverlapPolynomial R n f hf i j) L q w
-
-/-- Right restriction uses the same actual overlap derivative as left restriction. -/
-theorem complementOverlapRight_exteriorDerivative (q : ℕ) (w : Forms R Aj q) :
-    formMapOfHom R Aj C M (q + 1)
-        (exteriorDerivative R Aj (chartAlgEquivFin R n j tj) q w) =
-      exteriorDerivative R C (complementOverlapPolynomial R n f hf i j) q
-        (formMapOfHom R Aj C M q w) :=
-  formMapOfHom_exteriorDerivative R Aj C (chartAlgEquivFin R n j tj)
-    (complementOverlapPolynomial R n f hf i j) M q w
 
 end Projective.Hypersurface

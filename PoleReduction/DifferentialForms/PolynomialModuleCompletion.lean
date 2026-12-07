@@ -72,26 +72,21 @@ theorem fromSequence_val (c : ℕ → M) (m : ℕ) :
     (fromSequence B M c).val m =
       (jetEquiv B M m).symm (fun i => c i.val) := rfl
 
-theorem fromSequence_toSequence (x : Completed B M) :
-    fromSequence B M (toSequence B M x) = x := by
-  apply AdicCompletion.ext
-  intro m
-  apply (jetEquiv B M m).injective
-  rw [fromSequence_val, LinearEquiv.apply_symm_apply]
-  funext i
-  exact toSequence_eq_coefficient B M x m i
-
-theorem toSequence_fromSequence (c : ℕ → M) :
-    toSequence B M (fromSequence B M c) = c := by
-  funext n
-  rw [toSequence_apply, fromSequence_val, LinearEquiv.apply_symm_apply]
-
 /-- Actual completed polynomial-module elements are arbitrary coefficient sequences. -/
 def completedEquiv : Completed B M ≃ₗ[B] (ℕ → M) where
   __ := toSequence B M
   invFun := fromSequence B M
-  left_inv := fromSequence_toSequence B M
-  right_inv := toSequence_fromSequence B M
+  left_inv x := by
+    apply AdicCompletion.ext
+    intro m
+    apply (jetEquiv B M m).injective
+    rw [fromSequence_val, LinearEquiv.apply_symm_apply]
+    funext i
+    exact toSequence_eq_coefficient B M x m i
+  right_inv c := by
+    funext n
+    change toSequence B M (fromSequence B M c) n = c n
+    rw [toSequence_apply, fromSequence_val, LinearEquiv.apply_symm_apply]
 
 @[simp]
 theorem completedEquiv_apply (x : Completed B M) (n : ℕ) :
@@ -118,28 +113,6 @@ theorem completedEquiv_of (p : PolynomialModule B M) (n : ℕ) :
         (AdicCompletion.of (parameterIdeal B) (PolynomialModule B M) p) n =
       p.coeff n := rfl
 
-/-- Completion does not identify distinct polynomial-module elements. -/
-theorem completion_of_injective :
-    Function.Injective (AdicCompletion.of (parameterIdeal B) (PolynomialModule B M)) := by
-  intro p q h
-  apply PolynomialModule.ext
-  ext n
-  exact congrArg (fun x => completedEquiv B M x n) h
-
-/-- The actual adic stage is exactly vanishing of its initial coefficients. -/
-theorem mem_completed_idealPower_iff (m : ℕ) (x : Completed B M) :
-    x ∈ (parameterIdeal B) ^ m • (⊤ : Submodule B[X] (Completed B M)) ↔
-      ∀ n < m, completedEquiv B M x n = 0 := by
-  rw [AdicCompletion.pow_smul_top_eq_ker_eval (I := parameterIdeal B)
-    (M := PolynomialModule B M) (n := m)
-    (Submodule.fg_span_singleton (X : B[X])), LinearMap.mem_ker,
-    jet_eq_zero_iff_coefficients B M m, completedEquiv_eval]
-  constructor
-  · intro h n hn
-    exact h ⟨n, hn⟩
-  · intro h i
-    exact h i.val i.isLt
-
 /-- Completion of the original polynomial tensor product. -/
 abbrev CompletedTensor := AdicCompletion (parameterIdeal B) (B[X] ⊗[B] M)
 
@@ -148,12 +121,6 @@ def completedTensorToPolynomial : CompletedTensor B M ≃ₗ[B] Completed B M :=
   ((AdicCompletion.congr (parameterIdeal B)
     (PolynomialModule.polynomialTensorProductLEquivPolynomialModule B M)).restrictScalars
       B[X]).restrictScalars B
-
-theorem completedTensorToPolynomial_eval (m : ℕ) (x : CompletedTensor B M) :
-    AdicCompletion.eval (parameterIdeal B) (PolynomialModule B M) m
-        (completedTensorToPolynomial B M x) =
-      tensorJetToPolynomial B M m
-        (AdicCompletion.eval (parameterIdeal B) (B[X] ⊗[B] M) m x) := rfl
 
 /-- Sequence coordinates on the completion of the actual tensor-product module. -/
 def completedTensorEquiv : CompletedTensor B M ≃ₗ[B] (ℕ → M) :=

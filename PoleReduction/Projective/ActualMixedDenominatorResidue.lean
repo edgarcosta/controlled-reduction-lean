@@ -130,56 +130,6 @@ variable [CharZero K]
   (fK : MvPolynomial σK K) [IsLocalization.Away fK PK]
   (gK : MvPolynomial τK K) [IsLocalization.Away gK AK]
 
-include hcomm ht hinj f g fK in
-/-- Actual mixed local reduction with the precise logarithmic remainder:
-the correction adds one strict positive weight, and the residue numerator
-has only the incoming scalar denominators. -/
-theorem exists_mixedForm_reduction_with_numerators (q : ℕ) (m : J → ℕ) (M : ℕ)
-    (h : ∀ j, m j ≤ M) (c : J → R) (_hden : ∀ j, algebraMap R K (c j) ≠ 0)
-    (eta : J → Forms R A (q + 1))
-    (heta : ∀ j, eta j ∈ localizedPoleForms R P A t (q + 1) (m j + 1))
-    (hx : exteriorDerivative K AK gK (q + 1)
-      (ActualMixedDenominatorForms.mixedInputForm R K A AK (q + 1) c eta) ∈
-        LogarithmicLocalizedForms.logarithmicForms K PK AK (algebraMap P PK t) (q + 2)) :
-    ∃ gamma : ∀ j, Fin (m j) → Forms R A q, ∃ w : J → Forms R P q,
-      (∀ j i, gamma j i ∈ localizedPoleForms R P A t q (i.val + 1)) ∧
-      mixedForm R K A AK q m c gamma ∈
-        localizedPoleForms K PK AK (algebraMap P PK t) q M ∧
-      (regularLocalizedForms K PK AK (q + 1)).mkQ
-          (ActualMixedDenominatorForms.mixedInputForm R K A AK (q + 1) c eta -
-            exteriorDerivative K AK gK q (mixedForm R K A AK q m c gamma)) =
-        logarithmicMap K PK AK (algebraMap P PK t) q
-          (mixedRegularNumerator R K P PK q c w) := by
-  let := Fintype.ofFinite σK
-  let x (j : J) := ActualMixedDenominatorForms.boundedSourceClass R P A t
-    (q + 1) (m j + 1) (eta j) (heta j)
-  let alpha := ActualMixedDenominatorForms.mixedInputForm R K A AK (q + 1) c eta
-  have halpha : (regularLocalizedForms K PK AK (q + 1)).mkQ alpha =
-      (Total q m M h c x : LocalizedPrincipalParts K PK AK (q + 1)) :=
-    ActualMixedDenominatorForms.mixedInputForm_mk
-      R K P A PK AK hcomm t q m M h c eta heta
-  obtain ⟨gamma, hp, hbound, hclass⟩ :=
-    exists_mixedForm R K P A PK AK hcomm t ht hinj q m M h c x
-  obtain ⟨w, hw⟩ := exists_logarithmicPart_numerators
-    R K P A PK AK hcomm t ht hinj q m M h c x
-  refine ⟨gamma, w, hp, hbound, ?_⟩
-  have hx' : (boundedPrincipalPartDifferential K PK AK fK gK (algebraMap P PK t)
-      (q + 1) (M + 1) (Total q m M h c x) : LocalizedPrincipalParts K PK AK (q + 2)) ∈
-        logarithmicPrincipalParts K PK AK (algebraMap P PK t) (q + 2) := by
-    rw [boundedPrincipalPartDifferential_coe, ← halpha, principalPartDifferential_mk]
-    exact hx
-  have hd := ActualMixedDenominatorReduction.mixed_differential_identity
-    R K P A PK AK hcomm t ht hinj f g fK gK q m M h c x hx'
-  change (regularLocalizedForms K PK AK (q + 1)).mkQ
-    (alpha - exteriorDerivative K AK gK q (mixedForm R K A AK q m c gamma)) = _
-  rw [map_sub, ← principalPartDifferential_mk K PK AK fK gK q,
-    hclass, halpha]
-  have hd' := congrArg
-    (fun z : polePrincipalParts K PK AK (algebraMap P PK t) (q + 1) (M + 1) =>
-      (z : LocalizedPrincipalParts K PK AK (q + 1))) hd
-  rw [boundedPrincipalPartDifferential_coe] at hd'
-  rw [hd', Submodule.coe_sub, sub_sub_cancel]
-  exact hw
 
 section IntrinsicResidue
 
@@ -187,21 +137,6 @@ variable [Algebra.FormallySmooth K (PK ⧸ Ideal.span {algebraMap P PK t})]
   (htK : Function.Injective ((algebraMap P PK t) * ·))
   (hinjK : ∀ q, Function.Injective (formMapAlgebraLinear K PK AK q))
 
-omit [Algebra R AK] [IsScalarTower R K AK] [IsScalarTower R PK AK]
-  [Algebra.IsPushout R K P PK] [Module.Flat R K]
-  [Algebra.FormallySmooth R (P ⧸ Ideal.span {t})] [CharZero K] in
-/-- Intrinsic residue of a mixed logarithmic numerator uses precisely the
-incoming scalar denominators and actual restriction to the divisor. -/
-theorem residue_mixedRegularNumerator (q : ℕ) (c : J → R) (w : J → Forms R P q) :
-    IntrinsicLogarithmicResidue.residue K PK AK (algebraMap P PK t) htK hinjK q
-        (IntrinsicLogarithmicResidue.logarithmicGenerator K PK AK (algebraMap P PK t) q
-          (mixedRegularNumerator R K P PK q c w)) =
-      ∑ j, (algebraMap R K (c j))⁻¹ •
-        formMap K PK (PK ⧸ Ideal.span {algebraMap P PK t}) q
-          (relativeFormMap R K P PK q (w j)) := by
-  rw [IntrinsicLogarithmicResidue.residue_generator, mixedRegularNumerator, map_sum]
-  exact Finset.sum_congr rfl fun _ _ =>
-    (formMap K PK (PK ⧸ Ideal.span {algebraMap P PK t}) q).map_smul _ _
 
 include hcomm ht hinj f g fK in
 /-- The actual mixed local correction has intrinsic residue with only its
@@ -228,8 +163,39 @@ theorem exists_mixedForm_reduction_with_residue (q : ℕ) (m : J → ℕ) (M : �
           ∑ j, (algebraMap R K (c j))⁻¹ •
             formMap K PK (PK ⧸ Ideal.span {algebraMap P PK t}) q
               (relativeFormMap R K P PK q (w j)) := by
-  obtain ⟨gamma, w, hp, hbound, heq⟩ := exists_mixedForm_reduction_with_numerators
-    R K P A PK AK hcomm t ht hinj f g fK gK q m M h c hden eta heta hx
+  let := Fintype.ofFinite σK
+  let x (j : J) := ActualMixedDenominatorForms.boundedSourceClass R P A t
+    (q + 1) (m j + 1) (eta j) (heta j)
+  let alpha := ActualMixedDenominatorForms.mixedInputForm R K A AK (q + 1) c eta
+  have halpha : (regularLocalizedForms K PK AK (q + 1)).mkQ alpha =
+      (Total q m M h c x : LocalizedPrincipalParts K PK AK (q + 1)) :=
+    ActualMixedDenominatorForms.mixedInputForm_mk
+      R K P A PK AK hcomm t q m M h c eta heta
+  obtain ⟨gamma, hp, hbound, hclass⟩ :=
+    exists_mixedForm R K P A PK AK hcomm t ht hinj q m M h c x
+  obtain ⟨w, hw⟩ := exists_logarithmicPart_numerators
+    R K P A PK AK hcomm t ht hinj q m M h c x
+  have heq : (regularLocalizedForms K PK AK (q + 1)).mkQ
+      (alpha - exteriorDerivative K AK gK q (mixedForm R K A AK q m c gamma)) =
+        logarithmicMap K PK AK (algebraMap P PK t) q
+          (mixedRegularNumerator R K P PK q c w) := by
+    have hx' : (boundedPrincipalPartDifferential K PK AK fK gK (algebraMap P PK t)
+        (q + 1) (M + 1) (Total q m M h c x) : LocalizedPrincipalParts K PK AK (q + 2)) ∈
+          logarithmicPrincipalParts K PK AK (algebraMap P PK t) (q + 2) := by
+      rw [boundedPrincipalPartDifferential_coe, ← halpha, principalPartDifferential_mk]
+      exact hx
+    have hd := ActualMixedDenominatorReduction.mixed_differential_identity
+      R K P A PK AK hcomm t ht hinj f g fK gK q m M h c x hx'
+    change (regularLocalizedForms K PK AK (q + 1)).mkQ
+      (alpha - exteriorDerivative K AK gK q (mixedForm R K A AK q m c gamma)) = _
+    rw [map_sub, ← principalPartDifferential_mk K PK AK fK gK q,
+      hclass, halpha]
+    have hd' := congrArg
+      (fun z : polePrincipalParts K PK AK (algebraMap P PK t) (q + 1) (M + 1) =>
+        (z : LocalizedPrincipalParts K PK AK (q + 1))) hd
+    rw [boundedPrincipalPartDifferential_coe] at hd'
+    rw [hd', Submodule.coe_sub, sub_sub_cancel]
+    exact hw
   have hlog : ActualMixedDenominatorForms.mixedInputForm R K A AK (q + 1) c eta -
       exteriorDerivative K AK gK q (mixedForm R K A AK q m c gamma) ∈
         LogarithmicLocalizedForms.logarithmicForms K PK AK (algebraMap P PK t) (q + 1) := by
@@ -244,8 +210,9 @@ theorem exists_mixedForm_reduction_with_residue (q : ℕ) (m : J → ℕ) (M : �
       logarithmicPrincipalParts K PK AK (algebraMap P PK t) (q + 1)) =
         IntrinsicLogarithmicResidue.logarithmicGenerator K PK AK (algebraMap P PK t) q
           (mixedRegularNumerator R K P PK q c w) := Subtype.ext heq
-  rw [hgen]
-  exact residue_mixedRegularNumerator R K P PK AK t htK hinjK q c w
+  rw [hgen, IntrinsicLogarithmicResidue.residue_generator, mixedRegularNumerator, map_sum]
+  exact Finset.sum_congr rfl fun _ _ =>
+    (formMap K PK (PK ⧸ Ideal.span {algebraMap P PK t}) q).map_smul _ _
 
 end IntrinsicResidue
 

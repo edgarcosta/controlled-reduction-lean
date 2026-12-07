@@ -45,15 +45,6 @@ theorem weightedDifferential_sq (xs : List (MvPolynomial σ R)) (d : ℤ)
     weightedDifferential xs d hxs m k (weightedDifferential xs d hxs m (k + 1) z) = 0 :=
   Subtype.ext (differential_sq (polynomialModule R σ) xs z)
 
-/-- An actual chain complex of modules over the coefficient ring at total degree m. -/
-abbrev weightedComplex (xs : List (MvPolynomial σ R)) (d : ℤ)
-    (hxs : ∀ f ∈ xs, f.IsWeightedHomogeneous (1 : σ → ℤ) d) (m : ℤ) :
-    ChainComplex (ModuleCat R) ℕ :=
-  ChainComplex.of (fun k => ModuleCat.of R (weightedTerm xs d m k))
-    (fun k => ModuleCat.ofHom (weightedDifferential xs d hxs m k)) (fun k => by
-      ext z
-      exact differential_sq (polynomialModule R σ) xs z)
-
 /-- Exactness survives passage to each fixed total polynomial degree. -/
 theorem weighted_exact_above_of_regular_in_ideal (xs us : List (MvPolynomial σ R))
     (hreg : RingTheory.Sequence.IsWeaklyRegular (MvPolynomial σ R) us)
@@ -91,20 +82,6 @@ theorem includeZero_coefficientsHomogeneous (s : ℕ) (q : ℤ) (f : MvPolynomia
   | zero => exact hf
   | succ s ih =>
     exact ⟨ih, (coefficientsHomogeneous_iff_project s q 0).mpr (projectCoefficients_zero s q)⟩
-
-def gradedZeroEquiv (s : ℕ) (q : ℤ) :
-    gradedPiece (R := R) (σ := σ) s 0 q ≃ₗ[R] coefficientSpace R σ q where
-  toFun z := ⟨projectZero (polynomialModule R σ) s z,
-    projectZero_coefficientsHomogeneous (R := R) (σ := σ) s q z.val z.property.2⟩
-  invFun f := ⟨includeZero (polynomialModule R σ) s f,
-    ⟨includeZero_mem (polynomialModule R σ) s f.val,
-      includeZero_coefficientsHomogeneous (R := R) (σ := σ) s q f.val f.property⟩⟩
-  left_inv z := Subtype.ext
-    (includeZero_projectZero (polynomialModule R σ) s z.val z.property.1)
-  right_inv f := Subtype.ext (projectZero_includeZero (polynomialModule R σ) s f.val)
-  map_add' a b := Subtype.ext (map_add (projectZero (polynomialModule R σ) s) a.val b.val)
-  map_smul' a b := Subtype.ext
-    (map_smul ((projectZero (polynomialModule R σ) s).restrictScalars R) a b.val)
 
 /-- Map homogeneous polynomials into the actual quotient by I. -/
 def quotientProjection (I : Ideal (MvPolynomial σ R)) (q : ℤ) :
