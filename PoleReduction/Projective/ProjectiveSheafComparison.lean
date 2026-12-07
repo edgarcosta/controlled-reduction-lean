@@ -16,6 +16,7 @@ noncomputable section
 set_option backward.isDefEq.respectTransparency false
 
 open CategoryTheory AlgebraicGeometry Opposite
+open scoped ZeroObject
 open Projective Projective.Hypersurface Projective.DifferentialForms
 
 namespace Projective.GeometricCohomology
@@ -490,6 +491,213 @@ def projectiveRowCechIso (q : Nat) :
   projectiveRowOrderedIso R n q ≪≫
     projectiveRowOrdinaryTotalIso (projectiveOrderedCover R n)
       ((baseLinear (toBase R n)).obj (omega (toBase R n) q))
+
+variable {R} {X Y : Scheme}
+
+def HdR (pX : X ⟶ Spec (CommRingCat.of R)) (m : Nat) : ModuleCat R :=
+  HyperH (deRham pX) m
+
+def HodgeH (pX : X ⟶ Spec (CommRingCat.of R)) (b a : Nat) : ModuleCat R :=
+  SheafH ((baseLinear pX).obj (omega pX b)) a
+
+def deRhamPullback {pY : Y ⟶ Spec (CommRingCat.of R)}
+    {pX : X ⟶ Spec (CommRingCat.of R)} (g : X ⟶ Y) (h : g ≫ pY = pX) (m : Nat) :
+    HdR pY m →ₗ[R] HdR pX m :=
+  hyperHPullback g.base (deRhamPullbackComplex g h) m
+
+
+local instance deRhamSectionModule (pX : X ⟶ Spec (CommRingCat.of R))
+    (M : X.Modules) (V : X.Opens) :
+    Module (X.presheaf.obj (op V)) (SecR pX M V) := (M.val.obj (op V)).isModule
+
+private def deRhamWedgeSection (pX : X ⟶ Spec (CommRingCat.of R))
+    (q t : Nat) (V : X.Opens) :
+    SecR pX (omega pX q) V →ₗ[R] SecR pX (omega pX t) V →ₗ[R]
+      SecR pX (omega pX (q + t)) V where
+  toFun x :=
+    { toFun := fun y => sheafExteriorWedgeBilinear (cotangentSheaf pX) q t (op V) x y
+      map_add' y z :=
+        (sheafExteriorWedgeBilinear (cotangentSheaf pX) q t (op V) x).map_add y z
+      map_smul' r y := by
+        change sheafExteriorWedgeBilinear (cotangentSheaf pX) q t (op V) x
+          ((X.presheaf.map (homOfLE (le_top : V ≤ ⊤)).op (baseScalarMap pX r)) • y) =
+          (X.presheaf.map (homOfLE (le_top : V ≤ ⊤)).op (baseScalarMap pX r)) •
+            sheafExteriorWedgeBilinear (cotangentSheaf pX) q t (op V) x y
+        exact (sheafExteriorWedgeBilinear (cotangentSheaf pX) q t (op V) x).map_smul _ y }
+  map_add' x y := by
+    ext z
+    exact LinearMap.congr_fun
+      (sheafExteriorWedgeBilinear (cotangentSheaf pX) q t (op V) |>.map_add x y) z
+  map_smul' r x := by
+    ext y
+    change sheafExteriorWedgeBilinear (cotangentSheaf pX) q t (op V)
+      ((X.presheaf.map (homOfLE (le_top : V ≤ ⊤)).op (baseScalarMap pX r)) • x) y =
+      (X.presheaf.map (homOfLE (le_top : V ≤ ⊤)).op (baseScalarMap pX r)) •
+        sheafExteriorWedgeBilinear (cotangentSheaf pX) q t (op V) x y
+    exact LinearMap.congr_fun
+      (sheafExteriorWedgeBilinear (cotangentSheaf pX) q t (op V) |>.map_smul _ x) y
+
+private theorem deRhamWedgeSection_apply (pX : X ⟶ Spec (CommRingCat.of R))
+    (q t : Nat) (V : X.Opens) (x : SecR pX (omega pX q) V)
+    (y : SecR pX (omega pX t) V) :
+    deRhamWedgeSection pX q t V x y =
+      sheafExteriorWedgeBilinear (cotangentSheaf pX) q t (op V) x y := rfl
+
+private theorem deRhamDegreeTransport (pX : X ⟶ Spec (CommRingCat.of R))
+    {a b : Nat} (h : a = b) (V : X.Opens) (x : SecR pX (omega pX a) V) :
+    sectionDegreeTransport (deRham pX) h V x =
+      (eqToHom (congrArg (omega pX) h)).val.app (op V) x := by
+  subst b
+  rfl
+
+private theorem deRhamDegreeTransport_ndrec (pX : X ⟶ Spec (CommRingCat.of R))
+    {a b : Nat} (h : a = b) (V : X.Opens) (x : SecR pX (omega pX a) V) :
+    sectionDegreeTransport (deRham pX) h V x =
+      Eq.ndrec (motive := fun q => SecR pX (omega pX q) V) x h := by
+  subst b
+  rfl
+
+private theorem deRhamWedgeSection_eq_omegaWedge
+    (pX : X ⟶ Spec (CommRingCat.of R)) (q t : Nat) (V : X.Opens)
+    (x : SecR pX (omega pX q) V) (y : SecR pX (omega pX t) V) :
+    deRhamWedgeSection pX q t V x y =
+      (omegaWedge pX q t).val.app (op V)
+        (sheafTensorSection (omega pX q) (omega pX t) (op V) x y) :=
+  (sheafExteriorWedge_tmul (cotangentSheaf pX) q t (op V) x y).symm
+
+private theorem deRhamSectionDifferential (pX : X ⟶ Spec (CommRingCat.of R))
+    (q : Nat) (V : X.Opens) (x : SecR pX (omega pX q) V) :
+    ((deRham pX).d q (q + 1)).hom.app (op V) x =
+      ((omegaDifferential pX q).hom.app (op V)).hom x :=
+  congrArg (fun d => (d.hom.app (op V)).hom x) (deRham_d pX q)
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem deRhamSectionLeibniz (pX : X ⟶ Spec (CommRingCat.of R))
+    (q t : Nat) (V : X.Opens) (x : SecR pX (omega pX q) V)
+    (y : SecR pX (omega pX t) V) :
+    ((deRham pX).d (q + t) (q + t + 1)).hom.app (op V)
+      (deRhamWedgeSection pX q t V x y) =
+      sectionDegreeTransport (deRham pX) (Nat.add_right_comm q 1 t) V
+        (deRhamWedgeSection pX (q + 1) t V
+          (((deRham pX).d q (q + 1)).hom.app (op V) x) y) +
+      (-1 : R) ^ q • sectionDegreeTransport (deRham pX) (Nat.add_assoc q t 1).symm V
+        (deRhamWedgeSection pX q (t + 1) V x
+          (((deRham pX).d t (t + 1)).hom.app (op V) y)) := by
+  let h₁ := Nat.add_right_comm q 1 t
+  let h₂ := (Nat.add_assoc q t 1).symm
+  have hL := (congrArg (fun z => deRhamWedgeSection pX (q + 1) t V z y)
+      (deRhamSectionDifferential pX q V x)).trans
+    (deRhamWedgeSection_eq_omegaWedge pX (q + 1) t V
+      (((omegaDifferential pX q).hom.app (op V)).hom x) y)
+  have hR := (congrArg (fun z => deRhamWedgeSection pX q (t + 1) V x z)
+      (deRhamSectionDifferential pX t V y)).trans
+    (deRhamWedgeSection_eq_omegaWedge pX q (t + 1) V x
+      (((omegaDifferential pX t).hom.app (op V)).hom y))
+  have eL := (deRhamDegreeTransport_ndrec pX h₁ V
+      (deRhamWedgeSection pX (q + 1) t V
+        (((deRham pX).d q (q + 1)).hom.app (op V) x) y)).trans
+    (congrArg (fun z : SecR pX (omega pX (q + 1 + t)) V =>
+      Eq.ndrec (motive := fun k => SecR pX (omega pX k) V) z h₁) hL)
+  have eR := (deRhamDegreeTransport_ndrec pX h₂ V
+      (deRhamWedgeSection pX q (t + 1) V x
+        (((deRham pX).d t (t + 1)).hom.app (op V) y))).trans
+    (congrArg (fun z : SecR pX (omega pX (q + (t + 1))) V =>
+      Eq.ndrec (motive := fun k => SecR pX (omega pX k) V) z h₂) hR)
+  exact (deRhamSectionDifferential pX (q + t) V
+      (deRhamWedgeSection pX q t V x y)).trans
+    ((congrArg (fun z : SecR pX (omega pX (q + t)) V =>
+        ((omegaDifferential pX (q + t)).hom.app (op V)).hom z)
+      (deRhamWedgeSection_eq_omegaWedge pX q t V x y)).trans
+      ((omegaDifferential_leibniz pX q t V x y).trans
+        (congrArg₂ (fun u v : SecR pX (omega pX (q + t + 1)) V => u + v)
+          eL.symm (congrArg (fun z : SecR pX (omega pX (q + t + 1)) V =>
+            (-1 : R) ^ q • z) eR.symm))))
+
+
+def deRhamSectionDGA (pX : X ⟶ Spec (CommRingCat.of R)) :
+    SectionDGA (deRham pX) where
+  pairing q t :=
+    { app := deRhamWedgeSection pX q t
+      naturality i x y := sheafExteriorWedge_restrict (cotangentSheaf pX) q t i.op x y }
+  leibniz q t V x y := deRhamSectionLeibniz pX q t V x y
+  unit V := sheafExteriorUnit (cotangentSheaf pX) (op V)
+  unit_naturality i := sheafExteriorUnit_restrict (cotangentSheaf pX) i.op
+  unit_closed V := by
+    rw [deRham_d]
+    exact omegaDifferential_unit pX V
+  unit_left q V x := by
+    rw [deRhamDegreeTransport]
+    exact sheafExteriorWedge_unit_left (cotangentSheaf pX) q (op V) x
+  unit_right q V x := by
+    rw [deRhamDegreeTransport]
+    exact sheafExteriorWedge_unit_right (cotangentSheaf pX) q (op V) x
+  assoc q t u V x y z := by
+    rw [deRhamDegreeTransport]
+    exact sheafExteriorWedge_assoc (cotangentSheaf pX) q t u (op V) x y z
+
+variable (R)
+
+
+
+theorem projectiveDeRham_acyclic :
+    AcyclicOn (projectiveOrderedCover R n) (deRham (toBase R n)) := by
+  intro q a J r hr
+  rw [projectiveOrderedCover_inter]
+  exact projectiveIntersection_acyclic R n J.val q r hr
+
+
+
+private theorem projectiveIntrinsicHZero {T : TopCat.{0}} (M : RSheaf R T)
+    (hM : CategoryTheory.Limits.IsZero M) (r : Nat) :
+    Subsingleton (SheafH (R := R) (T := T) M r) := by
+  have hv := Sheaf.subsingleton_H_of_isZero ((rSheafToAbelian R T).map_isZero hM) r
+  obtain ⟨e, _⟩ := godementSheafHComparison (R := R) (T := T) M r
+  exact ⟨fun x y => e.injective (hv.allEq _ _)⟩
+
+theorem projectiveRow_acyclic (b : Nat) :
+    AcyclicOn (projectiveOrderedCover R n)
+      (degreeZero ((baseLinear (toBase R n)).obj (omega (toBase R n) b))) := by
+  intro q a J r hr
+  by_cases hq : q = 0
+  · subst q
+    change Subsingleton (SheafH (R := R) (T := TopCat.of (inter (projectiveOrderedCover R n) J))
+      (((inter (projectiveOrderedCover R n) J).sheafRestrict (C := ModuleCat R)).obj
+        ((baseLinear (toBase R n)).obj (omega (toBase R n) b))) r)
+    rw [projectiveOrderedCover_inter]
+    exact projectiveIntersection_acyclic R n J.val b r hr
+  · apply projectiveIntrinsicHZero
+    exact ((inter (projectiveOrderedCover R n) J).sheafRestrict (C := ModuleCat R)).map_isZero
+      (HomologicalComplex.isZero_single_obj_X _ _ _ q hq)
+
+def projectiveHodgeComparison (b a : Nat) :
+    (ambientStandardCechComplex R n b).homology a ≅ HodgeH (toBase R n) b a :=
+  HomologicalComplex.homologyMapIso (projectiveRowCechIso R n b) a ≪≫
+    cechComparison (projectiveOrderedCover R n)
+      (degreeZero ((baseLinear (toBase R n)).obj (omega (toBase R n) b)))
+      (projectiveRow_acyclic R n b) a
+
+private def projectiveHodgeModelIso (b a : Nat) :
+    (ambientStandardCechComplex R n b).homology a ≅
+      (if a = b ∧ b ≤ n then ModuleCat.of R R else 0 : ModuleCat R) := by
+  classical
+  let B := Classical.choice (exists_basis_ambientStandardCech_homology R n a b)
+  split_ifs with h
+  · let B' : Module.Basis (Fin 1) R ((ambientStandardCechComplex R n b).homology a) := by
+      simpa only [if_pos h] using B
+    exact (B'.equivFun.trans (LinearEquiv.funUnique (Fin 1) R R)).toModuleIso
+  · let B' : Module.Basis (Fin 0) R ((ambientStandardCechComplex R n b).homology a) := by
+      simpa only [if_neg h] using B
+    letI : Subsingleton ((ambientStandardCechComplex R n b).homology a) :=
+      B'.equivFun.injective.subsingleton
+    letI : Subsingleton ((0 : ModuleCat R) : Type) :=
+      ModuleCat.subsingleton_of_isZero (CategoryTheory.Limits.isZero_zero (ModuleCat R))
+    exact (LinearEquiv.ofSubsingleton (R := R)
+      ((ambientStandardCechComplex R n b).homology a) ((0 : ModuleCat R) : Type)).toModuleIso
+
+def projectiveHodgeEquiv (b a : Nat) :
+    HodgeH (toBase R n) b a ≃ₗ[R]
+      ((if a = b ∧ b ≤ n then ModuleCat.of R R else 0 : ModuleCat R) : Type) :=
+  ((projectiveHodgeComparison R n b a).symm ≪≫ projectiveHodgeModelIso R n b a).toLinearEquiv
 
 end Projective.GeometricCohomology
 

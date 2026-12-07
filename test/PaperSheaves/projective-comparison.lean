@@ -4,6 +4,7 @@ import PoleReduction.Projective.ProjectiveSheafComparison
 
 noncomputable section
 open CategoryTheory AlgebraicGeometry Opposite
+open scoped ZeroObject
 open Projective Projective.Hypersurface Projective.DifferentialForms
 open Projective.GeometricCohomology
 attribute [local instance]
@@ -64,3 +65,20 @@ example (q a : Nat) (x : AmbientStandardCechForms R n a q) :
         (projectiveRowComponents R n q a x) =
       projectiveRowComponents R n q (a + 1) (ambientStandardCechDelta R n a q x) :=
   projectiveRowComponents_delta R n q a x
+
+example {X : Scheme} (pX : X ⟶ Spec (CommRingCat.of R)) :
+    SectionDGA (deRham pX) := deRhamSectionDGA pX
+
+example {X Y : Scheme} (pX : X ⟶ Spec (CommRingCat.of R))
+    (pY : Y ⟶ Spec (CommRingCat.of R)) (g : X ⟶ Y) (h : g ≫ pY = pX) (m : Nat) :
+    HdR pY m →ₗ[R] HdR pX m := deRhamPullback g h m
+
+example (b a : Nat) : HodgeH (toBase R n) b a ≃ₗ[R]
+    ((if a = b ∧ b ≤ n then ModuleCat.of R R else 0 : ModuleCat R) : Type) :=
+  projectiveHodgeEquiv R n b a
+
+example : HodgeH (toBase R 0) 0 0 ≃ₗ[R] R := by
+  simpa using projectiveHodgeEquiv R 0 0 0
+
+example : HodgeH (toBase R 0) 1 0 ≃ₗ[R] (0 : ModuleCat R) := by
+  simpa using projectiveHodgeEquiv R 0 1 0
