@@ -1986,4 +1986,665 @@ theorem cartierTwist_tensor_affine (D : EffectiveCartierData X) (U : X.affineOpe
     (cartierTwist_affine D U t ht hreg m).symm
     (cartierTwist_affine D U t ht hreg n).symm U.1 le_rfl a b)
 
+
+variable {Y : Scheme.{u}}
+
+private def globalSectionHom (M : X.Modules) (s : M.val.obj (op Top.top)) :
+    Quiver.Hom (SheafOfModules.unit X.ringCatSheaf) M where
+  val :=
+    { app := fun W => ModuleCat.ofHom
+        { toFun := fun a => HSMul.hSMul (show X.presheaf.obj W from a)
+            (M.val.map (homOfLE (le_top : W.unop <= Top.top)).op s)
+          map_add' := fun _ _ => add_smul _ _ _
+          map_smul' := fun _ _ => mul_smul _ _ _ }
+      naturality := by
+        intro W V i
+        apply ModuleCat.hom_ext
+        apply LinearMap.ext
+        intro a
+        symm
+        change M.val.map i (HSMul.hSMul (show X.presheaf.obj W from a)
+          (M.val.map (homOfLE (le_top : W.unop <= Top.top)).op s)) = _
+        erw [M.val.map_smul]
+        rw [<- PresheafOfModules.map_comp_apply]
+        have hi : CategoryStruct.comp (homOfLE (le_top : W.unop <= Top.top)).op i =
+            (homOfLE (le_top : V.unop <= Top.top)).op := Subsingleton.elim _ _
+        rw [hi]
+        rfl }
+
+private def unitGlobalEquiv (M : X.Modules) :
+    Equiv (Quiver.Hom (SheafOfModules.unit X.ringCatSheaf) M) (M.val.obj (op Top.top)) where
+  toFun f := f.val.app (op Top.top) (1 : X.presheaf.obj (op Top.top))
+  invFun s := globalSectionHom M s
+  left_inv f := by
+    apply SheafOfModules.hom_ext
+    apply PresheafOfModules.hom_ext
+    intro W
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro a
+    change HSMul.hSMul (show X.presheaf.obj W from a)
+      (M.val.map (homOfLE (le_top : W.unop <= Top.top)).op
+        (f.val.app (op Top.top) (1 : X.presheaf.obj (op Top.top)))) = f.val.app W a
+    rw [<- PresheafOfModules.naturality_apply f.val (homOfLE (le_top : W.unop <= Top.top)).op]
+    have h1 : X.presheaf.map (homOfLE (le_top : W.unop <= Top.top)).op
+        (1 : X.presheaf.obj (op Top.top)) = (1 : X.presheaf.obj W) := map_one _
+    change HSMul.hSMul (show X.presheaf.obj W from a) (f.val.app W
+      (X.presheaf.map (homOfLE (le_top : W.unop <= Top.top)).op
+        (1 : X.presheaf.obj (op Top.top)))) = _
+    rw [h1]
+    have hm := (f.val.app W).hom.map_smul (show X.presheaf.obj W from a)
+      (1 : X.presheaf.obj W)
+    change f.val.app W ((show X.presheaf.obj W from a) * (1 : X.presheaf.obj W)) = _ at hm
+    rw [mul_one] at hm
+    exact hm.symm
+  right_inv s := by
+    have h : (homOfLE (le_top : (Top.top : X.Opens) <= Top.top)).op =
+        CategoryStruct.id (op (Top.top : X.Opens)) := Subsingleton.elim _ _
+    simp only [globalSectionHom, ModuleCat.hom_ofHom, LinearMap.coe_mk, AddHom.coe_mk]
+    rw [h, one_smul, M.val.map_id]
+    rfl
+
+private def unitToPushforwardUnit (f : Quiver.Hom X Y) :
+    Quiver.Hom (SheafOfModules.unit Y.ringCatSheaf)
+      ((Scheme.Modules.pushforward f).obj (SheafOfModules.unit X.ringCatSheaf)) where
+  val :=
+    { app := fun W => ModuleCat.ofHom
+        (X := (SheafOfModules.unit Y.ringCatSheaf).val.obj W)
+        (Y := ((Scheme.Modules.pushforward f).obj (SheafOfModules.unit X.ringCatSheaf)).val.obj W)
+        { toFun := fun a => f.app W.unop a
+          map_add' := map_add _
+          map_smul' := fun r a => by
+            change Y.presheaf.obj W at r a
+            change f.app W.unop (r * a) = f.app W.unop r * f.app W.unop a
+            exact map_mul _ r a }
+      naturality := by
+        intro U V i
+        apply ModuleCat.hom_ext
+        apply LinearMap.ext
+        intro a
+        exact congrArg (fun k => (CommRingCat.Hom.hom k) a) (f.c.naturality i) }
+
+private def unitPullbackHom (f : Quiver.Hom X Y) :
+    Quiver.Hom ((Scheme.Modules.pullback f).obj (SheafOfModules.unit Y.ringCatSheaf))
+      (SheafOfModules.unit X.ringCatSheaf) :=
+  ((Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _).symm (unitToPushforwardUnit f)
+
+private theorem unitPullbackHom_adjoint (f : Quiver.Hom X Y) :
+    CategoryStruct.comp
+      ((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app
+        (SheafOfModules.unit Y.ringCatSheaf))
+      ((Scheme.Modules.pushforward f).map (unitPullbackHom f)) =
+    unitToPushforwardUnit f := by
+  change (Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _ (unitPullbackHom f) = _
+  exact Equiv.apply_symm_apply _ _
+
+private theorem unitPullbackHom_isIso (f : Quiver.Hom X Y) : IsIso (unitPullbackHom f) := by
+  rw [isIso_iff_coyoneda_map_bijective]
+  intro M
+  have hbij : Function.Bijective (fun (g : Quiver.Hom (SheafOfModules.unit X.ringCatSheaf) M) =>
+      ((Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _)
+        (CategoryStruct.comp (unitPullbackHom f) g)) := by
+    have heq : (fun (g : Quiver.Hom (SheafOfModules.unit X.ringCatSheaf) M) =>
+        unitGlobalEquiv ((Scheme.Modules.pushforward f).obj M)
+          (((Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _)
+            (CategoryStruct.comp (unitPullbackHom f) g))) =
+        (fun g => unitGlobalEquiv M g) := by
+      funext g
+      rw [Adjunction.homEquiv_naturality_right]
+      have ha := unitPullbackHom_adjoint f
+      change (Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _ (unitPullbackHom f) =
+        unitToPushforwardUnit f at ha
+      rw [ha]
+      change g.val.app (op ((TopologicalSpace.Opens.map f.base).obj Top.top)) (f.app Top.top 1) =
+        g.val.app (op Top.top) (1 : X.presheaf.obj (op Top.top))
+      have h1 : f.app Top.top (1 : Y.presheaf.obj (op Top.top)) =
+          (1 : X.presheaf.obj (op ((TopologicalSpace.Opens.map f.base).obj Top.top))) := map_one _
+      rw [h1]
+      rfl
+    have hcomp : Function.Bijective (fun g => unitGlobalEquiv ((Scheme.Modules.pushforward f).obj M)
+        (((Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _)
+          (CategoryStruct.comp (unitPullbackHom f) g))) := by
+      rw [heq]
+      exact (unitGlobalEquiv M).bijective
+    exact ((unitGlobalEquiv ((Scheme.Modules.pushforward f).obj M)).bijective.of_comp_iff' _).mp hcomp
+  exact (((Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _).bijective.of_comp_iff' _).mp hbij
+
+private def unitPullbackIso (f : Quiver.Hom X Y) :
+    CategoryTheory.Iso ((Scheme.Modules.pullback f).obj (SheafOfModules.unit Y.ringCatSheaf))
+      (SheafOfModules.unit X.ringCatSheaf) := by
+  letI := unitPullbackHom_isIso f
+  exact asIso (unitPullbackHom f)
+
+private def pulledFrameSection (f : Quiver.Hom X Y) (M : Y.Modules) (U : Y.Opens)
+    (e : CategoryTheory.Iso (SheafOfModules.unit (Y.ringCatSheaf.over U)) (M.over U))
+    (V : X.Opens) (h : V <= (TopologicalSpace.Opens.map f.base).obj U) :
+    ((Scheme.Modules.pullback f).obj M).val.obj (op V) :=
+  ((Scheme.Modules.pullback f).obj M).val.map (homOfLE h).op
+    (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app M).val.app (op U)
+      (e.hom.val.app (op (Over.mk (CategoryStruct.id U)))
+        (1 : Y.presheaf.obj (op U))))
+
+private def sectionFrameHom (M : X.Modules) (U : X.Opens) (s : M.val.obj (op U)) :
+    Quiver.Hom (SheafOfModules.unit (X.ringCatSheaf.over U)) (M.over U) where
+  val :=
+    { app := fun W => ModuleCat.ofHom
+        { toFun := fun a => HSMul.hSMul (show X.presheaf.obj (op W.unop.left) from a)
+            (M.val.map W.unop.hom.op s)
+          map_add' := fun _ _ => add_smul _ _ _
+          map_smul' := fun _ _ => mul_smul _ _ _ }
+      naturality := by
+        intro W V i
+        apply ModuleCat.hom_ext
+        apply LinearMap.ext
+        intro a
+        symm
+        change M.val.map i.unop.left.op
+          (HSMul.hSMul (show X.presheaf.obj (op W.unop.left) from a)
+            (M.val.map W.unop.hom.op s)) = _
+        erw [M.val.map_smul]
+        rw [<- PresheafOfModules.map_comp_apply]
+        have hi : CategoryStruct.comp W.unop.hom.op i.unop.left.op = V.unop.hom.op := by
+          rw [<- op_comp]
+          exact congrArg Quiver.Hom.op i.unop.w
+        rw [hi]
+        rfl }
+
+private theorem sectionFrameHom_apply (M : X.Modules) (U : X.Opens) (s : M.val.obj (op U))
+    (W : Over U) (a : X.presheaf.obj (op W.left)) :
+    (sectionFrameHom M U s).val.app (op W) a = HSMul.hSMul a (M.val.map W.hom.op s) := rfl
+
+private def pulledFrameHom (f : Quiver.Hom X Y) (M : Y.Modules) (U : Y.Opens)
+    (e : CategoryTheory.Iso (SheafOfModules.unit (Y.ringCatSheaf.over U)) (M.over U))
+    (V : X.Opens) (h : V <= (TopologicalSpace.Opens.map f.base).obj U) :
+    Quiver.Hom (SheafOfModules.unit (X.ringCatSheaf.over V))
+      (((Scheme.Modules.pullback f).obj M).over V) :=
+  sectionFrameHom _ V (pulledFrameSection f M U e V h)
+
+private abbrev inclusion {Z : Scheme.{u}} (U : Z.Opens) : Quiver.Hom U.toScheme Z :=
+  CategoryTheory.over U.toScheme Z
+
+private instance {Z : Scheme.{u}} (U : Z.Opens) : IsOpenImmersion (inclusion U) := by
+  rw [inclusion, Scheme.Opens.over_def]
+  infer_instance
+
+private def pullbackOverIso (f : Quiver.Hom X Y) (M : Y.Modules) (U : Y.Opens)
+    (V : X.Opens) (h : V <= (TopologicalSpace.Opens.map f.base).obj U) :
+    CategoryTheory.Iso
+      ((Scheme.Modules.overEquiv V).functor.obj (((Scheme.Modules.pullback f).obj M).over V))
+      ((Scheme.Modules.pullback (f.resLE U V h)).obj
+        ((Scheme.Modules.overEquiv U).functor.obj (M.over U))) := by
+  have he : CategoryStruct.comp (inclusion V) f =
+      CategoryStruct.comp (f.resLE U V h) (inclusion U) := by simp [inclusion]
+  exact CategoryTheory.Iso.trans ((Scheme.Modules.overFunctorEquiv V).app
+      ((Scheme.Modules.pullback f).obj M))
+    (CategoryTheory.Iso.trans
+      ((Scheme.Modules.restrictFunctorIsoPullback (inclusion V)).app
+        ((Scheme.Modules.pullback f).obj M))
+      (CategoryTheory.Iso.trans ((Scheme.Modules.pullbackComp (inclusion V) f).app M)
+        (CategoryTheory.Iso.trans ((Scheme.Modules.pullbackCongr he).app M)
+          (CategoryTheory.Iso.trans ((Scheme.Modules.pullbackComp
+            (f.resLE U V h) (inclusion U)).app M).symm
+            ((Scheme.Modules.pullback (f.resLE U V h)).mapIso
+              (CategoryTheory.Iso.trans
+                ((Scheme.Modules.restrictFunctorIsoPullback (inclusion U)).app M).symm
+                ((Scheme.Modules.overFunctorEquiv U).app M).symm))))))
+
+private def overUnitIso (U : X.Opens) :
+    CategoryTheory.Iso ((Scheme.Modules.overEquiv U).functor.obj
+      (SheafOfModules.unit (X.ringCatSheaf.over U)))
+      (SheafOfModules.unit U.toScheme.ringCatSheaf) :=
+  CategoryTheory.Iso.refl _
+
+private def pulledFrameIso (f : Quiver.Hom X Y) (M : Y.Modules) (U : Y.Opens)
+    (e : CategoryTheory.Iso (SheafOfModules.unit (Y.ringCatSheaf.over U)) (M.over U))
+    (V : X.Opens) (h : V <= (TopologicalSpace.Opens.map f.base).obj U) :
+    CategoryTheory.Iso (SheafOfModules.unit (X.ringCatSheaf.over V))
+      (((Scheme.Modules.pullback f).obj M).over V) := by
+  let F := (Scheme.Modules.overEquiv V).functor
+  let P := Scheme.Modules.pullback (f.resLE U V h)
+  let Q := CategoryTheory.Iso.trans (overUnitIso U).symm
+    ((Scheme.Modules.overEquiv U).functor.mapIso e)
+  let A : CategoryTheory.Iso (F.obj (SheafOfModules.unit (X.ringCatSheaf.over V)))
+      (F.obj (((Scheme.Modules.pullback f).obj M).over V)) :=
+    CategoryTheory.Iso.trans (overUnitIso V)
+      (CategoryTheory.Iso.trans (unitPullbackIso (f.resLE U V h)).symm
+        (CategoryTheory.Iso.trans (P.mapIso Q) (pullbackOverIso f M U V h).symm))
+  exact F.preimageIso A
+
+private theorem pullbackComp_unit {Z : Scheme.{u}}
+    (f : Quiver.Hom X Y) (g : Quiver.Hom Y Z) (M : Z.Modules) (U : Z.Opens)
+    (a : M.val.obj (op U)) :
+    ((Scheme.Modules.pullbackComp f g).inv.app M).val.app
+        (op ((TopologicalSpace.Opens.map (CategoryStruct.comp f g).base).obj U))
+        (((Scheme.Modules.pullbackPushforwardAdjunction
+          (CategoryStruct.comp f g)).unit.app M).val.app (op U) a) =
+      ((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app
+        ((Scheme.Modules.pullback g).obj M)).val.app
+        (op ((TopologicalSpace.Opens.map g.base).obj U))
+        (((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app M).val.app (op U) a) := by
+  have h := unit_conjugateEquiv
+    ((Scheme.Modules.pullbackPushforwardAdjunction g).comp
+      (Scheme.Modules.pullbackPushforwardAdjunction f))
+    (Scheme.Modules.pullbackPushforwardAdjunction (CategoryStruct.comp f g))
+    (Scheme.Modules.pullbackComp f g).inv M
+  rw [Scheme.Modules.conjugateEquiv_pullbackComp_inv] at h
+  exact (congrArg (fun k => k.val.app (op U) a) h).symm
+
+private theorem pullbackComp_hom_unit {Z : Scheme.{u}}
+    (f : Quiver.Hom X Y) (g : Quiver.Hom Y Z) (M : Z.Modules) (U : Z.Opens)
+    (a : M.val.obj (op U)) :
+    ((Scheme.Modules.pullbackComp f g).hom.app M).val.app
+        (op ((TopologicalSpace.Opens.map (CategoryStruct.comp f g).base).obj U))
+        (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app
+          ((Scheme.Modules.pullback g).obj M)).val.app
+          (op ((TopologicalSpace.Opens.map g.base).obj U))
+          (((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app M).val.app (op U) a)) =
+      ((Scheme.Modules.pullbackPushforwardAdjunction
+        (CategoryStruct.comp f g)).unit.app M).val.app (op U) a := by
+  rw [<- pullbackComp_unit f g M U a]
+  exact congrArg (fun k : Quiver.Hom ((Scheme.Modules.pullback (CategoryStruct.comp f g)).obj M)
+      ((Scheme.Modules.pullback (CategoryStruct.comp f g)).obj M) =>
+    k.val.app (op ((TopologicalSpace.Opens.map (CategoryStruct.comp f g).base).obj U))
+      (((Scheme.Modules.pullbackPushforwardAdjunction
+        (CategoryStruct.comp f g)).unit.app M).val.app (op U) a))
+    ((Scheme.Modules.pullbackComp f g).app M).inv_hom_id
+
+private theorem restriction_unit (j : Quiver.Hom X Y) [IsOpenImmersion j] (M : Y.Modules) :
+    CategoryStruct.comp ((Scheme.Modules.restrictAdjunction j).unit.app M)
+      ((Scheme.Modules.pushforward j).map
+        ((Scheme.Modules.restrictFunctorIsoPullback j).hom.app M)) =
+      (Scheme.Modules.pullbackPushforwardAdjunction j).unit.app M :=
+  Adjunction.unit_leftAdjointUniq_hom_app _ _ M
+
+private theorem pullbackCongr_unit {f1 f2 : Quiver.Hom X Y} (he : f1 = f2)
+    (M : Y.Modules) (U : Y.Opens) (W : X.Opens)
+    (h1 : W <= (TopologicalSpace.Opens.map f1.base).obj U)
+    (h2 : W <= (TopologicalSpace.Opens.map f2.base).obj U)
+    (a : M.val.obj (op U)) :
+    ((Scheme.Modules.pullbackCongr he).hom.app M).val.app (op W)
+        (((Scheme.Modules.pullback f1).obj M).val.map (homOfLE h1).op
+          (((Scheme.Modules.pullbackPushforwardAdjunction f1).unit.app M).val.app (op U) a)) =
+      ((Scheme.Modules.pullback f2).obj M).val.map (homOfLE h2).op
+        (((Scheme.Modules.pullbackPushforwardAdjunction f2).unit.app M).val.app (op U) a) := by
+  subst he
+  rfl
+
+private theorem over_restrict_unit {Z : Scheme.{u}} (U : Z.Opens) (M : Z.Modules)
+    (s : M.val.obj (op U)) (W : U.toScheme.Opens)
+    (hWU : W <= (TopologicalSpace.Opens.map (inclusion U).base).obj U) :
+    ((Scheme.Modules.restrictFunctorIsoPullback (inclusion U)).hom.app M).val.app (op W)
+      (((Scheme.Modules.overFunctorEquiv U).hom.app M).val.app (op W)
+        (M.val.map (U.overEquivalence.inverse.obj W).hom.op s)) =
+    ((Scheme.Modules.pullback (inclusion U)).obj M).val.map (homOfLE hWU).op
+      (((Scheme.Modules.pullbackPushforwardAdjunction (inclusion U)).unit.app M).val.app (op U) s) := by
+  have hru := congrArg (fun k => k.val.app (op U) s) (restriction_unit (inclusion U) M)
+  have hru' : ((Scheme.Modules.restrictFunctorIsoPullback (inclusion U)).hom.app M).val.app
+      (op ((TopologicalSpace.Opens.map (inclusion U).base).obj U))
+      (M.val.map (homOfLE ((inclusion U).image_preimage_le U)).op s) =
+      ((Scheme.Modules.pullbackPushforwardAdjunction (inclusion U)).unit.app M).val.app (op U) s := hru
+  rw [<- hru']
+  have hnat := PresheafOfModules.naturality_apply
+    ((Scheme.Modules.restrictFunctorIsoPullback (inclusion U)).hom.app M).val
+    (homOfLE hWU).op (M.val.map (homOfLE ((inclusion U).image_preimage_le U)).op s)
+  rw [<- hnat]
+  congr 1
+  change M.val.map (U.overEquivalence.inverse.obj W).hom.op s =
+    M.val.map ((inclusion U).opensFunctor.map (homOfLE hWU)).op
+      (M.val.map (homOfLE ((inclusion U).image_preimage_le U)).op s)
+  rw [<- PresheafOfModules.map_comp_apply]
+  congr 1
+
+private def pulledCompareHom (f : Quiver.Hom X Y) (M : Y.Modules) (U : Y.Opens)
+    (V : X.Opens) (h : V <= (TopologicalSpace.Opens.map f.base).obj U) :
+    Quiver.Hom
+      ((Scheme.Modules.pullback (f.resLE U V h)).obj
+        ((Scheme.Modules.overEquiv U).functor.obj (M.over U)))
+      ((Scheme.Modules.pullback (CategoryStruct.comp (f.resLE U V h) (inclusion U))).obj M) :=
+  CategoryStruct.comp
+    ((Scheme.Modules.pullback (f.resLE U V h)).map ((Scheme.Modules.overFunctorEquiv U).hom.app M))
+    (CategoryStruct.comp
+      ((Scheme.Modules.pullback (f.resLE U V h)).map
+        ((Scheme.Modules.restrictFunctorIsoPullback (inclusion U)).hom.app M))
+      ((Scheme.Modules.pullbackComp (f.resLE U V h) (inclusion U)).hom.app M))
+
+private instance pulledCompareHom_isIso (f : Quiver.Hom X Y) (M : Y.Modules) (U : Y.Opens)
+    (V : X.Opens) (h : V <= (TopologicalSpace.Opens.map f.base).obj U) :
+    IsIso (pulledCompareHom f M U V h) := by
+  unfold pulledCompareHom
+  infer_instance
+
+private theorem pullbackOverIso_comp_compare (f : Quiver.Hom X Y) (M : Y.Modules) (U : Y.Opens)
+    (V : X.Opens) (h : V <= (TopologicalSpace.Opens.map f.base).obj U)
+    (he : CategoryStruct.comp (inclusion V) f = CategoryStruct.comp (f.resLE U V h) (inclusion U)) :
+    CategoryStruct.comp (pullbackOverIso f M U V h).hom (pulledCompareHom f M U V h) =
+      CategoryStruct.comp
+        ((Scheme.Modules.overFunctorEquiv V).hom.app ((Scheme.Modules.pullback f).obj M))
+        (CategoryStruct.comp
+          ((Scheme.Modules.restrictFunctorIsoPullback (inclusion V)).hom.app
+            ((Scheme.Modules.pullback f).obj M))
+          (CategoryStruct.comp ((Scheme.Modules.pullbackComp (inclusion V) f).hom.app M)
+            ((Scheme.Modules.pullbackCongr he).hom.app M))) := by
+  let g := f.resLE U V h
+  simp only [pullbackOverIso, pulledCompareHom, CategoryTheory.Iso.trans_hom,
+    CategoryTheory.Iso.symm_hom, CategoryTheory.Functor.mapIso_hom,
+    CategoryTheory.Functor.map_comp, CategoryTheory.Iso.app_hom,
+    CategoryTheory.Iso.app_inv, Category.assoc]
+  have h1 : CategoryStruct.comp
+      ((Scheme.Modules.pullback g).map ((Scheme.Modules.overFunctorEquiv U).inv.app M))
+      ((Scheme.Modules.pullback g).map ((Scheme.Modules.overFunctorEquiv U).hom.app M)) =
+      CategoryStruct.id _ := by
+    rw [<- CategoryTheory.Functor.map_comp, CategoryTheory.Iso.inv_hom_id_app,
+      CategoryTheory.Functor.map_id]
+  have h2 : CategoryStruct.comp
+      ((Scheme.Modules.pullback g).map
+        ((Scheme.Modules.restrictFunctorIsoPullback (inclusion U)).inv.app M))
+      ((Scheme.Modules.pullback g).map
+        ((Scheme.Modules.restrictFunctorIsoPullback (inclusion U)).hom.app M)) =
+      CategoryStruct.id _ := by
+    rw [<- CategoryTheory.Functor.map_comp, CategoryTheory.Iso.inv_hom_id_app,
+      CategoryTheory.Functor.map_id]
+  rw [<- Category.assoc ((Scheme.Modules.pullback g).map ((Scheme.Modules.overFunctorEquiv U).inv.app M)),
+    h1, Category.id_comp,
+    <- Category.assoc ((Scheme.Modules.pullback g).map
+      ((Scheme.Modules.restrictFunctorIsoPullback (inclusion U)).inv.app M)),
+    h2, Category.id_comp,
+    CategoryTheory.Iso.inv_hom_id_app, Category.comp_id]
+
+private theorem pulledFrame_lhs (f : Quiver.Hom X Y) (M : Y.Modules) (U : Y.Opens)
+    (e : CategoryTheory.Iso (SheafOfModules.unit (Y.ringCatSheaf.over U)) (M.over U))
+    (V : X.Opens) (h : V <= (TopologicalSpace.Opens.map f.base).obj U)
+    (hW_gU : (TopologicalSpace.Opens.map (f.resLE U V h).base).obj Top.top <=
+      (TopologicalSpace.Opens.map (CategoryStruct.comp (f.resLE U V h) (inclusion U)).base).obj U) :
+    (pulledCompareHom f M U V h).val.app (op ((TopologicalSpace.Opens.map (f.resLE U V h).base).obj Top.top))
+      (((Scheme.Modules.pullbackPushforwardAdjunction (f.resLE U V h)).unit.app
+        ((Scheme.Modules.overEquiv U).functor.obj (M.over U))).val.app (op Top.top)
+        (((Scheme.Modules.overEquiv U).functor.map e.hom).val.app (op Top.top)
+          (1 : U.toScheme.presheaf.obj (op Top.top)))) =
+    ((Scheme.Modules.pullback (CategoryStruct.comp (f.resLE U V h) (inclusion U))).obj M).val.map
+      (homOfLE hW_gU).op
+      (((Scheme.Modules.pullbackPushforwardAdjunction
+        (CategoryStruct.comp (f.resLE U V h) (inclusion U))).unit.app M).val.app (op U)
+        (e.hom.val.app (op (Over.mk (CategoryStruct.id U))) (1 : Y.presheaf.obj (op U)))) := by
+  let g := f.resLE U V h
+  let FU := (Scheme.Modules.overEquiv U).functor
+  let Wtop : V.toScheme.Opens := (TopologicalSpace.Opens.map g.base).obj Top.top
+  let sU : M.val.obj (op U) :=
+    e.hom.val.app (op (Over.mk (CategoryStruct.id U))) (1 : Y.presheaf.obj (op U))
+  let alpha := CategoryStruct.comp ((Scheme.Modules.overFunctorEquiv U).hom.app M)
+    ((Scheme.Modules.restrictFunctorIsoPullback (inclusion U)).hom.app M)
+  have hPhi : pulledCompareHom f M U V h = CategoryStruct.comp ((Scheme.Modules.pullback g).map alpha)
+      ((Scheme.Modules.pullbackComp g (inclusion U)).hom.app M) := by
+    dsimp [pulledCompareHom, alpha]
+    rw [CategoryTheory.Functor.map_comp, Category.assoc]
+  rw [hPhi]
+  change ((Scheme.Modules.pullbackComp g (inclusion U)).hom.app M).val.app (op Wtop)
+    (((Scheme.Modules.pullback g).map alpha).val.app (op Wtop)
+      (((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app
+        (FU.obj (M.over U))).val.app (op Top.top)
+        ((FU.map e.hom).val.app (op Top.top) (1 : U.toScheme.presheaf.obj (op Top.top))))) = _
+  have hnat := congrArg (fun k => k.val.app (op Top.top)
+      ((FU.map e.hom).val.app (op Top.top) (1 : U.toScheme.presheaf.obj (op Top.top))))
+    ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.naturality alpha)
+  change ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app
+      ((Scheme.Modules.pullback (inclusion U)).obj M)).val.app (op Top.top)
+      (alpha.val.app (op Top.top)
+        ((FU.map e.hom).val.app (op Top.top) (1 : U.toScheme.presheaf.obj (op Top.top)))) =
+    ((Scheme.Modules.pullback g).map alpha).val.app (op Wtop)
+      (((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app
+        (FU.obj (M.over U))).val.app (op Top.top)
+        ((FU.map e.hom).val.app (op Top.top) (1 : U.toScheme.presheaf.obj (op Top.top)))) at hnat
+  rw [<- hnat]
+  have hTopU : (Top.top : U.toScheme.Opens) <= (TopologicalSpace.Opens.map (inclusion U).base).obj U :=
+    fun x _ => x.2
+  have heTop : (FU.map e.hom).val.app (op Top.top) (1 : U.toScheme.presheaf.obj (op Top.top)) =
+      M.val.map (U.overEquivalence.inverse.obj Top.top).hom.op sU := by
+    let jU : Quiver.Hom (U.overEquivalence.inverse.obj Top.top) (Over.mk (CategoryStruct.id U)) :=
+      Over.homMk (U.overEquivalence.inverse.obj Top.top).hom (by simp)
+    have hne := PresheafOfModules.naturality_apply e.hom.val jU.op (1 : Y.presheaf.obj (op U))
+    change e.hom.val.app (op (U.overEquivalence.inverse.obj Top.top))
+        (Y.presheaf.map (U.overEquivalence.inverse.obj Top.top).hom.op (1 : Y.presheaf.obj (op U))) =
+      M.val.map (U.overEquivalence.inverse.obj Top.top).hom.op sU at hne
+    rw [map_one] at hne
+    exact hne
+  have halpha : alpha.val.app (op Top.top)
+      ((FU.map e.hom).val.app (op Top.top) (1 : U.toScheme.presheaf.obj (op Top.top))) =
+      ((Scheme.Modules.pullback (inclusion U)).obj M).val.map (homOfLE hTopU).op
+        (((Scheme.Modules.pullbackPushforwardAdjunction (inclusion U)).unit.app M).val.app
+          (op U) sU) := by
+    rw [heTop]
+    exact over_restrict_unit U M sU Top.top hTopU
+  rw [halpha]
+  have hnat_u := PresheafOfModules.naturality_apply
+    ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app
+      ((Scheme.Modules.pullback (inclusion U)).obj M)).val
+    (homOfLE hTopU).op
+    (((Scheme.Modules.pullbackPushforwardAdjunction (inclusion U)).unit.app M).val.app (op U) sU)
+  change ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app
+      ((Scheme.Modules.pullback (inclusion U)).obj M)).val.app (op Top.top)
+      (((Scheme.Modules.pullback (inclusion U)).obj M).val.map (homOfLE hTopU).op _) =
+    ((Scheme.Modules.pullback g).obj ((Scheme.Modules.pullback (inclusion U)).obj M)).val.map
+      ((TopologicalSpace.Opens.map g.base).map (homOfLE hTopU)).op _ at hnat_u
+  rw [hnat_u]
+  have hnat_c := PresheafOfModules.naturality_apply
+    ((Scheme.Modules.pullbackComp g (inclusion U)).hom.app M).val
+    ((TopologicalSpace.Opens.map g.base).map (homOfLE hTopU)).op
+    (((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app
+      ((Scheme.Modules.pullback (inclusion U)).obj M)).val.app
+      (op ((TopologicalSpace.Opens.map (inclusion U).base).obj U))
+      (((Scheme.Modules.pullbackPushforwardAdjunction (inclusion U)).unit.app M).val.app (op U) sU))
+  erw [hnat_c, pullbackComp_hom_unit g (inclusion U) M U sU]
+  rfl
+
+private theorem pulledFrame_rhs (f : Quiver.Hom X Y) (M : Y.Modules) (U : Y.Opens)
+    (e : CategoryTheory.Iso (SheafOfModules.unit (Y.ringCatSheaf.over U)) (M.over U))
+    (V : X.Opens) (h : V <= (TopologicalSpace.Opens.map f.base).obj U)
+    (he : CategoryStruct.comp (inclusion V) f = CategoryStruct.comp (f.resLE U V h) (inclusion U))
+    (hW_gU : (TopologicalSpace.Opens.map (f.resLE U V h).base).obj Top.top <=
+      (TopologicalSpace.Opens.map (CategoryStruct.comp (f.resLE U V h) (inclusion U)).base).obj U) :
+    (pulledCompareHom f M U V h).val.app
+        (op ((TopologicalSpace.Opens.map (f.resLE U V h).base).obj Top.top))
+      ((pullbackOverIso f M U V h).hom.val.app
+        (op ((TopologicalSpace.Opens.map (f.resLE U V h).base).obj Top.top))
+        (((Scheme.Modules.overEquiv V).functor.map (pulledFrameHom f M U e V h)).val.app
+          (op ((TopologicalSpace.Opens.map (f.resLE U V h).base).obj Top.top))
+          (1 : V.toScheme.presheaf.obj (op ((TopologicalSpace.Opens.map (f.resLE U V h).base).obj Top.top))))) =
+    ((Scheme.Modules.pullback (CategoryStruct.comp (f.resLE U V h) (inclusion U))).obj M).val.map
+      (homOfLE hW_gU).op
+      (((Scheme.Modules.pullbackPushforwardAdjunction
+        (CategoryStruct.comp (f.resLE U V h) (inclusion U))).unit.app M).val.app (op U)
+        (e.hom.val.app (op (Over.mk (CategoryStruct.id U))) (1 : Y.presheaf.obj (op U)))) := by
+  let g := f.resLE U V h
+  let FV := (Scheme.Modules.overEquiv V).functor
+  let Wtop : V.toScheme.Opens := (TopologicalSpace.Opens.map g.base).obj Top.top
+  let sU : M.val.obj (op U) :=
+    e.hom.val.app (op (Over.mk (CategoryStruct.id U))) (1 : Y.presheaf.obj (op U))
+  have hW_Vf : Wtop <= (TopologicalSpace.Opens.map (CategoryStruct.comp (inclusion V) f).base).obj U := by
+    rw [he]; exact hW_gU
+  have hW_V : Wtop <= (TopologicalSpace.Opens.map (inclusion V).base).obj V := fun x _ => x.2
+  rw [<- ModuleCat.comp_apply, <- PresheafOfModules.comp_app,
+    <- SheafOfModules.comp_val, pullbackOverIso_comp_compare f M U V h he]
+  have hv1 : (FV.map (pulledFrameHom f M U e V h)).val.app (op Wtop)
+      (1 : V.toScheme.presheaf.obj (op Wtop)) =
+      ((Scheme.Modules.pullback f).obj M).val.map (V.overEquivalence.inverse.obj Wtop).hom.op
+        (pulledFrameSection f M U e V h) := by
+    have h0 : (FV.map (pulledFrameHom f M U e V h)).val.app (op Wtop)
+        (1 : V.toScheme.presheaf.obj (op Wtop)) =
+        HSMul.hSMul (1 : X.presheaf.obj (op (V.overEquivalence.inverse.obj Wtop).left))
+          (((Scheme.Modules.pullback f).obj M).val.map (V.overEquivalence.inverse.obj Wtop).hom.op
+            (pulledFrameSection f M U e V h)) := rfl
+    rw [h0, one_smul]
+  change ((Scheme.Modules.pullbackCongr he).hom.app M).val.app (op Wtop)
+    (((Scheme.Modules.pullbackComp (inclusion V) f).hom.app M).val.app (op Wtop)
+      (((Scheme.Modules.restrictFunctorIsoPullback (inclusion V)).hom.app
+        ((Scheme.Modules.pullback f).obj M)).val.app (op Wtop)
+        (((Scheme.Modules.overFunctorEquiv V).hom.app
+          ((Scheme.Modules.pullback f).obj M)).val.app (op Wtop)
+          ((FV.map (pulledFrameHom f M U e V h)).val.app (op Wtop)
+            (1 : V.toScheme.presheaf.obj (op Wtop)))))) = _
+  rw [hv1, over_restrict_unit V ((Scheme.Modules.pullback f).obj M)
+    (pulledFrameSection f M U e V h) Wtop hW_V]
+  unfold pulledFrameSection
+  have hnat_u := PresheafOfModules.naturality_apply
+    ((Scheme.Modules.pullbackPushforwardAdjunction (inclusion V)).unit.app
+      ((Scheme.Modules.pullback f).obj M)).val
+    (homOfLE h).op
+    (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app M).val.app (op U) sU)
+  change ((Scheme.Modules.pullbackPushforwardAdjunction (inclusion V)).unit.app
+      ((Scheme.Modules.pullback f).obj M)).val.app (op V)
+      (((Scheme.Modules.pullback f).obj M).val.map (homOfLE h).op _) =
+    ((Scheme.Modules.pullback (inclusion V)).obj ((Scheme.Modules.pullback f).obj M)).val.map
+      ((TopologicalSpace.Opens.map (inclusion V).base).map (homOfLE h)).op _ at hnat_u
+  rw [hnat_u, <- PresheafOfModules.map_comp_apply]
+  have hcomp_hom :
+      CategoryStruct.comp ((TopologicalSpace.Opens.map (inclusion V).base).map (homOfLE h)).op
+        (homOfLE hW_V).op = (homOfLE hW_Vf).op := Subsingleton.elim _ _
+  rw [hcomp_hom]
+  have hstep1 : ((Scheme.Modules.pullbackComp (inclusion V) f).hom.app M).val.app (op Wtop)
+      (((Scheme.Modules.pullback (inclusion V)).obj ((Scheme.Modules.pullback f).obj M)).val.map
+        (homOfLE hW_Vf).op
+        (((Scheme.Modules.pullbackPushforwardAdjunction (inclusion V)).unit.app
+          ((Scheme.Modules.pullback f).obj M)).val.app
+          (op ((TopologicalSpace.Opens.map f.base).obj U))
+          (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app M).val.app (op U) sU))) =
+      ((Scheme.Modules.pullback (CategoryStruct.comp (inclusion V) f)).obj M).val.map (homOfLE hW_Vf).op
+        (((Scheme.Modules.pullbackPushforwardAdjunction
+          (CategoryStruct.comp (inclusion V) f)).unit.app M).val.app (op U) sU) := by
+    have hnat_c := PresheafOfModules.naturality_apply
+      ((Scheme.Modules.pullbackComp (inclusion V) f).hom.app M).val
+      (homOfLE hW_Vf).op
+      (((Scheme.Modules.pullbackPushforwardAdjunction (inclusion V)).unit.app
+        ((Scheme.Modules.pullback f).obj M)).val.app
+        (op ((TopologicalSpace.Opens.map f.base).obj U))
+        (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app M).val.app (op U) sU))
+    exact hnat_c.trans (congrArg
+      (((Scheme.Modules.pullback (CategoryStruct.comp (inclusion V) f)).obj M).val.map (homOfLE hW_Vf).op)
+      (pullbackComp_hom_unit (inclusion V) f M U sU))
+  exact (congrArg (((Scheme.Modules.pullbackCongr he).hom.app M).val.app (op Wtop)) hstep1).trans
+    (pullbackCongr_unit he M U Wtop hW_Vf hW_gU sU)
+
+private theorem pulledFrameIso_map_hom (f : Quiver.Hom X Y) (M : Y.Modules) (U : Y.Opens)
+    (e : CategoryTheory.Iso (SheafOfModules.unit (Y.ringCatSheaf.over U)) (M.over U))
+    (V : X.Opens) (h : V <= (TopologicalSpace.Opens.map f.base).obj U) :
+    (Scheme.Modules.overEquiv V).functor.map (pulledFrameIso f M U e V h).hom =
+      CategoryStruct.comp (unitPullbackIso (f.resLE U V h)).inv
+        (CategoryStruct.comp
+          ((Scheme.Modules.pullback (f.resLE U V h)).map
+            ((Scheme.Modules.overEquiv U).functor.map e.hom))
+          (pullbackOverIso f M U V h).inv) := by
+  change (Scheme.Modules.overEquiv V).functor.map
+    ((Scheme.Modules.overEquiv V).functor.preimage _) = _
+  rw [(Scheme.Modules.overEquiv V).functor.map_preimage]
+  simp only [overUnitIso, CategoryTheory.Iso.trans_hom, CategoryTheory.Iso.refl_hom,
+    CategoryTheory.Iso.symm_hom, CategoryTheory.Iso.refl_inv, Category.id_comp,
+    CategoryTheory.Functor.mapIso_hom, CategoryTheory.Functor.map_comp]
+  erw [CategoryTheory.Functor.map_id, Category.id_comp]
+
+private theorem pulledFrameIso_unit_rhs (f : Quiver.Hom X Y) (M : Y.Modules) (U : Y.Opens)
+    (e : CategoryTheory.Iso (SheafOfModules.unit (Y.ringCatSheaf.over U)) (M.over U))
+    (V : X.Opens) (h : V <= (TopologicalSpace.Opens.map f.base).obj U) :
+    let g := f.resLE U V h
+    let Wtop : V.toScheme.Opens := (TopologicalSpace.Opens.map g.base).obj Top.top
+    unitGlobalEquiv ((Scheme.Modules.pushforward g).obj
+      ((Scheme.Modules.pullback g).obj ((Scheme.Modules.overEquiv U).functor.obj (M.over U))))
+      (CategoryStruct.comp (unitToPushforwardUnit g)
+        ((Scheme.Modules.pushforward g).map
+          (CategoryStruct.comp
+            ((Scheme.Modules.overEquiv V).functor.map (pulledFrameHom f M U e V h))
+            (pullbackOverIso f M U V h).hom))) =
+      (pullbackOverIso f M U V h).hom.val.app (op Wtop)
+        (((Scheme.Modules.overEquiv V).functor.map (pulledFrameHom f M U e V h)).val.app (op Wtop)
+          (1 : V.toScheme.presheaf.obj (op Wtop))) :=
+  congrArg (fun z : V.toScheme.presheaf.obj (op ((TopologicalSpace.Opens.map (f.resLE U V h).base).obj Top.top)) =>
+    (pullbackOverIso f M U V h).hom.val.app (op ((TopologicalSpace.Opens.map (f.resLE U V h).base).obj Top.top))
+      (((Scheme.Modules.overEquiv V).functor.map (pulledFrameHom f M U e V h)).val.app
+        (op ((TopologicalSpace.Opens.map (f.resLE U V h).base).obj Top.top)) z))
+    ((f.resLE U V h).app Top.top).hom.map_one
+
+private theorem pulledFrameIso_hom_eq (f : Quiver.Hom X Y) (M : Y.Modules)
+    (U : Y.Opens)
+    (e : CategoryTheory.Iso (SheafOfModules.unit (Y.ringCatSheaf.over U)) (M.over U))
+    (V : X.Opens) (h : V <= (TopologicalSpace.Opens.map f.base).obj U) :
+    (pulledFrameIso f M U e V h).hom = pulledFrameHom f M U e V h := by
+  let g := f.resLE U V h
+  let FV := (Scheme.Modules.overEquiv V).functor
+  let FU := (Scheme.Modules.overEquiv U).functor
+  have he : CategoryStruct.comp (inclusion V) f = CategoryStruct.comp g (inclusion U) := by
+    simp [inclusion, g]
+  apply FV.map_injective
+  rw [pulledFrameIso_map_hom]
+  rw [<- cancel_epi (unitPullbackIso g).hom, CategoryTheory.Iso.hom_inv_id_assoc]
+  rw [<- cancel_mono (pullbackOverIso f M U V h).hom, Category.assoc,
+    CategoryTheory.Iso.inv_hom_id, Category.comp_id]
+  apply ((Scheme.Modules.pullbackPushforwardAdjunction g).homEquiv _ _).injective
+  apply (unitGlobalEquiv _).injective
+  have hL : unitGlobalEquiv _ (((Scheme.Modules.pullbackPushforwardAdjunction g).homEquiv _ _)
+      ((Scheme.Modules.pullback g).map (FU.map e.hom))) =
+      ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app
+        (FU.obj (M.over U))).val.app (op Top.top)
+        ((FU.map e.hom).val.app (op Top.top) (1 : U.toScheme.presheaf.obj (op Top.top))) := by
+    rw [Adjunction.homEquiv_unit]
+    have hn := (Scheme.Modules.pullbackPushforwardAdjunction g).unit.naturality (FU.map e.hom)
+    exact (congrArg (fun k => k.val.app (op Top.top) (1 : U.toScheme.presheaf.obj (op Top.top))) hn).symm
+  rw [hL, Category.assoc, Adjunction.homEquiv_naturality_right]
+  have ha := unitPullbackHom_adjoint g
+  change (Scheme.Modules.pullbackPushforwardAdjunction g).homEquiv _ _ (unitPullbackIso g).hom =
+    unitToPushforwardUnit g at ha
+  rw [ha, pulledFrameIso_unit_rhs]
+  let Wtop : V.toScheme.Opens := (TopologicalSpace.Opens.map g.base).obj Top.top
+  have : IsIso (pulledCompareHom f M U V h) := pulledCompareHom_isIso f M U V h
+  have h_inj : forall x y : ((Scheme.Modules.pullback g).obj (FU.obj (M.over U))).val.obj (op Wtop),
+      (pulledCompareHom f M U V h).val.app (op Wtop) x =
+        (pulledCompareHom f M U V h).val.app (op Wtop) y -> x = y :=
+    fun _ _ hxy => (((SheafOfModules.evaluation V.toScheme.ringCatSheaf (op Wtop)).mapIso
+      (asIso (pulledCompareHom f M U V h))).toLinearEquiv).injective hxy
+  apply h_inj
+  have hW_gU : Wtop <= (TopologicalSpace.Opens.map (CategoryStruct.comp g (inclusion U)).base).obj U :=
+    fun x _ => (g.base x).2
+  exact (pulledFrame_lhs f M U e V h hW_gU).trans (pulledFrame_rhs f M U e V h he hW_gU).symm
+
+private theorem pulledFrameIso_normalization (f : Quiver.Hom X Y) (M : Y.Modules)
+    (U : Y.Opens)
+    (e : CategoryTheory.Iso (SheafOfModules.unit (Y.ringCatSheaf.over U)) (M.over U))
+    (V : X.Opens) (h : V <= (TopologicalSpace.Opens.map f.base).obj U) :
+    (pulledFrameIso f M U e V h).hom.val.app (op (Over.mk (CategoryStruct.id V)))
+        (1 : X.presheaf.obj (op V)) = pulledFrameSection f M U e V h := by
+  rw [pulledFrameIso_hom_eq]
+  have h0 := sectionFrameHom_apply ((Scheme.Modules.pullback f).obj M) V
+    (pulledFrameSection f M U e V h) (Over.mk (CategoryStruct.id V))
+    (1 : X.presheaf.obj (op V))
+  change (sectionFrameHom _ V (pulledFrameSection f M U e V h)).val.app
+    (op (Over.mk (CategoryStruct.id V))) (1 : X.presheaf.obj (op V)) = _
+  rw [h0, one_smul]
+  change ((Scheme.Modules.pullback f).obj M).val.map (CategoryStruct.id V).op
+    (pulledFrameSection f M U e V h) = _
+  rw [op_id, PresheafOfModules.map_id]
+  rfl
+
+
+/-- A Cartier frame gives a frame of the pulled-back line sheaf on each smaller source open. -/
+def cartierTwist_pullbackFrame {Y : Scheme.{u}} (f : Quiver.Hom X Y)
+    (D : EffectiveCartierData Y) (U : Y.affineOpens)
+    (t : Y.presheaf.obj (op U.1)) (ht : D.val.ideal U = Ideal.span {t})
+    (hreg : Function.Injective (fun a : Y.presheaf.obj (op U.1) => t * a))
+    (m : Nat) (V : X.Opens) (h : V <= (TopologicalSpace.Opens.map f.base).obj U.1) :
+    CategoryTheory.Iso (SheafOfModules.unit (X.ringCatSheaf.over V))
+      (((Scheme.Modules.pullback f).obj (cartierTwist D m)).over V) :=
+  pulledFrameIso f (cartierTwist D m) U.1 (cartierTwist_affine D U t ht hreg m).symm V h
+
+/-- The pulled-back frame sends 1 to the restricted adjunction-unit image of the original frame. -/
+theorem cartierTwist_pullbackFrame_unit {Y : Scheme.{u}} (f : Quiver.Hom X Y)
+    (D : EffectiveCartierData Y) (U : Y.affineOpens)
+    (t : Y.presheaf.obj (op U.1)) (ht : D.val.ideal U = Ideal.span {t})
+    (hreg : Function.Injective (fun a : Y.presheaf.obj (op U.1) => t * a))
+    (m : Nat) (V : X.Opens) (h : V <= (TopologicalSpace.Opens.map f.base).obj U.1) :
+    (cartierTwist_pullbackFrame f D U t ht hreg m V h).hom.val.app
+        (op (Over.mk (CategoryStruct.id V))) (1 : X.presheaf.obj (op V)) =
+      ((Scheme.Modules.pullback f).obj (cartierTwist D m)).val.map (homOfLE h).op
+        (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app (cartierTwist D m)).val.app
+          (op U.1) ((cartierTwist_affine D U t ht hreg m).inv.val.app
+            (op (Over.mk (CategoryStruct.id U.1))) (1 : Y.presheaf.obj (op U.1)))) :=
+  pulledFrameIso_normalization f (cartierTwist D m) U.1
+    (cartierTwist_affine D U t ht hreg m).symm V h
+
 end Projective.GeometricCohomology

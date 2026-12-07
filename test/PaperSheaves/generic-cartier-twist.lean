@@ -171,3 +171,27 @@ example {X : Scheme} (D : EffectiveCartierData X) (U : X.affineOpens)
         (cartierTwist_affine D U t ht hreg n).hom.val.app
           (Opposite.op (Over.mk (CategoryStruct.id U.1))) b) :=
   cartierTwist_tensor_affine D U t ht hreg m n a b
+
+open Opposite
+
+example {X Y : Scheme.{u}} (f : Quiver.Hom X Y)
+    (D : EffectiveCartierData Y) (U : Y.affineOpens)
+    (t : Y.presheaf.obj (op U.1)) (ht : D.val.ideal U = Ideal.span {t})
+    (hreg : Function.Injective (fun a : Y.presheaf.obj (op U.1) => t * a))
+    (m : Nat) (V : X.Opens) (h : V <= (TopologicalSpace.Opens.map f.base).obj U.1) :
+    CategoryTheory.Iso (SheafOfModules.unit (X.ringCatSheaf.over V))
+      (((Scheme.Modules.pullback f).obj (cartierTwist D m)).over V) :=
+  cartierTwist_pullbackFrame f D U t ht hreg m V h
+
+example {X Y : Scheme.{u}} (f : Quiver.Hom X Y)
+    (D : EffectiveCartierData Y) (U : Y.affineOpens)
+    (t : Y.presheaf.obj (op U.1)) (ht : D.val.ideal U = Ideal.span {t})
+    (hreg : Function.Injective (fun a : Y.presheaf.obj (op U.1) => t * a))
+    (m : Nat) (V : X.Opens) (h : V <= (TopologicalSpace.Opens.map f.base).obj U.1) :
+    (cartierTwist_pullbackFrame f D U t ht hreg m V h).hom.val.app
+        (op (Over.mk (CategoryStruct.id V))) (1 : X.presheaf.obj (op V)) =
+      ((Scheme.Modules.pullback f).obj (cartierTwist D m)).val.map (homOfLE h).op
+        (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app (cartierTwist D m)).val.app
+          (op U.1) ((cartierTwist_affine D U t ht hreg m).inv.val.app
+            (op (Over.mk (CategoryStruct.id U.1))) (1 : Y.presheaf.obj (op U.1)))) :=
+  cartierTwist_pullbackFrame_unit f D U t ht hreg m V h
