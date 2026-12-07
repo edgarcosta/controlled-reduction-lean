@@ -1,5 +1,10 @@
 import PoleReduction.DifferentialForms.SheafCartierTwist
 
+/-! Public consumers for actual Cartier ideal frames and reciprocal twists. -/
+
+set_option backward.defeqAttrib.useBackward true
+set_option backward.isDefEq.respectTransparency false
+
 noncomputable section
 
 open CategoryTheory AlgebraicGeometry
@@ -35,3 +40,134 @@ example (X : Scheme.{u}) (m : Nat) :
     CategoryTheory.Iso (cartierTwist (zeroCartierData X) m)
       (SheafOfModules.unit X.ringCatSheaf) :=
   cartierTwist_empty X m
+
+example {X : Scheme.{u}} (D : EffectiveCartierData X) (U : X.affineOpens) :
+    LinearEquiv (RingHom.id (X.presheaf.obj (Opposite.op U.1)))
+      ((cartierIdealModule D).val.obj (Opposite.op U.1)) (D.val.ideal U) :=
+  cartierIdealSections D U
+
+example {X : Scheme.{u}} (D : EffectiveCartierData X) (U : X.affineOpens)
+    (t : X.presheaf.obj (Opposite.op U.1))
+    (ht : D.val.ideal U = Ideal.span {t})
+    (hreg : Function.Injective (fun a : X.presheaf.obj (Opposite.op U.1) => t * a))
+    (a : X.presheaf.obj (Opposite.op U.1)) :
+    (cartierIdealSections D U (cartierIdealFrame D U t ht hreg a)).val = t * a :=
+  cartierIdealFrame_coe D U t ht hreg a
+
+example {X : Scheme.{u}} (D : EffectiveCartierData X) (U : X.affineOpens)
+    (a : (cartierIdealModule D).val.obj (Opposite.op U.1)) :
+    (cartierIdealSections D U a).val = cartierIdealInclusion D U.1 a :=
+  cartierIdealSections_coe D U a
+
+example {X : Scheme.{u}} (D : EffectiveCartierData X) (x : X) :
+    Exists fun U : X.affineOpens => And (Membership.mem U.1 x)
+      (Nonempty (CategoryTheory.Iso (SheafOfModules.unit (X.ringCatSheaf.over U.1))
+        ((cartierIdealModule D).over U.1))) :=
+  cartierIdealLocallyTrivial D x
+
+example {X : Scheme.{u}} (D : EffectiveCartierData X) (U V : X.affineOpens)
+    (h : V.1 <= U.1) (a : (cartierIdealModule D).val.obj (Opposite.op U.1)) :
+    (cartierIdealSections D V
+      ((cartierIdealModule D).val.map (homOfLE h).op a)).val =
+      X.presheaf.map (homOfLE h).op (cartierIdealSections D U a).val :=
+  cartierIdealSections_restrict D U V h a
+
+example {X : Scheme.{u}} (D : EffectiveCartierData X) (U V : X.affineOpens)
+    (h : V.1 <= U.1) (t : X.presheaf.obj (Opposite.op U.1))
+    (ht : D.val.ideal U = Ideal.span {t})
+    (hreg : Function.Injective (fun a : X.presheaf.obj (Opposite.op U.1) => t * a)) :
+    And (D.val.ideal V = Ideal.span {X.presheaf.map (homOfLE h).op t})
+      (Function.Injective (fun a : X.presheaf.obj (Opposite.op V.1) =>
+        X.presheaf.map (homOfLE h).op t * a)) :=
+  cartierIdealEquation_restrict D U V h t ht hreg
+
+example {X : Scheme.{u}} (D : EffectiveCartierData X) (U : X.affineOpens)
+    (t : X.presheaf.obj (Opposite.op U.1))
+    (ht : D.val.ideal U = Ideal.span {t})
+    (hreg : Function.Injective (fun a : X.presheaf.obj (Opposite.op U.1) => t * a))
+    (m : Nat) (B : Over U.1) (f : cartierTwistLocalFunctional D m B.left) :
+    (cartierTwist_affine D U t ht hreg m).hom.val.app (Opposite.op B)
+        (cartierTwistOfFunctional D m B.left f) =
+      f.val (Subtype.mk B.left le_rfl)
+        ((cartierIdealPowerFrame D U t ht hreg m).hom.val.app (Opposite.op B)
+          (1 : X.presheaf.obj (Opposite.op B.left))) :=
+  cartierTwist_affine_evaluation D U t ht hreg m B f
+
+example {X : Scheme.{u}} (D : EffectiveCartierData X) (U : X.affineOpens)
+    (t : X.presheaf.obj (Opposite.op U.1))
+    (ht : D.val.ideal U = Ideal.span {t})
+    (hreg : Function.Injective (fun a : X.presheaf.obj (Opposite.op U.1) => t * a)) (m : Nat)
+    (g : Quiver.Hom ((cartierTwist D m).over U.1)
+      (SheafOfModules.unit (X.ringCatSheaf.over U.1)))
+    (hg : forall (B : Over U.1) (f : cartierTwistLocalFunctional D m B.left),
+      g.val.app (Opposite.op B) (cartierTwistOfFunctional D m B.left f) =
+        f.val (Subtype.mk B.left le_rfl)
+          ((cartierIdealPowerFrame D U t ht hreg m).hom.val.app (Opposite.op B)
+            (1 : X.presheaf.obj (Opposite.op B.left)))) :
+    g = (cartierTwist_affine D U t ht hreg m).hom :=
+  cartierTwist_affine_unique D U t ht hreg m g hg
+
+example {X : Scheme.{u}} (D : EffectiveCartierData X) (U V : X.affineOpens)
+    (h : V.1 <= U.1) (t : X.presheaf.obj (Opposite.op U.1))
+    (t' : X.presheaf.obj (Opposite.op V.1)) (v : Units (X.presheaf.obj (Opposite.op V.1)))
+    (ht : D.val.ideal U = Ideal.span {t}) (ht' : D.val.ideal V = Ideal.span {t'})
+    (hreg : Function.Injective (fun a : X.presheaf.obj (Opposite.op U.1) => t * a))
+    (hreg' : Function.Injective (fun a : X.presheaf.obj (Opposite.op V.1) => t' * a))
+    (hv : X.presheaf.map (homOfLE h).op t = v.val * t') (m : Nat)
+    (a : X.presheaf.obj (Opposite.op U.1)) :
+    (show X.presheaf.obj (Opposite.op V.1) from
+      (cartierTwist_affine D V t' ht' hreg' m).hom.val.app
+        (Opposite.op (Over.mk (CategoryStruct.id V.1)))
+        ((cartierTwist D m).val.map (homOfLE h).op
+          ((cartierTwist_affine D U t ht hreg m).inv.val.app
+            (Opposite.op (Over.mk (CategoryStruct.id U.1))) a))) =
+      v.inv ^ m * X.presheaf.map (homOfLE h).op a :=
+  cartierTwist_affine_transition D U V h t t' v ht ht' hreg hreg' hv m a
+
+example {X : Scheme.{u}} (D : EffectiveCartierData X) (U : X.affineOpens)
+    (t : X.presheaf.obj (Opposite.op U.1)) (ht : D.val.ideal U = Ideal.span {t})
+    (hreg : Function.Injective (fun a : X.presheaf.obj (Opposite.op U.1) => t * a))
+    (m : Nat) (a : (cartierTwist D m).val.obj (Opposite.op U.1)) :
+    (show X.presheaf.obj (Opposite.op U.1) from
+      (cartierTwist_affine D U t ht hreg (m + 1)).hom.val.app
+        (Opposite.op (Over.mk (CategoryStruct.id U.1))) ((cartierTwistSucc D m).val.app
+          (Opposite.op U.1) a)) =
+      t * (show X.presheaf.obj (Opposite.op U.1) from
+        (cartierTwist_affine D U t ht hreg m).hom.val.app
+          (Opposite.op (Over.mk (CategoryStruct.id U.1))) a) :=
+  cartierTwistSucc_affine D U t ht hreg m a
+
+example {X : Scheme.{u}} (D : EffectiveCartierData X) (U : X.affineOpens)
+    (t : X.presheaf.obj (Opposite.op U.1)) (ht : D.val.ideal U = Ideal.span {t})
+    (hreg : Function.Injective (fun a : X.presheaf.obj (Opposite.op U.1) => t * a))
+    (m : Nat) (a : X.presheaf.obj (Opposite.op U.1)) :
+    (show X.presheaf.obj (Opposite.op U.1) from
+      (cartierTwist_affine D U t ht hreg m).hom.val.app
+        (Opposite.op (Over.mk (CategoryStruct.id U.1)))
+        ((cartierTwistSection D m).val.app (Opposite.op U.1) a)) = t ^ m * a :=
+  cartierTwistSection_affine D U t ht hreg m a
+
+example {X : Scheme.{u}} (D : EffectiveCartierData X) (m n : Nat) :
+    CategoryTheory.Iso
+      ((PresheafOfModules.sheafification (CategoryStruct.id X.ringCatSheaf.obj)).obj
+        (PresheafOfModulesOfCommRing.Monoidal.tensorObj
+          (cartierTwist D m).val (cartierTwist D n).val))
+      (cartierTwist D (m + n)) := cartierTwist_tensor D m n
+
+example {X : Scheme} (D : EffectiveCartierData X) (U : X.affineOpens)
+    (t : X.presheaf.obj (Opposite.op U.1)) (ht : D.val.ideal U = Ideal.span {t})
+    (hreg : Function.Injective (fun a : X.presheaf.obj (Opposite.op U.1) => t * a))
+    (m n : Nat) (a : (cartierTwist D m).val.obj (Opposite.op U.1))
+    (b : (cartierTwist D n).val.obj (Opposite.op U.1)) :
+    (show X.presheaf.obj (Opposite.op U.1) from
+      (cartierTwist_affine D U t ht hreg (m + n)).hom.val.app
+        (Opposite.op (Over.mk (CategoryStruct.id U.1)))
+        ((cartierTwist_tensor D m n).hom.val.app (Opposite.op U.1)
+          (sheafTensorSection (cartierTwist D m) (cartierTwist D n) (Opposite.op U.1) a b))) =
+      (show X.presheaf.obj (Opposite.op U.1) from
+        (cartierTwist_affine D U t ht hreg m).hom.val.app
+          (Opposite.op (Over.mk (CategoryStruct.id U.1))) a) *
+      (show X.presheaf.obj (Opposite.op U.1) from
+        (cartierTwist_affine D U t ht hreg n).hom.val.app
+          (Opposite.op (Over.mk (CategoryStruct.id U.1))) b) :=
+  cartierTwist_tensor_affine D U t ht hreg m n a b

@@ -466,4 +466,1524 @@ def cartierTwist_empty (X : Scheme.{u}) (m : Nat) :
       (dualIso (emptyIdealPowerIso X m)))
     (cartierTwist_zero (zeroCartierData X))
 
+
+/-- The actual Cartier ideal, realized as the kernel of the quotient sheaf map. -/
+abbrev cartierIdealModule (D : EffectiveCartierData X) : X.Modules := cartierIdeal D
+
+instance cartierIdealModuleSectionsModule (D : EffectiveCartierData X) (U : X.Opens) :
+    Module (X.presheaf.obj (op U)) ((cartierIdealModule D).val.obj (op U)) :=
+  ((cartierIdealModule D).val.obj (op U)).isModule
+
+private theorem idealInclusion_eq (I : X.IdealSheafData) :
+    idealInclusion I = ((Scheme.IdealSheafData.subschemeFunctor X).obj (op I)).hom := by
+  dsimp only [Scheme.IdealSheafData.subschemeFunctor, Over.mk_hom]
+  exact (Scheme.Hom.copyBase_eq _ _ _).symm
+
+private def idealSectionsKernelIso (D : EffectiveCartierData X) (U : X.Opens) :
+    CategoryTheory.Iso
+      (ModuleCat.of (X.presheaf.obj (op U)) ((cartierIdeal D).val.obj (op U)))
+      (ModuleCat.of (X.presheaf.obj (op U))
+        ((idealQuotientMap D.val).val.app (op U)).hom.ker) :=
+  CategoryTheory.Iso.trans
+    ((SheafOfModules.evaluation X.ringCatSheaf (op U)).mapIso
+      (Limits.kernelSubobjectIso (idealQuotientMap D.val)))
+    (CategoryTheory.Iso.trans
+      (Limits.PreservesKernel.iso (SheafOfModules.evaluation X.ringCatSheaf (op U))
+        (idealQuotientMap D.val))
+      (ModuleCat.kernelIsoKer _))
+
+private theorem idealSectionsKernel_eq (D : EffectiveCartierData X) (U : X.affineOpens) :
+    ((idealQuotientMap D.val).val.app (op U.1)).hom.ker =
+      (D.val.ideal U : Submodule (X.presheaf.obj (op U.1)) (X.presheaf.obj (op U.1))) := by
+  ext a
+  change (idealInclusion D.val).app U.1 a = 0 <-> Membership.mem (D.val.ideal U) a
+  rw [idealInclusion_eq]
+  have hk : RingHom.ker
+      ((((Scheme.IdealSheafData.subschemeFunctor X).obj (op D.val)).hom).app U.1).hom =
+      D.val.ideal U := by
+        dsimp only [Scheme.IdealSheafData.subschemeFunctor, Over.mk_hom]
+        rw [<- Scheme.Hom.ker_apply]
+        simp
+  change Membership.mem (RingHom.ker _) a <-> _
+  rw [hk]
+
+/-- Affine sections of the kernel module are the given ideal, with its actual inclusion. -/
+def cartierIdealSections (D : EffectiveCartierData X) (U : X.affineOpens) :
+    LinearEquiv (RingHom.id (X.presheaf.obj (op U.1)))
+      ((cartierIdealModule D).val.obj (op U.1)) (D.val.ideal U) :=
+  (idealSectionsKernelIso D U.1).toLinearEquiv.trans
+    (show LinearEquiv (RingHom.id (X.presheaf.obj (op U.1))) _ _ from
+      LinearEquiv.ofEq _ _ (idealSectionsKernel_eq D U))
+
+private def regularGeneratorMap (D : EffectiveCartierData X) (U : X.affineOpens)
+    (t : X.presheaf.obj (op U.1)) (ht : D.val.ideal U = Ideal.span {t}) :
+    LinearMap (RingHom.id (X.presheaf.obj (op U.1)))
+      (X.presheaf.obj (op U.1)) (D.val.ideal U) :=
+  (LinearMap.toSpanSingleton _ _ t).codRestrict _ (by
+    intro a
+    rw [ht]
+    exact Ideal.mem_span_singleton'.mpr (Exists.intro a rfl))
+
+/-- A regular equation frames the actual ideal sections by multiplication. -/
+def cartierIdealFrame (D : EffectiveCartierData X) (U : X.affineOpens)
+    (t : X.presheaf.obj (op U.1)) (ht : D.val.ideal U = Ideal.span {t})
+    (hreg : Function.Injective (fun a : X.presheaf.obj (op U.1) => t * a)) :
+    LinearEquiv (RingHom.id (X.presheaf.obj (op U.1)))
+      (X.presheaf.obj (op U.1)) ((cartierIdealModule D).val.obj (op U.1)) :=
+  (LinearEquiv.ofBijective (regularGeneratorMap D U t ht)
+    (And.intro
+      (by
+        intro a b h
+        apply hreg
+        simpa only [regularGeneratorMap, LinearMap.codRestrict_apply,
+          LinearMap.toSpanSingleton_apply, smul_eq_mul, mul_comm] using congrArg Subtype.val h)
+      (by
+        intro a
+        have ha := a.property
+        have ha' : Membership.mem (Ideal.span {t}) a.val :=
+          Eq.mp (congrArg (fun J => Membership.mem J a.val) ht) ha
+        have ha'' := Ideal.mem_span_singleton'.mp ha'
+        choose b hb using ha''
+        exact Exists.intro b (Subtype.ext hb)))).trans (cartierIdealSections D U).symm
+
+theorem cartierIdealFrame_coe (D : EffectiveCartierData X) (U : X.affineOpens)
+    (t : X.presheaf.obj (op U.1)) (ht : D.val.ideal U = Ideal.span {t})
+    (hreg : Function.Injective (fun a : X.presheaf.obj (op U.1) => t * a))
+    (a : X.presheaf.obj (op U.1)) :
+    (cartierIdealSections D U (cartierIdealFrame D U t ht hreg a)).val = t * a := by
+  simp only [cartierIdealFrame, LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply]
+  change a * t = t * a
+  exact mul_comm _ _
+
+
+/-- The inclusion of the actual kernel ideal on an open set. -/
+def cartierIdealInclusion (D : EffectiveCartierData X) (U : X.Opens) :
+    LinearMap (RingHom.id (X.presheaf.obj (op U)))
+      ((cartierIdealModule D).val.obj (op U)) (X.presheaf.obj (op U)) :=
+  idealSection D (op U)
+
+theorem cartierIdealSections_coe (D : EffectiveCartierData X) (U : X.affineOpens)
+    (a : (cartierIdealModule D).val.obj (op U.1)) :
+    (cartierIdealSections D U a).val = cartierIdealInclusion D U.1 a := by
+  change ((idealSectionsKernelIso D U.1).hom a).val = idealSection D (op U.1) a
+  let F := SheafOfModules.evaluation X.ringCatSheaf (op U.1)
+  let q := idealQuotientMap D.val
+  have h : CategoryStruct.comp
+      (CategoryTheory.Iso.trans (F.mapIso (Limits.kernelSubobjectIso q))
+        (CategoryTheory.Iso.trans (Limits.PreservesKernel.iso F q)
+          (ModuleCat.kernelIsoKer (F.map q)))).hom
+      (ModuleCat.ofHom (F.map q).hom.ker.subtype) =
+      F.map (Limits.kernelSubobject q).arrow := by
+    simp [CategoryTheory.Iso.trans_hom, Category.assoc, <- Functor.map_comp,
+      Limits.kernelSubobject_arrow]
+  exact ConcreteCategory.congr_hom h a
+
+
+theorem cartierIdealSections_restrict (D : EffectiveCartierData X) (U V : X.affineOpens)
+    (h : V.1 <= U.1) (a : (cartierIdealModule D).val.obj (op U.1)) :
+    (cartierIdealSections D V ((cartierIdealModule D).val.map (homOfLE h).op a)).val =
+      X.presheaf.map (homOfLE h).op (cartierIdealSections D U a).val := by
+  rw [cartierIdealSections_coe, cartierIdealSections_coe]
+  exact PresheafOfModules.naturality_apply
+    (Limits.kernelSubobject (idealQuotientMap D.val)).arrow.val (homOfLE h).op a
+
+/-- An affine restriction keeps the equation principal and regular. -/
+theorem cartierIdealEquation_restrict (D : EffectiveCartierData X) (U V : X.affineOpens)
+    (h : V.1 <= U.1) (t : X.presheaf.obj (op U.1))
+    (ht : D.val.ideal U = Ideal.span {t})
+    (hreg : Function.Injective (fun a : X.presheaf.obj (op U.1) => t * a)) :
+    And (D.val.ideal V = Ideal.span {X.presheaf.map (homOfLE h).op t})
+      (Function.Injective (fun a : X.presheaf.obj (op V.1) =>
+        X.presheaf.map (homOfLE h).op t * a)) := by
+  refine And.intro ?_ ?_
+  next =>
+    rw [<- D.val.map_ideal h, ht, Ideal.map_span]
+    simp only [Set.image_singleton]
+    rfl
+  next =>
+    let f := (X.presheaf.map (homOfLE h).op).hom
+    have hf : f.Flat := by
+      simpa [f, Scheme.Hom.appLE] using
+        (CategoryStruct.id X).flat_appLE U.2 V.2
+          (show V.1 <= (TopologicalSpace.Opens.map (CategoryStruct.id X).base).obj U.1 by
+            simpa using h)
+    let := f.toAlgebra
+    let : Module.Flat (X.presheaf.obj (op U.1)) (X.presheaf.obj (op V.1)) := hf
+    have ht' : IsRegular t := (Commute.isRegular_iff (fun a => mul_comm t a)).mpr hreg
+    have hr := Module.Flat.isSMulRegular_of_isRegular
+      (M := X.presheaf.obj (op V.1)) ht'
+    simpa only [IsSMulRegular, Algebra.smul_def, RingHom.algebraMap_toAlgebra] using hr
+
+private def idealOverFrameHom (D : EffectiveCartierData X) (U : X.affineOpens)
+    (t : X.presheaf.obj (op U.1)) (ht : D.val.ideal U = Ideal.span {t})
+    (hreg : Function.Injective (fun a : X.presheaf.obj (op U.1) => t * a)) :
+    Quiver.Hom (SheafOfModules.unit (X.ringCatSheaf.over U.1))
+      ((cartierIdealModule D).over U.1) where
+  val :=
+    { app := fun W => ModuleCat.ofHom
+        { toFun := fun a => SMul.smul a
+            ((cartierIdealModule D).val.map W.unop.hom.op
+              (cartierIdealFrame D U t ht hreg 1))
+          map_add' := fun a b => add_smul a b _
+          map_smul' := fun r a => mul_smul r a _ }
+      naturality := by
+        intro W V i
+        apply ModuleCat.hom_ext
+        apply LinearMap.ext
+        intro a
+        symm
+        change (cartierIdealModule D).val.map i.unop.left.op
+            (SMul.smul a ((cartierIdealModule D).val.map W.unop.hom.op _)) = _
+        erw [PresheafOfModules.map_smul]
+        rw [<- PresheafOfModules.map_comp_apply]
+        have hi : CategoryStruct.comp W.unop.hom.op i.unop.left.op = V.unop.hom.op := by
+          rw [<- op_comp]
+          exact congrArg Quiver.Hom.op i.unop.w
+        rw [hi]
+        rfl }
+
+private theorem idealOverFrameHom_coe (D : EffectiveCartierData X) (U : X.affineOpens)
+    (t : X.presheaf.obj (op U.1)) (ht : D.val.ideal U = Ideal.span {t})
+    (hreg : Function.Injective (fun a : X.presheaf.obj (op U.1) => t * a))
+    (W : Over U.1) (hW : IsAffineOpen W.left)
+    (a : (SheafOfModules.unit (X.ringCatSheaf.over U.1)).val.obj (op W)) :
+    (cartierIdealSections D (Subtype.mk W.left hW)
+      ((idealOverFrameHom D U t ht hreg).val.app (op W) a)).val =
+        (show X.presheaf.obj (op W.left) from a) * X.presheaf.map W.hom.op t := by
+  change X.presheaf.obj (op W.left) at a
+  change (cartierIdealSections D (Subtype.mk W.left hW)
+    (SMul.smul a ((cartierIdealModule D).val.map W.hom.op
+      (cartierIdealFrame D U t ht hreg 1)))).val = _
+  erw [map_smul]
+  change a * (cartierIdealSections D (Subtype.mk W.left hW)
+    ((cartierIdealModule D).val.map W.hom.op (cartierIdealFrame D U t ht hreg 1))).val = _
+  have hr := cartierIdealSections_restrict D U (Subtype.mk W.left hW) (leOfHom W.hom)
+    (cartierIdealFrame D U t ht hreg 1)
+  have hj : homOfLE (show W.left <= U.1 from leOfHom W.hom) = W.hom := Subsingleton.elim _ _
+  erw [hj] at hr
+  rw [hr]
+  rw [cartierIdealFrame_coe, mul_one]
+
+private theorem idealOverFrameHom_affine (D : EffectiveCartierData X) (U : X.affineOpens)
+    (t : X.presheaf.obj (op U.1)) (ht : D.val.ideal U = Ideal.span {t})
+    (hreg : Function.Injective (fun a : X.presheaf.obj (op U.1) => t * a))
+    (W : Over U.1) (hW : IsAffineOpen W.left) :
+    Function.Bijective ((idealOverFrameHom D U t ht hreg).val.app (op W)) := by
+  let V : X.affineOpens := Subtype.mk W.left hW
+  have hv := cartierIdealEquation_restrict D U V (leOfHom W.hom) t ht hreg
+  have hj : homOfLE (show W.left <= U.1 from leOfHom W.hom) = W.hom := Subsingleton.elim _ _
+  erw [hj] at hv
+  refine And.intro ?_ ?_
+  next =>
+    intro a b hab
+    apply hv.2
+    have he := congrArg (fun z => (cartierIdealSections D V z).val) hab
+    rw [idealOverFrameHom_coe, idealOverFrameHom_coe] at he
+    simpa only [mul_comm] using he
+  next =>
+    intro y
+    let a := (cartierIdealFrame D V (X.presheaf.map W.hom.op t) hv.1 hv.2).symm y
+    refine Exists.intro a ?_
+    apply (cartierIdealSections D V).injective
+    apply Subtype.ext
+    rw [idealOverFrameHom_coe]
+    have hy := cartierIdealFrame_coe D V (X.presheaf.map W.hom.op t) hv.1 hv.2 a
+    have hya : cartierIdealFrame D V (X.presheaf.map W.hom.op t) hv.1 hv.2 a = y :=
+      LinearEquiv.apply_symm_apply _ y
+    rw [hya] at hy
+    exact (mul_comm _ _).trans hy.symm
+
+
+private instance (U : X.Opens) :
+    IsOpenImmersion (CategoryTheory.over U.toScheme X) := by
+  rw [Scheme.Opens.over_def]
+  infer_instance
+
+private theorem affineOverObject (U : X.Opens) (V : U.toScheme.affineOpens) :
+    IsAffineOpen ((U.overEquivalence.inverse.obj V.1).left) := by
+  exact V.2.image_of_isOpenImmersion (CategoryTheory.over U.toScheme X)
+
+private theorem idealOverFrameHom_isIso (D : EffectiveCartierData X) (U : X.affineOpens)
+    (t : X.presheaf.obj (op U.1)) (ht : D.val.ideal U = Ideal.span {t})
+    (hreg : Function.Injective (fun a : X.presheaf.obj (op U.1) => t * a)) :
+    IsIso (idealOverFrameHom D U t ht hreg) := by
+  let F := (Scheme.Modules.overEquiv U.1).functor
+  let S := SheafOfModules.toSheaf.{u} U.1.toScheme.ringCatSheaf
+  let : S.ReflectsIsomorphisms :=
+    inferInstanceAs
+      (SheafOfModules.toSheaf.{u} U.1.toScheme.ringCatSheaf).ReflectsIsomorphisms
+  have hb : TopologicalSpace.Opens.IsBasis
+      (Set.range (fun V : U.1.toScheme.affineOpens => V.1)) := by
+    convert U.1.toScheme.isBasis_affineOpens using 1
+    ext W
+    simp
+  have hi : IsIso (S.map (F.map (idealOverFrameHom D U t ht hreg))) := by
+    apply TopCat.Sheaf.isIso_iff_isIso_basis hb
+    intro V
+    rw [ConcreteCategory.isIso_iff_bijective]
+    exact idealOverFrameHom_affine D U t ht hreg
+      (U.1.overEquivalence.inverse.obj V.1) (affineOverObject U.1 V)
+  have : IsIso (F.map (idealOverFrameHom D U t ht hreg)) :=
+    isIso_of_reflects_iso _ S
+  exact isIso_of_reflects_iso _ F
+
+/-- A regular affine equation trivializes the actual ideal sheaf on that open. -/
+def cartierIdealOnAffine (D : EffectiveCartierData X) (U : X.affineOpens)
+    (t : X.presheaf.obj (op U.1)) (ht : D.val.ideal U = Ideal.span {t})
+    (hreg : Function.Injective (fun a : X.presheaf.obj (op U.1) => t * a)) :
+    CategoryTheory.Iso (SheafOfModules.unit (X.ringCatSheaf.over U.1))
+      ((cartierIdealModule D).over U.1) := by
+  letI := idealOverFrameHom_isIso D U t ht hreg
+  exact asIso (idealOverFrameHom D U t ht hreg)
+
+
+/-- The actual ideal is a rank-one free module sheaf near each point. -/
+theorem cartierIdealLocallyTrivial (D : EffectiveCartierData X) (x : X) :
+    Exists fun U : X.affineOpens => And (Membership.mem U.1 x)
+      (Nonempty (CategoryTheory.Iso (SheafOfModules.unit (X.ringCatSheaf.over U.1))
+        ((cartierIdealModule D).over U.1))) := by
+  choose U hx t ht hreg using D.property x
+  exact Exists.intro U (And.intro hx (Nonempty.intro (cartierIdealOnAffine D U t ht hreg)))
+
+section RestrictionSheafification
+variable {T : TopCat.{u}} (R : T.Sheaf RingCat.{u})
+
+private abbrev overPresheaf (U : TopologicalSpace.Opens T) :
+    PresheafOfModules R.obj -> PresheafOfModules (R.over U).obj :=
+  (PresheafOfModules.pushforward (F := Over.forget U)
+    (CategoryStruct.id (R.over U).obj)).obj
+
+private def sheafificationOverHom (U : TopologicalSpace.Opens T) (P : PresheafOfModules R.obj) :
+    Quiver.Hom
+      ((PresheafOfModules.sheafification
+        (CategoryStruct.id (R.over U).obj)).obj (overPresheaf R U P))
+      (((PresheafOfModules.sheafification
+        (CategoryStruct.id R.obj)).obj P).over U) :=
+  (PresheafOfModules.sheafificationHomEquiv
+    (CategoryStruct.id (R.over U).obj)).symm
+    ((PresheafOfModules.pushforward (F := Over.forget U)
+      (CategoryStruct.id (R.over U).obj)).map
+        ((PresheafOfModules.sheafificationAdjunction
+          (CategoryStruct.id R.obj)).unit.app P))
+
+private theorem sheafificationOverHom_isIso (U : TopologicalSpace.Opens T)
+    (P : PresheafOfModules R.obj) :
+    IsIso (sheafificationOverHom R U P) := by
+  let K := Opens.grothendieckTopology T
+  let J := K.over U
+  let F := Over.forget U
+  let S := SheafOfModules.toSheaf.{u} (R.over U)
+  let : S.ReflectsIsomorphisms :=
+    inferInstanceAs (SheafOfModules.toSheaf.{u} (R.over U)).ReflectsIsomorphisms
+  let e := (F.pushforwardContinuousSheafificationCompatibility AddCommGrpCat J K).app P.presheaf
+  have he : S.map (sheafificationOverHom R U P) = e.hom := by
+    dsimp only [S]
+    unfold sheafificationOverHom
+    erw [PresheafOfModules.toSheaf_map_sheafificationHomEquiv_symm]
+    have hq : (PresheafOfModules.toPresheaf.{u} (R.over U).obj).map
+        ((PresheafOfModules.pushforward (F := Over.forget U)
+          (CategoryStruct.id (R.over U).obj)).map
+            ((PresheafOfModules.sheafificationAdjunction.{u}
+              (CategoryStruct.id R.obj)).unit.app P)) =
+        F.op.whiskerLeft (toSheafify K P.presheaf) := rfl
+    erw [hq]
+    apply (Equiv.symm_apply_eq _).mpr
+    erw [Adjunction.homEquiv_unit]
+    exact (F.toSheafify_pullbackSheafificationCompatibility AddCommGrpCat J K P.presheaf).symm
+  have : IsIso (S.map (sheafificationOverHom R U P)) := by
+    rw [he]
+    exact CategoryTheory.Iso.isIso_hom e
+  exact isIso_of_reflects_iso _ S
+
+end RestrictionSheafification
+
+private abbrev overRing (U : X.Opens) := (Over.forget U).op.comp X.presheaf
+
+private def overTensor (U : X.Opens)
+    (M N : SheafOfModules (X.ringCatSheaf.over U)) :
+    SheafOfModules (X.ringCatSheaf.over U) :=
+  (PresheafOfModules.sheafification
+    (CategoryStruct.id (X.ringCatSheaf.over U).obj)).obj
+      (PresheafOfModulesOfCommRing.Monoidal.tensorObj (R := overRing U) M.val N.val)
+
+private def tensorOverPresheafIso (M N : X.Modules) (U : X.Opens) :
+    CategoryTheory.Iso
+      (overPresheaf X.ringCatSheaf U
+        (PresheafOfModulesOfCommRing.Monoidal.tensorObj M.val N.val))
+      (PresheafOfModulesOfCommRing.Monoidal.tensorObj (R := overRing U)
+        (M.over U).val (N.over U).val) :=
+  PresheafOfModules.isoMk (fun W => CategoryTheory.Iso.refl _)
+    (by
+      intro W V i
+      let : CommRing ((X.ringCatSheaf.over U).obj.obj W) :=
+        inferInstanceAs (CommRing (X.presheaf.obj (op W.unop.left)))
+      apply ModuleCat.MonoidalCategory.tensor_ext
+      intro a b
+      rfl)
+
+private def tensorRestrictionIso (M N : X.Modules) (U : X.Opens) :
+    CategoryTheory.Iso ((twistTensor M N).over U) (overTensor U (M.over U) (N.over U)) := by
+  let P := PresheafOfModulesOfCommRing.Monoidal.tensorObj M.val N.val
+  letI := sheafificationOverHom_isIso X.ringCatSheaf U P
+  exact CategoryTheory.Iso.trans
+    (asIso (sheafificationOverHom X.ringCatSheaf U P)).symm
+    ((PresheafOfModules.sheafification
+      (CategoryStruct.id (X.ringCatSheaf.over U).obj)).mapIso (tensorOverPresheafIso M N U))
+
+private def overTensorIso {U : X.Opens}
+    {M M' N N' : SheafOfModules (X.ringCatSheaf.over U)}
+    (e : CategoryTheory.Iso M M') (f : CategoryTheory.Iso N N') :
+    CategoryTheory.Iso (overTensor U M N) (overTensor U M' N') :=
+  (PresheafOfModules.sheafification
+    (CategoryStruct.id (X.ringCatSheaf.over U).obj)).mapIso
+      (MonoidalCategory.tensorIso (C := PresheafOfModulesOfCommRing (overRing U))
+        ((SheafOfModules.forget _).mapIso e) ((SheafOfModules.forget _).mapIso f))
+
+private def overTensorUnitIso (U : X.Opens) (M : SheafOfModules (X.ringCatSheaf.over U)) :
+    CategoryTheory.Iso (overTensor U (SheafOfModules.unit (X.ringCatSheaf.over U)) M) M :=
+  CategoryTheory.Iso.trans
+    ((PresheafOfModules.sheafification
+      (CategoryStruct.id (X.ringCatSheaf.over U).obj)).mapIso
+        (MonoidalCategory.leftUnitor (C := PresheafOfModulesOfCommRing (overRing U)) M.val))
+    ((asIso (PresheafOfModules.sheafificationAdjunction
+      (CategoryStruct.id (X.ringCatSheaf.over U).obj)).counit).app M)
+
+private def idealPowerOnAffine (D : EffectiveCartierData X) (U : X.affineOpens)
+    (t : X.presheaf.obj (op U.1)) (ht : D.val.ideal U = Ideal.span {t})
+    (hreg : Function.Injective (fun a : X.presheaf.obj (op U.1) => t * a)) :
+    forall m : Nat, CategoryTheory.Iso (SheafOfModules.unit (X.ringCatSheaf.over U.1))
+      ((cartierIdealPower D m).over U.1) :=
+  Nat.rec (CategoryTheory.Iso.refl _)
+    (fun m e => CategoryTheory.Iso.trans
+      (overTensorUnitIso U.1 (SheafOfModules.unit (X.ringCatSheaf.over U.1))).symm
+      (CategoryTheory.Iso.trans (overTensorIso (cartierIdealOnAffine D U t ht hreg) e)
+        (tensorRestrictionIso (cartierIdeal D) (cartierIdealPower D m) U.1).symm))
+
+private def localCoordinates (M : X.Modules) (U : X.Opens)
+    (e : CategoryTheory.Iso (SheafOfModules.unit (X.ringCatSheaf.over U)) (M.over U))
+    (V : X.Opens) (h : V <= U) :
+    LinearMap (RingHom.id (X.presheaf.obj (op V))) (M.val.obj (op V))
+      (X.presheaf.obj (op V)) :=
+  (e.inv.val.app (op (Over.mk (homOfLE h)))).hom
+
+private def localGenerator (M : X.Modules) (U : X.Opens)
+    (e : CategoryTheory.Iso (SheafOfModules.unit (X.ringCatSheaf.over U)) (M.over U))
+    (V : X.Opens) (h : V <= U) : M.val.obj (op V) :=
+  e.hom.val.app (op (Over.mk (homOfLE h))) (1 : X.presheaf.obj (op V))
+
+private theorem localCoordinates_natural (M : X.Modules) (U : X.Opens)
+    (e : CategoryTheory.Iso (SheafOfModules.unit (X.ringCatSheaf.over U)) (M.over U))
+    (V : X.Opens) (hV : V <= U) (W : X.Opens) (hW : W <= U) (i : W <= V)
+    (x : M.val.obj (op V)) :
+    localCoordinates M U e W hW (M.val.map (homOfLE i).op x) =
+      X.presheaf.map (homOfLE i).op (localCoordinates M U e V hV x) := by
+  let j : Quiver.Hom (Over.mk (homOfLE hW)) (Over.mk (homOfLE hV)) :=
+    Over.homMk (homOfLE i) (Subsingleton.elim _ _)
+  exact PresheafOfModules.naturality_apply e.inv.val j.op x
+
+private theorem localGenerator_natural (M : X.Modules) (U : X.Opens)
+    (e : CategoryTheory.Iso (SheafOfModules.unit (X.ringCatSheaf.over U)) (M.over U))
+    (V : X.Opens) (hV : V <= U) (W : X.Opens) (hW : W <= U) (i : W <= V) :
+    M.val.map (homOfLE i).op (localGenerator M U e V hV) = localGenerator M U e W hW := by
+  let j : Quiver.Hom (Over.mk (homOfLE hW)) (Over.mk (homOfLE hV)) :=
+    Over.homMk (homOfLE i) (Subsingleton.elim _ _)
+  have h := PresheafOfModules.naturality_apply e.hom.val j.op (1 : X.presheaf.obj (op V))
+  change e.hom.val.app (op (Over.mk (homOfLE hW)))
+    (X.presheaf.map (homOfLE i).op (1 : X.presheaf.obj (op V))) = _ at h
+  rw [map_one] at h
+  exact h.symm
+
+private theorem localCoordinates_generator (M : X.Modules) (U : X.Opens)
+    (e : CategoryTheory.Iso (SheafOfModules.unit (X.ringCatSheaf.over U)) (M.over U))
+    (V : X.Opens) (h : V <= U) :
+    localCoordinates M U e V h (localGenerator M U e V h) = 1 := by
+  exact congrArg
+    (fun f : Quiver.Hom (SheafOfModules.unit (X.ringCatSheaf.over U))
+        (SheafOfModules.unit (X.ringCatSheaf.over U)) =>
+      f.val.app (op (Over.mk (homOfLE h))) (1 : X.presheaf.obj (op V))) e.hom_inv_id
+
+private theorem localCoordinates_cancel (M : X.Modules) (U : X.Opens)
+    (e : CategoryTheory.Iso (SheafOfModules.unit (X.ringCatSheaf.over U)) (M.over U))
+    (V : X.Opens) (h : V <= U) (x : M.val.obj (op V)) :
+    SMul.smul (localCoordinates M U e V h x) (localGenerator M U e V h) = x := by
+  have hx := congrArg
+    (fun f : Quiver.Hom (M.over U) (M.over U) =>
+      f.val.app (op (Over.mk (homOfLE h))) x) e.inv_hom_id
+  have hl := (e.hom.val.app (op (Over.mk (homOfLE h)))).hom.map_smul
+    (localCoordinates M U e V h x) (1 : X.presheaf.obj (op V))
+  change e.hom.val.app (op (Over.mk (homOfLE h)))
+    (localCoordinates M U e V h x * (1 : X.presheaf.obj (op V))) =
+    SMul.smul (localCoordinates M U e V h x) (localGenerator M U e V h) at hl
+  rw [mul_one] at hl
+  exact hl.symm.trans hx
+
+
+private def dualLocalEquiv (M : X.Modules) (U : X.Opens)
+    (e : CategoryTheory.Iso (SheafOfModules.unit (X.ringCatSheaf.over U)) (M.over U))
+    (B : X.Opens) (hB : B <= U) :
+    LinearEquiv (RingHom.id (X.presheaf.obj (op B))) (dualSections M B)
+      (X.presheaf.obj (op B)) where
+  toFun f := f.val (Subtype.mk B le_rfl) (localGenerator M U e B hB)
+  invFun a := Subtype.mk
+    (fun V =>
+      { toFun := fun x => X.presheaf.map (homOfLE V.property).op a *
+          localCoordinates M U e V.val (V.property.trans hB) x
+        map_add' := by
+          intro x y
+          rw [map_add, mul_add]
+        map_smul' := by
+          intro r x
+          rw [map_smul]
+          change _ * (r * _) = r * (_ * _)
+          ring })
+    (by
+      intro V hV W hW i x
+      change X.presheaf.map (homOfLE hW).op a *
+          localCoordinates M U e W (hW.trans hB) (M.val.map (homOfLE i).op x) = _
+      change _ = X.presheaf.map (homOfLE i).op
+        (X.presheaf.map (homOfLE hV).op a * localCoordinates M U e V (hV.trans hB) x)
+      rw [localCoordinates_natural M U e V (hV.trans hB) W (hW.trans hB) i x,
+        map_mul, restrict_comp])
+  left_inv f := by
+    apply Subtype.ext
+    funext V
+    apply LinearMap.ext
+    intro x
+    change X.presheaf.map (homOfLE V.property).op
+        (f.val (Subtype.mk B le_rfl) (localGenerator M U e B hB)) *
+        localCoordinates M U e V.val (V.property.trans hB) x = f.val V x
+    have hn := f.property B le_rfl V.val V.property V.property
+      (localGenerator M U e B hB)
+    rw [localGenerator_natural M U e B hB V.val (V.property.trans hB) V.property] at hn
+    rw [<- hn, mul_comm]
+    have hl := (f.val V).map_smul (localCoordinates M U e V.val (V.property.trans hB) x)
+      (localGenerator M U e V.val (V.property.trans hB))
+    exact hl.symm.trans (congrArg (f.val V)
+      (localCoordinates_cancel M U e V.val (V.property.trans hB) x))
+  right_inv a := by
+    change X.presheaf.map (homOfLE le_rfl).op a *
+      localCoordinates M U e B hB (localGenerator M U e B hB) = a
+    rw [localCoordinates_generator]
+    simp
+  map_add' := fun _ _ => rfl
+  map_smul' := by
+    intro r f
+    change X.presheaf.map (homOfLE le_rfl).op r * _ = r * _
+    have h := X.presheaf.map_id (op B)
+    change X.presheaf.map (CategoryStruct.id (op B)) r * _ = _
+    rw [h]
+    rfl
+
+private def dualLocalIso (M : X.Modules) (U : X.Opens)
+    (e : CategoryTheory.Iso (SheafOfModules.unit (X.ringCatSheaf.over U)) (M.over U)) :
+    CategoryTheory.Iso (overPresheaf X.ringCatSheaf U (dualPresheaf M))
+      (SheafOfModules.unit (X.ringCatSheaf.over U)).val :=
+  PresheafOfModules.isoMk
+    (fun W => (dualLocalEquiv M U e W.unop.left (leOfHom W.unop.hom)).toModuleIso)
+    (by
+      intro W V i
+      apply ModuleCat.hom_ext
+      apply LinearMap.ext
+      intro f
+      change f.val (Subtype.mk V.unop.left (leOfHom i.unop.left))
+          (localGenerator M U e V.unop.left (leOfHom V.unop.hom)) =
+        X.presheaf.map i.unop.left.op
+          (f.val (Subtype.mk W.unop.left le_rfl)
+            (localGenerator M U e W.unop.left (leOfHom W.unop.hom)))
+      have hn := f.property W.unop.left le_rfl V.unop.left (leOfHom i.unop.left)
+        (leOfHom i.unop.left) (localGenerator M U e W.unop.left (leOfHom W.unop.hom))
+      rw [localGenerator_natural M U e W.unop.left (leOfHom W.unop.hom)
+        V.unop.left (leOfHom V.unop.hom) (leOfHom i.unop.left)] at hn
+      exact hn)
+
+
+private def sheafificationFrameIso (P : X.PresheafOfModules) (U : X.Opens)
+    (E : CategoryTheory.Iso (overPresheaf X.ringCatSheaf U P)
+      (SheafOfModules.unit (X.ringCatSheaf.over U)).val) :
+    CategoryTheory.Iso
+      (((PresheafOfModules.sheafification (CategoryStruct.id X.ringCatSheaf.obj)).obj P).over U)
+      (SheafOfModules.unit (X.ringCatSheaf.over U)) := by
+  letI := sheafificationOverHom_isIso X.ringCatSheaf U P
+  exact CategoryTheory.Iso.trans
+    (asIso (sheafificationOverHom X.ringCatSheaf U P)).symm
+    (CategoryTheory.Iso.trans
+      ((PresheafOfModules.sheafification
+        (CategoryStruct.id (X.ringCatSheaf.over U).obj)).mapIso E)
+      ((asIso (PresheafOfModules.sheafificationAdjunction
+        (CategoryStruct.id (X.ringCatSheaf.over U).obj)).counit).app
+          (SheafOfModules.unit (X.ringCatSheaf.over U))))
+
+/-- Evaluation in a regular affine frame identifies each reciprocal twist with the unit. -/
+def cartierTwist_affine (D : EffectiveCartierData X) (U : X.affineOpens)
+    (t : X.presheaf.obj (op U.1)) (ht : D.val.ideal U = Ideal.span {t})
+    (hreg : Function.Injective (fun a : X.presheaf.obj (op U.1) => t * a)) (m : Nat) :
+    CategoryTheory.Iso ((cartierTwist D m).over U.1)
+      (SheafOfModules.unit (X.ringCatSheaf.over U.1)) :=
+  sheafificationFrameIso (dualPresheaf (cartierIdealPower D m)) U.1
+    (dualLocalIso (cartierIdealPower D m) U.1 (idealPowerOnAffine D U t ht hreg m))
+
+/-- The tensor powers of the actual kernel ideal. -/
+abbrev cartierIdealPowerModule (D : EffectiveCartierData X) (m : Nat) : X.Modules :=
+  cartierIdealPower D m
+
+/-- The frame obtained by tensoring the regular ideal generator. -/
+def cartierIdealPowerFrame (D : EffectiveCartierData X) (U : X.affineOpens)
+    (t : X.presheaf.obj (op U.1)) (ht : D.val.ideal U = Ideal.span {t})
+    (hreg : Function.Injective (fun a : X.presheaf.obj (op U.1) => t * a)) (m : Nat) :
+    CategoryTheory.Iso (SheafOfModules.unit (X.ringCatSheaf.over U.1))
+      ((cartierIdealPowerModule D m).over U.1) :=
+  idealPowerOnAffine D U t ht hreg m
+
+/-- Compatible local linear functionals on an actual ideal tensor power. -/
+abbrev cartierTwistLocalFunctional (D : EffectiveCartierData X) (m : Nat) (U : X.Opens) :=
+  dualSections (cartierIdealPower D m) U
+
+/-- A local functional gives a section through the sheafification unit. -/
+def cartierTwistOfFunctional (D : EffectiveCartierData X) (m : Nat) (U : X.Opens)
+    (f : cartierTwistLocalFunctional D m U) : (cartierTwist D m).val.obj (op U) :=
+  ((PresheafOfModules.sheafificationAdjunction
+    (CategoryStruct.id X.ringCatSheaf.obj)).unit.app
+      (dualPresheaf (cartierIdealPower D m))).app (op U) f
+
+private theorem sheafificationOverHom_unit (U : X.Opens) (P : X.PresheafOfModules) :
+    CategoryStruct.comp
+      ((PresheafOfModules.sheafificationAdjunction
+        (CategoryStruct.id (X.ringCatSheaf.over U).obj)).unit.app
+          (overPresheaf X.ringCatSheaf U P))
+      ((Functor.comp (SheafOfModules.forget (X.ringCatSheaf.over U))
+        (PresheafOfModules.restrictScalars
+          (CategoryStruct.id (X.ringCatSheaf.over U).obj))).map
+          (sheafificationOverHom X.ringCatSheaf U P)) =
+      (PresheafOfModules.pushforward (F := Over.forget U)
+        (CategoryStruct.id (X.ringCatSheaf.over U).obj)).map
+          ((PresheafOfModules.sheafificationAdjunction
+            (CategoryStruct.id X.ringCatSheaf.obj)).unit.app P) := by
+  erw [<- Adjunction.homEquiv_unit,
+    PresheafOfModules.sheafificationAdjunction_homEquiv_apply]
+  exact Equiv.apply_symm_apply _ _
+
+private theorem sheafificationFrameIso_hom (P : X.PresheafOfModules) (U : X.Opens)
+    (E : CategoryTheory.Iso (overPresheaf X.ringCatSheaf U P)
+      (SheafOfModules.unit (X.ringCatSheaf.over U)).val) :
+    letI := sheafificationOverHom_isIso X.ringCatSheaf U P
+    (sheafificationFrameIso P U E).hom =
+      CategoryStruct.comp (inv (sheafificationOverHom X.ringCatSheaf U P))
+        (CategoryStruct.comp
+          ((PresheafOfModules.sheafification
+            (CategoryStruct.id (X.ringCatSheaf.over U).obj)).map E.hom)
+          ((PresheafOfModules.sheafificationAdjunction
+            (CategoryStruct.id (X.ringCatSheaf.over U).obj)).counit.app
+              (SheafOfModules.unit (X.ringCatSheaf.over U)))) := by
+  let := sheafificationOverHom_isIso X.ringCatSheaf U P
+  rfl
+
+private theorem sheafificationFrameIso_evaluation (P : X.PresheafOfModules) (U : X.Opens)
+    (E : CategoryTheory.Iso (overPresheaf X.ringCatSheaf U P)
+      (SheafOfModules.unit (X.ringCatSheaf.over U)).val) :
+    CategoryStruct.comp
+      ((PresheafOfModules.pushforward (F := Over.forget U)
+        (CategoryStruct.id (X.ringCatSheaf.over U).obj)).map
+          ((PresheafOfModules.sheafificationAdjunction
+            (CategoryStruct.id X.ringCatSheaf.obj)).unit.app P))
+      ((Functor.comp (SheafOfModules.forget (X.ringCatSheaf.over U))
+        (PresheafOfModules.restrictScalars (CategoryStruct.id (X.ringCatSheaf.over U).obj))).map
+          (sheafificationFrameIso P U E).hom) = E.hom := by
+  let L := PresheafOfModules.sheafification
+    (CategoryStruct.id (X.ringCatSheaf.over U).obj)
+  let G := Functor.comp (SheafOfModules.forget (X.ringCatSheaf.over U))
+    (PresheafOfModules.restrictScalars (CategoryStruct.id (X.ringCatSheaf.over U).obj))
+  let A : Adjunction L G := PresheafOfModules.sheafificationAdjunction
+    (CategoryStruct.id (X.ringCatSheaf.over U).obj)
+  let := sheafificationOverHom_isIso X.ringCatSheaf U P
+  let H := asIso (sheafificationOverHom X.ringCatSheaf U P)
+  have hc : CategoryStruct.comp H.hom (sheafificationFrameIso P U E).hom =
+      (A.homEquiv _ _).symm E.hom := by
+    rw [sheafificationFrameIso_hom, Adjunction.homEquiv_counit]
+    simp only [H, asIso_hom, IsIso.hom_inv_id_assoc]
+    rfl
+  have hr : CategoryStruct.comp (A.unit.app (overPresheaf X.ringCatSheaf U P))
+      (G.map (CategoryStruct.comp H.hom (sheafificationFrameIso P U E).hom)) =
+        E.hom := by
+    erw [<- Adjunction.homEquiv_unit, hc, Equiv.apply_symm_apply]
+  erw [Functor.map_comp, <- Category.assoc,
+    sheafificationOverHom_unit] at hr
+  exact hr
+
+theorem cartierTwist_affine_evaluation (D : EffectiveCartierData X) (U : X.affineOpens)
+    (t : X.presheaf.obj (op U.1)) (ht : D.val.ideal U = Ideal.span {t})
+    (hreg : Function.Injective (fun a : X.presheaf.obj (op U.1) => t * a))
+    (m : Nat) (B : Over U.1) (f : cartierTwistLocalFunctional D m B.left) :
+    (cartierTwist_affine D U t ht hreg m).hom.val.app (op B)
+        (cartierTwistOfFunctional D m B.left f) =
+      f.val (Subtype.mk B.left le_rfl)
+        ((cartierIdealPowerFrame D U t ht hreg m).hom.val.app (op B)
+          (1 : X.presheaf.obj (op B.left))) := by
+  have h := sheafificationFrameIso_evaluation (dualPresheaf (cartierIdealPower D m)) U.1
+    (dualLocalIso (cartierIdealPower D m) U.1 (idealPowerOnAffine D U t ht hreg m))
+  exact congrArg (fun g => g.app (op B) f) h
+
+private theorem sheafificationFrameIso_unique (P : X.PresheafOfModules) (U : X.Opens)
+    (E : CategoryTheory.Iso (overPresheaf X.ringCatSheaf U P)
+      (SheafOfModules.unit (X.ringCatSheaf.over U)).val)
+    (g : Quiver.Hom
+      (((PresheafOfModules.sheafification (CategoryStruct.id X.ringCatSheaf.obj)).obj P).over U)
+      (SheafOfModules.unit (X.ringCatSheaf.over U)))
+    (hg : CategoryStruct.comp
+      ((PresheafOfModules.pushforward (F := Over.forget U)
+        (CategoryStruct.id (X.ringCatSheaf.over U).obj)).map
+          ((PresheafOfModules.sheafificationAdjunction
+            (CategoryStruct.id X.ringCatSheaf.obj)).unit.app P))
+      ((Functor.comp (SheafOfModules.forget (X.ringCatSheaf.over U))
+        (PresheafOfModules.restrictScalars
+          (CategoryStruct.id (X.ringCatSheaf.over U).obj))).map g) =
+          E.hom) : g = (sheafificationFrameIso P U E).hom := by
+  let G := Functor.comp (SheafOfModules.forget (X.ringCatSheaf.over U))
+    (PresheafOfModules.restrictScalars (CategoryStruct.id (X.ringCatSheaf.over U).obj))
+  let q := (PresheafOfModules.pushforward (F := Over.forget U)
+    (CategoryStruct.id (X.ringCatSheaf.over U).obj)).map
+      ((PresheafOfModules.sheafificationAdjunction
+        (CategoryStruct.id X.ringCatSheaf.obj)).unit.app P)
+  have he : CategoryStruct.comp q (G.map (sheafificationFrameIso P U E).hom) = E.hom :=
+    sheafificationFrameIso_evaluation P U E
+  let : IsIso (CategoryStruct.comp q (G.map (sheafificationFrameIso P U E).hom)) := by
+    rw [he]
+    exact CategoryTheory.Iso.isIso_hom E
+  let : IsIso q :=
+    IsIso.of_isIso_comp_right q (G.map (sheafificationFrameIso P U E).hom)
+  apply G.map_injective
+  exact (cancel_epi q).mp (hg.trans he.symm)
+
+/-- Evaluation on the actual ideal-power generator determines the affine normalization. -/
+theorem cartierTwist_affine_unique (D : EffectiveCartierData X) (U : X.affineOpens)
+    (t : X.presheaf.obj (op U.1)) (ht : D.val.ideal U = Ideal.span {t})
+    (hreg : Function.Injective (fun a : X.presheaf.obj (op U.1) => t * a)) (m : Nat)
+    (g : Quiver.Hom ((cartierTwist D m).over U.1)
+      (SheafOfModules.unit (X.ringCatSheaf.over U.1)))
+    (hg : forall (B : Over U.1) (f : cartierTwistLocalFunctional D m B.left),
+      g.val.app (op B) (cartierTwistOfFunctional D m B.left f) =
+        f.val (Subtype.mk B.left le_rfl)
+          ((cartierIdealPowerFrame D U t ht hreg m).hom.val.app (op B)
+            (1 : X.presheaf.obj (op B.left)))) :
+    g = (cartierTwist_affine D U t ht hreg m).hom := by
+  apply sheafificationFrameIso_unique (dualPresheaf (cartierIdealPower D m)) U.1
+    (dualLocalIso (cartierIdealPower D m) U.1 (idealPowerOnAffine D U t ht hreg m)) g
+  apply PresheafOfModules.hom_ext
+  intro B
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro f
+  exact hg B.unop f
+
+local instance (U : X.Opens) (M : SheafOfModules (X.ringCatSheaf.over U))
+    (W : Opposite (Over U)) : Module ((overRing U).obj W) (M.val.obj W) :=
+  (M.val.obj W).isModule
+
+private def twistTensorSection (M N : X.Modules) (W : Opposite X.Opens)
+    (a : M.val.obj W) (b : N.val.obj W) : (twistTensor M N).val.obj W :=
+  ((PresheafOfModules.sheafificationAdjunction
+    (CategoryStruct.id X.ringCatSheaf.obj)).unit.app
+      (PresheafOfModulesOfCommRing.Monoidal.tensorObj M.val N.val)).app W
+        (TensorProduct.tmul (X.presheaf.obj W) a b)
+
+private def overTensorSection (U : X.Opens)
+    (M N : SheafOfModules (X.ringCatSheaf.over U)) (W : Opposite (Over U))
+    (a : M.val.obj W) (b : N.val.obj W) : (overTensor U M N).val.obj W :=
+  ((PresheafOfModules.sheafificationAdjunction
+    (CategoryStruct.id (X.ringCatSheaf.over U).obj)).unit.app
+      (PresheafOfModulesOfCommRing.Monoidal.tensorObj (R := overRing U) M.val N.val)).app W
+        (TensorProduct.tmul ((overRing U).obj W) a b)
+
+private theorem tensorRestrictionIso_inv_section (M N : X.Modules) (U : X.Opens) (B : Over U)
+    (a : M.val.obj (op B.left)) (b : N.val.obj (op B.left)) :
+    (tensorRestrictionIso M N U).inv.val.app (op B)
+        (overTensorSection U (M.over U) (N.over U) (op B) a b) =
+      twistTensorSection M N (op B.left) a b := by
+  let P := PresheafOfModulesOfCommRing.Monoidal.tensorObj M.val N.val
+  let T := PresheafOfModulesOfCommRing.Monoidal.tensorObj (R := overRing U)
+    (M.over U).val (N.over U).val
+  let E := tensorOverPresheafIso M N U
+  let L := PresheafOfModules.sheafification
+    (CategoryStruct.id (X.ringCatSheaf.over U).obj)
+  let A := PresheafOfModules.sheafificationAdjunction
+    (CategoryStruct.id (X.ringCatSheaf.over U).obj)
+  let z : T.obj (op B) := TensorProduct.tmul (X.presheaf.obj (op B.left)) a b
+  have hn := congrArg (fun f => f.app (op B) z) (A.unit.naturality E.inv)
+  have hp := congrArg (fun f => f.app (op B) (E.inv.app (op B) z))
+    (sheafificationOverHom_unit U P)
+  change (sheafificationOverHom X.ringCatSheaf U P).val.app (op B)
+      ((L.map E.inv).val.app (op B) ((A.unit.app T).app (op B) z)) = _
+  change (A.unit.app (overPresheaf X.ringCatSheaf U P)).app (op B) (E.inv.app (op B) z) =
+    (L.map E.inv).val.app (op B) ((A.unit.app T).app (op B) z) at hn
+  rw [<- hn]
+  exact hp
+
+private theorem localCounitInv_unit (U : X.Opens)
+    (M : SheafOfModules (X.ringCatSheaf.over U)) (W : Opposite (Over U)) (x : M.val.obj W) :
+    (inv ((PresheafOfModules.sheafificationAdjunction
+      (CategoryStruct.id (X.ringCatSheaf.over U).obj)).counit.app M)).val.app W x =
+    ((PresheafOfModules.sheafificationAdjunction
+      (CategoryStruct.id (X.ringCatSheaf.over U).obj)).unit.app M.val).app W x := by
+  let A := PresheafOfModules.sheafificationAdjunction
+    (CategoryStruct.id (X.ringCatSheaf.over U).obj)
+  let c := A.counit.app M
+  apply
+    ((asIso ((SheafOfModules.evaluation (X.ringCatSheaf.over U) W).map c)).toLinearEquiv).injective
+  have hi := congrArg (fun k : Quiver.Hom M M => k.val.app W x) (IsIso.inv_hom_id c)
+  have ht := congrArg (fun k => k.app W x) (A.right_triangle_components M)
+  exact hi.trans ht.symm
+
+private theorem overTensorUnitIso_inv_section (U : X.Opens)
+    (M : SheafOfModules (X.ringCatSheaf.over U)) (W : Opposite (Over U)) (x : M.val.obj W) :
+    (overTensorUnitIso U M).inv.val.app W x =
+      overTensorSection U (SheafOfModules.unit (X.ringCatSheaf.over U)) M W
+        (1 : (overRing U).obj W) x := by
+  let A := PresheafOfModules.sheafificationAdjunction
+    (CategoryStruct.id (X.ringCatSheaf.over U).obj)
+  let L := PresheafOfModules.sheafification
+    (CategoryStruct.id (X.ringCatSheaf.over U).obj)
+  let q := (MonoidalCategory.leftUnitor
+    (C := PresheafOfModulesOfCommRing (overRing U)) M.val).inv
+  have hn := congrArg (fun f => f.app W x) (A.unit.naturality q)
+  simp only [overTensorUnitIso, CategoryTheory.Iso.trans_inv, Functor.mapIso_inv,
+    CategoryTheory.Iso.app_inv, asIso_inv, NatIso.isIso_inv_app]
+  change (L.map q).val.app W ((inv (A.counit.app M)).val.app W x) = _
+  rw [localCounitInv_unit]
+  exact hn.symm
+
+private theorem overTensorIso_hom_section {U : X.Opens}
+    {M M' N N' : SheafOfModules (X.ringCatSheaf.over U)}
+    (e : CategoryTheory.Iso M M') (f : CategoryTheory.Iso N N') (W : Opposite (Over U))
+    (a : M.val.obj W) (b : N.val.obj W) :
+    (overTensorIso e f).hom.val.app W (overTensorSection U M N W a b) =
+      overTensorSection U M' N' W (e.hom.val.app W a) (f.hom.val.app W b) := by
+  let A := PresheafOfModules.sheafificationAdjunction
+    (CategoryStruct.id (X.ringCatSheaf.over U).obj)
+  have hn := A.unit.naturality
+    (PresheafOfModulesOfCommRing.Monoidal.tensorHom (R := overRing U) e.hom.val f.hom.val)
+  exact (congrArg (fun g => g.app W (TensorProduct.tmul ((overRing U).obj W) a b)) hn).symm
+
+private theorem tensorFrame_section (M N : X.Modules) (U : X.Opens)
+    (e : CategoryTheory.Iso (SheafOfModules.unit (X.ringCatSheaf.over U)) (M.over U))
+    (f : CategoryTheory.Iso (SheafOfModules.unit (X.ringCatSheaf.over U)) (N.over U))
+    (B : Over U) :
+    (CategoryTheory.Iso.trans
+        (overTensorUnitIso U (SheafOfModules.unit (X.ringCatSheaf.over U))).symm
+        (CategoryTheory.Iso.trans (overTensorIso e f)
+          (tensorRestrictionIso M N U).symm)).hom.val.app
+          (op B) (1 : X.presheaf.obj (op B.left)) =
+      twistTensorSection M N (op B.left)
+        (e.hom.val.app (op B) (1 : X.presheaf.obj (op B.left)))
+        (f.hom.val.app (op B) (1 : X.presheaf.obj (op B.left))) := by
+  change (tensorRestrictionIso M N U).inv.val.app (op B)
+    ((overTensorIso e f).hom.val.app (op B)
+      ((overTensorUnitIso U (SheafOfModules.unit (X.ringCatSheaf.over U))).inv.val.app
+        (op B) (1 : X.presheaf.obj (op B.left)))) = _
+  rw [overTensorUnitIso_inv_section, overTensorIso_hom_section,
+    tensorRestrictionIso_inv_section]
+
+private theorem twistTensorSection_smul_smul (M N : X.Modules) (W : Opposite X.Opens)
+    (r s : X.presheaf.obj W) (a : M.val.obj W) (b : N.val.obj W) :
+    twistTensorSection M N W (HSMul.hSMul r a) (HSMul.hSMul s b) =
+      HSMul.hSMul (r * s) (twistTensorSection M N W a b) := by
+  unfold twistTensorSection
+  erw [TensorProduct.smul_tmul_smul]
+  exact (((PresheafOfModules.sheafificationAdjunction
+    (CategoryStruct.id X.ringCatSheaf.obj)).unit.app
+      (PresheafOfModulesOfCommRing.Monoidal.tensorObj M.val N.val)).app W).hom.map_smul
+        (r * s) (TensorProduct.tmul (X.presheaf.obj W) a b)
+
+private theorem idealPowerFrame_succ_section (D : EffectiveCartierData X) (U : X.affineOpens)
+    (t : X.presheaf.obj (op U.1)) (ht : D.val.ideal U = Ideal.span {t})
+    (hreg : Function.Injective (fun a : X.presheaf.obj (op U.1) => t * a))
+    (m : Nat) (B : Over U.1) :
+    (idealPowerOnAffine D U t ht hreg (m + 1)).hom.val.app (op B)
+        (1 : X.presheaf.obj (op B.left)) =
+      twistTensorSection (cartierIdeal D) (cartierIdealPower D m) (op B.left)
+        ((cartierIdealOnAffine D U t ht hreg).hom.val.app (op B)
+          (1 : X.presheaf.obj (op B.left)))
+        ((idealPowerOnAffine D U t ht hreg m).hom.val.app (op B)
+          (1 : X.presheaf.obj (op B.left))) :=
+  tensorFrame_section (cartierIdeal D) (cartierIdealPower D m) U.1
+    (cartierIdealOnAffine D U t ht hreg) (idealPowerOnAffine D U t ht hreg m) B
+
+private theorem idealFrameGenerator_change (D : EffectiveCartierData X) (U V : X.affineOpens)
+    (h : V.1 <= U.1) (t : X.presheaf.obj (op U.1)) (t' : X.presheaf.obj (op V.1))
+    (v : Units (X.presheaf.obj (op V.1)))
+    (ht : D.val.ideal U = Ideal.span {t}) (ht' : D.val.ideal V = Ideal.span {t'})
+    (hreg : Function.Injective (fun a : X.presheaf.obj (op U.1) => t * a))
+    (hreg' : Function.Injective (fun a : X.presheaf.obj (op V.1) => t' * a))
+    (hv : X.presheaf.map (homOfLE h).op t = v.val * t') :
+    (cartierIdealOnAffine D U t ht hreg).hom.val.app (op (Over.mk (homOfLE h)))
+        (1 : X.presheaf.obj (op V.1)) =
+      HSMul.hSMul v.val ((cartierIdealOnAffine D V t' ht' hreg').hom.val.app
+        (op (Over.mk (CategoryStruct.id V.1))) (1 : X.presheaf.obj (op V.1))) := by
+  let gU := (cartierIdealOnAffine D U t ht hreg).hom.val.app (op (Over.mk (homOfLE h)))
+    (1 : X.presheaf.obj (op V.1))
+  let gV := (cartierIdealOnAffine D V t' ht' hreg').hom.val.app
+    (op (Over.mk (CategoryStruct.id V.1))) (1 : X.presheaf.obj (op V.1))
+  have hu : (cartierIdealSections D V gU).val = X.presheaf.map (homOfLE h).op t := by
+    change (cartierIdealSections D V
+      ((idealOverFrameHom D U t ht hreg).val.app (op (Over.mk (homOfLE h)))
+        (1 : X.presheaf.obj (op V.1)))).val = _
+    simpa only [one_mul, Over.mk_left, Over.mk_hom] using idealOverFrameHom_coe D U t ht hreg
+      (Over.mk (homOfLE h)) V.2 (1 : X.presheaf.obj (op V.1))
+  have hv' : (cartierIdealSections D V gV).val = t' := by
+    change (cartierIdealSections D V
+      ((idealOverFrameHom D V t' ht' hreg').val.app (op (Over.mk (CategoryStruct.id V.1)))
+        (1 : X.presheaf.obj (op V.1)))).val = _
+    simpa using idealOverFrameHom_coe D V t' ht' hreg'
+      (Over.mk (CategoryStruct.id V.1)) V.2 (1 : X.presheaf.obj (op V.1))
+  apply (cartierIdealSections D V).injective
+  apply Subtype.ext
+  calc
+    (cartierIdealSections D V gU).val = X.presheaf.map (homOfLE h).op t := hu
+    _ = v.val * t' := hv
+    _ = v.val * (cartierIdealSections D V gV).val := by rw [hv']
+    _ = (cartierIdealSections D V (HSMul.hSMul v.val gV)).val :=
+      (congrArg Subtype.val ((cartierIdealSections D V).map_smul v.val gV)).symm
+
+private theorem idealPowerFrame_change (D : EffectiveCartierData X) (U V : X.affineOpens)
+    (h : V.1 <= U.1) (t : X.presheaf.obj (op U.1)) (t' : X.presheaf.obj (op V.1))
+    (v : Units (X.presheaf.obj (op V.1)))
+    (ht : D.val.ideal U = Ideal.span {t}) (ht' : D.val.ideal V = Ideal.span {t'})
+    (hreg : Function.Injective (fun a : X.presheaf.obj (op U.1) => t * a))
+    (hreg' : Function.Injective (fun a : X.presheaf.obj (op V.1) => t' * a))
+    (hv : X.presheaf.map (homOfLE h).op t = v.val * t') (m : Nat) :
+    (idealPowerOnAffine D U t ht hreg m).hom.val.app (op (Over.mk (homOfLE h)))
+        (1 : X.presheaf.obj (op V.1)) =
+      HSMul.hSMul (v.val ^ m) ((idealPowerOnAffine D V t' ht' hreg' m).hom.val.app
+        (op (Over.mk (CategoryStruct.id V.1))) (1 : X.presheaf.obj (op V.1))) := by
+  induction m with
+  | zero =>
+    change (1 : X.presheaf.obj (op V.1)) = HSMul.hSMul (v.val ^ 0) (1 : X.presheaf.obj (op V.1))
+    simp
+  | succ m ih =>
+    rw [idealPowerFrame_succ_section D U t ht hreg m (Over.mk (homOfLE h)),
+      idealPowerFrame_succ_section D V t' ht' hreg' m (Over.mk (CategoryStruct.id V.1)),
+      idealFrameGenerator_change D U V h t t' v ht ht' hreg hreg' hv, ih,
+      twistTensorSection_smul_smul, pow_succ']
+    rfl
+
+private theorem twistOfFunctional_surjective (D : EffectiveCartierData X) (U : X.affineOpens)
+    (t : X.presheaf.obj (op U.1)) (ht : D.val.ideal U = Ideal.span {t})
+    (hreg : Function.Injective (fun a : X.presheaf.obj (op U.1) => t * a)) (m : Nat) :
+    Function.Surjective (cartierTwistOfFunctional D m U.1) := by
+  let B : Over U.1 := Over.mk (CategoryStruct.id U.1)
+  let e := cartierTwist_affine D U t ht hreg m
+  let c := ((SheafOfModules.evaluation (X.ringCatSheaf.over U.1) (op B)).mapIso e).toLinearEquiv
+  intro y
+  let a : X.presheaf.obj (op U.1) := c y
+  let f := (dualLocalEquiv (cartierIdealPower D m) U.1
+    (idealPowerOnAffine D U t ht hreg m) U.1 le_rfl).symm a
+  refine Exists.intro f ?_
+  apply c.injective
+  have he := cartierTwist_affine_evaluation D U t ht hreg m B f
+  exact he.trans (LinearEquiv.apply_symm_apply
+    (dualLocalEquiv (cartierIdealPower D m) U.1
+      (idealPowerOnAffine D U t ht hreg m) U.1 le_rfl) a)
+
+private theorem affine_restrict_numerator (D : EffectiveCartierData X) (U V : X.affineOpens)
+    (h : V.1 <= U.1) (t : X.presheaf.obj (op U.1)) (ht : D.val.ideal U = Ideal.span {t})
+    (hreg : Function.Injective (fun a : X.presheaf.obj (op U.1) => t * a)) (m : Nat)
+    (s : (cartierTwist D m).val.obj (op U.1)) :
+    (cartierTwist_affine D U t ht hreg m).hom.val.app (op (Over.mk (homOfLE h)))
+        ((cartierTwist D m).val.map (homOfLE h).op s) =
+      X.presheaf.map (homOfLE h).op
+        ((cartierTwist_affine D U t ht hreg m).hom.val.app
+          (op (Over.mk (CategoryStruct.id U.1))) s) := by
+  let j : Quiver.Hom (Over.mk (homOfLE h)) (Over.mk (CategoryStruct.id U.1)) :=
+    Over.homMk (homOfLE h) (Subsingleton.elim _ _)
+  exact PresheafOfModules.naturality_apply (cartierTwist_affine D U t ht hreg m).hom.val j.op s
+
+/-- Inverse frames restrict with the inverse unit power on their numerators. -/
+theorem cartierTwist_affine_transition (D : EffectiveCartierData X) (U V : X.affineOpens)
+    (h : V.1 <= U.1) (t : X.presheaf.obj (op U.1)) (t' : X.presheaf.obj (op V.1))
+    (v : Units (X.presheaf.obj (op V.1)))
+    (ht : D.val.ideal U = Ideal.span {t}) (ht' : D.val.ideal V = Ideal.span {t'})
+    (hreg : Function.Injective (fun a : X.presheaf.obj (op U.1) => t * a))
+    (hreg' : Function.Injective (fun a : X.presheaf.obj (op V.1) => t' * a))
+    (hv : X.presheaf.map (homOfLE h).op t = v.val * t') (m : Nat)
+    (a : X.presheaf.obj (op U.1)) :
+    (show X.presheaf.obj (op V.1) from
+      (cartierTwist_affine D V t' ht' hreg' m).hom.val.app
+        (op (Over.mk (CategoryStruct.id V.1)))
+        ((cartierTwist D m).val.map (homOfLE h).op
+          ((cartierTwist_affine D U t ht hreg m).inv.val.app
+            (op (Over.mk (CategoryStruct.id U.1))) a))) =
+      v.inv ^ m * X.presheaf.map (homOfLE h).op a := by
+  let BU : Over U.1 := Over.mk (CategoryStruct.id U.1)
+  let BV : Over V.1 := Over.mk (CategoryStruct.id V.1)
+  let BH : Over U.1 := Over.mk (homOfLE h)
+  let eU := cartierTwist_affine D U t ht hreg m
+  let eV := cartierTwist_affine D V t' ht' hreg' m
+  let sU := eU.inv.val.app (op BU) a
+  let sV := (cartierTwist D m).val.map (homOfLE h).op sU
+  let cV : X.presheaf.obj (op V.1) := eV.hom.val.app (op BV) sV
+  have ha : eU.hom.val.app (op BH) sV = X.presheaf.map (homOfLE h).op a := by
+    have hn := affine_restrict_numerator D U V h t ht hreg m sU
+    have hi := congrArg (fun k : Quiver.Hom
+      (SheafOfModules.unit (X.ringCatSheaf.over U.1))
+      (SheafOfModules.unit (X.ringCatSheaf.over U.1)) => k.val.app (op BU) a) eU.inv_hom_id
+    exact hn.trans (congrArg (fun z => X.presheaf.map (homOfLE h).op z) hi)
+  choose f hf using twistOfFunctional_surjective D V t' ht' hreg' m sV
+  have hu := cartierTwist_affine_evaluation D U t ht hreg m BH f
+  have hv' := cartierTwist_affine_evaluation D V t' ht' hreg' m BV f
+  dsimp only [BH, BV, Over.mk_left] at hu hv'
+  erw [hf] at hu hv'
+  have hg := idealPowerFrame_change D U V h t t' v ht ht' hreg hreg' hv m
+  have he := congrArg (f.val (Subtype.mk V.1 le_rfl)) hg
+  have hl := (f.val (Subtype.mk V.1 le_rfl)).map_smul (v.val ^ m)
+    ((idealPowerOnAffine D V t' ht' hreg' m).hom.val.app (op BV)
+      (1 : X.presheaf.obj (op V.1)))
+  have hr : X.presheaf.map (homOfLE h).op a = v.val ^ m * cV :=
+    (ha.symm.trans hu).trans ((he.trans hl).trans
+      (congrArg (fun z => v.val ^ m * z) hv'.symm))
+  have hp : v.inv ^ m * v.val ^ m = 1 := by
+    rw [<- mul_pow, v.inv_val, one_pow]
+  change cV = v.inv ^ m * X.presheaf.map (homOfLE h).op a
+  calc
+    cV = 1 * cV := (one_mul _).symm
+    _ = (v.inv ^ m * v.val ^ m) * cV := by rw [hp]
+    _ = v.inv ^ m * (v.val ^ m * cV) := mul_assoc _ _ _
+    _ = v.inv ^ m * X.presheaf.map (homOfLE h).op a :=
+      congrArg (fun z => v.inv ^ m * z) hr.symm
+
+
+private theorem twistTensorBilinearEquiv_apply (M N P : X.Modules)
+    (f : Quiver.Hom (twistTensor M N) P) (W : Opposite X.Opens)
+    (a : M.val.obj W) (b : N.val.obj W) :
+    (twistTensorBilinearEquiv M N P f).val W a b =
+      f.val.app W (twistTensorSection M N W a b) := rfl
+
+private theorem idealPowerStep_section (D : EffectiveCartierData X) (m : Nat)
+    (W : Opposite X.Opens) (a : (cartierIdeal D).val.obj W)
+    (b : (cartierIdealPower D m).val.obj W) :
+    (idealPowerStep D m).val.app W
+        (twistTensorSection (cartierIdeal D) (cartierIdealPower D m) W a b) =
+      HSMul.hSMul (idealSection D W a) b := by
+  erw [<- twistTensorBilinearEquiv_apply]
+  unfold idealPowerStep
+  exact congrArg (fun z : twistBilinear (cartierIdeal D) (cartierIdealPower D m)
+    (cartierIdealPower D m) => z.val W a b)
+      ((twistTensorBilinearEquiv (cartierIdeal D) (cartierIdealPower D m)
+        (cartierIdealPower D m)).apply_symm_apply _)
+
+private theorem idealFrameGenerator_inclusion (D : EffectiveCartierData X) (U : X.affineOpens)
+    (t : X.presheaf.obj (op U.1)) (ht : D.val.ideal U = Ideal.span {t})
+    (hreg : Function.Injective (fun a : X.presheaf.obj (op U.1) => t * a)) :
+    idealSection D (op U.1) ((cartierIdealOnAffine D U t ht hreg).hom.val.app
+      (op (Over.mk (CategoryStruct.id U.1))) (1 : X.presheaf.obj (op U.1))) = t := by
+  let g := (cartierIdealOnAffine D U t ht hreg).hom.val.app
+    (op (Over.mk (CategoryStruct.id U.1))) (1 : X.presheaf.obj (op U.1))
+  have hc : (cartierIdealSections D U g).val = t := by
+    change (cartierIdealSections D U
+      ((idealOverFrameHom D U t ht hreg).val.app (op (Over.mk (CategoryStruct.id U.1)))
+        (1 : X.presheaf.obj (op U.1)))).val = _
+    simpa using idealOverFrameHom_coe D U t ht hreg
+      (Over.mk (CategoryStruct.id U.1)) U.2 (1 : X.presheaf.obj (op U.1))
+  exact (cartierIdealSections_coe D U g).symm.trans hc
+
+private theorem idealPowerStep_generator (D : EffectiveCartierData X) (U : X.affineOpens)
+    (t : X.presheaf.obj (op U.1)) (ht : D.val.ideal U = Ideal.span {t})
+    (hreg : Function.Injective (fun a : X.presheaf.obj (op U.1) => t * a)) (m : Nat) :
+    (idealPowerStep D m).val.app (op U.1)
+        ((idealPowerOnAffine D U t ht hreg (m + 1)).hom.val.app
+          (op (Over.mk (CategoryStruct.id U.1))) (1 : X.presheaf.obj (op U.1))) =
+      HSMul.hSMul t ((idealPowerOnAffine D U t ht hreg m).hom.val.app
+        (op (Over.mk (CategoryStruct.id U.1))) (1 : X.presheaf.obj (op U.1))) := by
+  have h1 := idealPowerFrame_succ_section D U t ht hreg m
+    (Over.mk (CategoryStruct.id U.1))
+  have h2 := idealPowerStep_section D m (op U.1)
+    ((cartierIdealOnAffine D U t ht hreg).hom.val.app
+      (op (Over.mk (CategoryStruct.id U.1))) (1 : X.presheaf.obj (op U.1)))
+    ((idealPowerOnAffine D U t ht hreg m).hom.val.app
+      (op (Over.mk (CategoryStruct.id U.1))) (1 : X.presheaf.obj (op U.1)))
+  have h3 := congrArg (fun r : X.presheaf.obj (op U.1) => HSMul.hSMul r
+    ((idealPowerOnAffine D U t ht hreg m).hom.val.app
+      (op (Over.mk (CategoryStruct.id U.1))) (1 : X.presheaf.obj (op U.1))))
+        (idealFrameGenerator_inclusion D U t ht hreg)
+  exact (congrArg ((idealPowerStep D m).val.app (op U.1)) h1).trans (h2.trans h3)
+
+private theorem cartierTwistSucc_functional (D : EffectiveCartierData X) (U : X.Opens)
+    (m : Nat) (f : cartierTwistLocalFunctional D m U) :
+    (cartierTwistSucc D m).val.app (op U) (cartierTwistOfFunctional D m U f) =
+      cartierTwistOfFunctional D (m + 1) U ((dualMap (idealPowerStep D m)).app (op U) f) := by
+  have h := (PresheafOfModules.sheafificationAdjunction
+    (CategoryStruct.id X.ringCatSheaf.obj)).unit.naturality (dualMap (idealPowerStep D m))
+  exact (congrArg (fun g => g.app (op U) f) h).symm
+
+/-- The successor map multiplies an affine numerator by the Cartier equation. -/
+theorem cartierTwistSucc_affine (D : EffectiveCartierData X) (U : X.affineOpens)
+    (t : X.presheaf.obj (op U.1)) (ht : D.val.ideal U = Ideal.span {t})
+    (hreg : Function.Injective (fun a : X.presheaf.obj (op U.1) => t * a))
+    (m : Nat) (a : (cartierTwist D m).val.obj (op U.1)) :
+    (show X.presheaf.obj (op U.1) from
+      (cartierTwist_affine D U t ht hreg (m + 1)).hom.val.app
+        (op (Over.mk (CategoryStruct.id U.1))) ((cartierTwistSucc D m).val.app (op U.1) a)) =
+      t * (show X.presheaf.obj (op U.1) from
+        (cartierTwist_affine D U t ht hreg m).hom.val.app
+          (op (Over.mk (CategoryStruct.id U.1))) a) := by
+  choose f hf using twistOfFunctional_surjective D U t ht hreg m a
+  subst a
+  have hn := cartierTwistSucc_functional D U.1 m f
+  have he := cartierTwist_affine_evaluation D U t ht hreg (m + 1)
+    (Over.mk (CategoryStruct.id U.1)) ((dualMap (idealPowerStep D m)).app (op U.1) f)
+  have hs := cartierTwist_affine_evaluation D U t ht hreg m
+    (Over.mk (CategoryStruct.id U.1)) f
+  refine (congrArg ((cartierTwist_affine D U t ht hreg (m + 1)).hom.val.app
+    (op (Over.mk (CategoryStruct.id U.1)))) hn).trans (he.trans ?_)
+  change f.val (Subtype.mk U.1 le_rfl) ((idealPowerStep D m).val.app (op U.1)
+      ((idealPowerOnAffine D U t ht hreg (m + 1)).hom.val.app
+        (op (Over.mk (CategoryStruct.id U.1))) (1 : X.presheaf.obj (op U.1)))) = _
+  exact (congrArg (f.val (Subtype.mk U.1 le_rfl))
+    (idealPowerStep_generator D U t ht hreg m)).trans
+      (((f.val (Subtype.mk U.1 le_rfl)).map_smul t _).trans
+        (congrArg (fun z : X.presheaf.obj (op U.1) => t * z) hs.symm))
+
+
+private theorem cartierTwist_zero_functional (D : EffectiveCartierData X) (U : X.Opens)
+    (f : cartierTwistLocalFunctional D 0 U) :
+    (cartierTwist_zero D).hom.val.app (op U) (cartierTwistOfFunctional D 0 U f) =
+      f.val (Subtype.mk U le_rfl) (1 : X.presheaf.obj (op U)) := by
+  let A := PresheafOfModules.sheafificationAdjunction (CategoryStruct.id X.ringCatSheaf.obj)
+  let E := dualUnitIso (X := X)
+  have h : (cartierTwist_zero D).hom =
+      (A.homEquiv (dualPresheaf (SheafOfModules.unit X.ringCatSheaf))
+        (SheafOfModules.unit X.ringCatSheaf)).symm E.hom := by
+    rw [Adjunction.homEquiv_counit]
+    rfl
+  have hn := congrArg (A.homEquiv (dualPresheaf (SheafOfModules.unit X.ringCatSheaf))
+    (SheafOfModules.unit X.ringCatSheaf)) h
+  rw [Equiv.apply_symm_apply, Adjunction.homEquiv_unit] at hn
+  exact congrArg (fun g => g.app (op U) f) hn
+
+private theorem affine_zero_hom_apply (D : EffectiveCartierData X) (U : X.affineOpens)
+    (t : X.presheaf.obj (op U.1)) (ht : D.val.ideal U = Ideal.span {t})
+    (hreg : Function.Injective (fun a : X.presheaf.obj (op U.1) => t * a))
+    (x : (cartierTwist D 0).val.obj (op U.1)) :
+    (cartierTwist_affine D U t ht hreg 0).hom.val.app
+        (op (Over.mk (CategoryStruct.id U.1))) x =
+      (cartierTwist_zero D).hom.val.app (op U.1) x := by
+  choose f hf using twistOfFunctional_surjective D U t ht hreg 0 x
+  subst x
+  exact (cartierTwist_affine_evaluation D U t ht hreg 0
+    (Over.mk (CategoryStruct.id U.1)) f).trans
+      (cartierTwist_zero_functional D U.1 f).symm
+
+/-- The iterated section has numerator t^m in the reciprocal affine frame. -/
+theorem cartierTwistSection_affine (D : EffectiveCartierData X) (U : X.affineOpens)
+    (t : X.presheaf.obj (op U.1)) (ht : D.val.ideal U = Ideal.span {t})
+    (hreg : Function.Injective (fun a : X.presheaf.obj (op U.1) => t * a))
+    (m : Nat) (a : X.presheaf.obj (op U.1)) :
+    (show X.presheaf.obj (op U.1) from
+      (cartierTwist_affine D U t ht hreg m).hom.val.app
+        (op (Over.mk (CategoryStruct.id U.1)))
+        ((cartierTwistSection D m).val.app (op U.1) a)) = t ^ m * a := by
+  induction m with
+  | zero =>
+    rw [cartierTwistSection_zero, pow_zero, affine_zero_hom_apply]
+    have hi := congrArg (fun k : Quiver.Hom (SheafOfModules.unit X.ringCatSheaf)
+      (SheafOfModules.unit X.ringCatSheaf) => k.val.app (op U.1) a)
+        (cartierTwist_zero D).inv_hom_id
+    change (cartierTwist_zero D).hom.val.app (op U.1)
+      ((cartierTwist_zero D).inv.val.app (op U.1) a) = a at hi
+    exact hi.trans (one_mul a).symm
+  | succ m ih =>
+    rw [cartierTwistSection_succ]
+    change (cartierTwist_affine D U t ht hreg (m + 1)).hom.val.app
+      (op (Over.mk (CategoryStruct.id U.1)))
+      ((cartierTwistSucc D m).val.app (op U.1) ((cartierTwistSection D m).val.app (op U.1) a)) = _
+    exact (cartierTwistSucc_affine D U t ht hreg m
+      ((cartierTwistSection D m).val.app (op U.1) a)).trans
+        ((congrArg (fun z : X.presheaf.obj (op U.1) => t * z) ih).trans
+          (by rw [pow_succ', mul_assoc]))
+
+private def basisModuleTransformation (M N : X.Modules) {I : Type u} (B : I -> X.Opens)
+    (d : forall i, LinearMap (RingHom.id (X.presheaf.obj (op (B i))))
+      (M.val.obj (op (B i))) (N.val.obj (op (B i))))
+    (hn : forall i j (h : B j <= B i) (x : M.val.obj (op (B i))),
+      N.val.map (homOfLE h).op (d i x) = d j (M.val.map (homOfLE h).op x)) :
+    NatTrans (Functor.comp (inducedFunctor B).op M.val.presheaf)
+      (Functor.comp (inducedFunctor B).op N.val.presheaf) where
+  app i := AddCommGrpCat.ofHom (d i.unop).toAddMonoidHom
+  naturality i j f := by
+    apply AddCommGrpCat.hom_ext
+    ext x
+    exact (hn i.unop j.unop f.unop.hom.le x).symm
+
+private def basisModuleHom (M N : X.Modules) {I : Type u} (B : I -> X.Opens)
+    (hB : TopologicalSpace.Opens.IsBasis (Set.range B))
+    (d : forall i, LinearMap (RingHom.id (X.presheaf.obj (op (B i))))
+      (M.val.obj (op (B i))) (N.val.obj (op (B i))))
+    (hn : forall i j (h : B j <= B i) (x : M.val.obj (op (B i))),
+      N.val.map (homOfLE h).op (d i x) = d j (M.val.map (homOfLE h).op x)) :
+    Quiver.Hom M N := by
+  let g := TopCat.Sheaf.restrictHomEquivHom M.val.presheaf
+    ((SheafOfModules.toSheaf X.ringCatSheaf).obj N) hB
+    (basisModuleTransformation M N B d hn)
+  have hg (i : I) : g.app (op (B i)) = AddCommGrpCat.ofHom (d i).toAddMonoidHom :=
+    TopCat.Sheaf.extend_hom_app _ _ hB _ i
+  have hl (U : X.Opens) (r : X.presheaf.obj (op U)) (x : M.val.obj (op U)) :
+      g.app (op U) (HSMul.hSMul r x) =
+        HSMul.hSMul r (show N.val.obj (op U) from g.app (op U) x) := by
+    apply TopCat.Presheaf.IsSheaf.section_ext N.isSheaf
+    intro p hp
+    choose V hmem hpV hVU using
+      TopologicalSpace.Opens.isBasis_iff_nbhd.mp hB hp
+    choose i hi using hmem
+    subst V
+    refine Exists.intro (B i) (Exists.intro hVU (And.intro hpV ?_))
+    have h1 := ConcreteCategory.congr_hom (g.naturality (homOfLE hVU).op)
+      (HSMul.hSMul r x)
+    have h2 := ConcreteCategory.congr_hom (g.naturality (homOfLE hVU).op) x
+    change g.app (op (B i)) (M.val.map (homOfLE hVU).op (HSMul.hSMul r x)) =
+      N.val.map (homOfLE hVU).op (g.app (op U) (HSMul.hSMul r x)) at h1
+    change g.app (op (B i)) (M.val.map (homOfLE hVU).op x) =
+      N.val.map (homOfLE hVU).op (g.app (op U) x) at h2
+    change N.val.map (homOfLE hVU).op (g.app (op U) (HSMul.hSMul r x)) = _
+    rw [<- h1, hg]
+    erw [M.val.map_smul, (d i).map_smul, N.val.map_smul]
+    rw [hg] at h2
+    exact congrArg (fun z => HSMul.hSMul (X.presheaf.map (homOfLE hVU).op r) z) h2
+  refine SheafOfModules.Hom.mk
+    { app := fun U => ModuleCat.ofHom
+        { toFun := g.app U
+          map_add' := fun x y => (g.app U).hom.map_add x y
+          map_smul' := hl U.unop }
+      naturality := ?_ }
+  intro U V f
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro x
+  exact ConcreteCategory.congr_hom (g.naturality f) x
+
+private theorem basisModuleHom_app (M N : X.Modules) {I : Type u} (B : I -> X.Opens)
+    (hB : TopologicalSpace.Opens.IsBasis (Set.range B))
+    (d : forall i, LinearMap (RingHom.id (X.presheaf.obj (op (B i))))
+      (M.val.obj (op (B i))) (N.val.obj (op (B i))))
+    (hn : forall i j (h : B j <= B i) (x : M.val.obj (op (B i))),
+      N.val.map (homOfLE h).op (d i x) = d j (M.val.map (homOfLE h).op x))
+    (i : I) (x : M.val.obj (op (B i))) :
+    (basisModuleHom M N B hB d hn).val.app (op (B i)) x = d i x :=
+  congrArg (fun g => g x) (TopCat.Sheaf.extend_hom_app M.val.presheaf
+    ((SheafOfModules.toSheaf X.ringCatSheaf).obj N) hB
+    (basisModuleTransformation M N B d hn) i)
+
+private def basisModuleIso (M N : X.Modules) {I : Type u} (B : I -> X.Opens)
+    (hB : TopologicalSpace.Opens.IsBasis (Set.range B))
+    (e : forall i, LinearEquiv (RingHom.id (X.presheaf.obj (op (B i))))
+      (M.val.obj (op (B i))) (N.val.obj (op (B i))))
+    (hn : forall i j (h : B j <= B i) (x : M.val.obj (op (B i))),
+      N.val.map (homOfLE h).op (e i x) = e j (M.val.map (homOfLE h).op x)) :
+    CategoryTheory.Iso M N := by
+  let g := basisModuleHom M N B hB (fun i => (e i).toLinearMap) hn
+  let S := SheafOfModules.toSheaf X.ringCatSheaf
+  let : S.ReflectsIsomorphisms :=
+    inferInstanceAs (SheafOfModules.toSheaf X.ringCatSheaf).ReflectsIsomorphisms
+  have hi : IsIso (S.map g) := by
+    apply TopCat.Sheaf.isIso_iff_isIso_basis hB
+    intro i
+    rw [ConcreteCategory.isIso_iff_bijective]
+    have hg : (S.map g).hom.app (op (B i)) =
+        AddCommGrpCat.ofHom (e i).toLinearMap.toAddMonoidHom := by
+      apply AddCommGrpCat.hom_ext
+      ext x
+      exact basisModuleHom_app M N B hB (fun i => (e i).toLinearMap) hn i x
+    rw [hg]
+    exact (e i).bijective
+  have : IsIso g := isIso_of_reflects_iso g S
+  exact asIso g
+
+private theorem regularEquationUnit {R : Type u} [CommRing R] (t s : R)
+    (hs : Function.Injective (fun a : R => s * a))
+    (hspan : Ideal.span {t} = Ideal.span {s}) :
+    Exists fun v : Units R => t = v.val * s := by
+  have ht : Membership.mem (Ideal.span {s}) t :=
+    Eq.mp (congrArg (fun I : Ideal R => Membership.mem I t) hspan)
+    (Ideal.subset_span (Set.mem_singleton t))
+  have hs' : Membership.mem (Ideal.span {t}) s :=
+    Eq.mp (congrArg (fun I : Ideal R => Membership.mem I s) hspan.symm)
+    (Ideal.subset_span (Set.mem_singleton s))
+  choose a ha using Ideal.mem_span_singleton.mp ht
+  choose b hb using Ideal.mem_span_singleton.mp hs'
+  have hab : a * b = 1 := hs (by dsimp only; rw [<- mul_assoc, <- ha, <- hb, mul_one])
+  let v : Units R := { val := a, inv := b, val_inv := hab, inv_val := (mul_comm b a).trans hab }
+  exact Exists.intro v (ha.trans (mul_comm s a))
+
+private structure CartierChart (D : EffectiveCartierData X) where
+  chartOpen : X.affineOpens
+  equation : X.presheaf.obj (op chartOpen.1)
+  principal : D.val.ideal chartOpen = Ideal.span {equation}
+  regular : Function.Injective (fun a : X.presheaf.obj (op chartOpen.1) => equation * a)
+
+private def cartierChartBasis (D : EffectiveCartierData X) (c : CartierChart D) : X.Opens :=
+  c.chartOpen.1
+
+private theorem cartierChartBasis_isBasis (D : EffectiveCartierData X) :
+    TopologicalSpace.Opens.IsBasis (Set.range (cartierChartBasis D)) := by
+  rw [TopologicalSpace.Opens.isBasis_iff_nbhd]
+  intro U p hp
+  choose V hpV t ht hr using D.property p
+  choose W hW hpW hWV using exists_isAffineOpen_mem_and_subset
+    (X := X) (U := min U V.1) (x := p) (And.intro hp hpV)
+  let A : X.affineOpens := Subtype.mk W hW
+  have hAV : A.1 <= V.1 := fun _ hx => (hWV hx).2
+  have h := cartierIdealEquation_restrict D V A hAV t ht hr
+  let c : CartierChart D :=
+    { chartOpen := A, equation := X.presheaf.map (homOfLE hAV).op t,
+      principal := h.1, regular := h.2 }
+  exact Exists.intro W (And.intro (Exists.intro c rfl)
+    (And.intro hpW (fun _ hx => (hWV hx).1)))
+
+private def tensorLocalFrame (M N : X.Modules) (U : X.Opens)
+    (e : CategoryTheory.Iso (SheafOfModules.unit (X.ringCatSheaf.over U)) (M.over U))
+    (f : CategoryTheory.Iso (SheafOfModules.unit (X.ringCatSheaf.over U)) (N.over U)) :
+    CategoryTheory.Iso (SheafOfModules.unit (X.ringCatSheaf.over U))
+      ((twistTensor M N).over U) :=
+  CategoryTheory.Iso.trans
+    (overTensorUnitIso U (SheafOfModules.unit (X.ringCatSheaf.over U))).symm
+    (CategoryTheory.Iso.trans (overTensorIso e f) (tensorRestrictionIso M N U).symm)
+
+private theorem tensorLocalFrame_coordinates (M N : X.Modules) (U : X.Opens)
+    (e : CategoryTheory.Iso (SheafOfModules.unit (X.ringCatSheaf.over U)) (M.over U))
+    (f : CategoryTheory.Iso (SheafOfModules.unit (X.ringCatSheaf.over U)) (N.over U))
+    (V : X.Opens) (h : V <= U) (a : M.val.obj (op V)) (b : N.val.obj (op V)) :
+    localCoordinates (twistTensor M N) U (tensorLocalFrame M N U e f) V h
+        (twistTensorSection M N (op V) a b) =
+      localCoordinates M U e V h a * localCoordinates N U f V h b := by
+  have ha := localCoordinates_cancel M U e V h a
+  have hb := localCoordinates_cancel N U f V h b
+  change HSMul.hSMul (localCoordinates M U e V h a) (localGenerator M U e V h) = a at ha
+  change HSMul.hSMul (localCoordinates N U f V h b) (localGenerator N U f V h) = b at hb
+  have ht := twistTensorSection_smul_smul M N (op V)
+    (localCoordinates M U e V h a) (localCoordinates N U f V h b)
+    (localGenerator M U e V h) (localGenerator N U f V h)
+  rw [ha, hb] at ht
+  have hg := tensorFrame_section M N U e f (Over.mk (homOfLE h))
+  change localGenerator (twistTensor M N) U (tensorLocalFrame M N U e f) V h =
+    twistTensorSection M N (op V) (localGenerator M U e V h) (localGenerator N U f V h) at hg
+  rw [<- hg] at ht
+  have hl := congrArg (localCoordinates (twistTensor M N) U
+    (tensorLocalFrame M N U e f) V h) ht
+  rw [map_smul, localCoordinates_generator] at hl
+  exact hl.trans (mul_one _)
+
+private theorem twistTensorSection_restrict (M N : X.Modules) {U V : X.Opens}
+    (h : V <= U) (a : M.val.obj (op U)) (b : N.val.obj (op U)) :
+    (twistTensor M N).val.map (homOfLE h).op (twistTensorSection M N (op U) a b) =
+      twistTensorSection M N (op V) (M.val.map (homOfLE h).op a)
+        (N.val.map (homOfLE h).op b) := by
+  exact (PresheafOfModules.naturality_apply
+    ((PresheafOfModules.sheafificationAdjunction
+      (CategoryStruct.id X.ringCatSheaf.obj)).unit.app
+        (PresheafOfModulesOfCommRing.Monoidal.tensorObj M.val N.val))
+    (homOfLE h).op (TensorProduct.tmul (X.presheaf.obj (op U)) a b)).symm
+
+private def basisFrameIso (M N : X.Modules) {I : Type u} (B : I -> X.Opens)
+    (hB : TopologicalSpace.Opens.IsBasis (Set.range B))
+    (eM : forall i, CategoryTheory.Iso (SheafOfModules.unit (X.ringCatSheaf.over (B i)))
+      (M.over (B i)))
+    (eN : forall i, CategoryTheory.Iso (SheafOfModules.unit (X.ringCatSheaf.over (B i)))
+      (N.over (B i)))
+    (hg : forall i j (h : B j <= B i),
+      localCoordinates M (B j) (eM j) (B j) le_rfl
+          (M.val.map (homOfLE h).op (localGenerator M (B i) (eM i) (B i) le_rfl)) =
+        localCoordinates N (B j) (eN j) (B j) le_rfl
+          (N.val.map (homOfLE h).op (localGenerator N (B i) (eN i) (B i) le_rfl))) :
+    CategoryTheory.Iso M N := by
+  letI (V : X.Opens) : SMul (X.ringCatSheaf.obj.obj (op V)) (X.presheaf.obj (op V)) :=
+    inferInstanceAs (SMul (X.presheaf.obj (op V)) (X.presheaf.obj (op V)))
+  let e (i : I) := CategoryTheory.Iso.toLinearEquiv
+    ((SheafOfModules.evaluation (X.ringCatSheaf.over (B i))
+      (op (Over.mk (CategoryStruct.id (B i))))).mapIso
+        (CategoryTheory.Iso.trans (eM i).symm (eN i)))
+  have hd (i : I) (x : M.val.obj (op (B i))) :
+      e i x = HSMul.hSMul (localCoordinates M (B i) (eM i) (B i) le_rfl x)
+        (localGenerator N (B i) (eN i) (B i) le_rfl) := by
+    let c := localCoordinates M (B i) (eM i) (B i) le_rfl x
+    change (eN i).hom.val.app (op (Over.mk (CategoryStruct.id (B i)))) c = _
+    have hl := ((eN i).hom.val.app (op (Over.mk (CategoryStruct.id (B i))))).hom.map_smul
+      c (1 : X.presheaf.obj (op (B i)))
+    change (eN i).hom.val.app (op (Over.mk (CategoryStruct.id (B i))))
+      (show X.presheaf.obj (op (B i)) from c * 1) =
+      HSMul.hSMul c (localGenerator N (B i) (eN i) (B i) le_rfl) at hl
+    rw [mul_one] at hl
+    exact hl
+  apply basisModuleIso M N B hB e
+  intro i j h x
+  let c := localCoordinates M (B i) (eM i) (B i) le_rfl x
+  have hx := localCoordinates_cancel M (B i) (eM i) (B i) le_rfl x
+  have hr := congrArg (fun z => localCoordinates M (B j) (eM j) (B j) le_rfl
+    (M.val.map (homOfLE h).op z)) hx
+  change localCoordinates M (B j) (eM j) (B j) le_rfl
+    (M.val.map (homOfLE h).op (HSMul.hSMul c
+      (localGenerator M (B i) (eM i) (B i) le_rfl))) = _ at hr
+  rw [M.val.map_smul, map_smul, hg] at hr
+  have hc : Function.Injective (localCoordinates N (B j) (eN j) (B j) le_rfl) :=
+    (CategoryTheory.Iso.toLinearEquiv ((SheafOfModules.evaluation (X.ringCatSheaf.over (B j))
+      (op (Over.mk (CategoryStruct.id (B j))))).mapIso (eN j).symm)).injective
+  apply hc
+  change X.presheaf.map (homOfLE h).op c *
+    localCoordinates N (B j) (eN j) (B j) le_rfl
+      (N.val.map (homOfLE h).op (localGenerator N (B i) (eN i) (B i) le_rfl)) = _ at hr
+  have hdi := hd i x
+  have hdj := hd j (M.val.map (homOfLE h).op x)
+  calc
+    _ = X.presheaf.map (homOfLE h).op c *
+        localCoordinates N (B j) (eN j) (B j) le_rfl
+          (N.val.map (homOfLE h).op (localGenerator N (B i) (eN i) (B i) le_rfl)) := by
+      erw [hdi, N.val.map_smul, map_smul]
+      rfl
+    _ = _ := hr
+    _ = _ := by
+      erw [hdj, map_smul, localCoordinates_generator]
+      exact (mul_one _).symm
+
+private def twistProductFrame (D : EffectiveCartierData X) (m n : Nat) (c : CartierChart D) :=
+  tensorLocalFrame (cartierTwist D m) (cartierTwist D n) c.chartOpen.1
+    (cartierTwist_affine D c.chartOpen c.equation c.principal c.regular m).symm
+    (cartierTwist_affine D c.chartOpen c.equation c.principal c.regular n).symm
+
+private theorem twistProductFrame_transition (D : EffectiveCartierData X) (m n : Nat)
+    (c d : CartierChart D) (h : d.chartOpen.1 <= c.chartOpen.1) :
+    localCoordinates (twistTensor (cartierTwist D m) (cartierTwist D n)) d.chartOpen.1
+        (twistProductFrame D m n d) d.chartOpen.1 le_rfl
+        ((twistTensor (cartierTwist D m) (cartierTwist D n)).val.map (homOfLE h).op
+          (localGenerator _ c.chartOpen.1 (twistProductFrame D m n c) c.chartOpen.1 le_rfl)) =
+      localCoordinates (cartierTwist D (m + n)) d.chartOpen.1
+        (cartierTwist_affine D d.chartOpen d.equation d.principal d.regular (m + n)).symm
+        d.chartOpen.1 le_rfl
+        ((cartierTwist D (m + n)).val.map (homOfLE h).op
+          (localGenerator _ c.chartOpen.1
+            (cartierTwist_affine D c.chartOpen c.equation c.principal c.regular (m + n)).symm
+            c.chartOpen.1 le_rfl)) := by
+  have he := cartierIdealEquation_restrict D c.chartOpen d.chartOpen h
+    c.equation c.principal c.regular
+  choose v hv using regularEquationUnit
+    (X.presheaf.map (homOfLE h).op c.equation) d.equation d.regular
+    (he.1.symm.trans d.principal)
+  have hm := cartierTwist_affine_transition D c.chartOpen d.chartOpen h
+    c.equation d.equation v c.principal d.principal c.regular d.regular hv m 1
+  have hn := cartierTwist_affine_transition D c.chartOpen d.chartOpen h
+    c.equation d.equation v c.principal d.principal c.regular d.regular hv n 1
+  have hp := cartierTwist_affine_transition D c.chartOpen d.chartOpen h
+    c.equation d.equation v c.principal d.principal c.regular d.regular hv (m + n) 1
+  have hg := tensorFrame_section (cartierTwist D m) (cartierTwist D n) c.chartOpen.1
+    (cartierTwist_affine D c.chartOpen c.equation c.principal c.regular m).symm
+    (cartierTwist_affine D c.chartOpen c.equation c.principal c.regular n).symm
+    (Over.mk (CategoryStruct.id c.chartOpen.1))
+  change localGenerator _ c.chartOpen.1 (twistProductFrame D m n c)
+    c.chartOpen.1 le_rfl = _ at hg
+  rw [hg]
+  dsimp only [Over.mk_left]
+  erw [twistTensorSection_restrict]
+  change localCoordinates _ d.chartOpen.1 (tensorLocalFrame _ _ d.chartOpen.1 _ _)
+    d.chartOpen.1 le_rfl _ = _
+  rw [tensorLocalFrame_coordinates]
+  let am : X.presheaf.obj (op d.chartOpen.1) :=
+    localCoordinates (cartierTwist D m) d.chartOpen.1
+      (cartierTwist_affine D d.chartOpen d.equation d.principal d.regular m).symm
+      d.chartOpen.1 le_rfl ((cartierTwist D m).val.map (homOfLE h).op
+        ((cartierTwist_affine D c.chartOpen c.equation c.principal c.regular m).inv.val.app
+          (op (Over.mk (CategoryStruct.id c.chartOpen.1)))
+            (1 : X.presheaf.obj (op c.chartOpen.1))))
+  let an : X.presheaf.obj (op d.chartOpen.1) :=
+    localCoordinates (cartierTwist D n) d.chartOpen.1
+      (cartierTwist_affine D d.chartOpen d.equation d.principal d.regular n).symm
+      d.chartOpen.1 le_rfl ((cartierTwist D n).val.map (homOfLE h).op
+        ((cartierTwist_affine D c.chartOpen c.equation c.principal c.regular n).inv.val.app
+          (op (Over.mk (CategoryStruct.id c.chartOpen.1)))
+            (1 : X.presheaf.obj (op c.chartOpen.1))))
+  let ap : X.presheaf.obj (op d.chartOpen.1) :=
+    localCoordinates (cartierTwist D (m + n)) d.chartOpen.1
+      (cartierTwist_affine D d.chartOpen d.equation d.principal d.regular (m + n)).symm
+      d.chartOpen.1 le_rfl ((cartierTwist D (m + n)).val.map (homOfLE h).op
+        (localGenerator _ c.chartOpen.1
+          (cartierTwist_affine D c.chartOpen c.equation c.principal c.regular (m + n)).symm
+          c.chartOpen.1 le_rfl))
+  let q : X.presheaf.obj (op d.chartOpen.1) := X.presheaf.map (homOfLE h).op 1
+  change am = v.inv ^ m * q at hm
+  change an = v.inv ^ n * q at hn
+  change ap = v.inv ^ (m + n) * q at hp
+  change am * an = ap
+  have hprod : am * an = (v.inv ^ m * q) * (v.inv ^ n * q) :=
+    (congrArg (fun z : X.presheaf.obj (op d.chartOpen.1) => z * an) hm).trans
+      (congrArg (fun z : X.presheaf.obj (op d.chartOpen.1) => (v.inv ^ m * q) * z) hn)
+  have hpow : (v.inv ^ m * q) * (v.inv ^ n * q) = v.inv ^ (m + n) * q := by
+    have hq : q = 1 := (X.presheaf.map (homOfLE h).op).hom.map_one
+    rw [hq, mul_one, mul_one, mul_one, pow_add]
+  exact hprod.trans (hpow.trans hp.symm)
+
+/-- Multiplication of reciprocal frames identifies the tensor product with the sum twist. -/
+def cartierTwist_tensor (D : EffectiveCartierData X) (m n : Nat) :
+    CategoryTheory.Iso (twistTensor (cartierTwist D m) (cartierTwist D n))
+      (cartierTwist D (m + n)) :=
+  basisFrameIso _ _ (cartierChartBasis D) (cartierChartBasis_isBasis D)
+    (twistProductFrame D m n)
+    (fun c => (cartierTwist_affine D c.chartOpen c.equation c.principal c.regular (m + n)).symm)
+    (twistProductFrame_transition D m n)
+
+private theorem basisModuleIso_hom_apply (M N : X.Modules) {I : Type u} (B : I -> X.Opens)
+    (hB : TopologicalSpace.Opens.IsBasis (Set.range B))
+    (e : forall i, LinearEquiv (RingHom.id (X.presheaf.obj (op (B i))))
+      (M.val.obj (op (B i))) (N.val.obj (op (B i))))
+    (hn : forall i j (h : B j <= B i) (x : M.val.obj (op (B i))),
+      N.val.map (homOfLE h).op (e i x) = e j (M.val.map (homOfLE h).op x))
+    (i : I) (x : M.val.obj (op (B i))) :
+    (basisModuleIso M N B hB e hn).hom.val.app (op (B i)) x = e i x :=
+  basisModuleHom_app M N B hB (fun i => (e i).toLinearMap) hn i x
+
+private theorem basisFrameIso_hom_apply (M N : X.Modules) {I : Type u} (B : I -> X.Opens)
+    (hB : TopologicalSpace.Opens.IsBasis (Set.range B))
+    (eM : forall i, CategoryTheory.Iso (SheafOfModules.unit (X.ringCatSheaf.over (B i)))
+      (M.over (B i)))
+    (eN : forall i, CategoryTheory.Iso (SheafOfModules.unit (X.ringCatSheaf.over (B i)))
+      (N.over (B i)))
+    (hg : forall i j (h : B j <= B i),
+      localCoordinates M (B j) (eM j) (B j) le_rfl
+          (M.val.map (homOfLE h).op (localGenerator M (B i) (eM i) (B i) le_rfl)) =
+        localCoordinates N (B j) (eN j) (B j) le_rfl
+          (N.val.map (homOfLE h).op (localGenerator N (B i) (eN i) (B i) le_rfl)))
+    (i : I) (x : M.val.obj (op (B i))) :
+    localCoordinates N (B i) (eN i) (B i) le_rfl
+        ((basisFrameIso M N B hB eM eN hg).hom.val.app (op (B i)) x) =
+      localCoordinates M (B i) (eM i) (B i) le_rfl x := by
+  unfold basisFrameIso
+  erw [basisModuleIso_hom_apply]
+  change (eN i).inv.val.app (op (Over.mk (CategoryStruct.id (B i))))
+    ((eN i).hom.val.app (op (Over.mk (CategoryStruct.id (B i))))
+      ((eM i).inv.val.app (op (Over.mk (CategoryStruct.id (B i)))) x)) = _
+  exact congrArg (fun k : Quiver.Hom
+    (SheafOfModules.unit (X.ringCatSheaf.over (B i)))
+    (SheafOfModules.unit (X.ringCatSheaf.over (B i))) =>
+      k.val.app (op (Over.mk (CategoryStruct.id (B i))))
+        ((eM i).inv.val.app (op (Over.mk (CategoryStruct.id (B i)))) x)) (eN i).hom_inv_id
+
+/-- Tensor multiplication multiplies the two affine numerators. -/
+theorem cartierTwist_tensor_affine (D : EffectiveCartierData X) (U : X.affineOpens)
+    (t : X.presheaf.obj (op U.1)) (ht : D.val.ideal U = Ideal.span {t})
+    (hreg : Function.Injective (fun a : X.presheaf.obj (op U.1) => t * a))
+    (m n : Nat) (a : (cartierTwist D m).val.obj (op U.1))
+    (b : (cartierTwist D n).val.obj (op U.1)) :
+    (show X.presheaf.obj (op U.1) from
+      (cartierTwist_affine D U t ht hreg (m + n)).hom.val.app
+        (op (Over.mk (CategoryStruct.id U.1)))
+        ((cartierTwist_tensor D m n).hom.val.app (op U.1)
+          (twistTensorSection (cartierTwist D m) (cartierTwist D n) (op U.1) a b))) =
+      (show X.presheaf.obj (op U.1) from
+        (cartierTwist_affine D U t ht hreg m).hom.val.app
+          (op (Over.mk (CategoryStruct.id U.1))) a) *
+      (show X.presheaf.obj (op U.1) from
+        (cartierTwist_affine D U t ht hreg n).hom.val.app
+          (op (Over.mk (CategoryStruct.id U.1))) b) := by
+  let c : CartierChart D := { chartOpen := U, equation := t, principal := ht, regular := hreg }
+  have h := basisFrameIso_hom_apply _ _ (cartierChartBasis D) (cartierChartBasis_isBasis D)
+    (twistProductFrame D m n)
+    (fun c => (cartierTwist_affine D c.chartOpen c.equation c.principal c.regular (m + n)).symm)
+    (twistProductFrame_transition D m n) c
+    (twistTensorSection (cartierTwist D m) (cartierTwist D n) (op U.1) a b)
+  exact h.trans (tensorLocalFrame_coordinates (cartierTwist D m) (cartierTwist D n) U.1
+    (cartierTwist_affine D U t ht hreg m).symm
+    (cartierTwist_affine D U t ht hreg n).symm U.1 le_rfl a b)
+
 end Projective.GeometricCohomology
