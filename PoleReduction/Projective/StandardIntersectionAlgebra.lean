@@ -35,9 +35,7 @@ def standardIntersectionCoordinateUnit (I : StandardIntersectionIndex n)
   val := intersectionRatio R n I.val i hi j
   inv := intersectionRatio R n I.val j hj i
   val_inv := intersectionRatio_inverse R n I.val i hi j hj
-  inv_val := by
-    rw [mul_comm]
-    exact intersectionRatio_inverse R n I.val i hi j hj
+  inv_val := intersectionRatio_inverse R n I.val j hj i hi
 
 /-- The transition unit from the source first chart to the target first chart. -/
 def standardIntersectionEquationUnit (d : Nat) {I J : StandardIntersectionIndex n}
@@ -138,8 +136,7 @@ theorem standardComplementIntersectionMap_comp (hIJ : I.val ⊆ J.val) (hJK : J.
       standardComplementIntersectionMap R n f hf (hIJ.trans hJK) := by
   apply IsLocalization.algHom_ext
     (Submonoid.powers (standardIntersectionEquation R n f hf I))
-  apply AlgHom.ext
-  intro a
+  ext a
   change standardComplementIntersectionMap R n f hf hJK
       (standardComplementIntersectionMap R n f hf hIJ
         (algebraMap (StandardIntersectionRing R n I.val)
@@ -159,8 +156,7 @@ theorem standardComplementIntersectionMap_refl (I : StandardIntersectionIndex n)
       AlgHom.id R (StandardComplementIntersectionRing R n f hf I) := by
   apply IsLocalization.algHom_ext
     (Submonoid.powers (standardIntersectionEquation R n f hf I))
-  apply AlgHom.ext
-  intro a
+  ext a
   change standardComplementIntersectionMap R n f hf (show I.val ⊆ I.val from fun _ h => h)
       (algebraMap (StandardIntersectionRing R n I.val)
         (StandardComplementIntersectionRing R n f hf I) a) =
@@ -192,11 +188,7 @@ theorem standardDivisorIntersectionMap_comp (hIJ : I.val ⊆ J.val) (hJK : J.val
         (standardDivisorIntersectionMap R n f hf hIJ) =
       standardDivisorIntersectionMap R n f hf (hIJ.trans hJK) := by
   apply Ideal.Quotient.algHom_ext
-  apply AlgHom.ext
-  intro a
-  change Ideal.Quotient.mk _
-      (standardIntersectionMap R n hJK (standardIntersectionMap R n hIJ a)) =
-    Ideal.Quotient.mk _ (standardIntersectionMap R n (hIJ.trans hJK) a)
+  ext a
   exact congrArg (Ideal.Quotient.mk _)
     (AlgHom.congr_fun (standardIntersectionMap_comp R n hIJ hJK) a)
 
@@ -205,10 +197,8 @@ theorem standardDivisorIntersectionMap_refl (I : StandardIntersectionIndex n) :
     standardDivisorIntersectionMap R n f hf (show I.val ⊆ I.val from fun _ h => h) =
       AlgHom.id R (StandardDivisorIntersectionRing R n f hf I) := by
   apply Ideal.Quotient.algHom_ext
-  apply AlgHom.ext
-  intro a
-  change Ideal.Quotient.mk _
-      (standardIntersectionMap R n (show I.val ⊆ I.val from fun _ h => h) a) =
+  ext a
+  change Ideal.Quotient.mk _ (standardIntersectionMap R n (show I.val ⊆ I.val from fun _ h => h) a) =
     Ideal.Quotient.mk _ a
   rw [standardIntersectionMap_refl, AlgHom.id_apply]
 

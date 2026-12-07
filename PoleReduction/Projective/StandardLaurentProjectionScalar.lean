@@ -29,11 +29,8 @@ theorem standardLaurentWeightProjection_coeff_ne_zero_iff
     (standardLaurentWeightProjection R n alpha h).coeff beta ≠ 0 ↔
       beta = alpha ∧ h.coeff alpha ≠ 0 := by
   classical
-  by_cases he : beta = alpha
-  · subst beta
-    simp
-  · simp [standardLaurentWeightProjection_apply, AddMonoidAlgebra.coeff_single,
-      he]
+  by_cases he : beta = alpha <;>
+    simp [standardLaurentWeightProjection_apply, AddMonoidAlgebra.coeff_single, he]
 
 /-- Weight extraction preserves multiplication by an integral constant. -/
 theorem standardLaurentWeightProjection_mul_algebraMap

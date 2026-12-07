@@ -48,17 +48,13 @@ def logBasisVector (j : σ) : LogCotangent R A y := by
 
 variable (x : σ → A) (hb : ∀ j, b j = D R A (x j)) (hy : ∀ i, y i = x (e i))
 
-include hb hy in
-private theorem boundary_differential (i : I) : D R A (y i) = b (e i) := by
-  rw [hy i, hb]
-
 /-- Coordinates on the logarithmic cotangent presentation. -/
 def logRepr : LogCotangent R A y →ₗ[A] (σ →₀ A) :=
   LogCotangent.liftLinear
     (b.constr A (fun j => logBasisFactor y e j • Finsupp.single j 1))
     (fun i => Finsupp.single (e i) 1) (by
       intro i
-      rw [boundary_differential y b e x hb hy, Module.Basis.constr_basis,
+      rw [(congrArg (D R A) (hy i)).trans (hb (e i)).symm, Module.Basis.constr_basis,
         logBasisFactor_boundary])
 
 @[simp] theorem logRepr_dlog (i : I) :
@@ -77,7 +73,7 @@ theorem ofKaehler_basis (j : σ) :
   by_cases h : j ∈ Set.range e
   · obtain ⟨i, rfl⟩ := h
     rw [logBasisFactor_boundary, logBasisVector_boundary, LogCotangent.relation,
-      LogCotangent.d_apply, boundary_differential y b e x hb hy]
+      LogCotangent.d_apply, (congrArg (D R A) (hy i)).trans (hb (e i)).symm]
   · simp [h]
 
 /-- Logarithmic coordinates give a linear equivalence with the free coordinate module. -/

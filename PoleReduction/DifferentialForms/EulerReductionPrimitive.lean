@@ -139,9 +139,7 @@ theorem eulerReductionPrimitive_derivative
     have h := euler_D_pole R A e he f (a i) d
       ((k : ℤ) * (d : ℤ) - (n + 1 : ℕ)) (Koszul.homogeneous_int_of_nat hf)
       (ha i) u hu k
-    have hdeg : ((k : ℤ) * (d : ℤ) - (n + 1 : ℕ)) - (k : ℤ) * (d : ℤ) =
-        -((n + 1 : ℕ) : ℤ) := by ring
-    simpa only [hdeg, Int.cast_neg, Int.cast_natCast] using h
+    simpa only [sub_sub_cancel_left, Int.cast_neg, Int.cast_natCast] using h
   have hi (i : Fin (n + 2)) :
       -contraction R A e (n + 1)
           (wedgeAt R A (polynomialCoordinates R A) i (D R A (φ (a i) * u ^ k))) =

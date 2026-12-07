@@ -116,10 +116,7 @@ theorem complementChart_invSelf {d : ℕ} (f : Coordinates R (n + 1))
     rw [← chartAlgEquivFin_equation R n f hf i, complementChart_map, mul_comm]
     exact IsLocalization.Away.mul_invSelf _
   change u = v
-  calc
-    u = u * (x * v) := by rw [hx, mul_one]
-    _ = (u * x) * v := by ring
-    _ = v := by rw [hu, one_mul]
+  exact left_inv_eq_right_inv hu hx
 
 @[simp]
 theorem complementChartAlgEquiv_invSelf {d : ℕ} (f : Coordinates R (n + 1))

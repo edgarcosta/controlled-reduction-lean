@@ -82,12 +82,8 @@ theorem monomialJacobianCombination_surjective
     calc
       I.mkQ r.val =
           ∑ u, c u • I.mkQ (wittJacobianMonomialLift f (m : ℤ) u).val := by
-        change I.mkQ ((∑ u, c u • wittJacobianMonomialLift f (m : ℤ) u).val) = _
-        simp only [Submodule.coe_sum, Submodule.coe_smul]
-        change (I.mkQ.restrictScalars R) (∑ u, c u •
-          (wittJacobianMonomialLift f (m : ℤ) u).val) = _
-        rw [map_sum]
-        exact Finset.sum_congr rfl (fun u _ => (I.mkQ.restrictScalars R).map_smul _ _)
+        simp only [r, wittMonomialCombination, LinearMap.coe_mk, AddHom.coe_mk,
+          Submodule.coe_sum, Submodule.coe_smul, map_sum, LinearMap.map_smul_of_tower]
       _ = I.mkQ b.val := h
   have hmem : b.val - r.val ∈ I :=
     (Submodule.Quotient.eq I).mp he.symm

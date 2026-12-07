@@ -57,13 +57,9 @@ theorem standardLaurentConstantExterior_basis (q : Nat)
       (Pi.basisFun R (Fin (n + 1))).exteriorPower q s := by
   classical
   apply ((Pi.basisFun R (Fin (n + 1))).exteriorPower q).repr.injective
-  apply Finsupp.ext
-  intro t
+  ext t
   rw [standardLaurentConstantExterior_repr, Module.Basis.repr_self, Module.Basis.repr_self]
-  by_cases h : s = t
-  · subst t
-    simp [AddMonoidAlgebra.one_def]
-  · simp [h]
+  by_cases h : s = t <;> simp [h, AddMonoidAlgebra.one_def]
 
 /-- Realize free constant exterior forms in the actual Laurent logarithmic basis. -/
 def standardLaurentConstantRealization (q : Nat) :

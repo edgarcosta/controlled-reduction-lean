@@ -59,15 +59,9 @@ theorem residue_residueSection (m q : ℕ) (b : G q) :
 @[simp]
 theorem weightComponent_residueSection (m q : ℕ) (b : G q) (i : Fin (m + 1)) :
     weightComponent R G (m + 1) q i (residueSection R G m q b) = 0 := by
-  cases i using Fin.lastCases with
-  | last =>
+  cases i using Fin.lastCases <;>
     simp only [residueSection_apply, weightComponent_apply, Pi.zero_apply, Fin.succ_last,
-      extend_last]
-    rfl
-  | cast i =>
-    simp only [residueSection_apply, weightComponent_apply, Pi.zero_apply, Fin.succ_castSucc,
-      extend_castSucc, Fin.cons_succ]
-    rfl
+      Fin.succ_castSucc, extend_last, extend_castSucc, Fin.cons_succ] <;> rfl
 
 /-- The logarithmic summand is a shifted coefficient complex with negative differential. -/
 theorem positive_residueSection (m q : ℕ) (b : G q) :
@@ -157,9 +151,7 @@ theorem primitivePositive_logarithmicPart (m q : ℕ) (c : Fin (m + 1) → R)
     primitivePositive R G m q c (logarithmicPart R G m (q + 1) x) = 0 := by
   apply Prod.ext
   · funext i
-    change c i.castSucc • (-((logarithmicPart R G m (q + 1) x).2 i.succ)) = 0
-    simp only [logarithmicPart_apply, residueSection_apply, Fin.cons_succ, neg_zero,
-      smul_zero]
+    simp [primitivePositive, logarithmicPart_apply, residueSection_apply]
   · rfl
 
 /-- Degree-one logarithmic reduction with explicit used-weight and top-torsion hypotheses. -/
@@ -235,8 +227,7 @@ theorem unit_reductionDegreeOne (m : ℕ) (u : Fin (m + 1) → Rˣ)
     degreeZero R G d m (primitiveDegreeOne R G m (fun i => ↑((u i)⁻¹)) x) =
       x - logarithmicPart R G m 0 x := by
   have hc (i : Fin (m + 1)) : (↑((u i)⁻¹) : R) * ((i.val + 1 : ℕ) : R) = 1 := by
-    rw [← hu]
-    simp
+    simp [← hu]
   simpa only [one_smul] using scaled_reductionDegreeOne R G d m 1 _ hc x hx
 
 /-- Unit weights give exact higher-degree logarithmic reduction at one lower pole. -/
@@ -248,8 +239,7 @@ theorem unit_reductionPositive (m q : ℕ) (u : Fin (m + 1) → Rˣ)
     positive R G d m q (primitivePositive R G m q (fun i => ↑((u i)⁻¹)) x) =
       x - logarithmicPart R G m (q + 1) x := by
   have hc (i : Fin (m + 1)) : (↑((u i)⁻¹) : R) * ((i.val + 1 : ℕ) : R) = 1 := by
-    rw [← hu]
-    simp
+    simp [← hu]
   simpa only [one_smul] using scaled_reductionPositive R G d m q 1 _ hc x hx
 
 end Projective.FinitePolarLogReduction

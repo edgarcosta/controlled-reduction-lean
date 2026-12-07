@@ -69,8 +69,7 @@ theorem tensorStandardComplementIntersectionMap_mixedInputForm {E : Type*} [Fint
           q (eta e)) := by
   unfold ActualMixedDenominatorForms.mixedInputForm
   simp only [map_sum]
-  apply Finset.sum_congr rfl
-  intro e _
+  refine Finset.sum_congr rfl fun e _ => ?_
   exact ((formMapOfHom K AiK AjK (tensorStandardComplementIntersectionMap R K n f hf hIJ)
     q).map_smul ((algebraMap R K (c e))⁻¹) (relativeFormMap R K Ai AiK q (eta e))).trans
       (congrArg (fun w : Forms K AjK q => (algebraMap R K (c e))⁻¹ • w)
@@ -88,8 +87,7 @@ theorem tensorStandardComplementIntersectionMap_correctionForm {E : Type*} [Fint
           q (gamma e i)) := by
   unfold RecordedMixedDenominatorReduction.correctionForm
   simp only [map_sum]
-  apply Finset.sum_congr rfl
-  intro e _
+  refine Finset.sum_congr rfl fun e _ => ?_
   exact ((formMapOfHom K AiK AjK (tensorStandardComplementIntersectionMap R K n f hf hIJ)
     q).map_smul
       ((algebraMap R K (DecreasingDenominatorRecords.extendFamily records e).denominator)⁻¹)

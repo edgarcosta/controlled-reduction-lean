@@ -134,24 +134,13 @@ theorem divTotalToK_differential (a q : ℕ) (x : C.DivTotal a q) :
       divKHead, divTotalToK_zero, divTotalToK_succ, map_zero]
   induction q generalizing a with
   | zero =>
-    change
-      (C.divCochainToK a 1
-          ((-1 : R)^a • CechTotal.derivative R (fun q σ => C.Div σ q) C.dDiv a 0 x),
-        C.divCochainToK (a + 1) 0
-          (CechTotal.delta R (fun q σ => C.Div σ q) C.restrictDiv a 0 x)) = _
-    simp only [map_smulₛₗ, map_pow, map_neg, map_one, hd, hdelta]
-    rfl
+    simp only [divDifferential, divKDifferential, CechTotal.differential_zero,
+      divTotalToK_succ, divTotalToK_zero, map_smulₛₗ, map_pow, map_neg, map_one, hd, hdelta]
   | succ q ih =>
-    change
-      (C.divCochainToK a (q + 2)
-          ((-1 : R)^a • CechTotal.derivative R (fun q σ => C.Div σ q) C.dDiv a (q + 1) x.1),
-        C.divTotalToK (a + 1) (q + 1)
-          (CechTotal.head R (fun q σ => C.Div σ q) (a + 1) (q + 1)
-              (CechTotal.delta R (fun q σ => C.Div σ q) C.restrictDiv a (q + 1) x.1) +
-            C.divDifferential (a + 1) q x.2)) = _
-    simp only [map_smulₛₗ, map_pow, map_neg, map_one, hd, map_add, hhead,
-      hdelta, ih]
-    rfl
+    simp only [divDifferential, divKDifferential, CechTotal.differential_succ,
+      divTotalToK_succ, map_smulₛₗ, map_pow, map_neg, map_one, hd, map_add, hhead, hdelta,
+      divKDerivative, divKDelta, divKHead] at *
+    rw [ih]
 
 variable [CharZero K]
 

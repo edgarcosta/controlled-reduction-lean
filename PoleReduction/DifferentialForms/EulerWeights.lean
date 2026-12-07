@@ -51,12 +51,7 @@ theorem weighted_euler_identity {σ : Type*} [Fintype σ]
       Koszul.homogeneous_nat_of_int (by simpa only [Int.toNat_of_nonneg hq] using hp)
     rw [← Int.toNat_of_nonneg hq, natCast_zsmul]
     exact hp'.sum_X_mul_pderiv
-  · have hz : p = 0 := by
-      ext u
-      by_contra h
-      have hdeg := hp (by simpa using h)
-      rw [Koszul.weight_one_int] at hdeg
-      omega
+  · have hz : p = 0 := Koszul.coefficientsHomogeneous_eq_zero_of_neg 0 q (by omega) p hp
     simp [hz]
 
 /-- Every functional taking dx_i to x_i has the expected homogeneous eigenvalue. -/

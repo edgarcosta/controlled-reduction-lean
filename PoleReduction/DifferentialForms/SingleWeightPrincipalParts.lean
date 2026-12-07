@@ -113,10 +113,6 @@ def correction (q m : ℕ) (i : Fin m) :
   | 0 => correctionDegreeOne R P A t ht hinj m i
   | q + 1 => correctionPositive R P A t ht hinj q m i
 
-/-- The correction index is positive and strictly below the original input pole bound. -/
-theorem correction_weight_bounds (m : ℕ) (i : Fin m) :
-    1 ≤ i.val + 1 ∧ i.val + 1 < m + 1 := by omega
-
 /-- Every own-pole class has an actual integral representative with the same individual bound. -/
 theorem exists_correction_representative (q m : ℕ) (i : Fin m)
     (x : polePrincipalParts R P A t (q + 1) (m + 1)) :

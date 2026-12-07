@@ -73,15 +73,11 @@ theorem standardCechGlobalLogarithmicRepresentative (hd : 0 < d) (m : Nat) (hm :
       (x.value K) = 0 :=
     (congrArg (standardCechExteriorDerivative R K (n + 1) f hf 0 (n + 1)) hx).trans
       (standardCechExteriorDerivative_globalAugmentation_top R K (n + 1) f hf omega)
-  have h :=
+  obtain ⟨rho, tau, hlog, hres, hclosed, heq⟩ :=
     standardCechRecordedDescent_cocycle R K (n + 1) f hf hf0 1 m (by simp) hm
       0 (n + 1) x hdelta hderivative
-  let rho := h.choose
-  have hrho := h.choose_spec
-  let tau := hrho.choose
-  have htau := hrho.choose_spec
-  refine ⟨rho, tau, htau.1, htau.2.1, htau.2.2.1, ?_⟩
-  exact htau.2.2.2.trans (congrArg
+  refine ⟨rho, tau, hlog, hres, hclosed, ?_⟩
+  exact heq.trans (congrArg
     (fun z => standardCechTotalHead R K (n + 1) f hf 0 (n + 1) z -
       standardCechPrimitiveDifferential R K (n + 1) f hf 0 (n + 1) tau) hx)
 

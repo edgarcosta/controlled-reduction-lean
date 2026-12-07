@@ -27,14 +27,8 @@ variable (R : Type u) [CommRing R] (A B : Type v) [CommRing A] [CommRing B]
 def formsEquivOfAlgEquiv (e : A ≃ₐ[R] B) (q : Nat) : Forms R A q ≃ₗ[R] Forms R B q :=
   LinearEquiv.ofLinearMap (formMapOfHom R A B e.toAlgHom q)
     (formMapOfHom R B A e.symm.toAlgHom q)
-    (by
-      rw [formMapOfHom_comp_general]
-      have he : e.toAlgHom.comp e.symm.toAlgHom = AlgHom.id R B := by ext; simp
-      rw [he, formMapOfHom_id_general])
-    (by
-      rw [formMapOfHom_comp_general]
-      have he : e.symm.toAlgHom.comp e.toAlgHom = AlgHom.id R A := by ext; simp
-      rw [he, formMapOfHom_id_general])
+    (by rw [formMapOfHom_comp_general, AlgEquiv.comp_symm, formMapOfHom_id_general])
+    (by rw [formMapOfHom_comp_general, AlgEquiv.symm_comp, formMapOfHom_id_general])
 
 end Projective.DifferentialForms
 
@@ -155,8 +149,7 @@ theorem complementChartToStandardIntersection_singleton_bijective (i : Fin (n + 
     apply associated_unit_mul_left
     exact (intersectionRatio_isUnit R n _ i _ _
       (standardSingletonIndex n i).anchor_mem).pow d
-  · intro a
-    exact complementChartToStandardIntersection_map R n f hf _ i _ a
+  · exact complementChartToStandardIntersection_map R n f hf _ i _
 
 /-- The actual singleton complement restriction, bundled as an equivalence. -/
 def standardSingletonComplementEquiv (i : Fin (n + 1)) :
@@ -188,8 +181,7 @@ theorem complementOverlapToStandardIntersection_pair_bijective
     apply associated_unit_mul_left
     exact (intersectionRatio_isUnit R n _ i _ _
       (standardPairIndex n i j).anchor_mem).pow d
-  · intro a
-    exact complementOverlapToStandardIntersection_map R n f hf _ i j _ _ hij a
+  · exact complementOverlapToStandardIntersection_map R n f hf _ i j _ _ hij
 
 /-- The actual pair complement restriction, bundled as an equivalence. -/
 def standardPairComplementEquiv (i j : Fin (n + 1)) (hij : i ≠ j) :

@@ -40,8 +40,7 @@ def ambientStandardCechToLaurent (a q : Nat) :
 theorem ambientStandardCechToLaurent_injective (a q : Nat) :
     Function.Injective (ambientStandardCechToLaurent R n a q) := by
   intro x y hxy
-  funext I
-  exact standardIntersectionFormToLaurent_injective R n I.val q (congrFun hxy I)
+  exact funext fun I => standardIntersectionFormToLaurent_injective R n I.val q (congrFun hxy I)
 
 /-- The actual alternating restriction has its literal common Laurent alternating sum. -/
 theorem ambientStandardCechToLaurent_delta (a q : Nat)
@@ -70,8 +69,7 @@ theorem ambientStandardCechZeroWeight_derivative (a q : Nat)
     (x : AmbientStandardCechForms R (n + 1) a q)
     (hx : ∀ I, x I ∈ standardIntersectionFormWeight R (n + 1) I.val q 0) :
     ambientStandardCechExteriorDerivative R (n + 1) a q x = 0 := by
-  funext I
-  exact standardIntersectionFormWeight_zero_closed R n I.val q (hx I)
+  exact funext fun I => standardIntersectionFormWeight_zero_closed R n I.val q (hx I)
 
 /-- The actual alternating restriction preserves zero Laurent weight. -/
 theorem ambientStandardCechZeroWeight_delta (a q : Nat)
@@ -93,8 +91,7 @@ theorem ambientStandardCechZeroWeight_zero (a q : Nat) (I : StandardCechIndex (n
 /-- The literal ambient forms vanish above the projective dimension, on all intersections. -/
 theorem ambientStandardCechForms_eq_zero_of_formDegree_lt (a q : Nat) (hq : n + 1 < q)
     (x : AmbientStandardCechForms R (n + 1) a q) : x = 0 := by
-  funext I
-  exact standardIntersectionForm_eq_zero_of_dim_lt R (n + 1) I.val q hq (x I)
+  exact funext fun I => standardIntersectionForm_eq_zero_of_dim_lt R (n + 1) I.val q hq (x I)
 
 /-- The actual zero-weight ambient rows have no nonzero compatible positive-degree family. -/
 theorem ambientStandardCechZeroWeight_zero_closed_eq_zero (q : Nat) (hq : 1 ≤ q)
@@ -122,8 +119,7 @@ theorem ambientStandardCechZeroWeight_smul_eq_zero (a q : Nat) (c : R) (hc : c �
   rw [map_zero]
   have hL := congrArg (ambientStandardCechToLaurent R n a q) hx
   rw [map_smul, map_zero] at hL
-  funext I
-  exact standardLaurentFormWeight_zero_smul_eq_zero R (n + 1) q c hc
+  exact funext fun I => standardLaurentFormWeight_zero_smul_eq_zero R (n + 1) q c hc
     (standardIntersectionFormToLaurent R (n + 1) I.val q (x I)) (hm I) (congrFun hL I)
 
 /-- Scalar saturation on the original ambient zero-weight rows, in every form degree. -/

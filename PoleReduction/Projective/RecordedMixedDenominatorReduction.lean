@@ -116,9 +116,8 @@ theorem exists_recorded_reduction (q M : ℕ) (source current : J → ℕ)
         LogarithmicLocalizedForms.logarithmicForms K PK AK (algebraMap P PK t) (q + 1) := by
   have hcurrent (j : J) : 1 ≤ current j :=
     (records j).path.current_pos (hsource j)
-  have hnative (j : J) : current j - 1 ≤ M := by
-    have := hbound j
-    omega
+  have hnative (j : J) : current j - 1 ≤ M :=
+    Nat.sub_le_iff_le_add.mpr (hbound j)
   have hpole (j : J) : eta j ∈
       localizedPoleForms R P A t (q + 1) (current j - 1 + 1) := by
     simpa only [Nat.sub_add_cancel (hcurrent j)] using heta j
@@ -169,9 +168,8 @@ theorem exists_recorded_reduction_with_residue (q M : ℕ) (source current : J �
               (relativeFormMap R K P PK q (w j)) := by
   have hcurrent (j : J) : 1 ≤ current j :=
     (records j).path.current_pos (hsource j)
-  have hnative (j : J) : current j - 1 ≤ M := by
-    have := hbound j
-    omega
+  have hnative (j : J) : current j - 1 ≤ M :=
+    Nat.sub_le_iff_le_add.mpr (hbound j)
   have hpole (j : J) : eta j ∈
       localizedPoleForms R P A t (q + 1) (current j - 1 + 1) := by
     simpa only [Nat.sub_add_cancel (hcurrent j)] using heta j

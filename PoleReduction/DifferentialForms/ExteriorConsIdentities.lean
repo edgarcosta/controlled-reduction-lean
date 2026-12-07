@@ -27,8 +27,8 @@ theorem iotaMulti_cons_cons_swap (q : ℕ) (v w : M) (z : Fin q → M) :
 
 /-- Repeating the first factor gives zero, without dividing by two. -/
 theorem iotaMulti_cons_cons_self (q : ℕ) (v : M) (z : Fin q → M) :
-    exteriorPower.ιMulti R (q + 2) (Fin.cons v (Fin.cons v z)) = 0 := by
-  exact (exteriorPower.ιMulti R (q + 2)).map_eq_zero_of_eq _
+    exteriorPower.ιMulti R (q + 2) (Fin.cons v (Fin.cons v z)) = 0 :=
+  (exteriorPower.ιMulti R (q + 2)).map_eq_zero_of_eq _
     (i := 0) (j := 1) (by simp) Fin.zero_ne_one
 
 end Projective.ExteriorCons

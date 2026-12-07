@@ -27,8 +27,8 @@ theorem witt_coordinate_powers_of_smooth
     (f : Coordinates (WittVector p K) n) (hf : f.IsHomogeneous d) (h0 : f ≠ 0)
     [Smooth (divisorToBase (WittVector p K) n f hf)] (hd : ¬p ∣ d)
     (i : Fin (n + 1)) :
-    ∃ e : ℕ, 0 < e ∧ X i ^ e ∈ jacobianIdeal K n (map WittVector.constantCoeff f) := by
-  exact coordinate_powers_mem_jacobian_of_smooth (WittVector p K) n f hf h0
+    ∃ e : ℕ, 0 < e ∧ X i ^ e ∈ jacobianIdeal K n (map WittVector.constantCoeff f) :=
+  coordinate_powers_mem_jacobian_of_smooth (WittVector p K) n f hf h0
     (L := AlgebraicClosure K) WittVector.constantCoeff
     ((CharP.cast_eq_zero_iff (AlgebraicClosure K) p d).not.mpr hd) i
 
@@ -76,10 +76,7 @@ theorem witt_splitting_reduces_all_charts_of_smooth
           (exactDifferentialSpan (WittVector p K) A n).mkQ
             (poleForm (WittVector p K) A u
               (dehomogenize (WittVector p K) i (s.reductionOperator b)) l) := by
-  have hdpos : 1 ≤ d := by
-    by_contra h
-    have : d = 0 := by omega
-    exact hd (by simp [this])
+  have hdpos : 1 ≤ d := Nat.pos_of_ne_zero (by rintro rfl; exact hd (dvd_zero p))
   obtain ⟨s⟩ := Hypersurface.witt_homogeneousSplitting_of_smooth f hf h0 hd m hcut
   refine ⟨s, ?_, ?_⟩
   · intro b
@@ -113,10 +110,7 @@ theorem witt_dehomogenized_reduction_of_smooth
           (poleForm (WittVector p K) A u (dehomogenize (WittVector p K) i b) (l + 1)) =
         (exactDifferentialSpan (WittVector p K) A n).mkQ
           (poleForm (WittVector p K) A u (dehomogenize (WittVector p K) i b') l) := by
-  have hdpos : 1 ≤ d := by
-    by_contra h
-    have : d = 0 := by omega
-    exact hd (by simp [this])
+  have hdpos : 1 ≤ d := Nat.pos_of_ne_zero (by rintro rfl; exact hd (dvd_zero p))
   apply witt_dehomogenized_reduction A i f hdpos hf _ b hb hcut l hm u hu
   intro j
   obtain ⟨e, _, he⟩ := Hypersurface.witt_coordinate_powers_of_smooth f hf h0 hd j

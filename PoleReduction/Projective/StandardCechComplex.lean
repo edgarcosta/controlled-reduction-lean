@@ -119,11 +119,8 @@ instance (priority := 3000) standardCechFormsAddCommGroup (a b : Nat) :
 
 /-- The coefficient action is the pointwise action on the actual form modules. -/
 instance (priority := 3000) standardCechFormsModule (a b : Nat) :
-    Module K (StandardCechForms R K n f hf a b) := by
-  letI : ∀ I : StandardCechIndex n a,
-      Module K (Forms K (TensorStandardComplementIntersectionRing R K n f hf I.val) b) :=
-    fun I => coefficientModule K (TensorStandardComplementIntersectionRing R K n f hf I.val) b
-  exact Pi.module _ _ K
+    Module K (StandardCechForms R K n f hf a b) :=
+  Pi.module _ _ K
 
 /-- The existing algebraic restriction, applied to differential forms. -/
 def standardCechRestriction (b : Nat) {I J : StandardIntersectionIndex n}
@@ -219,9 +216,7 @@ theorem standardCechTotal_mixed_terms (a b : Nat)
 theorem standardCechExteriorDerivative_sq (a b : Nat) :
     (standardCechExteriorDerivative R K n f hf a (b + 1)).comp
       (standardCechExteriorDerivative R K n f hf a b) = 0 := by
-  apply LinearMap.ext
-  intro x
-  funext I
+  refine LinearMap.ext fun x => funext fun I => ?_
   exact exteriorDerivative_sq K
     (TensorStandardComplementIntersectionRing R K n f hf I.val)
     (MvPolynomial.map (algebraMap R K) (standardComplementIntersectionPolynomial R n f hf I.val))
@@ -236,9 +231,7 @@ theorem standardCechExteriorDerivative_sq_apply (a b : Nat)
 /-- Exterior differentiation vanishes in the top degree of every actual intersection. -/
 theorem standardCechExteriorDerivative_eq_zero_of_dimension_le (a b : Nat) (hb : n ≤ b) :
     standardCechExteriorDerivative R K n f hf a b = 0 := by
-  apply LinearMap.ext
-  intro x
-  funext I
+  refine LinearMap.ext fun x => funext fun I => ?_
   have h := exteriorDerivative_eq_zero_of_card_le K
     (TensorStandardComplementIntersectionRing R K n f hf I.val)
     (MvPolynomial.map (algebraMap R K) (standardComplementIntersectionPolynomial R n f hf I.val))

@@ -49,8 +49,7 @@ theorem logarithmicGenerator_ext (q : ℕ) {M : Type*} [AddCommGroup M] [Module 
     (F G : logarithmicPrincipalParts R P A t (q + 1) →ₗ[R] M)
     (h : ∀ w, F (logarithmicGenerator R P A t q w) =
       G (logarithmicGenerator R P A t q w)) : F = G := by
-  apply LinearMap.ext
-  intro x
+  ext x : 1
   obtain ⟨w, rfl⟩ := logarithmicGenerator_surjective R P A t q x
   exact h w
 

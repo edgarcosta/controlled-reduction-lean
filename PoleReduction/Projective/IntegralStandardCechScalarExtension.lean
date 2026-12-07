@@ -77,8 +77,8 @@ theorem integralStandardCechToGeneric_delta (a q : Nat)
     integralStandardCechToGeneric R K n f hf (a + 1) q
         (integralStandardCechDelta R n f hf a q x) =
       standardCechDelta R K n f hf a q
-        (integralStandardCechToGeneric R K n f hf a q x) := by
-  exact FiniteOrderedCech.coefficientChange_delta R K
+        (integralStandardCechToGeneric R K n f hf a q x) :=
+  FiniteOrderedCech.coefficientChange_delta R K
     (fun I => Forms R (StandardComplementIntersectionRing R n f hf I) q)
     (fun I => Forms K (TensorStandardComplementIntersectionRing R K n f hf I) q)
     (fun hIJ => integralStandardCechRestriction R n f hf q hIJ)

@@ -54,15 +54,10 @@ def boundedMonomials (σ : Type*) (d : ℕ) (q : ℤ) : Set (σ →₀ ℕ) :=
 theorem sub_select_bounded_mem (d : ℕ) (p : MvPolynomial σ R) :
     p - selectMonomials (boundedExponents σ d) p ∈ coordinatePowerIdeal R σ d := by
   classical
-  apply (mem_coordinatePowerIdeal_iff d _).mpr
+  rw [mem_coordinatePowerIdeal_iff]
   intro m hm
-  by_contra h
-  have hb : m ∈ boundedExponents σ d := by
-    intro i
-    exact Nat.lt_of_not_ge (fun hi => h ⟨i, hi⟩)
-  have hc : (p - selectMonomials (boundedExponents σ d) p).coeff m = 0 := by
-    simp only [coeff_sub, coeff_selectMonomials, ite_eq_left hb, sub_self]
-  exact mem_support_iff.mp hm hc
+  by_contra! h
+  exact (mem_support_iff.mp hm) (by simp [coeff_selectMonomials, boundedExponents, h])
 
 theorem select_bounded_mem_restrictSupport (d : ℕ) (q : ℤ) (p : MvPolynomial σ R)
     (hp : p.IsWeightedHomogeneous (1 : σ → ℤ) q) :

@@ -134,18 +134,9 @@ include hcomm in
 theorem principalPartBaseChange_invSelf :
     algebraMap A AS (IsLocalization.Away.invSelf (S := A) t) =
       IsLocalization.Away.invSelf (S := AS) (algebraMap P PS t) := by
-  let a := algebraMap A AS (IsLocalization.Away.invSelf (S := A) t)
-  let b := IsLocalization.Away.invSelf (S := AS) (algebraMap P PS t)
-  let c := algebraMap PS AS (algebraMap P PS t)
-  have ha : c * a = 1 := by
-    dsimp [a, c]
-    rw [hcomm, ← map_mul, IsLocalization.Away.mul_invSelf, map_one]
-  have hb : c * b = 1 := IsLocalization.Away.mul_invSelf (algebraMap P PS t)
-  change a = b
-  calc
-    a = a * (c * b) := by rw [hb, mul_one]
-    _ = (c * a) * b := by rw [← mul_assoc, mul_comm a c]
-    _ = b := by rw [ha, one_mul]
+  apply left_inv_eq_right_inv (a := algebraMap PS AS (algebraMap P PS t))
+  · rw [hcomm, ← map_mul, mul_comm, IsLocalization.Away.mul_invSelf, map_one]
+  · exact IsLocalization.Away.mul_invSelf (algebraMap P PS t)
 
 include hcomm in
 /-- Coefficient extension preserves each displayed ordinary pole denominator. -/

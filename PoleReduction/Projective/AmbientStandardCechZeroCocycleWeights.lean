@@ -66,8 +66,7 @@ theorem standardIntersectionFormWeightProjection_eq_zero_of_negative
   apply standardIntersectionFormToLaurent_injective R n I q
   rw [standardIntersectionFormWeightProjection_toLaurent, map_zero]
   apply (standardLaurentExteriorBasis R (n + 1) q).repr.injective
-  apply Finsupp.ext
-  intro s
+  ext s
   rw [standardLaurentFormWeightProjection_repr, standardLaurentWeightProjection_apply]
   have hz : ((standardLaurentExteriorBasis R (n + 1) q).repr
       (standardIntersectionFormToLaurent R (n + 1) I q w) s).coeff alpha = 0 := by
@@ -84,8 +83,7 @@ theorem nonzero_standardFormWeight_exists_neg (alpha : Fin (n + 2) → Int)
   push Not at hn
   have he := (Finset.sum_eq_zero_iff_of_nonneg (fun j (_ : j ∈ Finset.univ) => hn j)).mp hs
   apply ha
-  funext j
-  exact he j (Finset.mem_univ j)
+  exact funext fun j => he j (Finset.mem_univ j)
 
 /-- All actual local images of an ambient zero-Cech cocycle agree. -/
 theorem ambientStandardCechZeroCocycle_laurent_eq (q : Nat)

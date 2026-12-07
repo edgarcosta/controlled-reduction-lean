@@ -178,24 +178,22 @@ theorem standardLaurentSupportedCech_zero_closed_eq_zero
     (x : StandardLaurentSupportedCechForms R n 0 q)
     (hx : standardLaurentSupportedCechDelta R n 0 q x = 0) : x = 0 := by
   classical
+  have hordered (i j : Fin (n + 1)) (hij : i < j) :
+      (x (FiniteOrderedCech.Index.singleton i)).val =
+        (x (FiniteOrderedCech.Index.singleton j)).val := by
+    have h := congrFun hx (FiniteOrderedCech.Index.pair i j hij)
+    change FiniteOrderedCech.delta R _
+      (fun hIJ => standardLaurentSupportedRestriction R n q hIJ) 0 x
+        (FiniteOrderedCech.Index.pair i j hij) = 0 at h
+    rw [FiniteOrderedCech.delta_zero_pair] at h
+    exact (congrArg Subtype.val (sub_eq_zero.mp h)).symm
   have hcompare (i j : Fin (n + 1)) :
       (x (FiniteOrderedCech.Index.singleton i)).val =
         (x (FiniteOrderedCech.Index.singleton j)).val := by
-    by_cases hij : i = j
-    · subst j; rfl
-    rcases lt_or_gt_of_ne hij with hij | hji
-    · have h := congrFun hx (FiniteOrderedCech.Index.pair i j hij)
-      change FiniteOrderedCech.delta R _
-        (fun hIJ => standardLaurentSupportedRestriction R n q hIJ) 0 x
-          (FiniteOrderedCech.Index.pair i j hij) = 0 at h
-      rw [FiniteOrderedCech.delta_zero_pair] at h
-      exact (congrArg Subtype.val (sub_eq_zero.mp h)).symm
-    · have h := congrFun hx (FiniteOrderedCech.Index.pair j i hji)
-      change FiniteOrderedCech.delta R _
-        (fun hIJ => standardLaurentSupportedRestriction R n q hIJ) 0 x
-          (FiniteOrderedCech.Index.pair j i hji) = 0 at h
-      rw [FiniteOrderedCech.delta_zero_pair] at h
-      exact congrArg Subtype.val (sub_eq_zero.mp h)
+    rcases lt_trichotomy i j with hij | rfl | hji
+    · exact hordered i j hij
+    · rfl
+    · exact (hordered j i hji).symm
   funext I
   apply Subtype.ext
   apply (standardLaurentExteriorBasis R n q).repr.injective
@@ -207,10 +205,7 @@ theorem standardLaurentSupportedCech_zero_closed_eq_zero
   obtain ⟨j, hj⟩ := standardExteriorSubset_exists_notMem n q hqn s
   have hs : ¬s.val ⊆ ({j} : Finset (Fin (n + 1))) := by
     intro hs
-    have hn : s.val.Nonempty := Finset.card_pos.mp (by
-      have hc : s.val.card = q := s.property
-      omega)
-    obtain ⟨k, hk⟩ := hn
+    obtain ⟨k, hk⟩ := Finset.card_pos.mp (show 0 < s.val.card by rw [s.property]; omega)
     have hkj : k = j := Finset.mem_singleton.mp (hs hk)
     exact hj (hkj ▸ hk)
   rw [hI, hcompare i j]

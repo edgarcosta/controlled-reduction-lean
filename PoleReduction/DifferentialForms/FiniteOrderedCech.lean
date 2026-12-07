@@ -231,12 +231,7 @@ private theorem pairTerm_add_swap {a : Nat} (u : Cochains M a)
     pairTerm K M res u I x + pairTerm K M res u I (I.swap x) = 0 := by
   have hval : res (I.doubleFace_subset (I.swap x)) (u (I.doubleFace (I.swap x))) =
       res (I.doubleFace_subset x) (u (I.doubleFace x)) := by
-    have aux (J₁ J₂ : Index ι a) (h₁ : J₁.val.val ⊆ I.val.val)
-        (h₂ : J₂.val.val ⊆ I.val.val) (he : J₁ = J₂) :
-        res h₁ (u J₁) = res h₂ (u J₂) := by
-      subst J₂
-      rfl
-    exact aux _ _ _ _ (I.doubleFace_swap x)
+    exact restrict_value_congr K M res u I.val _ _ _ _ (I.doubleFace_swap x)
   unfold pairTerm
   rw [hval, ← add_smul]
   have hs := sign_pair_cancel K I.val.val x.1.val x.2.val x.1.property

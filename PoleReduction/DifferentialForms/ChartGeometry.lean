@@ -106,8 +106,8 @@ theorem equationIdeal_comap_chart {d : ℕ} (f : Coordinates R n) (hf : f.IsHomo
     exact Scheme.IdealSheafData.le_map_iff_comap_le.mpr (chartIdeal_overlap R n f hf i j).le
 
 instance divisorι_isClosedImmersion {d : ℕ} (f : Coordinates R n) (hf : f.IsHomogeneous d) :
-    IsClosedImmersion (divisorι R n f hf) := by
-  exact inferInstanceAs (IsClosedImmersion (equationIdeal R n f hf).subschemeι)
+    IsClosedImmersion (divisorι R n f hf) :=
+  inferInstanceAs (IsClosedImmersion (equationIdeal R n f hf).subschemeι)
 
 set_option backward.isDefEq.respectTransparency false in
 theorem divisorChart_isPullback {d : ℕ} (f : Coordinates R n) (hf : f.IsHomogeneous d)

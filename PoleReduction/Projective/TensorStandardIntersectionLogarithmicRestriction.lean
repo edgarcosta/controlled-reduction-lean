@@ -98,8 +98,8 @@ theorem tensorStandardIntersectionPrincipalPartRestriction_comp
     (hIJ : I.val ⊆ J.val) (hJL : J.val ⊆ L.val) (q : Nat) :
     (tensorStandardIntersectionPrincipalPartRestriction R K n f hf hJL q).comp
         (tensorStandardIntersectionPrincipalPartRestriction R K n f hf hIJ q) =
-      tensorStandardIntersectionPrincipalPartRestriction R K n f hf (hIJ.trans hJL) q := by
-  exact tensorPrincipalPartRestriction_comp_of_formMaps K PiK AiK PjK AjK
+      tensorStandardIntersectionPrincipalPartRestriction R K n f hf (hIJ.trans hJL) q :=
+  tensorPrincipalPartRestriction_comp_of_formMaps K PiK AiK PjK AjK
     (TensorStandardIntersectionRing R K n L)
     (TensorStandardComplementIntersectionRing R K n f hf L)
     (tensorStandardIntersectionMap R K n hIJ)
@@ -155,9 +155,8 @@ theorem tensorStandardIntersectionLogarithmicRestriction_generator (hIJ : I.val 
     tensorStandardIntersectionLogarithmicRestriction R K n f hf hIJ q
         (IntrinsicLogarithmicResidue.logarithmicGenerator K PiK AiK tiK q w) =
       IntrinsicLogarithmicResidue.logarithmicGenerator K PjK AjK tjK q
-        (formMapOfHom K PiK PjK (tensorStandardIntersectionMap R K n hIJ) q w) := by
-  apply Subtype.ext
-  exact tensorStandardIntersectionPrincipalPartRestriction_generator R K n f hf hIJ q w
+        (formMapOfHom K PiK PjK (tensorStandardIntersectionMap R K n hIJ) q w) :=
+  Subtype.ext (tensorStandardIntersectionPrincipalPartRestriction_generator R K n f hf hIJ q w)
 
 set_option maxHeartbeats 1000000 in
 -- The composite compares inherited module structures on three actual logarithmic subtypes.
@@ -182,8 +181,8 @@ theorem tensorStandardIntersectionLogarithmicRestriction_coface
     (tensorStandardIntersectionLogarithmicRestriction R K n f hf hJL q).comp
         (tensorStandardIntersectionLogarithmicRestriction R K n f hf hIJ q) =
       (tensorStandardIntersectionLogarithmicRestriction R K n f hf hJ'L q).comp
-        (tensorStandardIntersectionLogarithmicRestriction R K n f hf hIJ' q) := by
-  exact (tensorStandardIntersectionLogarithmicRestriction_comp R K n f hf hIJ hJL q).trans
+        (tensorStandardIntersectionLogarithmicRestriction R K n f hf hIJ' q) :=
+  (tensorStandardIntersectionLogarithmicRestriction_comp R K n f hf hIJ hJL q).trans
     (tensorStandardIntersectionLogarithmicRestriction_comp R K n f hf hIJ' hJ'L q).symm
 
 end Projective.Hypersurface
