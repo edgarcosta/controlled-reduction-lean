@@ -145,6 +145,13 @@ run_cmd do
 
 run_cmd do
   let endpoints := #[
+    ``Projective.GeometricCohomology.baseLinear_sections,
+    ``Projective.GeometricCohomology.baseLinear_restriction,
+    ``Projective.GeometricCohomology.baseLinear_map,
+    ``Projective.GeometricCohomology.baseLinear_smul,
+    ``Projective.ToricChart.SmoothFan.originSection_comp_base,
+    ``Projective.ToricChart.SmoothFan.originInNeighborhood_comp_ι,
+    ``Projective.ToricChart.SmoothFan.originInNeighborhood_comp_base,
     ``Projective.VerifiedAlgorithm.compactLaurentComparison,
     ``Projective.VerifiedAlgorithm.interiorOpenLattice_stable,
     ``Projective.VerifiedAlgorithm.interiorLattice_stable,
