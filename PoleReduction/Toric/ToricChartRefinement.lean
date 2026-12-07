@@ -68,7 +68,7 @@ private theorem coordinate_eq_sum_pairings [Fintype σ] [DecidableEq σ]
   simp only [dotProduct_sum, dotProduct_smul, smul_eq_mul]
 
 /-- Logarithmic differentiation of an initial form weights each surviving coefficient. -/
-private theorem logDeriv_initialForm [Fintype σ] (f : AddMonoidAlgebra R (σ → ℤ))
+theorem logDeriv_initialForm [Fintype σ] (f : AddMonoidAlgebra R (σ → ℤ))
     (w : σ → ℤ) (j : σ) :
     logDeriv j (initialForm f w) =
       ∑ u ∈ faceSupport f w, AddMonoidAlgebra.single u ((u j : R) * f.coeff u) := by

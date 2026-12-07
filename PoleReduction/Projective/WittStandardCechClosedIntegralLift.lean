@@ -1,3 +1,4 @@
+import PoleReduction.DifferentialForms.CommonResidue.ClosedIntegralLift
 import PoleReduction.Projective.WittStandardCechGlobalIntegralLift
 import PoleReduction.Projective.IntegralStandardCechAmbientCorrection
 import PoleReduction.Projective.AmbientStandardCechIntegralExactness
@@ -57,20 +58,55 @@ theorem wittStandardCechGlobalClosedIntegralLift (hd : 0 < d) (m : Nat) (hm : 1 
               integralStandardCechTotalToGeneric W F (n + 1) f hf 0 (n + 1) lambda -
                 (p : F) ^ poleExponent p (n + 1) m • rho := by
   obtain ⟨rho, tau, lambda, z, phi, hlog, hrecords, hres, hclosed, hclass,
-      hlambda, _, hz, _, hphi, hgeneric⟩ :=
+      hlambda, _, hz, _, hphi, _⟩ :=
     wittStandardCechGlobalIntegralAmbientObstruction F f hf hf0 hd m hm omega homega
-  obtain ⟨w, hw⟩ := ambientStandardCechResidueObstruction_integral W n F z phi hgeneric
-  let lambda' := lambda - ambientStandardCechTotalToComplement W (n + 1) f hf 0 (n + 1) w
-  let psi := phi - ambientStandardCechTotalToGeneric W F (n + 1) 0 (n + 1) w
-  refine ⟨rho, tau, lambda', psi, hlog, hrecords, hres, hclosed, hclass, ?_, ?_, ?_, ?_⟩
-  · exact integralStandardCechSubtractAmbient_logarithmic W (n + 1) f hf 0 (n + 1)
-      lambda hlambda w
-  · apply integralStandardCechSubtractAmbientPrimitive_closed W (n + 1) f hf 0 (n + 1)
-    rw [hw]
-    exact hz
-  · exact ambientStandardCechSubtractPrimitive_closed W (n + 1) F 0 (n + 1)
-      z phi hgeneric w hw
-  · exact integralStandardCechSubtractAmbient_toGeneric W (n + 1) f hf F 0 (n + 1)
-      ((p : F) ^ poleExponent p (n + 1) m) rho lambda phi hphi w
+  let log := (integralStandardCechTotalLogarithmicForms W (n + 1) f hf 0 (n + 1)).restrictScalars ℤ
+  let i := (ambientStandardCechTotalToComplement W (n + 1) f hf 0 (n + 1)).restrictScalars ℤ
+  let i' := (ambientStandardCechTotalToComplement W (n + 1) f hf 0 (n + 2)).restrictScalars ℤ
+  let dm := (ambientStandardCechTotalDifferential W (n + 1) 0 (n + 1)).restrictScalars ℤ
+  let dl := (integralStandardCechTotalDifferential W (n + 1) f hf 0 (n + 1)).restrictScalars ℤ
+  let b := (integralStandardCechTotalToGeneric W F (n + 1) f hf 0 (n + 1)).toIntLinearMap
+  let b' := (integralStandardCechTotalToGeneric W F (n + 1) f hf 0 (n + 2)).toIntLinearMap
+  let dg := (standardCechTotalDifferential W F (n + 1) f hf 0 (n + 1)).restrictScalars ℤ
+  let ambient := (standardCechTotalRegularForms W F (n + 1) f hf 0 (n + 1)).restrictScalars ℤ
+  have hi : ∀ w, i w ∈ log := by
+    intro w
+    exact integralStandardCechTotalRegular_logarithmic W (n + 1) f hf 0 (n + 1) _
+      ((ambientStandardCechTotalToComplement_range W (n + 1) f hf 0 (n + 1) _).mp ⟨w, rfl⟩)
+  have hdesc : ∀ x, b' (i' x) ∈ LinearMap.range (dg.domRestrict ambient) →
+      x ∈ LinearMap.range dm := by
+    intro x hx
+    obtain ⟨a, ha⟩ := hx
+    obtain ⟨phi, hphi⟩ := a.property
+    have he : ambientStandardCechTotalToGeneric W F (n + 1) 0 (n + 2) x =
+        tensorAmbientStandardCechTotalDifferential W F (n + 1) 0 (n + 1) phi := by
+      apply tensorAmbientStandardCechTotalToComplement_injective W F (n + 1) f hf hf0 0 (n + 2)
+      rw [← ambientStandardCechTotalToComplement_toGeneric,
+        tensorAmbientStandardCechTotalToComplement_differential, hphi]
+      exact ha.symm
+    exact ambientStandardCechResidueObstruction_integral W n F x phi he
+  obtain ⟨lambda', hclosed', hgeneric'⟩ := Projective.CommonResidue.exists_closed_lift_of_ambient_descent
+    (i.codRestrict log hi) i' dm (dl.domRestrict log)
+    (b.comp log.subtype) b' dg ambient
+    (fun w => (ambientStandardCechTotalToComplement_differential W (n + 1) f hf 0 (n + 1) w).symm)
+    (fun x => (integralStandardCechTotalToGeneric_differential
+      W F (n + 1) f hf 0 (n + 1) x.val).symm)
+    (fun w => ⟨ambientStandardCechTotalToGeneric W F (n + 1) 0 (n + 1) w,
+      (ambientStandardCechTotalToComplement_toGeneric W F (n + 1) f hf 0 (n + 1) w).symm⟩)
+    hdesc ⟨lambda, hlambda⟩ ((p : F) ^ poleExponent p (n + 1) m • rho)
+    (by change standardCechTotalDifferential W F (n + 1) f hf 0 (n + 1) _ = 0
+        rw [map_smul, hclosed, smul_zero])
+    ⟨phi, hphi⟩ ⟨z, hz⟩
+  change integralStandardCechTotalDifferential W (n + 1) f hf 0 (n + 1) lambda'.val = 0 at hclosed'
+  obtain ⟨psi, hpsi⟩ := hgeneric'
+  change tensorAmbientStandardCechTotalToComplement W F (n + 1) f hf 0 (n + 1) psi =
+    integralStandardCechTotalToGeneric W F (n + 1) f hf 0 (n + 1) lambda'.val -
+      (p : F) ^ poleExponent p (n + 1) m • rho at hpsi
+  refine ⟨rho, tau, lambda'.val, psi, hlog, hrecords, hres, hclosed, hclass,
+    lambda'.property, hclosed', ?_, hpsi⟩
+  apply tensorAmbientStandardCechTotalToComplement_injective W F (n + 1) f hf hf0 0 (n + 2)
+  rw [map_zero, tensorAmbientStandardCechTotalToComplement_differential, hpsi,
+    map_sub, ← integralStandardCechTotalToGeneric_differential, hclosed', map_zero,
+    map_smul, hclosed, smul_zero, sub_zero]
 
 end Projective.Hypersurface
