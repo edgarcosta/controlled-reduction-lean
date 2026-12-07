@@ -38,3 +38,16 @@ example (I : StandardIntersectionIndex n) (q : Nat) (hq : n < q)
       (projectiveAffineInclusion R n I).opensRange) : s = 0 :=
   projectiveChartSections_zero_above_dimension R n I q hq s
 
+
+example (I : StandardIntersectionIndex n) (q r : Nat) (hr : 0 < r) :
+    Subsingleton (Sheaf.H.{0}
+      ((moduleSheafToAbelian (projectiveIntersection R n I).toScheme).obj
+        ((omega (toBase R n) q).restrict (projectiveIntersection R n I).ι)) r) :=
+  projectiveIntersection_ext_acyclic R n I q r hr
+
+
+example (I : StandardIntersectionIndex n) (q r : Nat) (hr : 0 < r) :
+    Subsingleton (SheafH (R := R) (T := TopCat.of (projectiveIntersection R n I))
+      (((projectiveIntersection R n I).sheafRestrict (C := ModuleCat R)).obj
+        ((baseLinear (toBase R n)).obj (omega (toBase R n) q))) r) :=
+  projectiveIntersection_acyclic R n I q r hr

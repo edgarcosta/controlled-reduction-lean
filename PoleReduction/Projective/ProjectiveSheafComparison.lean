@@ -227,5 +227,62 @@ theorem projectiveChartSections_zero_above_dimension (I : StandardIntersectionIn
   rw [map_zero]
   exact standardIntersectionForm_eq_zero_of_dim_lt R n I q hq _
 
+def projectiveIntersectionTildeIso (I : StandardIntersectionIndex n) (q : Nat) :=
+  omegaRestrictIso (toBase R n) (projectiveAffineInclusion R n I) q ≪≫
+    eqToIso (congrArg (fun p => omega p q) (projectiveAffineInclusion_toBase R n I)) ≪≫
+      omega_affine_iso R (StandardIntersectionRing R n I.val) q
+
+set_option backward.isDefEq.respectTransparency true in
+theorem projectiveIntersection_ext_acyclic (I : StandardIntersectionIndex n)
+    (q r : Nat) (hr : 0 < r) :
+    Subsingleton (Sheaf.H.{0}
+      ((moduleSheafToAbelian (projectiveIntersection R n I).toScheme).obj
+        ((omega (toBase R n) q).restrict (projectiveIntersection R n I).ι)) r) := by
+  let U := projectiveIntersection R n I
+  let A := CommRingCat.of (StandardIntersectionRing R n I.val)
+  let M := omega (toBase R n) q
+  let e := projectiveIntersectionIso R n I
+  let F := (moduleSheafToAbelian U.toScheme).obj (M.restrict U.ι)
+  let G := (moduleSheafToAbelian (Spec A)).obj (M.restrict (projectiveAffineInclusion R n I))
+  let e0 : G ≅ (TopCat.Sheaf.pushforward AddCommGrpCat e.hom.base).obj F :=
+    (moduleSheafToAbelian (Spec A)).mapIso
+      ((Scheme.Modules.restrictFunctorComp e.inv U.ι).app M) ≪≫
+        moduleSheafIsoRestrictPushforward e (M.restrict U.ι)
+  have hv := affine_tilde_acyclic.{0,0} A (Forms R (StandardIntersectionRing R n I.val) q) r hr
+  let e3 := sheafHCongr.{0,0} (T := TopCat.of (Spec A))
+    ((moduleSheafToAbelian (Spec A)).mapIso (projectiveIntersectionTildeIso R n I q)) r
+  rcases e3 with ⟨e3, _⟩
+  let e2 := sheafHCongr.{0,0} (T := TopCat.of (Spec A)) e0.symm r
+  rcases e2 with ⟨e2, _⟩
+  obtain ⟨e1, _⟩ := sheafHCohomologyIso.{0,0} (Scheme.forgetToTop.mapIso e) F r
+  constructor
+  intro x y
+  apply e1.injective
+  apply e2.injective
+  apply e3.injective
+  exact hv.allEq _ _
+
+theorem projectiveIntersection_isAffineOpen (I : StandardIntersectionIndex n) :
+    IsAffineOpen (projectiveIntersection R n I) := by
+  have h := (isAffineOpen_top
+    (X := Spec (.of (StandardIntersectionRing R n I.val)))).image_of_isOpenImmersion
+      (projectiveAffineInclusion R n I)
+  rwa [Scheme.Hom.image_top_eq_opensRange, projectiveAffineInclusion_range] at h
+
+theorem projectiveIntersection_acyclic (I : StandardIntersectionIndex n)
+    (q r : Nat) (hr : 0 < r) :
+    Subsingleton (SheafH (R := R) (T := TopCat.of (projectiveIntersection R n I))
+      (((projectiveIntersection R n I).sheafRestrict (C := ModuleCat R)).obj
+        ((baseLinear (toBase R n)).obj (omega (toBase R n) q))) r) := by
+  let U := projectiveIntersection R n I
+  let M := omega (toBase R n) q
+  let e := (godementSheafHComparison (R := R) (T := TopCat.of U)
+    ((U.sheafRestrict (C := ModuleCat R)).obj ((baseLinear (toBase R n)).obj M)) r).trans
+      (sheafHCongr (moduleSheafOpenRestrictIso U M).symm r)
+  have hv := projectiveIntersection_ext_acyclic R n I q r hr
+  rcases e with ⟨e, _⟩
+  exact ⟨fun x y => e.injective (hv.allEq _ _)⟩
+
+
 end Projective.GeometricCohomology
 
