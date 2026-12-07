@@ -8,7 +8,7 @@ open scoped ZeroObject
 open Projective Projective.Hypersurface Projective.DifferentialForms
 open Projective.GeometricCohomology
 attribute [local instance]
-  MvPolynomial.gradedAlgebra projectiveSectionModule
+  MvPolynomial.gradedAlgebra projectiveSectionModule deRhamSectionModule
   instAlgebraCarrierObjOppositeOpensCarrierCarrierCommRingCatSpecOfPresheaf_poleReduction
 
 variable (R : Type) [CommRing R] (n : Nat)
@@ -82,3 +82,45 @@ example : HodgeH (toBase R 0) 0 0 ≃ₗ[R] R := by
 
 example : HodgeH (toBase R 0) 1 0 ≃ₗ[R] (0 : ModuleCat R) := by
   simpa using projectiveHodgeEquiv R 0 1 0
+
+example (I : StandardIntersectionIndex n) (q : Nat)
+    (w : Forms R (StandardIntersectionRing R n I.val) q) :
+    (omegaDifferential (toBase R n) q).hom.app
+        (op (projectiveAffineInclusion R n I).opensRange)
+        ((projectiveChartSections R n I q).symm w) =
+      (projectiveChartSections R n I (q + 1)).symm
+        (exteriorDerivative R (StandardIntersectionRing R n I.val)
+          (standardIntersectionPolynomial R n I) q w) :=
+  projectiveChartSections_inv_differential R n I q w
+
+set_option backward.isDefEq.respectTransparency false in
+example (I : StandardIntersectionIndex n) (q t : Nat)
+    (x : Forms R (StandardIntersectionRing R n I.val) q)
+    (y : Forms R (StandardIntersectionRing R n I.val) t) :
+    (omegaChartSections (toBase R n) (projectiveAffineInclusion R n I)
+        (projectiveAffineInclusion_toBase R n I) (q + t)).symm
+        (GradedMonoid.GMul.mul (A := fun k => Forms R (StandardIntersectionRing R n I.val) k)
+          x y) =
+      sheafExteriorWedgeBilinear (cotangentSheaf (toBase R n)) q t
+        (op (projectiveAffineInclusion R n I).opensRange)
+        ((omegaChartSections (toBase R n) (projectiveAffineInclusion R n I)
+          (projectiveAffineInclusion_toBase R n I) q).symm x)
+        ((omegaChartSections (toBase R n) (projectiveAffineInclusion R n I)
+          (projectiveAffineInclusion_toBase R n I) t).symm y) :=
+  projectiveChartSections_inv_wedge R n I q t x y
+
+example (a b : Nat)
+    (x : (cech (projectiveOrderedCover R n) (deRham (toBase R n))).homology a)
+    (y : (cech (projectiveOrderedCover R n) (deRham (toBase R n))).homology b) :
+    (projectiveCechDeRhamComparison R n (a + b)).hom
+        (cechCup (projectiveOrderedCover R n) (deRhamSectionDGA (toBase R n)).toSectionPairing
+          a b x y) =
+      hyperHCup (deRhamSectionDGA (toBase R n)).toSectionPairing a b
+        ((projectiveCechDeRhamComparison R n a).hom x)
+        ((projectiveCechDeRhamComparison R n b).hom y) :=
+  projectiveCechDeRhamComparison_cup R n a b x y
+
+example : (projectiveCechDeRhamComparison R n 0).hom
+      (cechHUnit (projectiveOrderedCover R n) (deRhamSectionDGA (toBase R n))) =
+    hyperHUnit (deRhamSectionDGA (toBase R n)) :=
+  projectiveCechDeRhamComparison_unit R n

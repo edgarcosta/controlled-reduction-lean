@@ -699,5 +699,86 @@ def projectiveHodgeEquiv (b a : Nat) :
       ((if a = b ∧ b ≤ n then ModuleCat.of R R else 0 : ModuleCat R) : Type) :=
   ((projectiveHodgeComparison R n b a).symm ≪≫ projectiveHodgeModelIso R n b a).toLinearEquiv
 
+private theorem projectiveInverseConjugate {A B C D : ModuleCat R}
+    (e : A ≅ B) (f : C ≅ D) (d : A ⟶ C) (d' : B ⟶ D)
+    (h : d ≫ f.hom = e.hom ≫ d') (w : B) :
+    d (e.inv w) = f.inv (d' w) := by
+  apply f.toLinearEquiv.injective
+  change (e.inv ≫ d ≫ f.hom) w = (f.inv ≫ f.hom) (d' w)
+  rw [h, ← Category.assoc, e.inv_hom_id, Category.id_comp, f.inv_hom_id]
+  rfl
+
+set_option backward.isDefEq.respectTransparency true in
+private def affineChartInverseDifferential (A : Type) [CommRing A] [Algebra R A]
+    {X : Scheme} (pX : X ⟶ Spec (CommRingCat.of R))
+    (i : Spec (CommRingCat.of A) ⟶ X) [IsOpenImmersion i]
+    (hi : i ≫ pX = Spec.map (CommRingCat.ofHom (algebraMap R A)))
+    (q : Nat) (w : Forms R A q) :=
+  projectiveInverseConjugate R (omegaChartSections pX i hi q).toModuleIso
+    (omegaChartSections pX i hi (q + 1)).toModuleIso
+    ((omegaDifferential pX q).hom.app (op i.opensRange))
+    (ModuleCat.ofHom (generalExteriorDerivative R A q))
+    (omegaDifferential_affine_map pX i hi q) w
+
+def projectiveChartSections_inv_generalDifferential (I : StandardIntersectionIndex n)
+    (q : Nat) (w : Forms R (StandardIntersectionRing R n I.val) q) :=
+  affineChartInverseDifferential R _ (toBase R n) (projectiveAffineInclusion R n I)
+    (projectiveAffineInclusion_toBase R n I) q w
+
+theorem projectiveChartSections_inv_differential (I : StandardIntersectionIndex n)
+    (q : Nat) (w : Forms R (StandardIntersectionRing R n I.val) q) :
+    (omegaDifferential (toBase R n) q).hom.app
+        (op (projectiveAffineInclusion R n I).opensRange)
+        ((projectiveChartSections R n I q).symm w) =
+      (projectiveChartSections R n I (q + 1)).symm
+        (exteriorDerivative R (StandardIntersectionRing R n I.val)
+          (standardIntersectionPolynomial R n I) q w) := by
+  simpa only [projectiveChartSections, LinearEquiv.toModuleIso_inv, ModuleCat.ofHom,
+    ConcreteCategory.hom_ofHom, LinearEquiv.coe_coe,
+    generalExteriorDerivative_eq_exteriorDerivative R (StandardIntersectionRing R n I.val)
+      (standardIntersectionPolynomial R n I) q] using
+    projectiveChartSections_inv_generalDifferential R n I q w
+
+def projectiveChartSections_wedge (I : StandardIntersectionIndex n) (q t : Nat)
+    (x : SecR (toBase R n) (omega (toBase R n) q)
+      (projectiveAffineInclusion R n I).opensRange)
+    (y : SecR (toBase R n) (omega (toBase R n) t)
+      (projectiveAffineInclusion R n I).opensRange) :=
+  omegaChartSections_wedge (toBase R n) (projectiveAffineInclusion R n I)
+    (projectiveAffineInclusion_toBase R n I) q t x y
+
+def projectiveChartSections_inv_wedge (I : StandardIntersectionIndex n) (q t : Nat)
+    (x : Forms R (StandardIntersectionRing R n I.val) q)
+    (y : Forms R (StandardIntersectionRing R n I.val) t) :=
+  omegaChartSections_symm_wedge (toBase R n) (projectiveAffineInclusion R n I)
+    (projectiveAffineInclusion_toBase R n I) q t x y
+
+def projectiveCechDeRhamComparison (m : Nat) :
+    (cech (projectiveOrderedCover R n) (deRham (toBase R n))).homology m ≅
+      HdR (toBase R n) m :=
+  cechComparison (projectiveOrderedCover R n) (deRham (toBase R n))
+    (projectiveDeRham_acyclic R n) m
+
+theorem projectiveCechDeRhamComparison_cup (a b : Nat)
+    (x : (cech (projectiveOrderedCover R n) (deRham (toBase R n))).homology a)
+    (y : (cech (projectiveOrderedCover R n) (deRham (toBase R n))).homology b) :
+    (projectiveCechDeRhamComparison R n (a + b)).hom
+        (cechCup (projectiveOrderedCover R n) (deRhamSectionDGA (toBase R n)).toSectionPairing
+          a b x y) =
+      hyperHCup (deRhamSectionDGA (toBase R n)).toSectionPairing a b
+        ((projectiveCechDeRhamComparison R n a).hom x)
+        ((projectiveCechDeRhamComparison R n b).hom y) :=
+  cechComparison_cup (projectiveOrderedCover R n)
+    (deRhamSectionDGA (toBase R n)).toSectionPairing
+    (projectiveDeRham_acyclic R n) (projectiveDeRham_acyclic R n)
+    (projectiveDeRham_acyclic R n) a b x y
+
+theorem projectiveCechDeRhamComparison_unit :
+    (projectiveCechDeRhamComparison R n 0).hom
+        (cechHUnit (projectiveOrderedCover R n) (deRhamSectionDGA (toBase R n))) =
+      hyperHUnit (deRhamSectionDGA (toBase R n)) :=
+  cechComparison_unit (projectiveOrderedCover R n) (deRhamSectionDGA (toBase R n))
+    (projectiveDeRham_acyclic R n)
+
 end Projective.GeometricCohomology
 
