@@ -13,7 +13,6 @@ coefficient truncation precedes any division by that multiplier.
 -/
 
 noncomputable section
-set_option backward.isDefEq.respectTransparency true
 attribute [local instance 100] Projective.DifferentialForms.formsScalarModule
   Projective.DifferentialForms.formsScalarTower Projective.DifferentialForms.formsTower
 

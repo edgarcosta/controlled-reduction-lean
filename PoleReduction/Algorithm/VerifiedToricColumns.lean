@@ -1,5 +1,5 @@
 import PoleReduction.Algorithm.FiniteToricSparseSum
-import PoleReduction.Algorithm.ProjectiveColumnNormalization
+import PoleReduction.Algorithm.ColumnNormalization
 
 /-!
 # Finite normalized Laurent columns
@@ -11,7 +11,6 @@ is proved before division, using the actual Laurent series and its tail.
 -/
 
 noncomputable section
-set_option backward.isDefEq.respectTransparency true
 
 namespace Projective.VerifiedAlgorithm
 

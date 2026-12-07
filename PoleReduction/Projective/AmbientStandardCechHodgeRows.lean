@@ -11,9 +11,6 @@ Its middle rows are integrally acyclic in exterior degrees one through the proje
 
 noncomputable section
 set_option autoImplicit false
-set_option maxSynthPendingDepth 8
-set_option maxRecDepth 2048
-set_option backward.isDefEq.respectTransparency false
 open scoped BigOperators
 open CategoryTheory CategoryTheory.Limits
 open Projective Projective.Hypersurface Projective.DifferentialForms
@@ -99,6 +96,8 @@ def horizontalInclusion (q : Nat) : horizontalZeroWeightComplex R n (q + 1) ⟶ 
         (fun h => Submodule.inclusion (supportedZeroWeightForms_mono R n (q + 1) h))
         (fun _ => Submodule.inclusion inf_le_left) (fun _ _ => rfl) a))
 
+set_option backward.isDefEq.respectTransparency false in
+-- Restricting contraction must unfold the induced scalar actions.
 def contractionMap (q : Nat) (I : StandardIntersectionIndex n) :
     supportedZeroWeightForms R n (q + 1) I →ₗ[R] horizontalZeroWeightForms R n q I :=
   (((contraction R L
@@ -150,6 +149,8 @@ theorem eulerSequence_shortExact (q : Nat) : (eulerSequence R n q).ShortExact :=
         (x I).val (x I).property
     exact ⟨fun I => ⟨y I, hy I⟩, funext fun I => Subtype.ext (hyx I)⟩
 
+set_option backward.isDefEq.respectTransparency false in
+-- The Cech comparison must unfold the induced differential and submodule maps.
 theorem supportedZeroWeightComplex_exact (q : Nat) (hq : 1 ≤ q) (hqn : q ≤ n) (a : Nat) :
     (supportedZeroWeightComplex R n q).ExactAt a := by
   cases a with
@@ -185,6 +186,8 @@ def horizontalHomologyShiftIso (q : Nat) (hq : q + 1 ≤ n) (a : Nat) :
     (supportedZeroWeightComplex_exact R n (q + 1) (by omega) hq a).isZero_homology
     (supportedZeroWeightComplex_exact R n (q + 1) (by omega) hq (a + 1)).isZero_homology
 
+set_option backward.isDefEq.respectTransparency false in
+-- The Cech comparison must unfold the induced differential and submodule maps.
 theorem horizontalZeroWeightComplex_exactAt_zero (q : Nat) (hq : 1 ≤ q) (hqn : q ≤ n) :
     (horizontalZeroWeightComplex R n q).ExactAt 0 := by
   rw [HomologicalComplex.exactAt_iff' _ 0 0 1 (by simp) (by simp)]

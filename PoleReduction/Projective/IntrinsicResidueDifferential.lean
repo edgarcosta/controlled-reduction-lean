@@ -1,5 +1,4 @@
 import PoleReduction.Projective.IntrinsicLogarithmicResidue
-import PoleReduction.DifferentialForms.LogarithmicLocalizedForms
 import PoleReduction.DifferentialForms.PrincipalPartPolarCalculus
 
 /-!

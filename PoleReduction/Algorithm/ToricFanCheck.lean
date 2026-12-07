@@ -1,5 +1,4 @@
 import PoleReduction.Algorithm.ToricInput
-import PoleReduction.Toric.ToricFan
 import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 
 /-!

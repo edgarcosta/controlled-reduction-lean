@@ -1,5 +1,13 @@
 import PoleReduction.Projective.FiniteOrderedCechZeroCompatibility
 
+/-!
+# Comparison of two finite ordered Cech covers
+
+Sections on both covers lie in a common module. Gluing and positive-degree
+exactness on mixed intersections identify global sections and transfer Cech
+exactness between the covers, with primitives remaining in the section modules.
+-/
+
 noncomputable section
 open scoped BigOperators
 
