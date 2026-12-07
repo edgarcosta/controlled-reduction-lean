@@ -9,6 +9,7 @@ import PoleReduction.DifferentialForms.CommonResidue.LogResidueOne
 import PoleReduction.DifferentialForms.CommonResidue.DivisorFlat
 import PoleReduction.DifferentialForms.CommonResidue.LogChartDivisor
 import PoleReduction.DifferentialForms.CommonResidue.LogChartHom
+import PoleReduction.DifferentialForms.CommonResidue.SNCFiniteAtlas
 
 /-!
 # The common residue theorem: what is proved so far
