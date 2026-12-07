@@ -1,5 +1,6 @@
 import PoleReduction.Projective.ProjectiveIntersectionSchemes
 import PoleReduction.Projective.ProjectiveHodgeRows
+import PoleReduction.Projective.ProjectiveTotalCohomology
 import PoleReduction.DifferentialForms.SheafFormsAffine.Comparisons
 import PoleReduction.DifferentialForms.SheafCechComparison
 import PoleReduction.DifferentialForms.SheafDeRhamPullback
@@ -779,6 +780,435 @@ theorem projectiveCechDeRhamComparison_unit :
       hyperHUnit (deRhamSectionDGA (toBase R n)) :=
   cechComparison_unit (projectiveOrderedCover R n) (deRhamSectionDGA (toBase R n))
     (projectiveDeRham_acyclic R n)
+
+private def projectiveTotalTermMap (a q m : Nat) (h : a + q = m) :
+    ModuleCat.of R (AmbientStandardCechForms R n a q) ⟶
+      (cech (projectiveOrderedCover R n) (deRham (toBase R n))).X m :=
+  (projectiveRowComponents R n q a).toModuleIso.hom ≫
+    cechInject (projectiveOrderedCover R n) (deRham (toBase R n)) a q m h
+
+private def projectiveTotalForward (a q m : Nat) (h : a + q = m) :
+    AmbientStandardCechTotalForms R n a q →ₗ[R]
+      (cech (projectiveOrderedCover R n) (deRham (toBase R n))).X m :=
+  (Nat.rec
+    (motive := fun q => (a m : Nat) → a + q = m →
+      AmbientStandardCechTotalForms R n a q →ₗ[R]
+        (cech (projectiveOrderedCover R n) (deRham (toBase R n))).X m)
+    (fun (a m : Nat) (h : a + 0 = m) => (projectiveTotalTermMap R n a 0 m h).hom)
+    (fun q ih (a m : Nat) (h : a + (q + 1) = m) =>
+      (projectiveTotalTermMap R n a (q + 1) m h).hom.comp (LinearMap.fst R _ _) +
+        (ih (a + 1) m (by omega)).comp (LinearMap.snd R _ _))
+    q) a m h
+
+private def projectiveAlgebraicInject (s t a q : Nat)
+    (h : a + q = s + t) (ha : s ≤ a) :
+    AmbientStandardCechForms R n a q →ₗ[R] AmbientStandardCechTotalForms R n s t :=
+  (Nat.rec
+    (motive := fun t => (s a q : Nat) → a + q = s + t → s ≤ a →
+      AmbientStandardCechForms R n a q →ₗ[R] AmbientStandardCechTotalForms R n s t)
+    (fun (s a q : Nat) (h : a + q = s + 0) (ha : s ≤ a) => by
+      have h₁ : a = s := by omega
+      have h₂ : q = 0 := by omega
+      subst a q
+      exact LinearMap.id)
+    (fun t ih (s a q : Nat) (h : a + q = s + (t + 1)) (ha : s ≤ a) => by
+      by_cases hs : a = s
+      · subst a
+        have hq : q = t + 1 := by omega
+        subst q
+        exact ambientStandardCechTotalHead R n s (t + 1)
+      · exact LinearMap.prod 0 (ih (s + 1) a q (by omega) (by omega)))
+    t) s a q h ha
+
+private def projectiveTotalBackwardAt (s t m : Nat) (h : s + t = m) :
+    (cech (projectiveOrderedCover R n) (deRham (toBase R n))).X m ⟶
+      ModuleCat.of R (AmbientStandardCechTotalForms R n s t) :=
+  (cechBicomplex (projectiveOrderedCover R n) (deRham (toBase R n))).totalDesc
+    (fun a q h' => if ha : s ≤ a then
+      (projectiveRowComponents R n q a).toModuleIso.inv ≫
+        ModuleCat.ofHom (projectiveAlgebraicInject R n s t a q (by
+          have hp : a + q = m := by simpa using h'
+          omega) ha)
+    else 0)
+
+private theorem projectiveAlgebraicInject_head (s t : Nat)
+    (x : AmbientStandardCechForms R n s t) :
+    projectiveAlgebraicInject R n s t s t rfl le_rfl x =
+      ambientStandardCechTotalHead R n s t x := by
+  cases t <;> simp [projectiveAlgebraicInject, ambientStandardCechTotalHead]
+
+private theorem projectiveAlgebraicInject_tail (s t a q : Nat)
+    (h : a + q = s + (t + 1)) (ha : s ≤ a) (hs : s < a)
+    (x : AmbientStandardCechForms R n a q) :
+    projectiveAlgebraicInject R n s (t + 1) a q h ha x =
+      (0, projectiveAlgebraicInject R n (s + 1) t a q (by omega) (by omega) x) := by
+  simp [projectiveAlgebraicInject, show a ≠ s by omega] <;> rfl
+
+private theorem projectiveTotalForward_head (a q m : Nat) (h : a + q = m)
+    (x : AmbientStandardCechForms R n a q) :
+    projectiveTotalForward R n a q m h (ambientStandardCechTotalHead R n a q x) =
+      projectiveTotalTermMap R n a q m h x := by
+  cases q with
+  | zero => rfl
+  | succ q =>
+      change projectiveTotalTermMap R n a (q + 1) m h x +
+        projectiveTotalForward R n (a + 1) q m (by omega) 0 = _
+      rw [map_zero, add_zero]
+
+private theorem projectiveTotalForward_tail (a q m : Nat) (h : a + (q + 1) = m)
+    (x : AmbientStandardCechTotalForms R n (a + 1) q) :
+    projectiveTotalForward R n a (q + 1) m h (0, x) =
+      projectiveTotalForward R n (a + 1) q m (by omega) x := by
+  change projectiveTotalTermMap R n a (q + 1) m h 0 +
+    projectiveTotalForward R n (a + 1) q m (by omega) x = _
+  rw [map_zero, zero_add]
+
+private theorem projectiveTotalTermMap_backward (s t m : Nat) (h : s + t = m)
+    (a q : Nat) (hq : a + q = m) (ha : s ≤ a) :
+    projectiveTotalTermMap R n a q m hq ≫ projectiveTotalBackwardAt R n s t m h =
+      ModuleCat.ofHom (projectiveAlgebraicInject R n s t a q (by omega) ha) := by
+  dsimp only [projectiveTotalTermMap, projectiveTotalBackwardAt, cechInject]
+  erw [Category.assoc, HomologicalComplex₂.ι_totalDesc]
+  rw [dif_pos ha, ← Category.assoc, Iso.hom_inv_id, Category.id_comp]
+
+private theorem projectiveTotalTermMap_backward_apply (s t m : Nat) (h : s + t = m)
+    (a q : Nat) (hq : a + q = m) (ha : s ≤ a)
+    (x : AmbientStandardCechForms R n a q) :
+    projectiveTotalBackwardAt R n s t m h (projectiveTotalTermMap R n a q m hq x) =
+      projectiveAlgebraicInject R n s t a q (by omega) ha x := by
+  have hh := congrArg
+    (fun k : ModuleCat.of R (AmbientStandardCechForms R n a q) ⟶
+        ModuleCat.of R (AmbientStandardCechTotalForms R n s t) => k.hom x)
+    (projectiveTotalTermMap_backward R n s t m h a q hq ha)
+  simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom] using hh
+
+
+private theorem projectiveTotalForward_inject (s t a q m : Nat)
+    (h : a + q = s + t) (ha : s ≤ a) (hm : s + t = m)
+    (x : AmbientStandardCechForms R n a q) :
+    projectiveTotalForward R n s t m hm (projectiveAlgebraicInject R n s t a q h ha x) =
+      projectiveTotalTermMap R n a q m (by omega) x := by
+  induction t generalizing s a q with
+  | zero =>
+      have h₁ : a = s := by omega
+      have h₂ : q = 0 := by omega
+      subst a q
+      rfl
+  | succ t ih =>
+      by_cases hs : a = s
+      · subst a
+        have hq : q = t + 1 := by omega
+        subst q
+        rw [projectiveAlgebraicInject_head, projectiveTotalForward_head]
+      · have hsa : s < a := by omega
+        rw [projectiveAlgebraicInject_tail R n s t a q h ha hsa,
+          projectiveTotalForward_tail]
+        exact ih (s + 1) a q (by omega) (by omega) (by omega) x
+
+private theorem projectiveTotalForward_zero (a m : Nat) (h : a + 0 = m)
+    (x : AmbientStandardCechForms R n a 0) :
+    projectiveTotalForward R n a 0 m h x = projectiveTotalTermMap R n a 0 m h x := rfl
+
+private theorem projectiveTotalForward_succ (a q m : Nat) (h : a + (q + 1) = m)
+    (x : AmbientStandardCechTotalForms R n a (q + 1)) :
+    projectiveTotalForward R n a (q + 1) m h x =
+      projectiveTotalTermMap R n a (q + 1) m h x.1 +
+        projectiveTotalForward R n (a + 1) q m (by omega) x.2 := rfl
+
+private theorem projectiveTotalBackwardAt_forward_tail (s t m : Nat)
+    (h : s + (t + 1) = m) (a q : Nat) (hq : a + q = m) (hs : s < a)
+    (x : AmbientStandardCechTotalForms R n a q) :
+    projectiveTotalBackwardAt R n s (t + 1) m h
+        (projectiveTotalForward R n a q m hq x) =
+      (0, projectiveTotalBackwardAt R n (s + 1) t m (by omega)
+        (projectiveTotalForward R n a q m hq x)) := by
+  induction q generalizing a with
+  | zero =>
+      change AmbientStandardCechForms R n a 0 at x
+      rw [projectiveTotalForward_zero,
+        projectiveTotalTermMap_backward_apply R n s (t + 1) m h a 0 hq (by omega),
+        projectiveTotalTermMap_backward_apply R n (s + 1) t m (by omega) a 0 hq (by omega),
+        projectiveAlgebraicInject_tail R n s t a 0 (by omega) (by omega) hs]
+  | succ q ih =>
+      rcases x with ⟨x₁, x₂⟩
+      rw [projectiveTotalForward_succ, map_add, map_add,
+        projectiveTotalTermMap_backward_apply R n s (t + 1) m h a (q + 1) hq (by omega),
+        projectiveTotalTermMap_backward_apply R n (s + 1) t m (by omega) a (q + 1) hq (by omega),
+        projectiveAlgebraicInject_tail R n s t a (q + 1) (by omega) (by omega) hs,
+        ih (a + 1) (by omega) (by omega) x₂]
+      apply Prod.ext
+      · exact zero_add _
+      · rfl
+
+private theorem projectiveTotalBackwardAt_forward (s t m : Nat) (h : s + t = m)
+    (x : AmbientStandardCechTotalForms R n s t) :
+    projectiveTotalBackwardAt R n s t m h (projectiveTotalForward R n s t m h x) = x := by
+  induction t generalizing s m with
+  | zero =>
+      change AmbientStandardCechForms R n s 0 at x
+      rw [projectiveTotalForward_zero,
+        projectiveTotalTermMap_backward_apply R n s 0 m h s 0 h le_rfl]
+      exact projectiveAlgebraicInject_head R n s 0 x
+  | succ t ih =>
+      rcases x with ⟨x₁, x₂⟩
+      rw [projectiveTotalForward_succ, map_add,
+        projectiveTotalTermMap_backward_apply R n s (t + 1) m h s (t + 1) h le_rfl,
+        projectiveAlgebraicInject_head,
+        projectiveTotalBackwardAt_forward_tail R n s t m h (s + 1) t (by omega) (by omega) x₂,
+        ih (s + 1) m (by omega) x₂, ambientStandardCechTotalHead_succ]
+      apply Prod.ext
+      · exact add_zero _
+      · exact zero_add _
+
+private theorem projectiveTotalForward_backward (m : Nat) :
+    projectiveTotalBackwardAt R n 0 m m (by omega) ≫
+        ModuleCat.ofHom (projectiveTotalForward R n 0 m m (by omega)) = 𝟙 _ := by
+  apply HomologicalComplex₂.total.hom_ext
+  intro a q h
+  apply ModuleCat.hom_ext
+  ext w
+  have hp : a + q = m := by simpa using h
+  let e := (projectiveRowComponents R n q a).toModuleIso
+  have hw : projectiveTotalTermMap R n a q m hp (e.inv w) =
+      cechInject (projectiveOrderedCover R n) (deRham (toBase R n)) a q m hp w := by
+    change cechInject (projectiveOrderedCover R n) (deRham (toBase R n)) a q m hp
+      (e.hom (e.inv w)) = _
+    exact congrArg (cechInject (projectiveOrderedCover R n) (deRham (toBase R n)) a q m hp)
+      (ModuleCat.hom_inv_apply e w)
+  change projectiveTotalForward R n 0 m m (by omega)
+      (projectiveTotalBackwardAt R n 0 m m (by omega)
+        (cechInject (projectiveOrderedCover R n) (deRham (toBase R n)) a q m hp w)) =
+    cechInject (projectiveOrderedCover R n) (deRham (toBase R n)) a q m hp w
+  rw [← hw,
+    projectiveTotalTermMap_backward_apply R n 0 m m (by omega) a q hp (by omega),
+    projectiveTotalForward_inject R n 0 m a q m (by omega) (by omega) (by omega)]
+
+private theorem projectiveTotalForward_backward_apply (m : Nat)
+    (y : (cech (projectiveOrderedCover R n) (deRham (toBase R n))).X m) :
+    projectiveTotalForward R n 0 m m (by omega)
+      (projectiveTotalBackwardAt R n 0 m m (by omega) y) = y := by
+  have hh := congrArg
+    (fun k : (cech (projectiveOrderedCover R n) (deRham (toBase R n))).X m ⟶
+        (cech (projectiveOrderedCover R n) (deRham (toBase R n))).X m => k.hom y)
+    (projectiveTotalForward_backward R n m)
+  simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom,
+    ModuleCat.hom_id, LinearMap.id_apply] using hh
+
+private def projectiveTotalComponents (m : Nat) :
+    AmbientStandardCechTotalForms R n 0 m ≃ₗ[R]
+      (cech (projectiveOrderedCover R n) (deRham (toBase R n))).X m where
+  toFun := projectiveTotalForward R n 0 m m (by omega)
+  invFun := projectiveTotalBackwardAt R n 0 m m (by omega)
+  left_inv := projectiveTotalBackwardAt_forward R n 0 m m (by omega)
+  right_inv := projectiveTotalForward_backward_apply R n m
+  map_add' := (projectiveTotalForward R n 0 m m (by omega)).map_add
+  map_smul' := (projectiveTotalForward R n 0 m m (by omega)).map_smul
+
+private theorem projectiveSectionTransportInverseMap {T : TopCat.{0}}
+    (F G : (TopologicalSpace.Opens T)ᵒᵖ ⥤ ModuleCat R) (η : F ⟶ G)
+    {U U' : TopologicalSpace.Opens T} (h : U = U') (x : F.obj (op U)) :
+    η.app (op U') ((F.mapIso (eqToIso h).op).toLinearEquiv.symm x) =
+      (G.mapIso (eqToIso h).op).toLinearEquiv.symm (η.app (op U) x) := by
+  subst U'
+  change η.app (op U) (F.map (𝟙 (op U)) x) = G.map (𝟙 (op U)) (η.app (op U) x)
+  rw [F.map_id, G.map_id]
+  rfl
+
+private def projectiveOrderedSections_inv_differential (I : StandardIntersectionIndex n)
+    (q : Nat) (w : Forms R (StandardIntersectionRing R n I.val) q) :=
+  let F := ((baseLinear (toBase R n)).obj (omega (toBase R n) q)).obj
+  let G := ((baseLinear (toBase R n)).obj (omega (toBase R n) (q + 1))).obj
+  let hI := (projectiveAffineInclusion_range R n I).trans
+    (Finset.inf_eq_iInf I.val (projectiveCover R n)).symm
+  (projectiveSectionTransportInverseMap R F G (omegaDifferential (toBase R n) q).hom hI
+    ((projectiveChartSections R n I q).symm w)).trans
+      (congrArg (projectiveOrderedTransport R n I (q + 1)).symm
+        (projectiveChartSections_inv_differential R n I q w))
+
+private theorem projectiveOrderedSections_inv_apply (I : StandardIntersectionIndex n)
+    (q : Nat) (w : Forms R (StandardIntersectionRing R n I.val) q) :
+    (projectiveOrderedSections R n I q).symm w =
+      (projectiveOrderedTransport R n I q).symm ((projectiveChartSections R n I q).symm w) := rfl
+
+private theorem projectiveRowComponents_apply (q a : Nat) (x : AmbientStandardCechForms R n a q)
+    (J : FiniteOrderedCech.Index (Fin (n + 1)) a) :
+    projectiveRowComponents R n q a x J = (projectiveOrderedSections R n J.val q).symm (x J) := rfl
+
+private theorem projectiveRowComponents_differential (q a : Nat)
+    (x : AmbientStandardCechForms R n a q) :
+    OrderedSections.map (R := R) (projectiveOrderedCover R n)
+        (omegaDifferential (toBase R n) q) a (projectiveRowComponents R n q a x) =
+      projectiveRowComponents R n (q + 1) a (ambientStandardCechExteriorDerivative R n a q x) := by
+  funext J
+  let d := (omegaDifferential (toBase R n) q).hom.app
+    (op (inter (projectiveOrderedCover R n) J))
+  exact (OrderedSections.map_apply (projectiveOrderedCover R n)
+      (omegaDifferential (toBase R n) q) a (projectiveRowComponents R n q a x) J).trans
+    ((congrArg d (projectiveRowComponents_apply R n q a x J)).trans
+      ((congrArg d (projectiveOrderedSections_inv_apply R n J.val q (x J))).trans
+        ((projectiveOrderedSections_inv_differential R n J.val q (x J)).trans
+          ((projectiveOrderedSections_inv_apply R n J.val (q + 1)
+              (exteriorDerivative R (StandardIntersectionRing R n J.val.val)
+                (standardIntersectionPolynomial R n J.val) q (x J))).symm.trans
+            ((congrArg (projectiveOrderedSections R n J.val (q + 1)).symm
+                (ambientStandardCechExteriorDerivative_apply R n a q x J)).symm.trans
+              (projectiveRowComponents_apply R n (q + 1) a
+                (ambientStandardCechExteriorDerivative R n a q x) J).symm)))))
+
+private theorem projectiveCechHorizontal {T : TopCat.{0}} {I : Type}
+    [Fintype I] [LinearOrder I] (U : FinOpenCover T I) (K : RSheafComplex R T)
+    (a q : Nat) :
+    ((cechBicomplex U K).d a (a + 1)).f q = OrderedSections.delta (R := R) U (K.X q) a := by
+  dsimp only [cechBicomplex, HomologicalComplex₂.flip, Functor.mapHomologicalComplex,
+    OrderedSections.complexFunctor, OrderedSections.complex]
+  erw [CochainComplex.of_d]
+
+private theorem projectiveCechVertical {T : TopCat.{0}} {I : Type}
+    [Fintype I] [LinearOrder I] (U : FinOpenCover T I) (K : RSheafComplex R T)
+    (a q : Nat) :
+    ((cechBicomplex U K).X a).d q (q + 1) =
+      OrderedSections.map (R := R) U (K.d q (q + 1)) a := rfl
+
+private theorem projectiveCechInjectDifferential {T : TopCat.{0}} {I : Type}
+    [Fintype I] [LinearOrder I] (U : FinOpenCover T I) (K : RSheafComplex R T)
+    (a q m : Nat) (h : a + q = m) (x : doubleTerm U K a q) :
+    (cech U K).d m (m + 1) (cechInject U K a q m h x) =
+      cechInject U K (a + 1) q (m + 1) (by omega)
+          (OrderedSections.delta (R := R) U (K.X q) a x) +
+        (-1 : R) ^ a • cechInject U K a (q + 1) (m + 1) (by omega)
+          (OrderedSections.map (R := R) U (K.d q (q + 1)) a x) := by
+  have hh := congrArg
+    (fun f : ((cechBicomplex U K).X a).X q ⟶ ((cechBicomplex U K).X (a + 1)).X q =>
+      f.hom x) (projectiveCechHorizontal R U K a q)
+  have hv := congrArg
+    (fun f : ((cechBicomplex U K).X a).X q ⟶ ((cechBicomplex U K).X a).X (q + 1) =>
+      f.hom x) (projectiveCechVertical R U K a q)
+  exact (cechTotal_d_ι (R := R) U K a q m h x).trans
+    (congrArg₂ (fun u v : (cech U K).X (m + 1) => u + v)
+      (congrArg (cechInject U K (a + 1) q (m + 1) (by omega)) hh)
+      (congrArg (fun z : (cech U K).X (m + 1) => (-1 : R) ^ a • z)
+        (congrArg (cechInject U K a (q + 1) (m + 1) (by omega)) hv)))
+
+
+private theorem projectiveTotalTermMap_apply (a q m : Nat) (h : a + q = m)
+    (x : AmbientStandardCechForms R n a q) :
+    projectiveTotalTermMap R n a q m h x =
+      cechInject (projectiveOrderedCover R n) (deRham (toBase R n)) a q m h
+        (projectiveRowComponents R n q a x) := rfl
+
+private theorem projectiveRowComponents_deRhamDifferential (q a : Nat)
+    (x : AmbientStandardCechForms R n a q) :
+    OrderedSections.map (R := R) (projectiveOrderedCover R n)
+        ((deRham (toBase R n)).d q (q + 1)) a (projectiveRowComponents R n q a x) =
+      projectiveRowComponents R n (q + 1) a (ambientStandardCechExteriorDerivative R n a q x) := by
+  have hd := congrArg
+    (fun f : (baseLinear (toBase R n)).obj (omega (toBase R n) q) ⟶
+        (baseLinear (toBase R n)).obj (omega (toBase R n) (q + 1)) =>
+      OrderedSections.map (R := R) (projectiveOrderedCover R n) f a)
+    (deRham_d (toBase R n) q)
+  have hh := congrArg
+    (fun f : ModuleCat.of R (OrderedSections.cochains (R := R) (projectiveOrderedCover R n)
+          ((baseLinear (toBase R n)).obj (omega (toBase R n) q)) a) ⟶
+        ModuleCat.of R (OrderedSections.cochains (R := R) (projectiveOrderedCover R n)
+          ((baseLinear (toBase R n)).obj (omega (toBase R n) (q + 1))) a) =>
+      f.hom (projectiveRowComponents R n q a x)) hd
+  exact hh.trans (projectiveRowComponents_differential R n q a x)
+
+private theorem projectiveTotalTermMap_differential (a q m : Nat) (h : a + q = m)
+    (x : AmbientStandardCechForms R n a q) :
+    (cech (projectiveOrderedCover R n) (deRham (toBase R n))).d m (m + 1)
+        (projectiveTotalTermMap R n a q m h x) =
+      projectiveTotalTermMap R n (a + 1) q (m + 1) (by omega)
+          (ambientStandardCechDelta R n a q x) +
+        (-1 : R) ^ a • projectiveTotalTermMap R n a (q + 1) (m + 1) (by omega)
+          (ambientStandardCechExteriorDerivative R n a q x) := by
+  let U := projectiveOrderedCover R n
+  let K := deRham (toBase R n)
+  exact (congrArg ((cech U K).d m (m + 1))
+      (projectiveTotalTermMap_apply R n a q m h x)).trans
+    ((projectiveCechInjectDifferential R U K a q m h (projectiveRowComponents R n q a x)).trans
+      (congrArg₂ (fun u v : (cech U K).X (m + 1) => u + v)
+        ((congrArg (cechInject U K (a + 1) q (m + 1) (by omega))
+            (projectiveRowComponents_delta R n q a x)).trans
+          (projectiveTotalTermMap_apply R n (a + 1) q (m + 1) (by omega)
+            (ambientStandardCechDelta R n a q x)).symm)
+        (congrArg (fun z : (cech U K).X (m + 1) => (-1 : R) ^ a • z)
+          ((congrArg (cechInject U K a (q + 1) (m + 1) (by omega))
+              (projectiveRowComponents_deRhamDifferential R n q a x)).trans
+            (projectiveTotalTermMap_apply R n a (q + 1) (m + 1) (by omega)
+              (ambientStandardCechExteriorDerivative R n a q x)).symm))))
+
+private theorem projectiveTotalForward_differential (a q m : Nat) (h : a + q = m)
+    (x : AmbientStandardCechTotalForms R n a q) :
+    projectiveTotalForward R n a (q + 1) (m + 1) (by omega)
+        (ambientStandardCechTotalDifferential R n a q x) =
+      (cech (projectiveOrderedCover R n) (deRham (toBase R n))).d m (m + 1)
+        (projectiveTotalForward R n a q m h x) := by
+  induction q generalizing a m with
+  | zero =>
+      change AmbientStandardCechForms R n a 0 at x
+      rw [ambientStandardCechTotalDifferential_zero, projectiveTotalForward_succ,
+        projectiveTotalForward_zero R n (a + 1) (m + 1) (by omega),
+        projectiveTotalForward_zero R n a m h, map_smul,
+        projectiveTotalTermMap_differential R n a 0 m h x]
+      exact add_comm _ _
+  | succ q ih =>
+      rcases x with ⟨x₁, x₂⟩
+      rw [ambientStandardCechTotalDifferential_succ,
+        projectiveTotalForward_succ R n a (q + 1) (m + 1) (by omega), map_add,
+        projectiveTotalForward_head R n (a + 1) (q + 1) (m + 1) (by omega),
+        ih (a + 1) m (by omega) x₂,
+        projectiveTotalForward_succ R n a q m h, map_add,
+        projectiveTotalTermMap_differential R n a (q + 1) m h x₁, map_smul]
+      abel
+
+/-- The recursive algebraic diagonal maps to the actual Cech total through its bidegrees.
+The inverse uses the Cech coproduct property.
+The differential is alternating restriction plus `(-1)^a d` in Cech degree `a`. -/
+def projectiveDeRhamCechIso :
+    ambientStandardCechTotalComplex R n 0 ≅
+      cech (projectiveOrderedCover R n) (deRham (toBase R n)) :=
+  HomologicalComplex.Hom.isoOfComponents
+    (fun m => (projectiveTotalComponents R n m).toModuleIso)
+    (by
+      intro a b h
+      obtain rfl : a + 1 = b := h
+      rw [ambientStandardCechTotalComplex_d]
+      apply ModuleCat.hom_ext
+      ext x
+      change AmbientStandardCechTotalForms R n 0 a at x
+      change (cech (projectiveOrderedCover R n) (deRham (toBase R n))).d a (a + 1)
+          (projectiveTotalForward R n 0 a a (by omega) x) =
+        projectiveTotalForward R n 0 (a + 1) (a + 1) (by omega)
+          (ambientStandardCechTotalDifferential R n 0 a x)
+      exact (projectiveTotalForward_differential R n 0 a a (by omega) x).symm)
+
+def projectiveDeRhamComparison (m : Nat) :
+    (ambientStandardCechTotalComplex R n 0).homology m ≅ HdR (toBase R n) m :=
+  HomologicalComplex.homologyMapIso (projectiveDeRhamCechIso R n) m ≪≫
+    projectiveCechDeRhamComparison R n m
+
+private def projectiveDeRhamModelIso (m : Nat) :
+    (ambientStandardCechTotalComplex R n 0).homology m ≅
+      (if Even m ∧ m ≤ 2 * n then ModuleCat.of R R else 0 : ModuleCat R) := by
+  classical
+  let B := Classical.choice (exists_basis_ambientStandardCechTotal_homology R n m)
+  split_ifs with h
+  · let B' : Module.Basis (Fin 1) R ((ambientStandardCechTotalComplex R n 0).homology m) := by
+      simpa only [if_pos h] using B
+    exact (B'.equivFun.trans (LinearEquiv.funUnique (Fin 1) R R)).toModuleIso
+  · let B' : Module.Basis (Fin 0) R ((ambientStandardCechTotalComplex R n 0).homology m) := by
+      simpa only [if_neg h] using B
+    letI : Subsingleton ((ambientStandardCechTotalComplex R n 0).homology m) :=
+      B'.equivFun.injective.subsingleton
+    letI : Subsingleton ((0 : ModuleCat R) : Type) :=
+      ModuleCat.subsingleton_of_isZero (CategoryTheory.Limits.isZero_zero (ModuleCat R))
+    exact (LinearEquiv.ofSubsingleton (R := R)
+      ((ambientStandardCechTotalComplex R n 0).homology m) ((0 : ModuleCat R) : Type)).toModuleIso
+
+def projectiveDeRhamEquiv (m : Nat) : HdR (toBase R n) m ≃ₗ[R]
+    ((if Even m ∧ m ≤ 2 * n then ModuleCat.of R R else 0 : ModuleCat R) : Type) :=
+  ((projectiveDeRhamComparison R n m).symm ≪≫ projectiveDeRhamModelIso R n m).toLinearEquiv
 
 end Projective.GeometricCohomology
 

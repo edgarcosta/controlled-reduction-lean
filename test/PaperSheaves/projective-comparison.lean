@@ -1,4 +1,5 @@
 import PoleReduction.Projective.ProjectiveSheafComparison
+import PoleReduction.Projective.ProjectiveTotalCohomology
 
 /-! Projective chart sections commute with geometric restriction. -/
 
@@ -124,3 +125,37 @@ example : (projectiveCechDeRhamComparison R n 0).hom
       (cechHUnit (projectiveOrderedCover R n) (deRhamSectionDGA (toBase R n))) =
     hyperHUnit (deRhamSectionDGA (toBase R n)) :=
   projectiveCechDeRhamComparison_unit R n
+
+
+example : ambientStandardCechTotalComplex R n 0 ≅
+    cech (projectiveOrderedCover R n) (deRham (toBase R n)) :=
+  projectiveDeRhamCechIso R n
+
+example (m : Nat) : HdR (toBase R n) m ≃ₗ[R]
+    ((if Even m ∧ m ≤ 2 * n then ModuleCat.of R R else 0 : ModuleCat R) : Type) :=
+  projectiveDeRhamEquiv R n m
+
+
+example : HdR (toBase R 0) 0 ≃ₗ[R] R := by
+  let e : HdR (toBase R 0) 0 ≅
+      (if Even 0 ∧ 0 ≤ 2 * 0 then ModuleCat.of R R else 0 : ModuleCat R) :=
+    (projectiveDeRhamEquiv R 0 0).toModuleIso
+  have h : (if Even 0 ∧ 0 ≤ 2 * 0 then ModuleCat.of R R else 0 : ModuleCat R) =
+      ModuleCat.of R R := by simp
+  exact (e ≪≫ eqToIso h).toLinearEquiv
+
+example : HdR (toBase R 0) 1 ≃ₗ[R] (0 : ModuleCat R) := by
+  let e : HdR (toBase R 0) 1 ≅
+      (if Even 1 ∧ 1 ≤ 2 * 0 then ModuleCat.of R R else 0 : ModuleCat R) :=
+    (projectiveDeRhamEquiv R 0 1).toModuleIso
+  have h : (if Even 1 ∧ 1 ≤ 2 * 0 then ModuleCat.of R R else 0 : ModuleCat R) =
+      0 := by simp
+  exact (e ≪≫ eqToIso h).toLinearEquiv
+
+example : HdR (toBase R 0) 2 ≃ₗ[R] (0 : ModuleCat R) := by
+  let e : HdR (toBase R 0) 2 ≅
+      (if Even 2 ∧ 2 ≤ 2 * 0 then ModuleCat.of R R else 0 : ModuleCat R) :=
+    (projectiveDeRhamEquiv R 0 2).toModuleIso
+  have h : (if Even 2 ∧ 2 ≤ 2 * 0 then ModuleCat.of R R else 0 : ModuleCat R) =
+      0 := by simp
+  exact (e ≪≫ eqToIso h).toLinearEquiv
