@@ -1,4 +1,5 @@
 import PoleReduction.Toric.ToricLogSheaf
+import PoleReduction.DifferentialForms.SheafLogForms
 
 /-! Public checks for the actual ray components, their chart restrictions, and empty boundaries. -/
 
@@ -66,5 +67,17 @@ theorem empty_labels [IsEmpty s] : IsEmpty F.toricLogBoundary.J :=
 theorem empty_support [IsEmpty s] :
     (F.toricBoundary.support : Set F.schemeGlueData.glued) = ∅ :=
   F.toricBoundary_support_empty
+
+open Projective.GeometricCohomology Projective.CommonResidue
+
+private instance chart_open (c : F.Cone) : IsOpenImmersion (F.schemeGlueData.ι c) :=
+  Scheme.GlueData.ι_isOpenImmersion F.schemeGlueData c
+
+def affine_presentation (c : F.Cone) (q : Nat) :
+    (omegaLog F.schemeBase F.toricLogBoundary q).restrict (F.schemeGlueData.ι c) ≅
+      tilde (R := CommRingCat.of (MvPolynomial s R))
+        (ModuleCat.of (MvPolynomial s R)
+          (LogForms R (MvPolynomial s R) (fun i : s => X i) q)) :=
+  F.toricLogAffineIso c q
 
 end Projective.ToricChart.SmoothFan.LogSheafTest

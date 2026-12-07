@@ -1,5 +1,7 @@
 import PoleReduction.Toric.ToricTorusAction
 import PoleReduction.DifferentialForms.SheafLogBoundary
+import PoleReduction.DifferentialForms.SheafLogForms
+import PoleReduction.Toric.ToricLogFrames
 
 /-!
 The ray divisors have coordinate equations on containing charts and equation 1 elsewhere.
@@ -250,5 +252,174 @@ theorem toricBoundary_support_empty [IsEmpty s] :
   have := F.toricLogBoundary_isEmpty
   rw [← F.toricLogBoundary_support]
   exact Set.iUnion_of_empty _
+
+end Projective.ToricChart.SmoothFan
+
+namespace Projective.ToricChart.SmoothFan
+open Projective.CommonResidue
+variable {R : Type} [CommRing R] [IsDomain R]
+  {s : Type} [Fintype s] [DecidableEq s]
+  {f : AddMonoidAlgebra R (s -> Int)} (F : SmoothFan f)
+
+private def rayLogReindex (c : F.Cone) :
+    LogCotangent R (MvPolynomial s R)
+      (fun j : Fin (Nat.card F.Ray) => F.rayEquation c ((Finite.equivFin F.Ray).symm j))
+        ≃ₗ[MvPolynomial s R] LogCotangent R (MvPolynomial s R) (F.rayEquation c) := by
+  let e := Finite.equivFin F.Ray
+  let y := F.rayEquation c
+  let L : LogCotangent R (MvPolynomial s R) (fun j => y (e.symm j))
+      →ₗ[MvPolynomial s R] LogCotangent R (MvPolynomial s R) y :=
+    LogCotangent.lift (LogCotangent.d R _ y)
+      (fun j => LogCotangent.dlog R _ y (e.symm j))
+      (fun j => LogCotangent.relation R _ y (e.symm j))
+  let K : LogCotangent R (MvPolynomial s R) y
+      →ₗ[MvPolynomial s R] LogCotangent R (MvPolynomial s R) (fun j => y (e.symm j)) :=
+    LogCotangent.lift (LogCotangent.d R _ (fun j => y (e.symm j)))
+      (fun r => LogCotangent.dlog R _ (fun j => y (e.symm j)) (e r)) (by
+        intro r
+        simpa only [e.symm_apply_apply] using
+          LogCotangent.relation R _ (fun j => y (e.symm j)) (e r))
+  apply LinearEquiv.ofLinearMap L K
+  · apply LogCotangent.linearMap_ext_d
+    · intro a; simp only [LinearMap.comp_apply, LinearMap.id_apply, L, K, LogCotangent.lift_d]
+    · intro r; simp only [LinearMap.comp_apply, LinearMap.id_apply, L, K, LogCotangent.lift_dlog, Equiv.symm_apply_apply]
+  · apply LogCotangent.linearMap_ext_d
+    · intro a; simp only [LinearMap.comp_apply, LinearMap.id_apply, L, K, LogCotangent.lift_d]
+    · intro j; simp only [LinearMap.comp_apply, LinearMap.id_apply, L, K, LogCotangent.lift_dlog, Equiv.apply_symm_apply]
+
+private def chartLogValue (c : F.Cone) (r : F.Ray) :
+    LogCotangent R (MvPolynomial s R) (fun i : s => X i) :=
+  if h : ∃ i, F.rayOf c i = r then
+    LogCotangent.dlog R _ (fun i : s => X i) h.choose else 0
+
+private theorem rayOf_injective (c : F.Cone) : Function.Injective (F.rayOf c) := by
+  intro i j h
+  exact (F.basis c).injective (F.rayOf_eq_iff.mp h)
+
+private theorem chartLogValue_present (c : F.Cone) (i : s) :
+    chartLogValue F c (F.rayOf c i) = LogCotangent.dlog R _ (fun i : s => X i) i := by
+  have h : ∃ j, F.rayOf c j = F.rayOf c i := ⟨i, rfl⟩
+  rw [chartLogValue, dif_pos h, rayOf_injective F c h.choose_spec]
+
+private theorem chartLogValue_relation (c : F.Cone) (r : F.Ray) :
+    F.rayEquation c r • chartLogValue F c r =
+      LogCotangent.d R (MvPolynomial s R) (fun i : s => X i) (F.rayEquation c r) := by
+  by_cases h : ∃ i, F.rayOf c i = r
+  · obtain ⟨i, rfl⟩ := h
+    rw [F.rayEquation_present, chartLogValue_present]
+    exact LogCotangent.relation _ _ _ i
+  · have hr : ∀ i, F.basis c i ≠ r.val := by
+      intro i hi
+      exact h ⟨i, Subtype.ext hi⟩
+    rw [F.rayEquation_absent c r hr, chartLogValue, dif_neg h]
+    simp
+
+private def chartLogToCoordinates (c : F.Cone) :
+    LogCotangent R (MvPolynomial s R) (F.rayEquation c) →ₗ[MvPolynomial s R]
+      LogCotangent R (MvPolynomial s R) (fun i : s => X i) :=
+  LogCotangent.lift (LogCotangent.d R _ (fun i : s => X i))
+    (chartLogValue F c) (chartLogValue_relation F c)
+
+private def chartLogFromCoordinates (c : F.Cone) :
+    LogCotangent R (MvPolynomial s R) (fun i : s => X i) →ₗ[MvPolynomial s R]
+      LogCotangent R (MvPolynomial s R) (F.rayEquation c) :=
+  LogCotangent.lift (LogCotangent.d R _ (F.rayEquation c))
+    (fun i => LogCotangent.dlog R _ (F.rayEquation c) (F.rayOf c i)) (by
+      intro i
+      simpa only [F.rayEquation_present] using
+        LogCotangent.relation R (MvPolynomial s R) (F.rayEquation c) (F.rayOf c i))
+
+private theorem chartLog_dlog_absent (c : F.Cone) (r : F.Ray)
+    (h : ¬ ∃ i, F.rayOf c i = r) :
+    LogCotangent.dlog R (MvPolynomial s R) (F.rayEquation c) r = 0 := by
+  have hr : ∀ i, F.basis c i ≠ r.val := fun i hi => h ⟨i, Subtype.ext hi⟩
+  have he := LogCotangent.relation R (MvPolynomial s R) (F.rayEquation c) r
+  rw [F.rayEquation_absent c r hr] at he
+  simpa using he
+
+private def chartLogCoordinatesEquiv (c : F.Cone) :
+    LogCotangent R (MvPolynomial s R) (F.rayEquation c) ≃ₗ[MvPolynomial s R]
+      LogCotangent R (MvPolynomial s R) (fun i : s => X i) := by
+  apply LinearEquiv.ofLinearMap (chartLogToCoordinates F c) (chartLogFromCoordinates F c)
+  · apply LogCotangent.linearMap_ext_d
+    · intro a
+      simp only [LinearMap.comp_apply, LinearMap.id_apply, chartLogToCoordinates,
+        chartLogFromCoordinates, LogCotangent.lift_d]
+    · intro i
+      simp [chartLogToCoordinates, chartLogFromCoordinates, chartLogValue_present]
+  · apply LogCotangent.linearMap_ext_d
+    · intro a
+      simp only [LinearMap.comp_apply, LinearMap.id_apply, chartLogToCoordinates,
+        chartLogFromCoordinates, LogCotangent.lift_d]
+    · intro r
+      by_cases h : ∃ i, F.rayOf c i = r
+      · obtain ⟨i, rfl⟩ := h
+        simp [chartLogToCoordinates, chartLogFromCoordinates, chartLogValue_present]
+      · simp [chartLogToCoordinates, chartLogFromCoordinates, chartLogValue, h,
+          chartLog_dlog_absent F c r h]
+
+private def chartLogBasis (c : F.Cone) :
+    Module.Basis s (MvPolynomial s R)
+      (LogCotangent R (MvPolynomial s R) (F.rayEquation c)) :=
+  (logBasis (fun i : s => (X i : MvPolynomial s R))
+    (KaehlerDifferential.mvPolynomialBasis R s) (Function.Embedding.refl s) X
+    (fun i => KaehlerDifferential.mvPolynomialBasis_apply R s i) (fun _ => rfl)).map
+      (chartLogCoordinatesEquiv F c).symm
+
+private theorem chartLogBasis_apply (c : F.Cone) (i : s) :
+    chartLogBasis F c i = LogCotangent.dlog R (MvPolynomial s R)
+      (F.rayEquation c) (F.rayOf c i) := by
+  change (chartLogCoordinatesEquiv F c).symm
+      ((logBasis (fun i : s => (X i : MvPolynomial s R))
+        (KaehlerDifferential.mvPolynomialBasis R s) (Function.Embedding.refl s) X
+        (fun i => KaehlerDifferential.mvPolynomialBasis_apply R s i) (fun _ => rfl))
+          ((Function.Embedding.refl s) i)) = _
+  rw [logBasis_boundary]
+  change chartLogFromCoordinates F c _ = _
+  exact LogCotangent.lift_dlog _ _ _ i
+
+open Projective.GeometricCohomology
+
+private def chartRayEquations (c : F.Cone) : Fin (Nat.card F.Ray) -> MvPolynomial s R :=
+  fun j => F.rayEquation c ((Finite.equivFin F.Ray).symm j)
+
+private theorem chartRayEquations_ideal (c : F.Cone) (j : Fin (Nat.card F.Ray)) :
+    ((flatPullbackBoundary F.toricLogBoundary (F.schemeGlueData.ι c)).component
+      ((Finite.equivFin F.Ray).symm j)).val.ideal ⟨⊤, isAffineOpen_top _⟩ =
+        Ideal.span {(Scheme.ΓSpecIso (CommRingCat.of (MvPolynomial s R))).inv
+          (chartRayEquations F c j)} := by
+  change ((F.rayIdeal ((Finite.equivFin F.Ray).symm j)).comap
+    (F.schemeGlueData.ι c)).ideal _ = _
+  rw [F.rayIdeal_on_chart]
+  simp [rayChartIdeal, Projective.IdealGlue.specIdeal, Ideal.map_span,
+    Set.image_singleton, chartRayEquations]
+  rfl
+
+private theorem chartRayEquations_regular (c : F.Cone) (j : Fin (Nat.card F.Ray)) :
+    Function.Injective (fun a => chartRayEquations F c j * a) := by
+  have hn : chartRayEquations F c j ≠ 0 := by
+    unfold chartRayEquations
+    unfold rayEquation
+    split_ifs
+    · exact X_ne_zero _
+    · exact one_ne_zero
+  intro a b h
+  exact mul_left_cancel₀ hn h
+
+private def chartLogEquiv (c : F.Cone) :
+    LogCotangent R (MvPolynomial s R) (chartRayEquations F c)
+      ≃ₗ[MvPolynomial s R] LogCotangent R (MvPolynomial s R) (fun i : s => X i) :=
+  (rayLogReindex F c).trans (chartLogCoordinatesEquiv F c)
+
+def toricLogAffineIso (c : F.Cone) (q : Nat) :
+    (omegaLog F.schemeBase F.toricLogBoundary q).restrict (F.schemeGlueData.ι c) ≅
+      tilde (R := CommRingCat.of (MvPolynomial s R))
+        (ModuleCat.of (MvPolynomial s R)
+          (LogForms R (MvPolynomial s R) (fun i : s => X i) q)) :=
+  omegaLog_affineChart F.schemeBase F.toricLogBoundary (MvPolynomial s R)
+    (F.schemeGlueData.ι c) (F.chart_schemeBase c) (chartRayEquations F c)
+    (chartRayEquations_ideal F c) (chartRayEquations_regular F c) q ≪≫
+      (tilde.functor (CommRingCat.of (MvPolynomial s R))).mapIso
+        (exteriorEquiv (MvPolynomial s R) (chartLogEquiv F c) q).toModuleIso
 
 end Projective.ToricChart.SmoothFan
