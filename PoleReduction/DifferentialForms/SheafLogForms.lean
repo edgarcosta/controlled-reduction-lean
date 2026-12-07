@@ -2945,3 +2945,676 @@ def omegaLogAffineBaseChangeIso (q : Nat) :
               (omegaLog_affine S V (flatPullbackBoundary B g)
                 (fun a => algebraMap A V (y a)) hyS hrS q).symm
 end Projective.GeometricCohomology
+
+namespace Projective.GeometricCohomology
+variable (A B : CommRingCat.{0}) (phi : A ⟶ B)
+private theorem logTildePullbackIso_unit_top (M : ModuleCat A) (m : M) :
+    ((Scheme.Modules.pullbackPushforwardAdjunction (Spec.map phi)).homEquiv _ _
+      (logTildePullbackIso A B phi M).hom).val.app (op ⊤) ((tilde.isoTop M).hom m) =
+      (tilde.isoTop ((ModuleCat.extendScalars phi.hom).obj M)).hom
+        ((ModuleCat.extendRestrictScalarsAdj phi.hom).unit.app M m) := by
+  let adj1 := (tilde.adjunction (R := A)).comp
+    (Scheme.Modules.pullbackPushforwardAdjunction (Spec.map phi))
+  let adj2 := (ModuleCat.extendRestrictScalarsAdj phi.hom).comp (tilde.adjunction (R := B))
+  have h := Adjunction.homEquiv_leftAdjointUniq_hom_app
+    (adj1.ofNatIsoRight (logTildePushforwardTopIso A B phi)) adj2 M
+  exact congrArg (fun f => f m) h
+end Projective.GeometricCohomology
+
+namespace Projective.GeometricCohomology
+open scoped TensorProduct
+variable (A B : Type) [CommRing A] [CommRing B] [Algebra A B]
+set_option backward.isDefEq.respectTransparency false in
+private theorem logTildeAlgebraPullbackIso_unit_top (M : ModuleCat A) (m : M) :
+    ((Scheme.Modules.pullbackPushforwardAdjunction
+      (Spec.map (CommRingCat.ofHom (algebraMap A B)))).homEquiv _ _
+      (logTildeAlgebraPullbackIso A B M).hom).val.app (op ⊤)
+        ((tilde.isoTop (R := CommRingCat.of A) M).hom m) =
+      (tilde.isoTop (R := CommRingCat.of B) (ModuleCat.of B (B ⊗[A] M))).hom
+        ((1 : B) ⊗ₜ[A] m) := by
+  let phi := CommRingCat.ofHom (algebraMap A B)
+  let OB := (ModuleCat.restrictScalars (algebraMap A B)).obj (ModuleCat.of B B)
+  let : IsScalarTower A B OB := IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
+  let e : OB ≃ₗ[B] B := LinearEquiv.refl B B
+  let f : (ModuleCat.extendScalars phi.hom).obj M ⟶ ModuleCat.of B (B ⊗[A] M) :=
+    (TensorProduct.AlgebraTensorModule.congr e (LinearEquiv.refl A M)).toModuleIso.hom
+  have hf : (logTildeAlgebraPullbackIso A B M).hom =
+      (logTildePullbackIso (CommRingCat.of A) (CommRingCat.of B) phi M).hom ≫
+        tilde.map f := rfl
+  rw [hf, Adjunction.homEquiv_naturality_right]
+  change (tilde.map f).val.app (op ⊤)
+    (((Scheme.Modules.pullbackPushforwardAdjunction (Spec.map phi)).homEquiv _ _
+      (logTildePullbackIso (CommRingCat.of A) (CommRingCat.of B) phi M).hom).val.app (op ⊤)
+        ((tilde.isoTop (R := CommRingCat.of A) M).hom m)) = _
+  rw [logTildePullbackIso_unit_top (CommRingCat.of A) (CommRingCat.of B) phi M m]
+  exact ConcreteCategory.congr_hom (tilde.toOpen_map_app f ⊤) _
+end Projective.GeometricCohomology
+
+namespace Projective.GeometricCohomology
+variable {X Y : Scheme} (g : Y ⟶ X)
+private local instance affineSectionModule (M : Y.Modules) (U : Y.Opensᵒᵖ) :
+    Module (Y.presheaf.obj U) (M.val.obj U) := (M.val.obj U).isModule
+private theorem logAdjointIsoApply {M M' : X.Modules} {N N' N'' : Y.Modules}
+    (a : M ≅ M') (b : (Scheme.Modules.pullback g).obj M' ≅ N)
+    (c : N ≅ N') (d : N' ≅ N'') (U : X.Opensᵒᵖ) (m : M'.val.obj U) :
+    ((Scheme.Modules.pullbackPushforwardAdjunction g).homEquiv _ _
+      (((Scheme.Modules.pullback g).mapIso a ≪≫ b ≪≫ c ≪≫ d).hom)).val.app U
+        (a.inv.val.app U m) =
+      d.hom.val.app (op (g ⁻¹ᵁ U.unop))
+        (c.hom.val.app (op (g ⁻¹ᵁ U.unop))
+          (((Scheme.Modules.pullbackPushforwardAdjunction g).homEquiv _ _ b.hom).val.app U m)) := by
+  simp only [Iso.trans_hom, Functor.mapIso_hom, <- Category.assoc]
+  rw [Adjunction.homEquiv_naturality_right, Adjunction.homEquiv_naturality_right,
+    Adjunction.homEquiv_naturality_left]
+  change d.hom.val.app _ (c.hom.val.app _
+    (((Scheme.Modules.pullbackPushforwardAdjunction g).homEquiv _ _ b.hom).val.app U
+      (a.hom.val.app U (a.inv.val.app U m)))) = _
+  have h := ConcreteCategory.congr_hom (congrArg (fun f => f.val.app U) a.inv_hom_id) m
+  change a.hom.val.app U (a.inv.val.app U m) = m at h
+  rw [h]
+  rfl
+end Projective.GeometricCohomology
+namespace Projective.GeometricCohomology
+private theorem logTildeMapTop {A : CommRingCat} {M N : ModuleCat A} (f : M ⟶ N) (m : M) :
+    (tilde.map f).val.app (op ⊤) ((tilde.isoTop M).hom m) =
+      (tilde.isoTop N).hom (f m) :=
+  ConcreteCategory.congr_hom (tilde.toOpen_map_app f ⊤) m
+end Projective.GeometricCohomology
+namespace Projective.GeometricCohomology
+set_option backward.isDefEq.respectTransparency true in
+private theorem logTildeEquivTop {A : Type} [CommRing A] {M N : Type}
+    [AddCommGroup M] [Module A M] [AddCommGroup N] [Module A N]
+    (e : M ≃ₗ[A] N) (m : M) :
+    (tilde.map (R := CommRingCat.of A) e.toModuleIso.hom).val.app (op ⊤)
+      ((tilde.isoTop (R := CommRingCat.of A) (ModuleCat.of A M)).hom m) =
+      (tilde.isoTop (R := CommRingCat.of A) (ModuleCat.of A N)).hom (e m) :=
+  @logTildeMapTop (CommRingCat.of A) (ModuleCat.of A M) (ModuleCat.of A N) e.toModuleIso.hom m
+end Projective.GeometricCohomology
+
+namespace Projective.GeometricCohomology
+universe v
+variable (R S A V : Type) [CommRing R] [CommRing S] [CommRing A] [CommRing V]
+  [Algebra R S] [Algebra R A] [Algebra R V] [Algebra S V] [Algebra A V]
+  [IsScalarTower R A V] [IsScalarTower R S V] [Algebra.IsPushout R S A V]
+  (B : LabelledCartierBoundary.{0, v} (Spec (CommRingCat.of A)))
+  (g : Spec (CommRingCat.of V) ⟶ Spec (CommRingCat.of A))
+  (hg : g = Spec.map (CommRingCat.ofHom (algebraMap A V))) [Flat g]
+  (y : Fin (Nat.card B.J) -> A)
+  (hy : forall a, (B.component ((Finite.equivFin B.J).symm a)).val.ideal
+    ⟨⊤, isAffineOpen_top _⟩ = Ideal.span {(Scheme.ΓSpecIso (CommRingCat.of A)).inv (y a)})
+  (hr : forall a, Function.Injective (fun z => y a * z))
+  (hyS : forall a, ((flatPullbackBoundary B
+    g).component
+    ((Finite.equivFin B.J).symm a)).val.ideal ⟨⊤, isAffineOpen_top _⟩ =
+      Ideal.span {(Scheme.ΓSpecIso (CommRingCat.of V)).inv (algebraMap A V (y a))})
+  (hrS : forall a, Function.Injective (fun z => algebraMap A V (y a) * z))
+
+
+set_option backward.isDefEq.respectTransparency true in
+theorem omegaLogAffineBaseChangeIso_adjoint_top (q : Nat)
+    (w : _root_.Projective.CommonResidue.LogForms R A y q) :
+    ((Scheme.Modules.pullbackPushforwardAdjunction g).homEquiv _ _
+      (omegaLogAffineBaseChangeIso R S A V B g hg y hy hr hyS hrS q).hom).val.app (op ⊤)
+        ((omegaLog_affine R A B y hy hr q).inv.val.app (op ⊤)
+          ((tilde.isoTop (R := CommRingCat.of A)
+            (ModuleCat.of A (_root_.Projective.CommonResidue.LogForms R A y q))).hom w)) =
+      (omegaLog_affine S V (flatPullbackBoundary B g)
+        (fun a => algebraMap A V (y a)) hyS hrS q).inv.val.app (op ⊤)
+          ((tilde.isoTop (R := CommRingCat.of V)
+            (ModuleCat.of V (_root_.Projective.CommonResidue.LogForms S V
+              (fun a => algebraMap A V (y a)) q))).hom
+                (_root_.Projective.CommonResidue.logBaseChangeEquiv R S A V y q
+                  ((1 : V) ⊗ₜ[A] w))) := by
+  subst hg
+  let g := Spec.map (CommRingCat.ofHom (algebraMap A V))
+  let M := ModuleCat.of A (_root_.Projective.CommonResidue.LogForms R A y q)
+  let N := ModuleCat.of V (_root_.Projective.CommonResidue.LogForms S V
+    (fun a => algebraMap A V (y a)) q)
+  let e := _root_.Projective.CommonResidue.logBaseChangeEquiv R S A V y q
+  have h := logAdjointIsoApply g
+    (omegaLog_affine R A B y hy hr q) (logTildeAlgebraPullbackIso A V M)
+    ((tilde.functor (CommRingCat.of V)).mapIso e.toModuleIso)
+    (omegaLog_affine S V (flatPullbackBoundary B g)
+      (fun a => algebraMap A V (y a)) hyS hrS q).symm (op ⊤)
+    ((tilde.isoTop (R := CommRingCat.of A) M).hom w)
+  have hi : (omegaLogAffineBaseChangeIso R S A V B _ rfl y hy hr hyS hrS q).hom =
+      (((Scheme.Modules.pullback _).mapIso (omegaLog_affine R A B y hy hr q) ≪≫
+        logTildeAlgebraPullbackIso A V M ≪≫
+        (tilde.functor (CommRingCat.of V)).mapIso e.toModuleIso ≪≫
+        (omegaLog_affine S V (flatPullbackBoundary B _)
+          (fun a => algebraMap A V (y a)) hyS hrS q).symm).hom) := by
+    simp only [omegaLogAffineBaseChangeIso, Scheme.Modules.pullbackCongr,
+      eqToIso_refl, Iso.trans_hom]
+    rfl
+  rw [hi]
+  refine h.trans ?_
+  rw [logTildeAlgebraPullbackIso_unit_top]
+  exact congrArg ((omegaLog_affine S V (flatPullbackBoundary B g)
+    (fun a => algebraMap A V (y a)) hyS hrS q).inv.val.app (op ⊤))
+      (logTildeEquivTop e ((1 : V) ⊗ₜ[A] w))
+end Projective.GeometricCohomology
+
+namespace Projective.GeometricCohomology
+universe v w x
+variable {R : Type} [CommRing R] {X Y : Scheme}
+  (pX : X ⟶ Spec (CommRingCat.of R)) (B : LabelledCartierBoundary.{0, v} X) (i : Y ⟶ X)
+
+theorem logCotangent_hom_ext_local {N : Y.Modules}
+    (f g : logCotangentSheaf pX B ⟶ (Scheme.Modules.pushforward i).obj N)
+    (hd : forall U a, f.val.app U (logCotangentD pX B U a) =
+      g.val.app U (logCotangentD pX B U a))
+    (hl : forall (U : X.Opensᵒᵖ) (t : LogFrame B U.unop) (y : Y), y ∈ i ⁻¹ᵁ U.unop ->
+      Exists fun V : Y.Opens => Exists fun k : V <= i ⁻¹ᵁ U.unop => y ∈ V ∧
+        N.val.map (homOfLE k).op (f.val.app U (logCotangentDlog pX B U t)) =
+          N.val.map (homOfLE k).op (g.val.app U (logCotangentDlog pX B U t))) : f = g := by
+  apply logCotangent_hom_ext pX B f g hd
+  intro U t
+  let F := (baseLinear (i ≫ pX)).obj N
+  change (show F.obj.obj (op (i ⁻¹ᵁ U.unop)) from f.val.app U (logCotangentDlog pX B U t)) =
+    (show F.obj.obj (op (i ⁻¹ᵁ U.unop)) from g.val.app U (logCotangentDlog pX B U t))
+  apply TopCat.Presheaf.IsSheaf.section_ext F.property
+  intro y hy
+  obtain ⟨V, k, hyV, he⟩ := hl U t y hy
+  exact ⟨V, k, hyV, he⟩
+
+variable (pY : Y ⟶ Spec (CommRingCat.of R)) (hp : i ≫ pX = pY)
+  (C : LabelledCartierBoundary.{0, w} Y) (k : B.J -> C.J)
+  (hC : forall j, (C.component (k j)).val = (B.component j).val.comap i)
+
+include hC in
+theorem logCartierOfComponents (j : B.J) :
+    IsEffectiveCartierIdeal Y ((B.component j).val.comap i) := by
+  rw [<- hC j]
+  exact (C.component (k j)).property
+
+/-- Pull logarithmic derivations back to a boundary whose ideals are the comapped ideals. -/
+irreducible_def logCotangentPushforwardTo : logCotangentSheaf pX B ⟶
+    (Scheme.Modules.pushforward i).obj (logCotangentSheaf pY C) :=
+  logCotangentPushforward pX i B (logCartierOfComponents B i C k hC) ≫
+    (Scheme.Modules.pushforward i).map
+      (eqToHom (congrArg (fun p => logCotangentSheaf p
+        (restrictBoundary B i (logCartierOfComponents B i C k hC))) hp) ≫
+        logCotangentMapLabels pY (restrictBoundary B i (logCartierOfComponents B i C k hC)) C k
+          (fun j => Subtype.ext (hC j)))
+
+/-- The pulled-back frame on an affine open, with its label in the target boundary. -/
+def LogFrame.pullbackTo {U : X.Opens} (t : LogFrame B U) (V : Y.affineOpens)
+    (kV : V.1 <= i ⁻¹ᵁ U) : LogFrame C V.1 :=
+  (t.pullbackAffine pX i B (logCartierOfComponents B i C k hC) V kV).mapLabels _ C k
+    (fun j => Subtype.ext (hC j))
+
+theorem LogFrame.pullbackTo_value {U : X.Opens} (t : LogFrame B U) (V : Y.affineOpens)
+    (kV : V.1 <= i ⁻¹ᵁ U) :
+    (t.pullbackTo pX B i C k hC V kV).value = i.appLE U V.1 kV t.value := by
+  change Y.presheaf.map (𝟙 (op V.1)) _ = _
+  rw [CategoryTheory.Functor.map_id]
+  rfl
+
+theorem LogFrame.pullbackTo_label {U : X.Opens} (t : LogFrame B U) (V : Y.affineOpens)
+    (kV : V.1 <= i ⁻¹ᵁ U) :
+    (t.pullbackTo pX B i C k hC V kV).label =
+      Finite.equivFin C.J (k ((Finite.equivFin B.J).symm t.label)) := rfl
+
+theorem logCotangentPushforwardTo_d (U : X.Opensᵒᵖ) (a : X.presheaf.obj U) :
+    (logCotangentPushforwardTo pX B i pY hp C k hC).val.app U (logCotangentD pX B U a) =
+      logCotangentD pY C (op (i ⁻¹ᵁ U.unop)) (i.app U.unop a) := by
+  subst hp
+  simp only [logCotangentPushforwardTo_def, eqToHom_refl, Category.id_comp]
+  change (logCotangentMapLabels (i ≫ pX) _ C k _).val.app (op (i ⁻¹ᵁ U.unop))
+    ((logCotangentPushforward pX i B _).val.app U (logCotangentD pX B U a)) = _
+  rw [logCotangentPushforward_d, logCotangentMapLabels_d]
+
+theorem logCotangentPushforwardTo_dlog_affine (U : X.Opensᵒᵖ) (t : LogFrame B U.unop)
+    (V : Y.affineOpens) (kV : V.1 <= i ⁻¹ᵁ U.unop) :
+    (logCotangentSheaf pY C).val.map (homOfLE kV).op
+      ((logCotangentPushforwardTo pX B i pY hp C k hC).val.app U (logCotangentDlog pX B U t)) =
+        logCotangentDlog pY C (op V.1) (t.pullbackTo pX B i C k hC V kV) := by
+  subst hp
+  let h := logCartierOfComponents B i C k hC
+  let m := logCotangentMapLabels (i ≫ pX) (restrictBoundary B i h) C k
+    (fun j => Subtype.ext (hC j))
+  have hm : logCotangentPushforwardTo pX B i (i ≫ pX) rfl C k hC =
+      logCotangentPushforward pX i B h ≫ (Scheme.Modules.pushforward i).map m := by
+    simp only [logCotangentPushforwardTo_def, eqToHom_refl, Category.id_comp, m]
+  rw [hm]
+  change (logCotangentSheaf (i ≫ pX) C).val.map (homOfLE kV).op
+    (m.val.app (op (i ⁻¹ᵁ U.unop))
+      ((logCotangentPushforward pX i B h).val.app U (logCotangentDlog pX B U t))) = _
+  rw [<- PresheafOfModules.naturality_apply m.val (homOfLE kV).op]
+  have hh := logCotangentPushforward_dlog_affine pX i B h U t V kV
+  have h2 := logCotangentMapLabels_dlog (i ≫ pX) (restrictBoundary B i h) C k
+    (fun j => Subtype.ext (hC j)) (op V.1) (t.pullbackAffine pX i B h V kV)
+  exact (congrArg (m.val.app (op V.1)) hh).trans h2
+
+/-- Equal labels and equal equations give the same logarithmic symbol. -/
+theorem logCotangentDlog_congr {Z : Scheme} (pZ : Z ⟶ Spec (CommRingCat.of R))
+    (E : LabelledCartierBoundary.{0, x} Z) {U : Z.Opens} (f g : LogFrame E U)
+    (hl : f.label = g.label) (hv : f.value = g.value) :
+    logCotangentDlog pZ E (op U) f = logCotangentDlog pZ E (op U) g := by
+  have hh := (logCotangentDerivation pZ E).unitChange (op U) f g hl 1 (by simpa using hv)
+  change logCotangentDlog pZ E (op U) f = logCotangentDlog pZ E (op U) g +
+    (↑((1 : (Z.presheaf.obj (op U))ˣ)⁻¹) : Z.presheaf.obj (op U)) •
+      (logCotangentDerivation pZ E).ordinary.d (1 : Z.presheaf.obj (op U)) at hh
+  simpa only [inv_one, Units.val_one, PresheafOfModulesOfCommRing.Derivation.d_one,
+    smul_zero, add_zero] using hh
+
+/-- The differential and local symbol formulas determine the pulled-back derivation. -/
+theorem logCotangentPushforwardTo_unique
+    (phi : logCotangentSheaf pX B ⟶ (Scheme.Modules.pushforward i).obj (logCotangentSheaf pY C))
+    (hd : forall U a, phi.val.app U (logCotangentD pX B U a) =
+      logCotangentD pY C (op (i ⁻¹ᵁ U.unop)) (i.app U.unop a))
+    (hl : forall (U : X.Opensᵒᵖ) (t : LogFrame B U.unop) (y : Y), y ∈ i ⁻¹ᵁ U.unop ->
+      Exists fun V : Y.affineOpens => Exists fun kV : V.1 <= i ⁻¹ᵁ U.unop => y ∈ V.1 ∧
+        (logCotangentSheaf pY C).val.map (homOfLE kV).op
+          (phi.val.app U (logCotangentDlog pX B U t)) =
+            logCotangentDlog pY C (op V.1) (t.pullbackTo pX B i C k hC V kV)) :
+    phi = logCotangentPushforwardTo pX B i pY hp C k hC := by
+  apply logCotangent_hom_ext_local pX B i
+  · intro U a
+    rw [hd, logCotangentPushforwardTo_d]
+  · intro U t y hy
+    obtain ⟨V, kV, hyV, he⟩ := hl U t y hy
+    exact ⟨V.1, kV, hyV, he.trans
+      (logCotangentPushforwardTo_dlog_affine pX B i pY hp C k hC U t V kV).symm⟩
+
+theorem logCotangentDlog_pullbackTo_comp {Z : Scheme} (g : Z ⟶ Y)
+    (pZ : Z ⟶ Spec (CommRingCat.of R))
+    (E : LabelledCartierBoundary.{0, x} Z) (l : C.J -> E.J)
+    (hE : forall j, (E.component (l j)).val = (C.component j).val.comap g)
+    (hBE : forall j, (E.component ((l ∘ k) j)).val = (B.component j).val.comap (g ≫ i))
+    {U : X.Opens} (t : LogFrame B U) (W : Y.affineOpens) (hWU : W.1 <= i ⁻¹ᵁ U)
+    (V : Z.affineOpens) (hVW : V.1 <= g ⁻¹ᵁ W.1) (kV : V.1 <= (g ≫ i) ⁻¹ᵁ U) :
+    logCotangentDlog pZ E (op V.1)
+      ((t.pullbackTo pX B i C k hC W hWU).pullbackTo pY C g E l hE V hVW) =
+    logCotangentDlog pZ E (op V.1) (t.pullbackTo pX B (g ≫ i) E (l ∘ k) hBE V kV) := by
+  apply logCotangentDlog_congr
+  · simp only [LogFrame.pullbackTo_label, Equiv.symm_apply_apply, Function.comp]
+  · rw [LogFrame.pullbackTo_value, LogFrame.pullbackTo_value, LogFrame.pullbackTo_value]
+    exact ConcreteCategory.congr_hom (Scheme.Hom.appLE_comp_appLE g i U W.1 V.1 hWU hVW) t.value
+
+theorem logPushforward_comp_app {Z : Scheme} (g : Z ⟶ Y) {M : X.Modules} {N : Y.Modules}
+    {P : Z.Modules} (a : M ⟶ (Scheme.Modules.pushforward i).obj N)
+    (b : N ⟶ (Scheme.Modules.pushforward g).obj P) (U : X.Opensᵒᵖ) (m : M.val.obj U) :
+    (a ≫ (Scheme.Modules.pushforward i).map b ≫
+      (Scheme.Modules.pushforwardComp g i).hom.app P).val.app U m =
+      b.val.app (op (i ⁻¹ᵁ U.unop)) (a.val.app U m) := rfl
+
+theorem logPushforward_comp_restrict {Z : Scheme} (g : Z ⟶ Y) (P : Z.Modules)
+    (U : X.Opens) (W : Y.Opens) (hWU : W <= i ⁻¹ᵁ U) (V : Z.Opens) (hVW : V <= g ⁻¹ᵁ W)
+    (kV : V <= (g ≫ i) ⁻¹ᵁ U) (m : P.val.obj (op (g ⁻¹ᵁ i ⁻¹ᵁ U))) :
+    P.val.map (homOfLE kV).op m =
+      P.val.map (homOfLE hVW).op
+        (((Scheme.Modules.pushforward g).obj P).val.map (homOfLE hWU).op m) := by
+  have hi : (homOfLE kV).op = ((TopologicalSpace.Opens.map g.base).map (homOfLE hWU)).op ≫
+      (homOfLE hVW).op := Subsingleton.elim _ _
+  rw [hi, PresheafOfModules.map_comp_apply]
+  rfl
+
+theorem logCotangentD_comp_app {Z : Scheme} (g : Z ⟶ Y) (pZ : Z ⟶ Spec (CommRingCat.of R))
+    (E : LabelledCartierBoundary.{0, x} Z) (U : X.Opensᵒᵖ) (a : X.presheaf.obj U) :
+    logCotangentD pZ E (op (g ⁻¹ᵁ i ⁻¹ᵁ U.unop)) (g.app (i ⁻¹ᵁ U.unop) (i.app U.unop a)) =
+      logCotangentD pZ E (op ((g ≫ i) ⁻¹ᵁ U.unop)) ((g ≫ i).app U.unop a) := rfl
+
+theorem logPushforward_comp_local {Z : Scheme} (g : Z ⟶ Y) {M : X.Modules} {N : Y.Modules}
+    {P : Z.Modules} (a : M ⟶ (Scheme.Modules.pushforward i).obj N)
+    (b : N ⟶ (Scheme.Modules.pushforward g).obj P) (U : X.Opensᵒᵖ) (m : M.val.obj U)
+    (W : Y.Opens) (hWU : W <= i ⁻¹ᵁ U.unop) (V : Z.Opens) (hVW : V <= g ⁻¹ᵁ W)
+    (kV : V <= (g ≫ i) ⁻¹ᵁ U.unop) :
+    P.val.map (homOfLE kV).op
+      ((a ≫ (Scheme.Modules.pushforward i).map b ≫
+        (Scheme.Modules.pushforwardComp g i).hom.app P).val.app U m) =
+      P.val.map (homOfLE hVW).op
+        (b.val.app (op W) (N.val.map (homOfLE hWU).op (a.val.app U m))) := by
+  rw [logPushforward_comp_app,
+    logPushforward_comp_restrict i g P U.unop W hWU V hVW kV]
+  exact congrArg (P.val.map (homOfLE hVW).op)
+    (PresheafOfModules.naturality_apply b.val (homOfLE hWU).op (a.val.app U m)).symm
+
+theorem logCotangentPushforwardTo_comp {Z : Scheme} (g : Z ⟶ Y)
+    (pZ : Z ⟶ Spec (CommRingCat.of R)) (hq : g ≫ pY = pZ)
+    (E : LabelledCartierBoundary.{0, x} Z) (l : C.J -> E.J)
+    (hE : forall j, (E.component (l j)).val = (C.component j).val.comap g)
+    (hpq : (g ≫ i) ≫ pX = pZ)
+    (hBE : forall j, (E.component ((l ∘ k) j)).val = (B.component j).val.comap (g ≫ i)) :
+    logCotangentPushforwardTo pX B i pY hp C k hC ≫
+      (Scheme.Modules.pushforward i).map (logCotangentPushforwardTo pY C g pZ hq E l hE) ≫
+        (Scheme.Modules.pushforwardComp g i).hom.app (logCotangentSheaf pZ E) =
+      logCotangentPushforwardTo pX B (g ≫ i) pZ hpq E (l ∘ k) hBE := by
+  apply logCotangentPushforwardTo_unique
+  · intro U a
+    refine (logPushforward_comp_app i g _ _ U _).trans ?_
+    refine (congrArg ((logCotangentPushforwardTo pY C g pZ hq E l hE).val.app (op (i ⁻¹ᵁ U.unop)))
+      (logCotangentPushforwardTo_d pX B i pY hp C k hC U a)).trans ?_
+    exact (logCotangentPushforwardTo_d pY C g pZ hq E l hE (op (i ⁻¹ᵁ U.unop)) _).trans
+      (logCotangentD_comp_app i g pZ E U a)
+  · intro U t z hz
+    obtain ⟨W, hW, hgz, hWU⟩ := exists_isAffineOpen_mem_and_subset
+      (x := g.base z) (U := i ⁻¹ᵁ U.unop) hz
+    obtain ⟨V, hV, hzV, hVW⟩ := exists_isAffineOpen_mem_and_subset
+      (x := z) (U := g ⁻¹ᵁ W) hgz
+    have kV : V <= (g ≫ i) ⁻¹ᵁ U.unop := fun a ha => hWU (hVW ha)
+    let Wa : Y.affineOpens := ⟨W, hW⟩
+    let Va : Z.affineOpens := ⟨V, hV⟩
+    refine ⟨Va, kV, hzV, ?_⟩
+    refine (logPushforward_comp_local i g _ _ U _ Wa.1 hWU Va.1 hVW kV).trans ?_
+    refine (congrArg (fun m => (logCotangentSheaf pZ E).val.map (homOfLE hVW).op
+      ((logCotangentPushforwardTo pY C g pZ hq E l hE).val.app (op Wa.1) m))
+      (logCotangentPushforwardTo_dlog_affine pX B i pY hp C k hC U t Wa hWU)).trans ?_
+    exact (logCotangentPushforwardTo_dlog_affine pY C g pZ hq E l hE (op Wa.1)
+      (t.pullbackTo pX B i C k hC Wa hWU) Va hVW).trans
+        (logCotangentDlog_pullbackTo_comp pX B i pY C k hC g pZ E l hE hBE t Wa hWU Va hVW kV)
+
+
+theorem logCotangentPushforwardTo_id
+    (hB : forall j, (B.component (id j)).val = (B.component j).val.comap (𝟙 X)) :
+    logCotangentPushforwardTo pX B (𝟙 X) pX (Category.id_comp pX) B id hB =
+      (Scheme.Modules.pushforwardId X).inv.app (logCotangentSheaf pX B) := by
+  symm
+  apply logCotangentPushforwardTo_unique
+  · intro U a
+    rfl
+  · intro U t y hy
+    obtain ⟨V, hV, hyV, hVU⟩ := exists_isAffineOpen_mem_and_subset (x := y) (U := U.unop) hy
+    refine ⟨⟨V, hV⟩, hVU, hyV, ?_⟩
+    have hn := (logCotangentDerivation pX B).natural (homOfLE hVU).op t
+    change (logCotangentSheaf pX B).val.map (homOfLE hVU).op (logCotangentDlog pX B U t) =
+      logCotangentDlog pX B (op V) (t.restrict hVU) at hn
+    refine hn.trans ?_
+    apply logCotangentDlog_congr
+    · simp only [LogFrame.pullbackTo_label, Equiv.apply_symm_apply, id]
+      rfl
+    · rw [LogFrame.pullbackTo_value, LogFrame.value_restrict]
+      simp [Scheme.Hom.appLE]
+
+
+theorem logCotangentMapLabels_id (h : forall j, B.component (id j) = B.component j) :
+    logCotangentMapLabels pX B B id h = 𝟙 _ := by
+  apply logCotangent_hom_ext pX B
+  · intro U a
+    exact logCotangentMapLabels_d pX B B id h U a
+  · intro U t
+    rw [logCotangentMapLabels_dlog]
+    change logCotangentDlog pX B U (t.mapLabels B B id h) = logCotangentDlog pX B U t
+    apply logCotangentDlog_congr
+    · simp only [LogFrame.mapLabels, id_eq, Equiv.apply_symm_apply]
+    · rfl
+
+theorem logCotangentPushforwardTo_restrictBoundary
+    (h : forall j, IsEffectiveCartierIdeal Y ((B.component j).val.comap i)) :
+    logCotangentPushforwardTo pX B i (i ≫ pX) rfl (restrictBoundary B i h) id (fun _ => rfl) =
+      logCotangentPushforward pX i B h := by
+  rw [logCotangentPushforwardTo_def]
+  simp only [eqToHom_refl, logCotangentMapLabels_id, Category.comp_id]
+  change logCotangentPushforward pX i B h ≫ (Scheme.Modules.pushforward i).map
+    (𝟙 (logCotangentSheaf (i ≫ pX) (restrictBoundary B i h))) = _
+  rw [CategoryTheory.Functor.map_id, Category.comp_id]
+
+/-- Exterior pullback on a boundary with the actual comapped component ideals. -/
+def omegaLogPushforwardTo (q : Nat) : omegaLog pX B q ⟶
+    (Scheme.Modules.pushforward i).obj (omegaLog pY C q) :=
+  sheafExteriorPushforward i (logCotangentPushforwardTo pX B i pY hp C k hC) q
+
+theorem omegaLogPushforwardTo_restrictBoundary
+    (h : forall j, IsEffectiveCartierIdeal Y ((B.component j).val.comap i)) (q : Nat) :
+    omegaLogPushforwardTo pX B i (i ≫ pX) rfl (restrictBoundary B i h) id (fun _ => rfl) q =
+      ((Scheme.Modules.pullbackPushforwardAdjunction i).homEquiv _ _
+        (omegaLog_restrictBoundary pX B i h q)) := by
+  rw [omegaLogPushforwardTo, logCotangentPushforwardTo_restrictBoundary]
+  exact ((Scheme.Modules.pullbackPushforwardAdjunction i).homEquiv _ _).apply_symm_apply
+    (sheafExteriorPushforward i (logCotangentPushforward pX i B h) q) |>.symm
+
+theorem omegaLogPushforwardTo_comp {Z : Scheme} (g : Z ⟶ Y)
+    (pZ : Z ⟶ Spec (CommRingCat.of R)) (hq : g ≫ pY = pZ)
+    (E : LabelledCartierBoundary.{0, x} Z) (l : C.J -> E.J)
+    (hE : forall j, (E.component (l j)).val = (C.component j).val.comap g)
+    (hpq : (g ≫ i) ≫ pX = pZ)
+    (hBE : forall j, (E.component ((l ∘ k) j)).val = (B.component j).val.comap (g ≫ i))
+    (q : Nat) :
+    omegaLogPushforwardTo pX B i pY hp C k hC q ≫
+      (Scheme.Modules.pushforward i).map (omegaLogPushforwardTo pY C g pZ hq E l hE q) ≫
+        (Scheme.Modules.pushforwardComp g i).hom.app (omegaLog pZ E q) =
+      omegaLogPushforwardTo pX B (g ≫ i) pZ hpq E (l ∘ k) hBE q := by
+  unfold omegaLogPushforwardTo
+  exact (sheafExteriorPushforward_comp g i
+    (logCotangentPushforwardTo pX B i pY hp C k hC)
+    (logCotangentPushforwardTo pY C g pZ hq E l hE) q).symm.trans
+      (congrArg (fun m => sheafExteriorPushforward (g ≫ i) m q)
+        (logCotangentPushforwardTo_comp pX B i pY hp C k hC g pZ hq E l hE hpq hBE))
+
+
+theorem omegaLogPushforwardTo_id
+    (hB : forall j, (B.component (id j)).val = (B.component j).val.comap (𝟙 X)) (q : Nat) :
+    omegaLogPushforwardTo pX B (𝟙 X) pX (Category.id_comp pX) B id hB q =
+      (Scheme.Modules.pushforwardId X).inv.app (omegaLog pX B q) := by
+  apply sheafExterior_hom_ext
+  intro U v
+  change (sheafExteriorPushforward (𝟙 X)
+    (logCotangentPushforwardTo pX B (𝟙 X) pX (Category.id_comp pX) B id hB) q).val.app U
+      (sheafExteriorSection (logCotangentSheaf pX B) q U v) = _
+  rw [sheafExteriorPushforward_section, logCotangentPushforwardTo_id]
+  rfl
+
+theorem omegaLogPushforwardTo_open [IsOpenImmersion i] (q : Nat) :
+    omegaLogPushforwardTo pX B i (i ≫ pX) rfl (flatPullbackBoundary B i) id (fun _ => rfl) q =
+      ((Scheme.Modules.pullbackPushforwardAdjunction i).homEquiv _ _
+        ((Scheme.Modules.restrictFunctorIsoPullback i).inv.app (omegaLog pX B q) ≫
+          (omegaLogRestrictIso pX B i q).hom)) := by
+  rw [omegaLogRestrictIso_hom, ← Category.assoc, Iso.inv_hom_id_app, Category.id_comp]
+  exact omegaLogPushforwardTo_restrictBoundary pX B i _ q
+
+end Projective.GeometricCohomology
+
+namespace Projective.GeometricCohomology
+universe v
+variable {R : Type} [CommRing R] {X : Scheme}
+  (p : X ⟶ Spec (CommRingCat.of R)) (B : LabelledCartierBoundary.{0, v} X)
+
+theorem logCotangentRestrictBase_id :
+    logCotangentRestrictBase p p (by simp) B = 𝟙 _ := by
+  apply logCotangent_hom_ext p B
+  · intro U a
+    exact logCotangentRestrictBase_d p p (by simp) B U a
+  · intro U t
+    exact logCotangentRestrictBase_dlog p p (by simp) B U t
+
+theorem omegaLogRestrictBase_id (q : Nat) :
+    omegaLogRestrictBase p p (by simp) B q = 𝟙 _ := by
+  change sheafExteriorMap _ q = _
+  rw [logCotangentRestrictBase_id, sheafExteriorMap_id]
+  rfl
+
+variable {S T : Type} [CommRing S] [CommRing T]
+  [Algebra R S] [Algebra S T] [Algebra R T]
+  (pS : X ⟶ Spec (CommRingCat.of S)) (pT : X ⟶ Spec (CommRingCat.of T))
+  (hRS : p = pS ≫ Spec.map (CommRingCat.ofHom (algebraMap R S)))
+  (hST : pS = pT ≫ Spec.map (CommRingCat.ofHom (algebraMap S T)))
+  (hRT : p = pT ≫ Spec.map (CommRingCat.ofHom (algebraMap R T)))
+
+theorem logCotangentRestrictBase_comp :
+    logCotangentRestrictBase p pS hRS B ≫ logCotangentRestrictBase pS pT hST B =
+      logCotangentRestrictBase p pT hRT B := by
+  apply logCotangent_hom_ext p B
+  · intro U a
+    change (logCotangentRestrictBase pS pT hST B).val.app U
+      ((logCotangentRestrictBase p pS hRS B).val.app U (logCotangentD p B U a)) = _
+    rw [logCotangentRestrictBase_d, logCotangentRestrictBase_d, logCotangentRestrictBase_d]
+  · intro U t
+    change (logCotangentRestrictBase pS pT hST B).val.app U
+      ((logCotangentRestrictBase p pS hRS B).val.app U (logCotangentDlog p B U t)) = _
+    rw [logCotangentRestrictBase_dlog, logCotangentRestrictBase_dlog, logCotangentRestrictBase_dlog]
+
+theorem omegaLogRestrictBase_comp (q : Nat) :
+    omegaLogRestrictBase p pS hRS B q ≫ omegaLogRestrictBase pS pT hST B q =
+      omegaLogRestrictBase p pT hRT B q := by
+  change sheafExteriorMap _ q ≫ sheafExteriorMap _ q = sheafExteriorMap _ q
+  rw [← sheafExteriorMap_comp, logCotangentRestrictBase_comp p B pS pT hRS hST hRT]
+end Projective.GeometricCohomology
+
+namespace Projective.GeometricCohomology
+universe v w x
+variable {R S : Type} [CommRing R] [CommRing S] [Algebra R S] {X Y : Scheme}
+  (pX : X ⟶ Spec (CommRingCat.of R)) (B : LabelledCartierBoundary.{0, v} X)
+  (i : Y ⟶ X) (pY : Y ⟶ Spec (CommRingCat.of S))
+  (hp : i ≫ pX = pY ≫ Spec.map (CommRingCat.ofHom (algebraMap R S)))
+  (C : LabelledCartierBoundary.{0, w} Y) (k : B.J -> C.J)
+  (hC : forall j, (C.component (k j)).val = (B.component j).val.comap i)
+
+/-- Pull back logarithmic derivations while extending the coefficient ring. -/
+irreducible_def logCotangentScalarPushforwardTo : logCotangentSheaf pX B ⟶
+    (Scheme.Modules.pushforward i).obj (logCotangentSheaf pY C) :=
+  logCotangentPushforwardTo pX B i
+    (pY ≫ Spec.map (CommRingCat.ofHom (algebraMap R S))) hp C k hC ≫
+      (Scheme.Modules.pushforward i).map
+        (logCotangentRestrictBase
+          (pY ≫ Spec.map (CommRingCat.ofHom (algebraMap R S))) pY rfl C)
+
+theorem logCotangentScalarPushforwardTo_d (U : X.Opensᵒᵖ) (a : X.presheaf.obj U) :
+    (logCotangentScalarPushforwardTo pX B i pY hp C k hC).val.app U
+      (logCotangentD pX B U a) =
+      logCotangentD pY C (op (i ⁻¹ᵁ U.unop)) (i.app U.unop a) := by
+  rw [logCotangentScalarPushforwardTo_def]
+  change (logCotangentRestrictBase
+    (pY ≫ Spec.map (CommRingCat.ofHom (algebraMap R S))) pY rfl C).val.app
+      (op (i ⁻¹ᵁ U.unop))
+      ((logCotangentPushforwardTo pX B i
+        (pY ≫ Spec.map (CommRingCat.ofHom (algebraMap R S))) hp C k hC).val.app U
+        (logCotangentD pX B U a)) = _
+  rw [logCotangentPushforwardTo_d, logCotangentRestrictBase_d]
+
+theorem logCotangentScalarPushforwardTo_dlog_affine (U : X.Opensᵒᵖ)
+    (t : LogFrame B U.unop) (V : Y.affineOpens) (hV : V.1 <= i ⁻¹ᵁ U.unop) :
+    (logCotangentSheaf pY C).val.map (homOfLE hV).op
+      ((logCotangentScalarPushforwardTo pX B i pY hp C k hC).val.app U
+        (logCotangentDlog pX B U t)) =
+      logCotangentDlog pY C (op V.1) (t.pullbackTo pX B i C k hC V hV) := by
+  let pYR := pY ≫ Spec.map (CommRingCat.ofHom (algebraMap R S))
+  let m := logCotangentRestrictBase pYR pY rfl C
+  rw [logCotangentScalarPushforwardTo_def]
+  change (logCotangentSheaf pY C).val.map (homOfLE hV).op
+    (m.val.app (op (i ⁻¹ᵁ U.unop))
+      ((logCotangentPushforwardTo pX B i pYR hp C k hC).val.app U
+        (logCotangentDlog pX B U t))) = _
+  rw [← PresheafOfModules.naturality_apply m.val (homOfLE hV).op,
+    logCotangentPushforwardTo_dlog_affine]
+  exact logCotangentRestrictBase_dlog pYR pY rfl C (op V.1) _
+
+theorem logCotangentScalarPushforwardTo_unique
+    (phi : logCotangentSheaf pX B ⟶ (Scheme.Modules.pushforward i).obj (logCotangentSheaf pY C))
+    (hd : forall U a, phi.val.app U (logCotangentD pX B U a) =
+      logCotangentD pY C (op (i ⁻¹ᵁ U.unop)) (i.app U.unop a))
+    (hl : forall (U : X.Opensᵒᵖ) (t : LogFrame B U.unop) (y : Y), y ∈ i ⁻¹ᵁ U.unop ->
+      Exists fun V : Y.affineOpens => Exists fun hV : V.1 <= i ⁻¹ᵁ U.unop => y ∈ V.1 ∧
+        (logCotangentSheaf pY C).val.map (homOfLE hV).op
+          (phi.val.app U (logCotangentDlog pX B U t)) =
+            logCotangentDlog pY C (op V.1) (t.pullbackTo pX B i C k hC V hV)) :
+    phi = logCotangentScalarPushforwardTo pX B i pY hp C k hC := by
+  apply logCotangent_hom_ext_local pX B i
+  · intro U a
+    rw [hd, logCotangentScalarPushforwardTo_d]
+  · intro U t y hy
+    obtain ⟨V, hV, hyV, he⟩ := hl U t y hy
+    exact ⟨V.1, hV, hyV, he.trans
+      (logCotangentScalarPushforwardTo_dlog_affine pX B i pY hp C k hC U t V hV).symm⟩
+
+/-- Exterior powers of the coefficient-changing logarithmic pullback. -/
+def omegaLogScalarPushforwardTo (q : Nat) : omegaLog pX B q ⟶
+    (Scheme.Modules.pushforward i).obj (omegaLog pY C q) :=
+  sheafExteriorPushforward i (logCotangentScalarPushforwardTo pX B i pY hp C k hC) q
+
+variable {T : Type} [CommRing T] [Algebra S T] [Algebra R T] {Z : Scheme}
+  (g : Z ⟶ Y) (pZ : Z ⟶ Spec (CommRingCat.of T))
+  (hq : g ≫ pY = pZ ≫ Spec.map (CommRingCat.ofHom (algebraMap S T)))
+  (hpq : (g ≫ i) ≫ pX = pZ ≫ Spec.map (CommRingCat.ofHom (algebraMap R T)))
+  (E : LabelledCartierBoundary.{0, x} Z) (l : C.J -> E.J)
+  (hE : forall j, (E.component (l j)).val = (C.component j).val.comap g)
+  (hBE : forall j, (E.component ((l ∘ k) j)).val = (B.component j).val.comap (g ≫ i))
+
+theorem logCotangentScalarPushforwardTo_comp :
+    logCotangentScalarPushforwardTo pX B i pY hp C k hC ≫
+      (Scheme.Modules.pushforward i).map (logCotangentScalarPushforwardTo pY C g pZ hq E l hE) ≫
+        (Scheme.Modules.pushforwardComp g i).hom.app (logCotangentSheaf pZ E) =
+      logCotangentScalarPushforwardTo pX B (g ≫ i) pZ hpq E (l ∘ k) hBE := by
+  apply logCotangentScalarPushforwardTo_unique
+  · intro U a
+    refine (logPushforward_comp_app i g _ _ U _).trans ?_
+    refine (congrArg ((logCotangentScalarPushforwardTo pY C g pZ hq E l hE).val.app
+      (op (i ⁻¹ᵁ U.unop)))
+      (logCotangentScalarPushforwardTo_d pX B i pY hp C k hC U a)).trans ?_
+    exact (logCotangentScalarPushforwardTo_d pY C g pZ hq E l hE
+      (op (i ⁻¹ᵁ U.unop)) _).trans (by rfl)
+  · intro U t z hz
+    obtain ⟨W, hW, hgz, hWU⟩ := exists_isAffineOpen_mem_and_subset
+      (x := g.base z) (U := i ⁻¹ᵁ U.unop) hz
+    obtain ⟨V, hV, hzV, hVW⟩ := exists_isAffineOpen_mem_and_subset
+      (x := z) (U := g ⁻¹ᵁ W) hgz
+    have kV : V <= (g ≫ i) ⁻¹ᵁ U.unop := fun a ha => hWU (hVW ha)
+    let Wa : Y.affineOpens := ⟨W, hW⟩
+    let Va : Z.affineOpens := ⟨V, hV⟩
+    refine ⟨Va, kV, hzV, ?_⟩
+    refine (logPushforward_comp_local i g _ _ U _ Wa.1 hWU Va.1 hVW kV).trans ?_
+    refine (congrArg (fun m => (logCotangentSheaf pZ E).val.map (homOfLE hVW).op
+      ((logCotangentScalarPushforwardTo pY C g pZ hq E l hE).val.app (op Wa.1) m))
+      (logCotangentScalarPushforwardTo_dlog_affine pX B i pY hp C k hC U t Wa hWU)).trans ?_
+    refine (logCotangentScalarPushforwardTo_dlog_affine pY C g pZ hq E l hE (op Wa.1)
+      (t.pullbackTo pX B i C k hC Wa hWU) Va hVW).trans ?_
+    apply logCotangentDlog_congr
+    · simp only [LogFrame.pullbackTo_label, Equiv.symm_apply_apply, Function.comp]
+    · rw [LogFrame.pullbackTo_value, LogFrame.pullbackTo_value, LogFrame.pullbackTo_value]
+      exact ConcreteCategory.congr_hom
+        (Scheme.Hom.appLE_comp_appLE g i U.unop Wa.1 Va.1 hWU hVW) t.value
+
+theorem omegaLogScalarPushforwardTo_comp (q : Nat) :
+    omegaLogScalarPushforwardTo pX B i pY hp C k hC q ≫
+      (Scheme.Modules.pushforward i).map
+        (omegaLogScalarPushforwardTo pY C g pZ hq E l hE q) ≫
+        (Scheme.Modules.pushforwardComp g i).hom.app (omegaLog pZ E q) =
+      omegaLogScalarPushforwardTo pX B (g ≫ i) pZ hpq E (l ∘ k) hBE q := by
+  unfold omegaLogScalarPushforwardTo
+  exact (sheafExteriorPushforward_comp g i
+    (logCotangentScalarPushforwardTo pX B i pY hp C k hC)
+    (logCotangentScalarPushforwardTo pY C g pZ hq E l hE) q).symm.trans
+      (congrArg (fun m => sheafExteriorPushforward (g ≫ i) m q)
+        (logCotangentScalarPushforwardTo_comp pX B i pY hp C k hC g pZ hq hpq E l hE hBE))
+end Projective.GeometricCohomology
+
+namespace Projective.GeometricCohomology
+universe v
+variable {R : Type} [CommRing R] {X : Scheme}
+  (pX : X ⟶ Spec (CommRingCat.of R)) (B : LabelledCartierBoundary.{0, v} X)
+  (S : Type) [CommRing S] [Algebra R S] [Module.Flat R S]
+local notation "f" => Spec.map (CommRingCat.ofHom (algebraMap R S))
+local notation "pr" => CategoryTheory.Limits.pullback.fst pX f
+local notation "ps" => CategoryTheory.Limits.pullback.snd pX f
+local notation "BS" => flatPullbackBoundary B pr
+
+theorem logCotangentBaseChangeHom_adjoint_scalar :
+    ((Scheme.Modules.pullbackPushforwardAdjunction pr).homEquiv _ _
+      (logCotangentBaseChangeHom pX B S)) =
+      logCotangentScalarPushforwardTo pX B pr ps CategoryTheory.Limits.pullback.condition
+        BS id (fun _ => rfl) := by
+  apply logCotangentScalarPushforwardTo_unique
+  · exact logCotangentBaseChangeHom_adjoint_d pX B S
+  · intro U t y hy
+    obtain ⟨V, hV, hyV, hVU⟩ := exists_isAffineOpen_mem_and_subset hy
+    refine ⟨⟨V, hV⟩, hVU, hyV, ?_⟩
+    refine (logCotangentBaseChangeHom_adjoint_dlog_affine pX B S U t ⟨V, hV⟩ hVU).trans ?_
+    apply logCotangentDlog_congr
+    · change t.label = Finite.equivFin B.J ((Finite.equivFin B.J).symm t.label)
+      exact (Equiv.apply_symm_apply _ _).symm
+    · rw [LogFrame.pullbackTo_value]
+      change (CategoryTheory.Limits.pullback pX f).presheaf.map (𝟙 (op V)) _ = _
+      rw [CategoryTheory.Functor.map_id]
+      rfl
+
+theorem omegaLogBaseChangeHom_adjoint_scalar (q : Nat) :
+    ((Scheme.Modules.pullbackPushforwardAdjunction pr).homEquiv _ _
+      (omegaLogBaseChangeHom pX B S q)) =
+      omegaLogScalarPushforwardTo pX B pr ps CategoryTheory.Limits.pullback.condition
+        BS id (fun _ => rfl) q := by
+  rw [omegaLogBaseChangeHom_exterior]
+  change (Scheme.Modules.pullbackPushforwardAdjunction pr).homEquiv _ _
+    (sheafExteriorPullbackHom pr (logCotangentSheaf pX B) q ≫
+      sheafExteriorMap (logCotangentBaseChangeHom pX B S) q) = _
+  rw [homEquiv_sheafExteriorPullbackHom_comp, logCotangentBaseChangeHom_adjoint_scalar]
+  rfl
+end Projective.GeometricCohomology

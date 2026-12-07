@@ -133,6 +133,10 @@ def coefficientChange (S : Type) [CommRing S] [Algebra R S]
     (B : LabelledCartierBoundary.{0, 3} X) (q : Nat) : omegaLog pX B q ⟶ omegaLog pS B q :=
   omegaLogRestrictBase pX pS h B q
 
+theorem coefficientChange_identity (B : LabelledCartierBoundary.{0, 3} X) (q : Nat) :
+    coefficientChange pX R pX (by simp) B q = 𝟙 _ :=
+  omegaLogRestrictBase_id pX B q
+
 def cartesianBaseChangeMap (B : LabelledCartierBoundary.{0, 3} X)
     (S : Type) [CommRing S] [Algebra R S] [Module.Flat R S] (q : Nat) :=
   omegaLogBaseChangeHom pX B S q
@@ -265,3 +269,110 @@ def localizedCoordinateBasis : Module.Basis σ A
 end LocalizedCoordinates
 
 end PaperSheaves.GenericLogForms
+
+namespace PaperSheaves.GenericLogForms.AffineBaseChange
+universe v
+variable (R S A V : Type) [CommRing R] [CommRing S] [CommRing A] [CommRing V]
+  [Algebra R S] [Algebra R A] [Algebra R V] [Algebra S V] [Algebra A V]
+  [IsScalarTower R A V] [IsScalarTower R S V] [Algebra.IsPushout R S A V]
+  (B : LabelledCartierBoundary.{0, v} (Spec (CommRingCat.of A)))
+  (g : Spec (CommRingCat.of V) ⟶ Spec (CommRingCat.of A))
+  (hg : g = Spec.map (CommRingCat.ofHom (algebraMap A V))) [Flat g]
+  (y : Fin (Nat.card B.J) -> A)
+  (hy : forall a, (B.component ((Finite.equivFin B.J).symm a)).val.ideal
+    ⟨⊤, isAffineOpen_top _⟩ = Ideal.span {(Scheme.ΓSpecIso (CommRingCat.of A)).inv (y a)})
+  (hr : forall a, Function.Injective (fun z => y a * z))
+  (hyS : forall a, ((flatPullbackBoundary B
+    g).component
+    ((Finite.equivFin B.J).symm a)).val.ideal ⟨⊤, isAffineOpen_top _⟩ =
+      Ideal.span {(Scheme.ΓSpecIso (CommRingCat.of V)).inv (algebraMap A V (y a))})
+  (hrS : forall a, Function.Injective (fun z => algebraMap A V (y a) * z))
+
+
+set_option backward.isDefEq.respectTransparency true in
+theorem affine_base_change_top (q : Nat)
+    (w : _root_.Projective.CommonResidue.LogForms R A y q) :
+    ((Scheme.Modules.pullbackPushforwardAdjunction g).homEquiv _ _
+      (omegaLogAffineBaseChangeIso R S A V B g hg y hy hr hyS hrS q).hom).val.app (op ⊤)
+        ((omegaLog_affine R A B y hy hr q).inv.val.app (op ⊤)
+          ((tilde.isoTop (R := CommRingCat.of A)
+            (ModuleCat.of A (_root_.Projective.CommonResidue.LogForms R A y q))).hom w)) =
+      (omegaLog_affine S V (flatPullbackBoundary B g)
+        (fun a => algebraMap A V (y a)) hyS hrS q).inv.val.app (op ⊤)
+          ((tilde.isoTop (R := CommRingCat.of V)
+            (ModuleCat.of V (_root_.Projective.CommonResidue.LogForms S V
+              (fun a => algebraMap A V (y a)) q))).hom
+                (_root_.Projective.CommonResidue.logBaseChangeEquiv R S A V y q
+                  ((1 : V) ⊗ₜ[A] w))) :=
+  omegaLogAffineBaseChangeIso_adjoint_top R S A V B g hg y hy hr hyS hrS q w
+end PaperSheaves.GenericLogForms.AffineBaseChange
+
+namespace PaperSheaves.GenericLogForms
+universe v
+variable {R : Type} [CommRing R] {X : Scheme}
+  (pX : X ⟶ Spec (CommRingCat.of R)) (B : LabelledCartierBoundary.{0, v} X)
+
+theorem boundary_identity :
+    logCotangentPushforwardTo pX B (𝟙 X) pX (Category.id_comp pX) B id
+      (fun j => (Scheme.IdealSheafData.comap_id (B.component j).val).symm) =
+      (Scheme.Modules.pushforwardId X).inv.app (logCotangentSheaf pX B) :=
+  logCotangentPushforwardTo_id pX B
+    (fun j => (Scheme.IdealSheafData.comap_id (B.component j).val).symm)
+end PaperSheaves.GenericLogForms
+
+namespace PaperSheaves.GenericLogForms.PullbackCoherence
+universe v w x
+variable {R : Type} [CommRing R] {X Y : Scheme}
+  (pX : X ⟶ Spec (CommRingCat.of R)) (B : LabelledCartierBoundary.{0, v} X) (i : Y ⟶ X)
+
+variable (pY : Y ⟶ Spec (CommRingCat.of R)) (hp : i ≫ pX = pY)
+  (C : LabelledCartierBoundary.{0, w} Y) (k : B.J -> C.J)
+  (hC : forall j, (C.component (k j)).val = (B.component j).val.comap i)
+
+theorem boundary_composition {Z : Scheme} (g : Z ⟶ Y)
+    (pZ : Z ⟶ Spec (CommRingCat.of R)) (hq : g ≫ pY = pZ)
+    (E : LabelledCartierBoundary.{0, x} Z) (l : C.J -> E.J)
+    (hE : forall j, (E.component (l j)).val = (C.component j).val.comap g)
+    (hpq : (g ≫ i) ≫ pX = pZ)
+    (hBE : forall j, (E.component ((l ∘ k) j)).val = (B.component j).val.comap (g ≫ i))
+    (q : Nat) :
+    omegaLogPushforwardTo pX B i pY hp C k hC q ≫
+      (Scheme.Modules.pushforward i).map (omegaLogPushforwardTo pY C g pZ hq E l hE q) ≫
+        (Scheme.Modules.pushforwardComp g i).hom.app (omegaLog pZ E q) =
+      omegaLogPushforwardTo pX B (g ≫ i) pZ hpq E (l ∘ k) hBE q :=
+  omegaLogPushforwardTo_comp pX B i pY hp C k hC g pZ hq E l hE hpq hBE q
+end PaperSheaves.GenericLogForms.PullbackCoherence
+
+namespace PaperSheaves.GenericLogForms.Coefficients
+universe v
+variable {R S T : Type} [CommRing R] [CommRing S] [CommRing T]
+  [Algebra R S] [Algebra S T] [Algebra R T] {X : Scheme}
+  (pR : X ⟶ Spec (CommRingCat.of R)) (pS : X ⟶ Spec (CommRingCat.of S))
+  (pT : X ⟶ Spec (CommRingCat.of T)) (B : LabelledCartierBoundary.{0, v} X)
+  (hRS : pR = pS ≫ Spec.map (CommRingCat.ofHom (algebraMap R S)))
+  (hST : pS = pT ≫ Spec.map (CommRingCat.ofHom (algebraMap S T)))
+  (hRT : pR = pT ≫ Spec.map (CommRingCat.ofHom (algebraMap R T)))
+
+theorem coefficient_composition (q : Nat) :
+    omegaLogRestrictBase pR pS hRS B q ≫ omegaLogRestrictBase pS pT hST B q =
+      omegaLogRestrictBase pR pT hRT B q :=
+  omegaLogRestrictBase_comp pR B pS pT hRS hST hRT q
+end PaperSheaves.GenericLogForms.Coefficients
+
+namespace PaperSheaves.GenericLogForms.Scalar
+universe v
+variable {R : Type} [CommRing R] {X : Scheme}
+  (pX : X ⟶ Spec (CommRingCat.of R)) (B : LabelledCartierBoundary.{0, v} X)
+  (S : Type) [CommRing S] [Algebra R S] [Module.Flat R S]
+local notation "f" => Spec.map (CommRingCat.ofHom (algebraMap R S))
+local notation "pr" => CategoryTheory.Limits.pullback.fst pX f
+local notation "ps" => CategoryTheory.Limits.pullback.snd pX f
+local notation "BS" => flatPullbackBoundary B pr
+
+theorem flat_base_change_adjoint (q : Nat) :
+    ((Scheme.Modules.pullbackPushforwardAdjunction pr).homEquiv _ _
+      (omegaLogBaseChangeHom pX B S q)) =
+      omegaLogScalarPushforwardTo pX B pr ps CategoryTheory.Limits.pullback.condition
+        BS id (fun _ => rfl) q :=
+  omegaLogBaseChangeHom_adjoint_scalar pX B S q
+end PaperSheaves.GenericLogForms.Scalar
