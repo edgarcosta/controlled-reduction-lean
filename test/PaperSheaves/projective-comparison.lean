@@ -159,3 +159,50 @@ example : HdR (toBase R 0) 2 ≃ₗ[R] (0 : ModuleCat R) := by
   have h : (if Even 2 ∧ 2 ≤ 2 * 0 then ModuleCat.of R R else 0 : ModuleCat R) =
       0 := by simp
   exact (e ≪≫ eqToIso h).toLinearEquiv
+
+example {d : Nat} (f : Coordinates R n) (hf : f.IsHomogeneous d) (hd : 0 < d)
+    (I : StandardIntersectionIndex n) (q : Nat) :
+    SecR ((complementOpen R n f).ι ≫ toBase R n)
+      (omega ((complementOpen R n f).ι ≫ toBase R n) q)
+      (complementAffineInclusion R n f hf hd I).opensRange ≃ₗ[R]
+        Forms R (StandardComplementIntersectionRing R n f hf I) q :=
+  complementChartSections R n f hf hd I q
+
+example (a b : Nat)
+    (x : (ambientStandardCechTotalComplex R n 0).homology a)
+    (y : (ambientStandardCechTotalComplex R n 0).homology b) :
+    (projectiveDeRhamComparison R n (a + b)).hom (projectiveTotalCup R n a b x y) =
+      hyperHCup (deRhamSectionDGA (toBase R n)).toSectionPairing a b
+        ((projectiveDeRhamComparison R n a).hom x)
+        ((projectiveDeRhamComparison R n b).hom y) :=
+  projectiveDeRhamComparison_cup R n a b x y
+
+example : (projectiveDeRhamComparison R n 0).hom (projectiveTotalUnit R n) =
+    hyperHUnit (deRhamSectionDGA (toBase R n)) :=
+  projectiveDeRhamComparison_unit R n
+
+example {d : Nat} (f : Coordinates R n) (hf : f.IsHomogeneous d) (hd : 0 < d) :
+    AcyclicOn (complementOrderedCover R n f)
+      (deRham ((complementOpen R n f).ι ≫ toBase R n)) :=
+  complementDeRham_acyclic R n f hf hd
+
+example {d : Nat} (f : Coordinates R n) (hf : f.IsHomogeneous d) (hd : 0 < d) :
+    integralStandardCechTotalComplex R n f hf 0 ≅
+      cech (complementOrderedCover R n f)
+        (deRham ((complementOpen R n f).ι ≫ toBase R n)) :=
+  complementDeRhamCechIso R n f hf hd
+
+example {d : Nat} (f : Coordinates R n) (hf : f.IsHomogeneous d) (hd : 0 < d) (m : Nat) :
+    (integralStandardCechTotalComplex R n f hf 0).homology m ≅
+      HdR ((complementOpen R n f).ι ≫ toBase R n) m :=
+  complementDeRhamComparison R n f hf hd m
+
+example (d : Nat) (hd : 0 < d) :
+    integralStandardCechTotalComplex R 0 0 (MvPolynomial.isHomogeneous_zero (σ := Fin 1) (R := R) d) 0 ≅
+      cech (complementOrderedCover R 0 0)
+        (deRham ((complementOpen R 0 0).ι ≫ toBase R 0)) :=
+  complementDeRhamCechIso R 0 0 (MvPolynomial.isHomogeneous_zero (σ := Fin 1) (R := R) d) hd
+
+example : ambientStandardCechTotalComplex (ZMod 2) 1 0 ≅
+    cech (projectiveOrderedCover (ZMod 2) 1) (deRham (toBase (ZMod 2) 1)) :=
+  projectiveDeRhamCechIso (ZMod 2) 1
