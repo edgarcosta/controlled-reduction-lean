@@ -281,12 +281,12 @@ def genericOpenFunctionMap (U : G.X.affineOpens) : AlgHom R
     exact hr
 
 private abbrev specSectionsIso (A : CommRingCat) : Iso (GlobalSections (Spec A)) A := by
-  exact?
+  exact Scheme.ΓSpecIso A
 
 private theorem specSectionsIso_inv_naturality {A B : CommRingCat} (f : Quiver.Hom A B) :
     f THEN (specSectionsIso B).inv = (specSectionsIso A).inv THEN (Spec.map f).appTop := by
   unfold specSectionsIso
-  exact?
+  exact Scheme.ΓSpecIso_inv_naturality f
 
 omit domainR fractionRK in
 set_option backward.isDefEq.respectTransparency false in
