@@ -57,23 +57,24 @@ precisions for the Frobenius matrix used to compute zeta functions.
 \noindent\textbf{Formal status.}
 The Lean library at
 \url{https://github.com/edgarcosta/controlled-reduction-lean}
-contains the complete projective endpoint.
+contains the complete projective and toric pole-bound endpoints.
+The toric endpoint constructs a smooth fan from the nonzero Laurent
+polynomial; its coordinate corollary retains the assumed rational basis
+and integral splittings.
 The common theorem is formalized assuming its two local lemmas.
-These lemmas are formalized when the boundary is empty, and for
-logarithmic forms on charts that are principal opens of affine space
-with the boundary equations among the coordinates.
-No adapted cover with such charts is constructed in Lean for a pair
-with nonempty boundary.
-The general toric theorem is a paper proof.
-Full Lean formalizations of both theorems remain open.
-The other formal results concern local differential evaluation,
-Newton support, the range $m\leq n$, the all-pole example $f=1-x$,
-and the arithmetic comparison with the factorial bound.
-The precision results for the Frobenius matrix are formalized with the
-Frobenius expansion and its regrouping, the integral reduction maps, the
-identification of the zeta polynomial with the characteristic polynomial
-of the Frobenius product, the Weil bounds and the functional equation as
-hypotheses.
+Lean supplies these lemmas on the standard projective cover with empty
+boundary and on suitable principal opens of affine space.
+The toric proof constructs an adapted refinement with these chart models.
+The thesis results include the Dwork expansion and exact regrouping,
+a restricted controlled reduction, recursive reduction with its Hilbert
+count, and factorial clearing.
+The final column and polynomial statements are conditional correctness
+results for supplied computation data.
+Dwork's comparison theorem, the identification of the zeta polynomial,
+and Deligne's Weil bounds and functional equation remain cited inputs.
+Macaulay's theorem is a hypothesis of the mixed-degree controlled
+reduction, and Mazur's inequality remains external to the formalized
+precision budget.
 Section~\ref{sec:formal-status} separates these
 claims and identifies the missing statements. The repository's
 continuous integration builds the library and checks the axioms of
@@ -961,10 +962,11 @@ explicit amount, so every precision condition below is a finite check.
 This section carries that bound through the truncated Frobenius
 expansion, the final factorial division, the product of Frobenius
 conjugates, and the recovery of the zeta function.
-The Frobenius expansion and its regrouping, the integral reduction maps,
-the identification of the zeta polynomial with the characteristic
-polynomial of the Frobenius product, the Weil bounds and the functional
-equation are cited, and enter as hypotheses.
+The abstract precision theorem uses expansion, regrouping, and reduction
+hypotheses. Lean proves them for the concrete Dwork series and Griffiths
+lattice. Dwork's comparison with Frobenius, the identification of the zeta
+polynomial, and Deligne's Weil bounds and functional equation remain cited
+inputs.
 
 Throughout this section $D\subseteq\PP^n_R$ is the smooth hypersurface of
 degree $d$ of Section~\ref{sec:projective}, with $p\nmid d$.
@@ -1259,10 +1261,51 @@ fix it. For $n=3$ the polynomials $1-q^2t^2$ and $1+q^2t^2$ both have
 reciprocal roots of absolute value $q$, and they agree in the
 coefficients of $t^0$ and $t^1$.
 
+\paragraph{Remark (The functional-equation sign).}
+The computed columns also determine the sign.
+Put $b=\deg Q$, $h_j=n-m_j$, and write
+$F=U\operatorname{diag}(p^{h_j})$ with $U$ integral.
+The symmetry of the primitive Hodge numbers gives
+$\sum_jh_j=b(n-1)/2$.
+If $Q_b=\varepsilon q^{b(n-1)/2}$, with $\varepsilon\in\{1,-1\}$,
+taking determinants of the Frobenius product gives
+\[
+ \det F'=q^{\sum_jh_j}N_{R/\ZZ_p}(\det U),\qquad
+ N_{R/\ZZ_p}(\det U)=(-1)^b\varepsilon.
+\]
+Thus columns known modulo $p^{h_j+1}$ determine $U$ modulo $p$
+and hence $\varepsilon$ for odd $p$, since $1$ and $-1$ are distinct
+modulo $p$. At $p=2$, assuming the same integral column divisibility,
+columns modulo $p^{h_j+2}$ suffice, by distinguishing the signs modulo
+$4$. This determinant identity is not formalized.
+For even weight $n-1$, the normalized determinant $(-1)^b\varepsilon$
+is the value at Frobenius of the quadratic character defined by the
+signed divided discriminant \cite[Theorem~3.5]{Saito}.
+In characteristic $2$ this character has an Artin--Schreier description
+\cite[Corollary~4.3]{Saito}, used for cubic fourfolds in
+\cite[Theorem~4.1]{AKPW}.
+For odd weight the sign is $+1$ \cite[Theorem~2.1.1(c.ii)]{CEJ}.
+
+The verified algorithm recovers every coefficient from Deligne's bounds,
+without using the sign.
+For normalized column arithmetic, the same maximum precision suffices
+as for the first half in the quartic curve, quartic surface, and quintic
+threefold cases of \cite[\S1.6]{CostaThesis}.
+Indeed, let $H_i$ be the sum of the $i$ smallest $h_j$, and let $N_i$
+be the least integer with $p^{N_i}>2\binom biq^{(n-1)i/2}$.
+The minor divisibilities give a sufficient normalized precision
+$\max_{1\leq i\leq b}(N_i-aH_i)$.
+Hodge symmetry gives $N_{b-i}-aH_{b-i}=N_i-aH_i$ for $1\leq i<b$;
+the determinant needs one normalized digit for odd $p$ and two for $p=2$.
+The largest absolute column precision can still increase; this comparison
+does not include the precision lost in constructing the columns.
+
 Choosing the relative precisions $r_m$ so that the hypotheses of
 Theorem~\ref{thm:frobenius-polynomial} hold is a separate question.
-\cite[\S1.6]{CostaThesis} chooses them by combining Newton identities
-with Mazur's inequality \cite{Mazur}; we do not reprove that choice.
+The recovery by Newton identities with the Weil bounds on power sums in
+\cite[\S1.6]{CostaThesis} is formalized, together with checks of every row
+of Tables~1.1--1.5; Mazur's inequality \cite{Mazur} is neither proved nor
+used, and the $p=3$ rows of Tables~1.3--1.5 are checked arithmetically only.
 Given the $r_m$, the remaining parameters are arithmetic, and we check
 them against the published tables.
 
@@ -1350,7 +1393,8 @@ polynomial ring in those equations.
 proves Theorem~\ref{thm:common-residue} for any adapted cover whose
 forms, pole filtration, logarithmic forms, and residue are identified
 with those of such a chart on every intersection meeting $D$.
-These identifications, \code{LogChartModel}, are hypotheses.
+These identifications, \code{LogChartModel}, are hypotheses of the general
+endpoint. The toric construction supplies them on its adapted refinement.
 
 \item[Local and support results.]
 The files
@@ -1394,17 +1438,40 @@ Parts (a) to (d) are \code{Projective.FrobeniusColumn.normalizedColumn_divisible
 them with the working precision maximized over the pole orders.
 \code{Projective.DifferentialForms.witt_column_precision} specializes it
 to the Griffiths lattice, where Proposition~\ref{prop:phi} discharges the
-clearing hypotheses. The expansion hypothesis (\code{Expansion}), the
-integral reduction hypothesis (\code{IntegralReduction}) and the
-regrouping identity of part (d) remain hypotheses; Frobenius itself is
-not constructed.
+clearing hypotheses. The abstract theorem retains the expansion,
+integral reduction, and regrouping hypotheses.
+The concrete Dwork expansion and its exact regrouping are proved in
+\code{PoleReduction/Projective/DworkFrobeniusSeries.lean};
+\code{wittIntegralReduction} supplies integral reduction.
+Dwork's comparison with Frobenius remains a cited hypothesis.
+The cutoff uses the sufficient upper bound on the precision function,
+and does not cover every cutoff allowed by the thesis's exact condition.
 Theorem~\ref{thm:frobenius-polynomial} is
-\code{Projective.FrobeniusSummary.end_to_end_precision}, built from
-\code{Projective.FrobeniusPrecision.frobeniusProduct_column_precision} and
-\code{charpolyRev_coeff_congr_weighted}. The identification
-$Q=\det(1-tF')$, the integrality of $Q$, the Weil bounds, the functional
-equation with its sign, and the descent of divisibility from $R$ to $\ZZ$
-are hypotheses.
+\code{Projective.FrobeniusSummary.end_to_end_precision}, with a Witt-vector
+specialization
+\code{Projective.DifferentialForms.witt_end_to_end_precision}.
+The specialization proves descent of divisibility to the integers.
+The identification of the zeta polynomial, its integrality, the Weil bounds,
+and the functional equation with its sign remain hypotheses.
+
+\item[Thesis Chapter 1.]
+\code{PoleReduction/Projective/ThesisFactorialPrecision.lean} proves
+Lemma~1.7 of \cite{CostaThesis}.
+\code{PoleReduction/DifferentialForms/ControlledProjectiveReduction.lean}
+proves Proposition~1.15 for reducing monomials whose exponents are positive
+on the selected subset. The thesis also allows zero exponents there when
+the corresponding exponent parameter is zero; that case is not covered.
+The mixed-degree public endpoint assumes degree at least two and the
+cited hypothesis \code{MacaulayCutoff}.
+\code{PoleReduction/DifferentialForms/RecursiveNondegenerateReduction.lean}
+proves Proposition~1.18, with integral quotient complements and the Hilbert
+count in \code{PoleReduction/Projective/IntegralQuotientComplements.lean}.
+\code{PoleReduction/Projective/ThesisPublicEndpoints.lean} joins these
+results into column and polynomial correctness statements.
+They require supplied carried paths, coefficient certificates, rounding
+certificates, basis identification, and polynomial congruences. They do not construct
+the computation. Their explicit precision-budget hypothesis is not Mazur's
+inequality, and the thesis's choice of precisions remains unformalized.
 Proposition~\ref{prop:thesis-tables} is
 \code{PoleReduction/Arithmetic/ThesisPrecisionTables.lean}.
 
@@ -1423,31 +1490,29 @@ meeting $D$.
 Such charts do not exist for every pair: a chart that is a principal
 open of affine space has a purely transcendental function field, so a
 smooth proper curve of positive genus has none.
-For the toric theorem they exist on a principal-open refinement of the
-toric charts. The maximal toric charts with their full boundary do not
+For the toric theorem, Lean constructs an adapted principal-open refinement
+and supplies the logarithmic chart models on its intersections.
+The maximal toric charts with their full boundary need not themselves
 qualify: on the line of Example~\ref{ex:line}, the divisor $x=1$ is not
 smooth over $R[x]$.
 
-For the general toric theorem, the remaining formal chain must start
-with the finite Laurent equation, its full-dimensional Newton
-polytope, unit vertex coefficients and face nondegeneracy on both
-geometric fibers. It must construct the smooth refinement, actual
-charts and transverse closure; prove the integral cohomology
-calculation of Lemma~\ref{lem:toric-vanishing}; perform the global
-ambient Cech correction using the local evaluation result; and
-carry bounded descent and affine comparison through to the supported
-integral $h$ and a single actual generic primitive.
-The arbitrary-$m$ conclusion of Theorem~\ref{thm:toric} and its
-coordinate corollary remain dependent on these formal statements.
+The general toric theorem is formalized as
+\code{Projective.Toric.toric_boundedRepresentative}, and its coordinate
+corollary as \code{Projective.Toric.toric_coordinates}, in
+\code{PoleReduction/Toric/ToricTheorem.lean}.
+The proof constructs the smooth fan, adapted charts, integral row
+exactness, global ambient correction, and bounded descent.
+No fan is supplied as a hypothesis.
+Lean permits any domain with a characteristic-zero fraction field in which
+integers prime to $p$ are units. It assumes a nonzero Laurent equation
+and permits a Newton polytope of smaller dimension.
+Face nondegeneracy and unit vertex coefficients remain geometric hypotheses.
+The coordinate corollary also assumes the paper's rational cohomology basis
+and integral splittings, packaged as \code{IntegralToricBasis}.
+The projective and toric proofs both use the common residue theorem,
+with its local hypotheses discharged on their respective covers.
 
-No new common declaration is used by two completed Lean global
-applications in this project. Supplying hypotheses asserting residue
-integrality, ambient correction, bounded gluing, or the existence of
-$h,\xi$ would only restate these missing obligations.
-The paper proofs above and the compiled partial results are
-therefore recorded separately.
-
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 \small
 \setlength{\itemsep}{2pt}
 \bibitem{AKR}
@@ -1458,12 +1523,25 @@ Seminaires et Congres \textbf{21}, Societe Mathematique de France,
 2009, 125--159.
 \url{https://arxiv.org/abs/math/0601508}.
 
+\bibitem{AKPW}
+A. Auel, A. Kulkarni, J. Petok, and J. Weinbaum,
+\emph{A census of cubic fourfolds over $\FF_2$},
+arXiv:2306.09908, 2023.
+\url{https://arxiv.org/abs/2306.09908}.
+
 \bibitem{Batyrev}
 V. V. Batyrev,
 \emph{Variations of the mixed Hodge structure of affine hypersurfaces
 in algebraic tori},
 Duke Mathematical Journal \textbf{69} (1993), no. 2, 349--409.
 \url{https://doi.org/10.1215/S0012-7094-93-06917-7}.
+
+\bibitem{CEJ}
+E. Costa, A.-S. Elsenhans, and J. Jahnel,
+\emph{On the distribution of the Picard ranks of the reductions of a $K3$
+surface},
+arXiv:1610.07823, 2020.
+\url{https://arxiv.org/abs/1610.07823}.
 
 \bibitem{CHK}
 E. Costa, D. Harvey, and K. S. Kedlaya,
@@ -1497,5 +1575,12 @@ M. Musta\c{t}\u{a},
 \emph{Vanishing theorems on toric varieties},
 Tohoku Mathematical Journal \textbf{54} (2002), no. 3, 451--470.
 \url{https://arxiv.org/abs/math/0001142}.
+
+\bibitem{Saito}
+T. Saito,
+\emph{The discriminant and the determinant of a hypersurface of even
+dimension},
+Mathematical Research Letters \textbf{19} (2012), no. 4, 855--871.
+\url{https://arxiv.org/abs/1110.1717}.
 \end{thebibliography}
 \end{document}

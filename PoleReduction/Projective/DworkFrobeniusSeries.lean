@@ -274,8 +274,8 @@ def dworkSeries (m : ℕ) (b : complementNumeratorSpace W n d m) : H :=
 /-- The literature comparison with geometric Frobenius, normalized by
 `p^m frob [b Omega / f^m] = p^(n+2) dworkSeries m b` for `m >= 1`.
 The terms, their integrality, and convergence are proved independently above.
-References: Costa, Sections 1.2.3 and 1.3; Abbott--Kedlaya--Roe;
-Monsky--Washnitzer and Kato/Berthelot comparisons. -/
+References: Costa (1.6) and (1.7), thesis pp. 9-12; Abbott-Kedlaya-Roe,
+Proposition 2.4.1(a) and Definition 2.4.2, public preprint p. 14. -/
 def DworkComparison (frob : H → H) : Prop :=
   ∀ (m : ℕ) (b : complementNumeratorSpace W n d m), 1 ≤ m →
     (p : W) ^ m • frob (complementNumeratorClass W F f hf hd m b) =

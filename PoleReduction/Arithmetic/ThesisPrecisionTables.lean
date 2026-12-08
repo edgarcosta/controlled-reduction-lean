@@ -75,11 +75,11 @@ private theorem factorialVal_pred_prime_mul_of_le {p s : ℕ}
   rw [factorialVal_pred_prime_mul hp hs, hzero, Nat.zero_add]
 
 /-- Legendre's formula with a summation range long enough for every `n`. -/
-private theorem factorialVal_eq_sum (p n : ℕ) [Fact p.Prime] :
+theorem factorialVal_eq_sum (p n : ℕ) [Fact p.Prime] :
     padicValNat p n.factorial = ∑ i ∈ Finset.Ico 1 (n + 1), n / p ^ i :=
   padicValNat_factorial (Nat.lt_succ_of_le (Nat.log_le_self p n))
 
-private theorem workingPrecision_reduced {p n : ℕ} (hp : p.Prime)
+theorem workingPrecision_reduced {p n : ℕ} (hp : p.Prime)
     (r cutoff : ℕ → ℕ) (hcutoff : ∀ m ∈ Finset.Icc 1 (n + 1), 1 ≤ cutoff m) :
     workingPrecision p n r cutoff =
       (Finset.Icc 1 (n + 1)).sup fun m =>
@@ -92,7 +92,7 @@ private theorem workingPrecision_reduced {p n : ℕ} (hp : p.Prime)
   have hk := hcutoff m hm
   rw [factorialVal_pred_prime_mul hp (by omega)]
 
-private theorem workingPrecision_small {p n : ℕ} (hp : p.Prime)
+theorem workingPrecision_small {p n : ℕ} (hp : p.Prime)
     (r cutoff : ℕ → ℕ) (hcutoff : ∀ m ∈ Finset.Icc 1 (n + 1), 1 ≤ cutoff m)
     (hsmall : ∀ m ∈ Finset.Icc 1 (n + 1), cutoff m + m - 1 ≤ p) :
     workingPrecision p n r cutoff =
@@ -111,7 +111,7 @@ private theorem gap_small {p N t : ℕ} (hp : 1 < p) (hN : 1 ≤ N)
     poleExponent_eq_zero_of_le hp htp, Nat.add_zero]
   omega
 
-private theorem row_of_small {p N M : ℕ} (hp : p.Prime) (hN : 1 ≤ N)
+theorem row_of_small {p N M : ℕ} (hp : p.Prime) (hN : 1 ≤ N)
     (r cutoff : ℕ → ℕ) (hcutoff : ∀ m ∈ Finset.Icc 1 N, 1 ≤ cutoff m)
     (hsmall : ∀ m ∈ Finset.Icc 1 N, m + cutoff m ≤ p)
     (hgap : ∀ m ∈ Finset.Icc 1 N, m + cutoff m - N = r m)

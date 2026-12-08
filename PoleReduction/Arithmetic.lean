@@ -1,4 +1,5 @@
 import PoleReduction.Arithmetic.PoleDenominators
+import PoleReduction.Arithmetic.PoleExponentAttained
 import PoleReduction.Arithmetic.PoleExponentDigits
 import PoleReduction.Arithmetic.PoleExponentFactorial
 import PoleReduction.Arithmetic.PoleExponentFrobenius
