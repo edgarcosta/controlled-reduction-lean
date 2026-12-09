@@ -11,7 +11,6 @@ import PoleReduction.Toric.ToricAdaptedCover
 import PoleReduction.Toric.ToricFaceFibers
 import PoleReduction.Toric.ToricChartTransversality
 import PoleReduction.Toric.ToricFixedPointEvaluation
-import PoleReduction.Toric.ToricOriginSection
 import PoleReduction.Toric.TorusControlledPrecision
 import PoleReduction.Toric.ToricLogarithmicDifferential
 import PoleReduction.Toric.ToricAmbientCoefficient
