@@ -2,6 +2,7 @@ import Mathlib.AlgebraicGeometry.Modules.Tilde
 import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackFree
 import Mathlib.LinearAlgebra.ExteriorPower.Basis
 import Mathlib.LinearAlgebra.TensorProduct.Basis
+import PoleReduction.DifferentialForms.SheafInterfaces
 
 /-!
 # Geometric character coefficient source
@@ -65,6 +66,48 @@ def characterCoefficientModule (R s : Type) [CommRing R] (j : Nat) : ModuleCat R
 def characterExteriorSource (pX : X ⟶ Spec (CommRingCat.of R)) (s : Type) (j : Nat) :
     X.Modules :=
   coefficientSheaf pX (characterCoefficientModule R s j)
+
+/-- Global sections of the pushforward have the base-ring action used by `SecR`. -/
+private def coefficientSectionsToSecR
+    (pX : X ⟶ Spec (CommRingCat.of R)) (N : X.Modules) :
+    (coefficientSectionsFunctor pX).obj N →ₗ[R] SecR pX N Top.top where
+  toFun v := v
+  map_add' _ _ := rfl
+  map_smul' r v := by
+    let : Module (X.presheaf.obj (Opposite.op Top.top))
+        (N.val.obj (Opposite.op Top.top)) :=
+      (N.val.obj (Opposite.op Top.top)).isModule
+    change pX.appTop
+        ((Spec (CommRingCat.of R)).presheaf.map (𝟙 _)
+          ((Scheme.ΓSpecIso (CommRingCat.of R)).inv r)) •
+            (show N.val.obj (Opposite.op Top.top) from v) =
+      X.presheaf.map (𝟙 _)
+        (pX.appTop ((Scheme.ΓSpecIso (CommRingCat.of R)).inv r)) •
+          (show N.val.obj (Opposite.op Top.top) from v)
+    have hs := ConcreteCategory.congr_hom
+      ((Spec (CommRingCat.of R)).presheaf.map_id (Opposite.op Top.top))
+      ((Scheme.ΓSpecIso (CommRingCat.of R)).inv r)
+    have hx := ConcreteCategory.congr_hom
+      (X.presheaf.map_id (Opposite.op Top.top))
+      (pX.appTop ((Scheme.ΓSpecIso (CommRingCat.of R)).inv r))
+    exact (congrArg (fun a => pX.appTop a •
+      (show N.val.obj (Opposite.op Top.top) from v)) hs).trans
+        (congrArg (fun a => a •
+          (show N.val.obj (Opposite.op Top.top) from v)) hx).symm
+
+/-- The canonical section `1 tensor v` of the pulled-back tilde character source. -/
+def characterSourceGlobalSection
+    (pX : Quiver.Hom X (Spec (CommRingCat.of R))) (s : Type) [Fintype s] (j : Nat) :
+    LinearMap (RingHom.id R) (characterCoefficientModule R s j)
+      (SecR pX (characterExteriorSource pX s j) Top.top) :=
+  (coefficientSectionsToSecR pX (characterExteriorSource pX s j)).comp
+    (coefficientSheafGenerator pX (characterCoefficientModule R s j)).hom
+
+theorem characterSourceGlobalSection_apply
+    (pX : X ⟶ Spec (CommRingCat.of R)) (s : Type) [Fintype s] (j : Nat)
+    (v : characterCoefficientModule R s j) :
+    characterSourceGlobalSection pX s j v =
+      coefficientSheafGenerator pX (characterCoefficientModule R s j) v := rfl
 
 def characterIntegralExteriorBasis (s : Type) [Fintype s] (j : Nat) :
     Module.Basis (Set.powersetCard s j) ℤ (⋀[ℤ]^j (s → ℤ)) := by

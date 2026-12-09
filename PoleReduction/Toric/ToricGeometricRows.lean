@@ -1,5 +1,7 @@
 import PoleReduction.Toric.ToricCartierTwist
 import PoleReduction.Toric.ToricLineSheafSections
+import PoleReduction.Toric.ToricGeometricRowsBasis
+import PoleReduction.Toric.ToricGeometricRowsTorus
 import Mathlib.Algebra.Module.Submodule.Equiv
 
 /-!
@@ -28,6 +30,10 @@ variable {R : Type} [CommRing R] [IsDomain R]
   {s : Type} [Fintype s] [DecidableEq s]
   {f : AddMonoidAlgebra R (s -> Int)} (F : SmoothFan f)
 
+local instance (X : Scheme) (U : X.Opens) :
+    CommRing ((SheafOfModules.unit X.ringCatSheaf).val.obj (op U)) :=
+  inferInstanceAs (CommRing (X.presheaf.obj (op U)))
+
 /-- Laurent numerators supported on the dilated Newton polytope. -/
 def poleNumerators (_F : SmoothFan f) (m : Nat) :
     Submodule R (AddMonoidAlgebra R (s -> Int)) :=
@@ -55,7 +61,9 @@ coordinates. The last equivalence changes only the support proof. -/
 def toric_pole_sections (m : Nat) :
     LinearEquiv (RingHom.id R)
       (SecR F.schemeBase (cartierTwist F.toricTwistData m) Top.top)
-      (F.poleNumerators m) :=
+      (AddMonoidAlgebra.supported R R
+        {u : s -> Int | Membership.mem
+          (HSMul.hSMul (m : Real) (Toric.newtonPolytope f)) (Toric.exponentPoint u)}) :=
   (((TopCat.Sheaf.forget (ModuleCat R) F.schemeGlueData.glued ⋙
       (evaluation _ _).obj (op Top.top)).mapIso
         ((baseLinear F.schemeBase).mapIso
@@ -159,11 +167,12 @@ private theorem geometricRows_sectionOne_coefficient (m : Nat)
   exact (congrArg (F.lineCoefficientRingIso I c).hom.hom hr).trans
     (F.geometricRows_lineCoefficientRing_polynomial I c (F.equation c ^ m))
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The canonical section `1` of the reciprocal twist has numerator `f^m`. -/
 theorem toric_pole_sections_one (m : Nat) :
-    (F.toric_pole_sections m
-      ((cartierTwistSection F.toricTwistData m).val.app (op Top.top)
-        (1 : F.schemeGlueData.glued.presheaf.obj (op Top.top)))).val = f ^ m := by
+    ((F.toric_pole_sections m)
+        ((cartierTwistSection F.toricTwistData m).val.app (Opposite.op Top.top) 1) :
+      AddMonoidAlgebra R (s -> Int)) = f ^ m := by
   classical
   obtain ⟨c, _⟩ := F.complete (0 : s → Int)
   let I : FiniteOrderedCech.NonemptySet F.Cone :=
@@ -183,5 +192,30 @@ theorem toric_pole_sections_one (m : Nat) :
     F.chartToLaurent c (F.equation c ^ m) = f ^ m
   rw [mul_comm]
   exact F.chartToLaurent_equation_pow_mul m c
+
+set_option backward.isDefEq.respectTransparency false in
+/-- On the torus minus `V(f)`, a global pole section with numerator `g`
+is the regular function `g / f^m`. -/
+theorem toric_pole_sections_torusComplement (m : Nat)
+    (sigma : SecR F.schemeBase (cartierTwist F.toricTwistData m) Top.top) :
+    algebraMap (AddMonoidAlgebra R (s -> Int)) (Localization.Away f)
+        ((F.toric_pole_sections m sigma : AddMonoidAlgebra R (s -> Int))) =
+      algebraMap (AddMonoidAlgebra R (s -> Int)) (Localization.Away f) (f ^ m) *
+        (Scheme.ΓSpecIso (CommRingCat.of (Localization.Away f))).hom
+          ((F.torusComplement.appIso Top.top).hom
+            ((F.poleTwistTorusFrame m).hom.val.app
+              (Opposite.op (Over.mk (CategoryStruct.id F.torusComplementOpen.val)))
+              ((cartierTwist F.toricTwistData m).val.map
+                (homOfLE le_top).op sigma))) := by
+  classical
+  obtain ⟨c, _⟩ := F.complete (0 : s -> Int)
+  rw [F.toric_pole_sections_eq,
+    F.geometricRows_line_sections_torusComplement (F.newtonSupportData m) c,
+    ← F.poleTwistToNewtonLine_restrict]
+  exact F.poleTwistToNewtonLine_torusComplement m c _
+
+#print axioms toric_pole_sections
+#print axioms toric_pole_sections_one
+#print axioms toric_pole_sections_torusComplement
 
 end Projective.ToricChart.SmoothFan

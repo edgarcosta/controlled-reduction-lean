@@ -43,3 +43,45 @@ example : characterExteriorSource pX Empty 0 ≅
     biproduct (fun _ : Set.powersetCard Empty 0 =>
       (SheafOfModules.unit X.ringCatSheaf : X.Modules)) :=
   characterExteriorSourceBiproductIso pX Empty 0
+
+open Projective.GeometricCohomology
+
+example (s : Type) [Fintype s] (j : Nat) :
+    LinearMap (RingHom.id R) (characterCoefficientModule R s j)
+      (SecR pX (characterExteriorSource pX s j) Top.top) :=
+  characterSourceGlobalSection pX s j
+
+example (s : Type) [Fintype s] :
+    LinearMap (RingHom.id R) (characterCoefficientModule R s 0)
+      (SecR pX (characterExteriorSource pX s 0) Top.top) :=
+  characterSourceGlobalSection pX s 0
+
+example (s : Type) [Fintype s] (j : Nat) (v : characterCoefficientModule R s j) :
+    characterSourceGlobalSection pX s j v =
+      coefficientSheafGenerator pX (characterCoefficientModule R s j) v :=
+  characterSourceGlobalSection_apply pX s j v
+
+example (s : Type) [Fintype s] (j : Nat) (S : Set.powersetCard s j) :
+    characterSourceGlobalSection pX s j (characterCoefficientBasis R s j S) =
+      coefficientSheafGenerator pX (characterCoefficientModule R s j)
+        ((1 : R) ⊗ₜ[ℤ] characterIntegralExteriorBasis s j S) := by
+  rw [characterSourceGlobalSection_apply, characterCoefficientBasis_apply]
+
+example (s : Type) [Fintype s] (j : Nat) (h : Fintype.card s < j)
+    (v : characterCoefficientModule R s j) :
+    characterSourceGlobalSection pX s j v = 0 := by
+  have hz : (𝟙 (characterExteriorSource pX s j)) = 0 :=
+    (characterExteriorSource_isZero pX s j h).eq_of_src _ _
+  exact congrArg (fun k : characterExteriorSource pX s j ⟶
+      characterExteriorSource pX s j =>
+    k.val.app (Opposite.op Top.top) (characterSourceGlobalSection pX s j v)) hz
+
+#print axioms characterSourceGlobalSection
+#print axioms characterSourceGlobalSection_apply
+#print axioms characterCoefficientBasis
+#print axioms characterCoefficientBasis_apply
+#print axioms characterIntegralExteriorBasis_apply
+#print axioms characterExteriorSourceBasisIso
+#print axioms characterExteriorSourceBiproductIso
+#print axioms characterIndex_isEmpty
+#print axioms characterExteriorSource_isZero
