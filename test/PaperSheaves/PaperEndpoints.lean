@@ -24,13 +24,12 @@ example (f : Coordinates W 2) (hf : f.IsHomogeneous 2) (hs : Smooth (divisorToBa
 variable {s : Type} [Fintype s] [DecidableEq s]
   {f : AddMonoidAlgebra (WittVector p k) (s → ℤ)} (F : SmoothFan f)
 
-example (hn : 1 ≤ Fintype.card s) (hΔ : affineSpan ℝ (Toric.newtonPolytope f) = ⊤)
-    (hv : ∀ v ∈ f.coeff.support,
+example (hv : ∀ v ∈ f.coeff.support,
       Toric.exponentPoint v ∈ (Toric.newtonPolytope f).extremePoints ℝ → IsUnit (f.coeff v))
     (hK : FaceNondegenerateOver f (AlgebraicClosure K))
     (hk : FaceNondegenerateOver f (AlgebraicClosure (IsLocalRing.ResidueField W))) :
     ∃ c : F.Cone, Set.range (F.originSection c) ∩ (F.toricClosureIdeal.support : Set _) = ∅ := by
-  have model := paper_toric_model p k F hn hΔ hv hK hk
+  have model := paper_toric_model p k F hv hK hk
   obtain ⟨c⟩ := model.2.2.2.2.1
   exact ⟨c, (model.2.2.2.2.2 c).2.2.2.2.1⟩
 

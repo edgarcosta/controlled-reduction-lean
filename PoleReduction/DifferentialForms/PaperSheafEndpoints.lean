@@ -65,8 +65,7 @@ variable {s : Type} [Fintype s] [DecidableEq s]
 
 /-- Over the Witt ring the toric closure is a smooth effective Cartier divisor, with smooth
 boundary coordinates on its charts and a fixed section through each chart origin. -/
-theorem paper_toric_model (_hn : 1 ≤ Fintype.card s)
-    (_hΔ : affineSpan ℝ (Toric.newtonPolytope f) = ⊤)
+theorem paper_toric_model
     (hvertices : ∀ v ∈ f.coeff.support,
       Toric.exponentPoint v ∈ (Toric.newtonPolytope f).extremePoints ℝ → IsUnit (f.coeff v))
     (hK : FaceNondegenerateOver f (AlgebraicClosure K))
@@ -136,15 +135,7 @@ comparisons and the vanishing of higher cohomology in each bounded row. -/
 theorem paper_toric_sections {p : Nat} [Fact p.Prime]
     {k : Type} [Field k] [Fintype k] [CharP k p]
     {s : Type} [Fintype s] [DecidableEq s]
-    {f : AddMonoidAlgebra (WittVector p k) (s → Int)} (F : SmoothFan f)
-    (_hdim : 1 ≤ Fintype.card s)
-    (_hfull : affineSpan Real (Toric.newtonPolytope f) = ⊤)
-    (_hvertices : ∀ v ∈ f.coeff.support,
-      Toric.exponentPoint v ∈ (Toric.newtonPolytope f).extremePoints Real → IsUnit (f.coeff v))
-    (_hgeneric : FaceNondegenerateOver f
-      (AlgebraicClosure (FractionRing (WittVector p k))))
-    (_hspecial : FaceNondegenerateOver f
-      (AlgebraicClosure (IsLocalRing.ResidueField (WittVector p k)))) :
+    {f : AddMonoidAlgebra (WittVector p k) (s → Int)} (F : SmoothFan f) :
     (∀ m : Nat, Nonempty (Iso (cartierTwist F.toricTwistData m)
       (F.lineSheaf (F.newtonSupportData m)))) ∧
     (∀ (m : Nat) (c : F.Cone) (V : (F.schemeGlueData.U c).Opens)

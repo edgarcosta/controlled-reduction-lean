@@ -809,15 +809,11 @@ variable {p : ℕ} [Fact p.Prime] {k : Type} [Field k] [Fintype k] [CharP k p]
   {s : Type} [Fintype s] [DecidableEq s]
   {f : AddMonoidAlgebra (WittVector p k) (s → ℤ)} (F : SmoothFan f)
 
-example (hn : 1 ≤ Fintype.card s) (hΔ : affineSpan ℝ (Toric.newtonPolytope f) = ⊤)
-    (hv : ∀ v ∈ f.coeff.support,
-      Toric.exponentPoint v ∈ (Toric.newtonPolytope f).extremePoints ℝ → IsUnit (f.coeff v))
-    (hK : FaceNondegenerateOver f (AlgebraicClosure (FractionRing (WittVector p k))))
-    (hk : FaceNondegenerateOver f (AlgebraicClosure (IsLocalRing.ResidueField (WittVector p k)))) :
+example :
     Subsingleton (SheafH ((baseLinear F.schemeBase).obj
       (sheafTensor (omegaLog F.schemeBase F.toricLogBoundary 0)
         (cartierTwist F.toricTwistData 0))) 1) := by
-  obtain ⟨_, _, _, _, _, _, _, _, _, _, vanish⟩ := F.paper_toric_sections hn hΔ hv hK hk
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, vanish⟩ := F.paper_toric_sections
   exact vanish 0 1 (by decide)
 
 end ToricBoundedRows
