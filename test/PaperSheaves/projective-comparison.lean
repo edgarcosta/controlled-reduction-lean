@@ -1079,3 +1079,230 @@ example (R : Type) [CommRing R] (n m : Nat)
 #print axioms projectiveComplementHdR_congr
 
 end ProjectiveComparisonComplementCongruenceEndpoint
+
+
+/-! Round-three target-header regression checks.  These examples deliberately
+quantify over arbitrary coefficient algebras, as the supplied targets do. -/
+namespace ProjectiveComparisonArbitraryCoefficientEndpoints
+
+open CategoryTheory AlgebraicGeometry
+open Projective Projective.Hypersurface Projective.GeometricCohomology
+
+variable (R S : Type) [CommRing R] [CommRing S] [Algebra R S] (n : Nat)
+
+example (m : Nat) :
+    (ModuleCat.extendScalars (algebraMap R S)).obj
+        ((ambientStandardCechTotalComplex R n 0).homology m) ⟶
+      (ambientStandardCechTotalComplex S n 0).homology m :=
+  betaDR_alg R S n m
+
+example (q a : Nat) :
+    (ModuleCat.extendScalars (algebraMap R S)).obj
+        ((ambientStandardCechComplex R n q).homology a) ⟶
+      (ambientStandardCechComplex S n q).homology a :=
+  betaH_alg R S n q a
+
+example (m : Nat) :
+    betaDR_alg R S n m ≫ (projectiveDeRhamComparison S n m).hom =
+      (ModuleCat.extendScalars (algebraMap R S)).map
+        (projectiveDeRhamComparison R n m).hom ≫ betaDR_geom R S n m :=
+  projectiveDeRhamCoefficient_square R S n m
+
+example (q a : Nat) :
+    betaH_alg R S n q a ≫ (projectiveHodgeComparison S n q a).hom =
+      (ModuleCat.extendScalars (algebraMap R S)).map
+        (projectiveHodgeComparison R n q a).hom ≫ betaH_geom R S n q a :=
+  projectiveHodgeCoefficient_square R S n q a
+
+example (m : Nat) : IsIso (betaDR_geom R S n m) :=
+  betaDR_geom_isIso R S n m
+
+example (q a : Nat) : IsIso (betaH_geom R S n q a) :=
+  betaH_geom_isIso R S n q a
+
+#print axioms betaDR_alg
+#print axioms betaH_alg
+#print axioms projectiveDeRhamCoefficient_square
+#print axioms projectiveHodgeCoefficient_square
+#print axioms betaDR_geom_isIso
+#print axioms betaH_geom_isIso
+
+end ProjectiveComparisonArbitraryCoefficientEndpoints
+
+
+namespace ProjectiveComparisonUniversalHomologyEndpoints
+
+open CategoryTheory
+open Projective.GeometricCohomology
+
+variable {R S : Type} [CommRing R] [CommRing S] (rho : R →+* S)
+  (C : CochainComplex (ModuleCat R) Nat)
+  (D : CochainComplex (ModuleCat S) Nat)
+  (f : C ⟶ ((ModuleCat.restrictScalars rho).mapHomologicalComplex
+    (ComplexShape.up Nat)).obj D) (m : Nat)
+
+example : (ModuleCat.extendScalars rho).obj (C.homology m) ⟶ D.homology m :=
+  ProjectiveUniversalCoefficientHomology.map rho C D f m
+
+example :
+    (ModuleCat.extendRestrictScalarsAdj rho).homEquiv _ _
+        (ProjectiveUniversalCoefficientHomology.map rho C D f m) =
+      HomologicalComplex.homologyMap f m ≫
+        (CechCoefficients.homologyRestrictionIso rho D m).hom :=
+  ProjectiveUniversalCoefficientHomology.homEquiv_map rho C D f m
+
+example :
+    (ModuleCat.extendRestrictScalarsAdj rho).unit.app (C.homology m) ≫
+        (ModuleCat.restrictScalars rho).map
+          (ProjectiveUniversalCoefficientHomology.map rho C D f m) =
+      HomologicalComplex.homologyMap f m ≫
+        (CechCoefficients.homologyRestrictionIso rho D m).hom :=
+  ProjectiveUniversalCoefficientHomology.adjunction rho C D f m
+
+example (k : (ModuleCat.extendScalars rho).obj (C.homology m) ⟶ D.homology m)
+    (hk : (ModuleCat.extendRestrictScalarsAdj rho).unit.app (C.homology m) ≫
+        (ModuleCat.restrictScalars rho).map k =
+      HomologicalComplex.homologyMap f m ≫
+        (CechCoefficients.homologyRestrictionIso rho D m).hom) :
+    ProjectiveUniversalCoefficientHomology.map rho C D f m = k :=
+  ProjectiveUniversalCoefficientHomology.map_eq_of_adjunction rho C D f m k hk
+
+example {C' : CochainComplex (ModuleCat R) Nat}
+    {D' : CochainComplex (ModuleCat S) Nat}
+    (f' : C' ⟶ ((ModuleCat.restrictScalars rho).mapHomologicalComplex
+      (ComplexShape.up Nat)).obj D') (a : C ⟶ C') (b : D ⟶ D')
+    (h : f ≫ ((ModuleCat.restrictScalars rho).mapHomologicalComplex
+      (ComplexShape.up Nat)).map b = a ≫ f') :
+    ProjectiveUniversalCoefficientHomology.map rho C D f m ≫
+        HomologicalComplex.homologyMap b m =
+      (ModuleCat.extendScalars rho).map (HomologicalComplex.homologyMap a m) ≫
+        ProjectiveUniversalCoefficientHomology.map rho C' D' f' m :=
+  ProjectiveUniversalCoefficientHomology.naturality rho f f' a b h m
+
+example
+    (e : ((ModuleCat.extendScalars rho).mapHomologicalComplex
+      (ComplexShape.up Nat)).obj C ≅ D)
+    [(ModuleCat.extendScalars rho).PreservesLeftHomologyOf (C.sc m)] :
+    IsIso (ProjectiveUniversalCoefficientHomology.map rho C D
+      ((NatTrans.mapHomologicalComplex
+          (ModuleCat.extendRestrictScalarsAdj rho).unit
+          (ComplexShape.up Nat)).app C ≫
+        ((ModuleCat.restrictScalars rho).mapHomologicalComplex
+          (ComplexShape.up Nat)).map e.hom) m) :=
+  ProjectiveUniversalCoefficientHomology.map_isIso_of_preservesLeftHomology rho C D e m
+
+#print axioms ProjectiveUniversalCoefficientHomology.map
+#print axioms ProjectiveUniversalCoefficientHomology.homEquiv_map
+#print axioms ProjectiveUniversalCoefficientHomology.adjunction
+#print axioms ProjectiveUniversalCoefficientHomology.map_eq_of_adjunction
+#print axioms ProjectiveUniversalCoefficientHomology.naturality
+#print axioms ProjectiveUniversalCoefficientHomology.map_isIso_of_preservesLeftHomology
+
+end ProjectiveComparisonUniversalHomologyEndpoints
+
+
+namespace ProjectiveComparisonFlatMapAgreementEndpoints
+
+open Projective.GeometricCohomology
+
+variable (R S : Type) [CommRing R] [CommRing S] [Algebra R S]
+  [Module.Flat R S] (n : Nat)
+
+example (m : Nat) :
+    betaDR_alg R S n m = (betaDR_algIso R S n m).hom :=
+  betaDR_alg_eq_flatIso R S n m
+
+example (q a : Nat) :
+    betaH_alg R S n q a = (betaH_algIso R S n q a).hom :=
+  betaH_alg_eq_flatIso R S n q a
+
+#print axioms betaDR_alg_eq_flatIso
+#print axioms betaH_alg_eq_flatIso
+
+end ProjectiveComparisonFlatMapAgreementEndpoints
+
+
+namespace ProjectiveComparisonIntegralTorsionFreeEndpoints
+
+open Projective.Hypersurface Projective.GeometricCohomology
+
+example (n q a : Nat) :
+    Module.IsTorsionFree ℤ ((ambientStandardCechComplex ℤ n q).X a) :=
+  projectiveIntegralCech_term_torsionFree n q a
+
+example (n a m : Nat) :
+    Module.IsTorsionFree ℤ ((ambientStandardCechTotalComplex ℤ n a).X m) :=
+  projectiveIntegralCechTotal_term_torsionFree n a m
+
+example (n q a : Nat) :
+    Module.IsTorsionFree ℤ ((ambientStandardCechComplex ℤ n q).homology a) :=
+  projectiveIntegralCech_homology_torsionFree n q a
+
+example (n m : Nat) :
+    Module.IsTorsionFree ℤ ((ambientStandardCechTotalComplex ℤ n 0).homology m) :=
+  projectiveIntegralCechTotal_homology_torsionFree n m
+
+#print axioms projectiveIntegralCech_term_torsionFree
+#print axioms projectiveIntegralCechTotal_term_torsionFree
+#print axioms projectiveIntegralCech_homology_torsionFree
+#print axioms projectiveIntegralCechTotal_homology_torsionFree
+
+end ProjectiveComparisonIntegralTorsionFreeEndpoints
+
+
+namespace ProjectiveComparisonIntegralHomologyBaseChangeEndpoint
+
+open CategoryTheory
+open Projective.GeometricCohomology
+
+example (S : Type) [CommRing S] (C : CochainComplex (ModuleCat ℤ) Nat)
+    (hX : ∀ i, Module.IsTorsionFree ℤ (C.X i))
+    (hH : ∀ i, Module.IsTorsionFree ℤ (C.homology i)) (m : Nat) :
+    (ModuleCat.extendScalars (algebraMap ℤ S)).PreservesLeftHomologyOf (C.sc m) :=
+  ProjectiveIntegralHomologyBaseChange.preservesLeftHomology S C hX hH m
+
+#print axioms ProjectiveIntegralHomologyBaseChange.preservesLeftHomology
+
+end ProjectiveComparisonIntegralHomologyBaseChangeEndpoint
+
+
+namespace ProjectiveComparisonCoefficientTransitivityEndpoint
+
+open CategoryTheory
+open scoped TensorProduct ChangeOfRings
+open Projective.GeometricCohomology
+
+example {A R S : Type} [CommRing A] [CommRing R] [CommRing S]
+    (a : A →+* R) (b : R →+* S) (c : A →+* S) (h : b.comp a = c)
+    (M : ModuleCat A) (N : ModuleCat R) (P : ModuleCat S)
+    (f : (ModuleCat.extendScalars a).obj M ⟶ N)
+    (g : (ModuleCat.extendScalars b).obj N ⟶ P)
+    (k : (ModuleCat.extendScalars c).obj M ⟶ P)
+    [IsIso f] [IsIso k]
+    (hk : ∀ x : M,
+      g ((1 : S) ⊗ₜ[R, b] (f ((1 : R) ⊗ₜ[A, a] x))) =
+        k ((1 : S) ⊗ₜ[A, c] x)) : IsIso g :=
+  ProjectiveCoefficientTransitivity.isIso_of_composite a b c h M N P f g k hk
+
+#print axioms ProjectiveCoefficientTransitivity.isIso_of_composite
+
+end ProjectiveComparisonCoefficientTransitivityEndpoint
+
+
+namespace ProjectiveComparisonArbitraryAlgebraicIsoEndpoints
+
+open CategoryTheory
+open Projective Projective.Hypersurface Projective.GeometricCohomology
+
+variable (R S : Type) [CommRing R] [CommRing S] [Algebra R S] (n : Nat)
+
+example (m : Nat) : IsIso (betaDR_alg R S n m) :=
+  betaDR_alg_isIso R S n m
+
+example (q a : Nat) : IsIso (betaH_alg R S n q a) :=
+  betaH_alg_isIso R S n q a
+
+#print axioms betaDR_alg_isIso
+#print axioms betaH_alg_isIso
+
+end ProjectiveComparisonArbitraryAlgebraicIsoEndpoints

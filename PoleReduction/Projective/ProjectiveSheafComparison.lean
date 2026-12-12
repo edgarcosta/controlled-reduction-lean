@@ -1,5 +1,9 @@
+import PoleReduction.Projective.ProjectiveCoefficientTransitivity
+import PoleReduction.Projective.ProjectiveIntegralHomologyBaseChange
+import PoleReduction.Projective.ProjectiveIntegralCechTorsionFree
 import PoleReduction.Projective.ProjectiveSheafComparisonEquivalenceLaws
 import PoleReduction.Projective.ProjectiveSheafComparisonProofArguments
+import PoleReduction.Projective.ProjectiveUniversalCoefficientHomology
 import PoleReduction.Projective.TensorAmbientStandardCechInclusion
 import PoleReduction.Projective.AmbientStandardCechInclusion
 import PoleReduction.Projective.ProjectiveIntersectionSchemes
@@ -4629,7 +4633,7 @@ end GeometricBaseRestriction
 section GeometricCoefficientComplex
 
 variable {R S : Type} [CommRing R] [CommRing S] [Algebra R S]
-  [hFlat : Module.Flat R S] {X Y : Scheme}
+  {X Y : Scheme}
   (pY : Y ⟶ Spec (CommRingCat.of R))
   (pX : X ⟶ Spec (CommRingCat.of S))
   (g : X ⟶ Y)
@@ -4658,7 +4662,6 @@ theorem geometricCoefficientLift_snd :
 
 
 
-include hFlat in
 def geometricDeRhamCoefficientComplex :
     deRham pY ⟶ (rSheafComplexPushforward R g.base).obj
       ((CechCoefficients.forgetComplex (algebraMap R S) (TopCat.of X)).obj
@@ -4786,7 +4789,7 @@ end ConcentratedCoefficientComplex
 section GeometricHodgeCoefficient
 
 variable {R S : Type} [CommRing R] [CommRing S] [Algebra R S]
-  [Module.Flat R S] {X Y : Scheme}
+  {X Y : Scheme}
   (pY : Y ⟶ Spec (CommRingCat.of R))
   (pX : X ⟶ Spec (CommRingCat.of S))
   (g : X ⟶ Y)
@@ -7263,24 +7266,50 @@ def betaH_algIso (q a : Nat) :
   projectiveFlatHomologyTensorIso R S (ambientStandardCechComplex R n q) a ≪≫
     HomologicalComplex.homologyMapIso (projectiveCechCoefficientIso R S n q) a
 
+end FlatHomology
+
+section UniversalProjectiveCoefficientHomology
+
+variable (R S : Type) [CommRing R] [CommRing S] [Algebra R S] (n : Nat)
+
 def betaDR_alg (m : Nat) :
     (ModuleCat.extendScalars (algebraMap R S)).obj
         ((ambientStandardCechTotalComplex R n 0).homology m) ⟶
       (ambientStandardCechTotalComplex S n 0).homology m :=
-  (betaDR_algIso R S n m).hom
+  ProjectiveUniversalCoefficientHomology.map (algebraMap R S)
+    (ambientStandardCechTotalComplex R n 0) (ambientStandardCechTotalComplex S n 0)
+    (projectiveTotalCoefficientMap R S n) m
 
 def betaH_alg (q a : Nat) :
     (ModuleCat.extendScalars (algebraMap R S)).obj
         ((ambientStandardCechComplex R n q).homology a) ⟶
       (ambientStandardCechComplex S n q).homology a :=
-  (betaH_algIso R S n q a).hom
+  ProjectiveUniversalCoefficientHomology.map (algebraMap R S)
+    (ambientStandardCechComplex R n q) (ambientStandardCechComplex S n q)
+    (projectiveCechCoefficientMap R S n q) a
 
-instance betaDR_alg_isIso (m : Nat) : IsIso (betaDR_alg R S n m) := by
-  change IsIso (betaDR_algIso R S n m).hom
+/-- The unrestricted map agrees with the original flat homology comparison. -/
+theorem betaDR_alg_eq_flatIso [Module.Flat R S] (m : Nat) :
+    betaDR_alg R S n m = (betaDR_algIso R S n m).hom := by
+  apply ProjectiveUniversalCoefficientHomology.map_eq_of_adjunction
+  exact coefficientComplexAdjoint_homologyIso R S
+    (ambientStandardCechTotalComplex R n 0) (ambientStandardCechTotalComplex S n 0)
+    (projectiveTotalCoefficientIso R S n) m
+
+/-- The unrestricted row map agrees with the original flat homology comparison. -/
+theorem betaH_alg_eq_flatIso [Module.Flat R S] (q a : Nat) :
+    betaH_alg R S n q a = (betaH_algIso R S n q a).hom := by
+  apply ProjectiveUniversalCoefficientHomology.map_eq_of_adjunction
+  exact coefficientComplexAdjoint_homologyIso R S
+    (ambientStandardCechComplex R n q) (ambientStandardCechComplex S n q)
+    (projectiveCechCoefficientIso R S n q) a
+
+private instance betaDR_alg_isIso_of_flat [Module.Flat R S] (m : Nat) : IsIso (betaDR_alg R S n m) := by
+  rw [betaDR_alg_eq_flatIso R S n m]
   infer_instance
 
-instance betaH_alg_isIso (q a : Nat) : IsIso (betaH_alg R S n q a) := by
-  change IsIso (betaH_algIso R S n q a).hom
+private instance betaH_alg_isIso_of_flat [Module.Flat R S] (q a : Nat) : IsIso (betaH_alg R S n q a) := by
+  rw [betaH_alg_eq_flatIso R S n q a]
   infer_instance
 
 theorem betaDR_alg_adjunction (m : Nat) :
@@ -7290,9 +7319,9 @@ theorem betaDR_alg_adjunction (m : Nat) :
     HomologicalComplex.homologyMap (projectiveTotalCoefficientMap R S n) m ≫
       (CechCoefficients.homologyRestrictionIso (algebraMap R S)
         (ambientStandardCechTotalComplex S n 0) m).hom :=
-  coefficientComplexAdjoint_homologyIso R S
+  ProjectiveUniversalCoefficientHomology.adjunction (algebraMap R S)
     (ambientStandardCechTotalComplex R n 0) (ambientStandardCechTotalComplex S n 0)
-    (projectiveTotalCoefficientIso R S n) m
+    (projectiveTotalCoefficientMap R S n) m
 
 theorem betaH_alg_adjunction (q a : Nat) :
     (ModuleCat.extendRestrictScalarsAdj (algebraMap R S)).unit.app
@@ -7301,11 +7330,11 @@ theorem betaH_alg_adjunction (q a : Nat) :
     HomologicalComplex.homologyMap (projectiveCechCoefficientMap R S n q) a ≫
       (CechCoefficients.homologyRestrictionIso (algebraMap R S)
         (ambientStandardCechComplex S n q) a).hom :=
-  coefficientComplexAdjoint_homologyIso R S
+  ProjectiveUniversalCoefficientHomology.adjunction (algebraMap R S)
     (ambientStandardCechComplex R n q) (ambientStandardCechComplex S n q)
-    (projectiveCechCoefficientIso R S n q) a
+    (projectiveCechCoefficientMap R S n q) a
 
-end FlatHomology
+end UniversalProjectiveCoefficientHomology
 
 end Projective.GeometricCohomology
 
@@ -7910,7 +7939,6 @@ def projectiveBaseChangeIso : space S n ≅
       toBase S n :=
   (projectiveCoefficientMap_isPullback R S n).isoPullback_hom_snd
 
-variable [Module.Flat R S]
 
 def betaDR_geom (m : Nat) :
     (ModuleCat.extendScalars (algebraMap R S)).obj (HdR (toBase R n) m) ⟶
@@ -7931,7 +7959,7 @@ end ProjectiveCoefficientGeometry
 section GeometricCoefficientGenerators
 
 variable {R S : Type} [CommRing R] [CommRing S] [Algebra R S]
-  [Module.Flat R S] {X Y : Scheme}
+  {X Y : Scheme}
   (pY : Y ⟶ Spec (CommRingCat.of R))
   (pX : X ⟶ Spec (CommRingCat.of S))
   (g : X ⟶ Y)
@@ -7993,7 +8021,7 @@ end GeometricCoefficientGenerators
 section ProjectiveCoefficientSectionSquare
 
 variable (R S : Type) [CommRing R] [CommRing S] [Algebra R S]
-  [Module.Flat R S] (n : Nat)
+  (n : Nat)
 attribute [local instance] projectiveSectionModule deRhamSectionModule
 attribute [local instance 100] formsScalarModule formsScalarTower formsTower
 attribute [local instance] MvPolynomial.gradedAlgebra
@@ -8367,7 +8395,7 @@ end ProjectiveCoefficientCech
 section ProjectiveCoefficientCechSquare
 
 variable (R S : Type) [CommRing R] [CommRing S] [Algebra R S]
-  [Module.Flat R S] (n : Nat)
+  (n : Nat)
 
 private abbrev coefficientDRComplex :=
   geometricDeRhamCoefficientComplex (toBase R n) (toBase S n)
@@ -8791,8 +8819,7 @@ private theorem coefficientPasteThreeSquares
     _ = c ≫ (i ≫ j) := congrArg (fun k => c ≫ k) ht
     _ = _ := (Category.assoc c i j).symm
 
-variable (R S : Type) [CommRing R] [CommRing S] [Algebra R S]
-  [Module.Flat R S] (n : Nat)
+variable (R S : Type) [CommRing R] [CommRing S] [Algebra R S] (n : Nat)
 
 private theorem projectiveCoefficientTotal_homology (m : Nat) :
     HomologicalComplex.homologyMap (projectiveTotalCoefficientMap R S n) m ≫
@@ -8945,7 +8972,7 @@ theorem projectiveHodgeCoefficient_square (q a : Nat) :
   rw [Adjunction.homEquiv_naturality_right, Adjunction.homEquiv_naturality_left, ha, hg]
   simpa only [Category.assoc] using projectiveCoefficientHodge_homology R S n q a
 
-instance betaDR_geom_isIso (m : Nat) : IsIso (betaDR_geom R S n m) := by
+private instance betaDR_geom_isIso_of_flat [Module.Flat R S] (m : Nat) : IsIso (betaDR_geom R S n m) := by
   let e := (ModuleCat.extendScalars (algebraMap R S)).mapIso
     (projectiveDeRhamComparison R n m)
   have he : betaDR_geom R S n m = e.inv ≫ betaDR_alg R S n m ≫
@@ -8956,7 +8983,7 @@ instance betaDR_geom_isIso (m : Nat) : IsIso (betaDR_geom R S n m) := by
   rw [he]
   infer_instance
 
-instance betaH_geom_isIso (q a : Nat) : IsIso (betaH_geom R S n q a) := by
+private instance betaH_geom_isIso_of_flat [Module.Flat R S] (q a : Nat) : IsIso (betaH_geom R S n q a) := by
   let e := (ModuleCat.extendScalars (algebraMap R S)).mapIso
     (projectiveHodgeComparison R n q a)
   have he : betaH_geom R S n q a = e.inv ≫ betaH_alg R S n q a ≫
@@ -8966,6 +8993,8 @@ instance betaH_geom_isIso (q a : Nat) : IsIso (betaH_geom R S n q a) := by
     exact (projectiveHodgeCoefficient_square R S n q a).symm
   rw [he]
   infer_instance
+
+variable [Module.Flat R S]
 
 def projectiveDeRhamFlatCoefficientIso (m : Nat) :
     (ModuleCat.extendScalars (algebraMap R S)).obj (HdR (toBase R n) m) ≅
@@ -10061,8 +10090,7 @@ end CoefficientHomologyFunctoriality
 
 section FlatCoefficientPureTensors
 
-variable (R S : Type) [CommRing R] [CommRing S] [Algebra R S]
-  [Module.Flat R S] (n : Nat)
+variable (R S : Type) [CommRing R] [CommRing S] [Algebra R S] (n : Nat)
 
 theorem betaDR_alg_one (m : Nat)
     (x : (ambientStandardCechTotalComplex R n 0).homology m) :
@@ -10160,6 +10188,7 @@ variable (R S T : Type) [CommRing R] [CommRing S] [CommRing T]
 
 def projectiveFlatComposite : Module.Flat R T := Module.Flat.trans R S T
 
+omit [Module.Flat R S] [Module.Flat S T] in
 theorem projectiveTotalCoefficientHomology_composition (m : Nat)
     (x : (ambientStandardCechTotalComplex R n 0).homology m) :
     coefficientHomologyMap S T (projectiveTotalCoefficientMap S T n) m
@@ -10173,6 +10202,7 @@ theorem projectiveTotalCoefficientHomology_composition (m : Nat)
       ((projectiveTotalCoefficientForm_composition R S T n 0 i z).trans
         (projectiveTotalCoefficientMap_f_apply R T n i z).symm))
 
+omit [Module.Flat R S] [Module.Flat S T] in
 theorem projectiveCechCoefficientHomology_composition (q a : Nat)
     (x : (ambientStandardCechComplex R n q).homology a) :
     coefficientHomologyMap S T (projectiveCechCoefficientMap S T n q) a
@@ -10892,5 +10922,94 @@ theorem betaH_alg_unit :
     projectiveHodgeComparison_unit, betaH_geom_unit]
 
 end HodgeCoefficientProducts
+end Projective.GeometricCohomology
+end
+
+/-!
+## Arbitrary coefficient extension for projective cohomology
+
+The integral standard complexes have torsion-free terms and cohomology.  Thus
+all coefficient extensions out of the integers preserve their homology.  The
+coherent coefficient maps and tensor associativity then imply the same result
+for an arbitrary homomorphism of commutative coefficient rings.
+-/
+
+noncomputable section
+set_option backward.isDefEq.respectTransparency false
+open CategoryTheory
+open Projective Projective.Hypersurface Projective.DifferentialForms
+open scoped TensorProduct ChangeOfRings
+namespace Projective.GeometricCohomology
+
+private theorem projectiveIntegralDeRhamCoefficient_isIso
+    (S : Type) [CommRing S] (n m : Nat) : IsIso (betaDR_alg ℤ S n m) := by
+  letI := ProjectiveIntegralHomologyBaseChange.preservesLeftHomology S
+    (ambientStandardCechTotalComplex ℤ n 0)
+    (projectiveIntegralCechTotal_term_torsionFree n 0)
+    (projectiveIntegralCechTotal_homology_torsionFree n) m
+  exact ProjectiveUniversalCoefficientHomology.map_isIso_of_preservesLeftHomology
+    (algebraMap ℤ S) (ambientStandardCechTotalComplex ℤ n 0)
+    (ambientStandardCechTotalComplex S n 0) (projectiveTotalCoefficientIso ℤ S n) m
+
+private theorem projectiveIntegralHodgeCoefficient_isIso
+    (S : Type) [CommRing S] (n q a : Nat) : IsIso (betaH_alg ℤ S n q a) := by
+  letI := ProjectiveIntegralHomologyBaseChange.preservesLeftHomology S
+    (ambientStandardCechComplex ℤ n q)
+    (projectiveIntegralCech_term_torsionFree n q)
+    (projectiveIntegralCech_homology_torsionFree n q) a
+  exact ProjectiveUniversalCoefficientHomology.map_isIso_of_preservesLeftHomology
+    (algebraMap ℤ S) (ambientStandardCechComplex ℤ n q)
+    (ambientStandardCechComplex S n q) (projectiveCechCoefficientIso ℤ S n q) a
+
+variable (R S : Type) [CommRing R] [CommRing S] [Algebra R S] (n : Nat)
+
+instance betaDR_alg_isIso (m : Nat) : IsIso (betaDR_alg R S n m) := by
+  letI := projectiveIntegralDeRhamCoefficient_isIso R n m
+  letI := projectiveIntegralDeRhamCoefficient_isIso S n m
+  apply ProjectiveCoefficientTransitivity.isIso_of_composite
+    (algebraMap ℤ R) (algebraMap R S) (algebraMap ℤ S)
+    (RingHom.ext_int _ _) ((ambientStandardCechTotalComplex ℤ n 0).homology m)
+    ((ambientStandardCechTotalComplex R n 0).homology m)
+    ((ambientStandardCechTotalComplex S n 0).homology m)
+    (betaDR_alg ℤ R n m) (betaDR_alg R S n m) (betaDR_alg ℤ S n m)
+  intro x
+  rw [betaDR_alg_one, betaDR_alg_one, betaDR_alg_one]
+  exact projectiveTotalCoefficientHomology_composition ℤ R S n m x
+
+instance betaH_alg_isIso (q a : Nat) : IsIso (betaH_alg R S n q a) := by
+  letI := projectiveIntegralHodgeCoefficient_isIso R n q a
+  letI := projectiveIntegralHodgeCoefficient_isIso S n q a
+  apply ProjectiveCoefficientTransitivity.isIso_of_composite
+    (algebraMap ℤ R) (algebraMap R S) (algebraMap ℤ S)
+    (RingHom.ext_int _ _) ((ambientStandardCechComplex ℤ n q).homology a)
+    ((ambientStandardCechComplex R n q).homology a)
+    ((ambientStandardCechComplex S n q).homology a)
+    (betaH_alg ℤ R n q a) (betaH_alg R S n q a) (betaH_alg ℤ S n q a)
+  intro x
+  rw [betaH_alg_one, betaH_alg_one, betaH_alg_one]
+  exact projectiveCechCoefficientHomology_composition ℤ R S n q a x
+
+instance betaDR_geom_isIso (m : Nat) : IsIso (betaDR_geom R S n m) := by
+  let e := (ModuleCat.extendScalars (algebraMap R S)).mapIso
+    (projectiveDeRhamComparison R n m)
+  have he : betaDR_geom R S n m = e.inv ≫ betaDR_alg R S n m ≫
+      (projectiveDeRhamComparison S n m).hom := by
+    apply (cancel_epi e.hom).mp
+    rw [Iso.hom_inv_id_assoc]
+    exact (projectiveDeRhamCoefficient_square R S n m).symm
+  rw [he]
+  infer_instance
+
+instance betaH_geom_isIso (q a : Nat) : IsIso (betaH_geom R S n q a) := by
+  let e := (ModuleCat.extendScalars (algebraMap R S)).mapIso
+    (projectiveHodgeComparison R n q a)
+  have he : betaH_geom R S n q a = e.inv ≫ betaH_alg R S n q a ≫
+      (projectiveHodgeComparison S n q a).hom := by
+    apply (cancel_epi e.hom).mp
+    rw [Iso.hom_inv_id_assoc]
+    exact (projectiveHodgeCoefficient_square R S n q a).symm
+  rw [he]
+  infer_instance
+
 end Projective.GeometricCohomology
 end
