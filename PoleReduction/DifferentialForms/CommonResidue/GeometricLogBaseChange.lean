@@ -583,7 +583,8 @@ theorem genericCartierTwistSheafHom_succ (s : Nat) :
     (cartierTwistSucc (pairTwistData (genericPair G K)) s)
     (cartierTwistSucc_flatPullback (genericProjection G K) (pairTwistData G) s)
 
-private def genericPoleSheafHom (q s : Nat) :
+/-- The Cartier-twisted sheaf map to the actual generic fibre. -/
+def genericPoleSheafHom (q s : Nat) :
     Quiver.Hom (PoleSheaf G q s)
       ((Scheme.Modules.pushforward (genericProjection G K)).obj
         (PoleSheaf (genericPair G K) q s)) :=

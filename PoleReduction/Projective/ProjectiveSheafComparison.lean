@@ -12,6 +12,7 @@ import PoleReduction.Projective.ProjectiveTotalCohomology
 import PoleReduction.Projective.IntegralStandardCechTotalComplex
 import PoleReduction.DifferentialForms.SheafFormsAffine.Comparisons
 import PoleReduction.DifferentialForms.SheafCechComparison
+import PoleReduction.DifferentialForms.SheafCech.RowExactness
 import PoleReduction.Projective.ProjectiveSheafComparisonScalarLaws
 import PoleReduction.DifferentialForms.SheafDeRhamPullback
 
@@ -311,78 +312,11 @@ private theorem projectiveSectionTransportRestriction {T : TopCat.{0}}
   rw [F.map_id, F.map_id]
   rfl
 
-section RowConcentration
-open CategoryTheory.Limits CategoryTheory.Preadditive
-
-variable {R} {T : TopCat.{0}}
-  {I : Type} [Fintype I] [LinearOrder I]
-
-private theorem projectiveRowTermZero (U : FinOpenCover T I) (M : RSheaf R T)
-    (a q : Nat) (hq : q ≠ 0) :
-    IsZero (ModuleCat.of R (doubleTerm U (degreeZero M) a q)) := by
-  change IsZero ((OrderedSections.functor U a).obj ((degreeZero M).X q))
-  exact (OrderedSections.functor U a).map_isZero
-    (HomologicalComplex.isZero_single_obj_X _ _ _ q hq)
-
-private def projectiveRowOrdinaryInclusion (U : FinOpenCover T I) (M : RSheaf R T) :
-    OrderedSections.complex U M ⟶ cech U (degreeZero M) where
-  f a := cechInject U (degreeZero M) a 0 a (by simp)
-  comm' a b h := by
-    obtain rfl : a + 1 = b := h
-    erw [cechInject_d]
-    have hz : OrderedSections.map U ((degreeZero M).d 0 1) a = 0 := by
-      rw [show (degreeZero M).d 0 1 = 0 from HomologicalComplex.single_obj_d _ _ _ _ _,
-        show OrderedSections.map U (0 : (degreeZero M).X 0 ⟶ (degreeZero M).X 1) a = 0
-          from (OrderedSections.functor U a).map_zero _ _]
-    dsimp only [cechKPart]
-    rw [hz, zero_comp, smul_zero, add_zero]
-    change OrderedSections.delta U M a ≫ _ =
-      (OrderedSections.complex U M).d a (a + 1) ≫ _
-    dsimp only [OrderedSections.complex, CochainComplex.of]
-    erw [CochainComplex.of_d]
-
-private def projectiveRowOrdinaryProjection (U : FinOpenCover T I) (M : RSheaf R T) (n : Nat) :
-    (cech U (degreeZero M)).X n ⟶ (OrderedSections.complex U M).X n :=
-  (cechBicomplex U (degreeZero M)).totalDesc (fun a q h =>
-    if hq : q = 0 then by
-      subst q
-      exact (HomologicalComplex.XIsoOfEq (OrderedSections.complex U M)
-        (show a = n by simpa using h)).hom
-    else 0)
-
-private theorem projectiveRowOrdinaryInclusion_projection (U : FinOpenCover T I) (M : RSheaf R T) (n : Nat) :
-    (projectiveRowOrdinaryInclusion U M).f n ≫ projectiveRowOrdinaryProjection U M n = 𝟙 _ := by
-  change (cechBicomplex U (degreeZero M)).ιTotal _ n 0 n _ ≫
-    (cechBicomplex U (degreeZero M)).totalDesc _ = _
-  erw [HomologicalComplex₂.ι_totalDesc]
-  simp
-
-private theorem projectiveRowOrdinaryProjection_inclusion (U : FinOpenCover T I) (M : RSheaf R T) (n : Nat) :
-    projectiveRowOrdinaryProjection U M n ≫ (projectiveRowOrdinaryInclusion U M).f n = 𝟙 _ := by
-  apply HomologicalComplex₂.total.hom_ext
-  intro a q h
-  change _ ≫ projectiveRowOrdinaryProjection U M n ≫ _ = _ ≫ _
-  dsimp only [projectiveRowOrdinaryProjection]
-  erw [HomologicalComplex₂.ι_totalDesc_assoc]
-  by_cases hq : q = 0
-  · subst q
-    have ha : a = n := by simpa using h
-    subst a
-    erw [dite_eq_left rfl]
-    erw [Category.id_comp]
-  · exact (projectiveRowTermZero U M a q hq).eq_of_src _ _
-
-private theorem projectiveRowOrdinaryInclusion_isIso (U : FinOpenCover T I) (M : RSheaf R T) : IsIso (projectiveRowOrdinaryInclusion U M) := by
-  have (n : Nat) : IsIso ((projectiveRowOrdinaryInclusion U M).f n) :=
-    ⟨⟨projectiveRowOrdinaryProjection U M n, projectiveRowOrdinaryInclusion_projection U M n, projectiveRowOrdinaryProjection_inclusion U M n⟩⟩
-  exact HomologicalComplex.Hom.isIso_of_components _
-
-def projectiveRowOrdinaryTotalIso (U : FinOpenCover T I) (M : RSheaf R T) :
-    OrderedSections.complex U M ≅ cech U (degreeZero M) := by
-  letI := projectiveRowOrdinaryInclusion_isIso U M
-  exact asIso (projectiveRowOrdinaryInclusion U M)
-
-end RowConcentration
+/-- The ordered row as the total of a sheaf concentrated in degree zero. -/
+abbrev projectiveRowOrdinaryTotalIso {R : Type} [CommRing R] {T : TopCat.{0}}
+    {I : Type} [Fintype I] [LinearOrder I] (U : FinOpenCover T I) (M : RSheaf R T) :
+    OrderedSections.complex U M ≅ cech U (degreeZero M) :=
+  OrderedSections.rowTotalIso U M
 
 def projectiveOrderedCover :
     FinOpenCover (TopCat.of (space R n)) (Fin (n + 1)) :=
@@ -502,7 +436,7 @@ def projectiveRowCechIso (q : Nat) :
       cech (projectiveOrderedCover R n)
         (degreeZero ((baseLinear (toBase R n)).obj (omega (toBase R n) q))) :=
   projectiveRowOrderedIso R n q ≪≫
-    projectiveRowOrdinaryTotalIso (projectiveOrderedCover R n)
+    OrderedSections.rowTotalIso (projectiveOrderedCover R n)
       ((baseLinear (toBase R n)).obj (omega (toBase R n) q))
 
 variable {R} {X Y : Scheme}
@@ -8652,17 +8586,6 @@ theorem projectiveCoefficientTotal_cech :
       (projectiveTotalCoefficientForm R S n 0 m x)) hS
   exact hR.trans (hF.trans hS'.symm)
 
-private theorem coefficientRowOrdinaryIso_f
-    {R₀ : Type} [CommRing R₀] {T : TopCat.{0}}
-    {I : Type} [Fintype I] [LinearOrder I]
-    (U : FinOpenCover T I) (M : RSheaf R₀ T) (a : Nat) :
-    (projectiveRowOrdinaryTotalIso U M).hom.f a =
-      cechInject U (degreeZero M) a 0 a (by simp) := by
-  delta projectiveRowOrdinaryTotalIso
-  change (projectiveRowOrdinaryInclusion U M).f a = _
-  delta projectiveRowOrdinaryInclusion
-  rfl
-
 private theorem coefficientProjectiveRowIso_f
     (R₀ : Type) [CommRing R₀] (n q a : Nat) :
     (projectiveRowCechIso R₀ n q).hom.f a =
@@ -8671,7 +8594,7 @@ private theorem coefficientProjectiveRowIso_f
           (degreeZero ((baseLinear (toBase R₀ n)).obj (omega (toBase R₀ n) q)))
           a 0 a (by simp) := by
   rw [projectiveRowCechIso, Iso.trans_hom, HomologicalComplex.comp_f,
-    coefficientRowOrdinaryIso_f]
+    OrderedSections.rowTotalIso_hom_f]
   rfl
 
 private theorem coefficientProjectiveRowIso_apply
@@ -10553,9 +10476,8 @@ private theorem degreeZeroCech_inject_surjective
     {I : Type} [Fintype I] [LinearOrder I]
     (U : FinOpenCover T I) (M : RSheaf k T) (a : Nat) :
     Function.Surjective (cechInject U (degreeZero M) a 0 a (by simp)) := by
-  intro x
-  refine ⟨projectiveRowOrdinaryProjection U M a x, ?_⟩
-  exact ConcreteCategory.congr_hom (projectiveRowOrdinaryProjection_inclusion U M a) x
+  rw [← OrderedSections.rowTotalIso_hom_f U M a]
+  exact (ConcreteCategory.bijective_of_isIso ((OrderedSections.rowTotalIso U M).hom.f a)).2
 
 private theorem coefficientDegreeZeroCechPairing_inject
     {k : Type} [CommRing k] {T : TopCat.{0}}

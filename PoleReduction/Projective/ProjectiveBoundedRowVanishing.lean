@@ -201,7 +201,7 @@ def projectivePoleSheafComparison (q m a : Nat) :
     (integralStandardCechPoleRow R n f hf q m).homology a ≅ SheafH (C[q, m]) a :=
   HomologicalComplex.homologyMapIso
     ((twistedStandardCechPoleRowIso R n f hf hf0 q m).symm ≪≫
-      poleOrderedIso R n f hf hf0 q m ≪≫ projectiveRowOrdinaryTotalIso cover (C[q, m])) a ≪≫
+      poleOrderedIso R n f hf hf0 q m ≪≫ OrderedSections.rowTotalIso cover (C[q, m])) a ≪≫
     cechComparison cover (degreeZero (C[q, m])) (poleRowAcyclic R n f hf hf0 q m) a
 
 /-- Positive cohomology vanishes for the sheaf of `q`-forms with pole order at most `q`. -/
