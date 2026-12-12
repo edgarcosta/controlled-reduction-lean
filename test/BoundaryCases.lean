@@ -16,6 +16,7 @@ import PoleReduction.Toric.FanConstruction.LocalStar
 import PoleReduction.Toric.FanConstruction.StarIntersections
 import PoleReduction.Toric.FanConstruction.StarCover
 import PoleReduction.DifferentialForms.FrobeniusColumnPrecision
+import PoleReduction.DifferentialForms.PaperSheafEndpoints
 
 /-! # Boundary cases and Frobenius precision -/
 
@@ -777,3 +778,25 @@ theorem zero_pole_map {C : CoefficientInput} (I : ToricInput C)
   simp [interiorMonomials] at hj
 
 end CompactInteriorBoundary
+
+section ToricNefVanishing
+
+open Projective.GeometricCohomology Projective.ToricChart
+
+variable {p : ℕ} [Fact p.Prime] {k : Type} [Field k] [Finite k] [CharP k p]
+  {s : Type} [Fintype s] [DecidableEq s]
+  {f : AddMonoidAlgebra (WittVector p k) (s → ℤ)} (F : SmoothFan f)
+
+example :
+    let a : F.CartierSupportData {0} :=
+      { q := fun _ => 0
+        q_mem := fun _ => Finset.mem_singleton_self _
+        q_le := by
+          intro c u hu i
+          have hu' : u = 0 := Finset.mem_singleton.mp hu
+          simp [hu'] }
+    Subsingleton (SheafH ((baseLinear F.schemeBase).obj (F.lineSheaf a)) 1) := by
+  intro a
+  exact (paper_toric_vanishing p k F a).2 1 (by decide)
+
+end ToricNefVanishing
