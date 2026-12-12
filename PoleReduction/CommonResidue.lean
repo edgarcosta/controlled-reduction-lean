@@ -1,4 +1,5 @@
 import PoleReduction.DifferentialForms.CommonResidue.ClosedIntegralLift
+import PoleReduction.DifferentialForms.CommonResidue.GeometricClosedIntegralLift
 import PoleReduction.DifferentialForms.CommonResidue.Theorem
 import PoleReduction.DifferentialForms.CommonResidue.BoundedDescent
 import PoleReduction.Projective.StandardCommonResidue

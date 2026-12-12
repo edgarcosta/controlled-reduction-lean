@@ -2276,7 +2276,8 @@ private theorem bcGeneric_regularSheaf (q : Nat) :
         (logCotangentMapLabels (genericPair G K).toBase (pairLogBoundary (genericPair G K))
           (pairAugmentedBoundary (genericPair G K)) Option.some (fun _ => rfl)) q))
 
-private theorem bcGeneric_regular (U : G.X.affineOpens) (q : Nat) (a : MS G U.val q) :
+/-- Generic pullback commutes with adjoining the transverse logarithmic divisor. -/
+theorem genericL_regularToLog (U : G.X.affineOpens) (q : Nat) (a : MS G U.val q) :
     genericL G U K q (regularToLog G U.val q a) =
       regularToLog (genericPair G K) (genericOpen G K U).val q (genericM G U K q a) :=
   congrArg (fun f => f.val.app (op U.val) a) (bcGeneric_regularSheaf G K q)
@@ -2427,7 +2428,7 @@ private theorem bcGeneric_leftWedge (U : G.X.affineOpens)
     (genericL G U K 1 w) (genericL G U K q (regularToLog G U.val q a))
   have hf := bcGeneric_frame G K true U V h f
   have hr := congrArg (sectionRestrict (genericPair G K) (L (genericPair G K) q) h)
-    (bcGeneric_regular G K U q a)
+    (genericL_regularToLog G K U q a)
   have hn := PresheafOfModules.naturality_apply (regToLSheaf (genericPair G K) q).val
     (homOfLE h).op (genericM G U K q a)
   exact h0.trans (h1.trans (congrArg₂ (leftWedgeL (genericPair G K) V.val q)
@@ -2865,7 +2866,7 @@ private theorem bcGeneric_residue_of_chart (U : G.X.affineOpens)
     x + genericN G U K q (res G U.val q v)) hl2).trans (zero_add _)))
   have hr0 := congrArg (resK G U K q) ((genericL G U K (q + 1)).map_add u v)
   have hr1 := (resK G U K q).map_add (genericL G U K (q + 1) u) (genericL G U K (q + 1) v)
-  have hr2 := (congrArg (resK G U K q) (bcGeneric_regular G K U (q + 1) r)).trans
+  have hr2 := (congrArg (resK G U K q) (genericL_regularToLog G K U (q + 1) r)).trans
     (bcResidue_regular_open (genericPair G K) (genericOpen G K U).val q
       (genericM G U K (q + 1) r))
   have hr := hr0.trans (hr1.trans ((congrArg (fun x : NSK G K U q =>
@@ -4326,7 +4327,7 @@ private theorem bcGeneric_log_regular (U : G.X.affineOpens) (C : AdaptedChartOn 
     simpa only [bcTargetDivide, divide, LinearMap.coe_mk, AddHom.coe_mk,
       pow_zero, one_smul] using bcGenericE_divide G K U C c.U c.chart hc q 0 a
   have k0 := congrArg (fun z : LSK G K U q => rr (logToEK G U K q z))
-    (bcGeneric_regular G K U q (chartMMap G U C q a))
+    (genericL_regularToLog G K U q (chartMMap G U C q a))
   have k1 := logToE_restrict_open (genericPair G K) hc q
     (regularToLog (genericPair G K) (genericOpen G K U).val q
       (genericM G U K q (chartMMap G U C q a)))
