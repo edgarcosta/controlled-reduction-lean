@@ -152,6 +152,94 @@ theorem differential_head (a q : Nat)
           (delta S F res a q x)) := by
   cases q <;> simp
 
+section Map
+
+variable {S F} {S' : Type*} [CommRing S']
+  {F' : ℕ → NonemptySet ι → Type*}
+  [∀ q σ, AddCommGroup (F' q σ)] [∀ q σ, Module S' (F' q σ)]
+  {f : S →+* S'} (m : ∀ q σ, F q σ →ₛₗ[f] F' q σ)
+
+omit [LinearOrder ι] in
+/-- Apply a semilinear section map to each ordered intersection of one bidegree. -/
+def mapCochain (a q : Nat) : Cochain F a q →ₛₗ[f] Cochain F' a q where
+  toFun x I := m q I.val (x I)
+  map_add' x y := funext fun I => map_add (m q I.val) (x I) (y I)
+  map_smul' c x := funext fun I => map_smulₛₗ (m q I.val) c (x I)
+
+omit [LinearOrder ι] in
+/-- Apply a semilinear section map to each bidegree on a diagonal. -/
+def mapTotal (a q : Nat) : Total F a q →ₛₗ[f] Total F' a q :=
+  match q with
+  | 0 => mapCochain m a 0
+  | q + 1 =>
+      { toFun := fun x => (mapCochain m a (q + 1) x.1, mapTotal (a + 1) q x.2)
+        map_add' := fun x y => Prod.ext (map_add _ x.1 y.1) (map_add _ x.2 y.2)
+        map_smul' := fun c x => Prod.ext (map_smulₛₗ _ c x.1) (map_smulₛₗ _ c x.2) }
+
+omit [LinearOrder ι] in
+@[simp] theorem mapTotal_zero (a : Nat) (x : Total F a 0) :
+    mapTotal m a 0 x = mapCochain m a 0 x := rfl
+
+omit [LinearOrder ι] in
+@[simp] theorem mapTotal_succ (a q : Nat) (x : Total F a (q + 1)) :
+    mapTotal m a (q + 1) x = (mapCochain m a (q + 1) x.1, mapTotal m (a + 1) q x.2) := rfl
+
+omit [LinearOrder ι] in
+theorem mapTotal_injective (hm : ∀ q σ, Function.Injective (m q σ)) (a q : Nat) :
+    Function.Injective (mapTotal m a q) := by
+  induction q generalizing a with
+  | zero =>
+      intro x y h
+      funext I
+      exact hm 0 I.val (congrFun h I)
+  | succ q ih =>
+      intro x y h
+      apply Prod.ext
+      · funext I
+        exact hm (q + 1) I.val (congrFun (congrArg Prod.fst h) I)
+      · exact ih (a + 1) (congrArg Prod.snd h)
+
+omit [LinearOrder ι] in
+theorem mapTotal_head (a q : Nat) (x : Cochain F a q) :
+    mapTotal m a q (head S F a q x) = head S' F' a q (mapCochain m a q x) := by
+  cases q <;> simp
+
+variable {res d}
+  {res' : ∀ {σ τ : NonemptySet ι}, σ.val ⊆ τ.val → ∀ q, F' q σ →ₗ[S'] F' q τ}
+  {d' : ∀ σ q, F' q σ →ₗ[S'] F' (q + 1) σ}
+
+/-- Section maps commuting with restrictions and derivatives commute with total differentiation. -/
+theorem mapTotal_differential
+    (hr : ∀ {σ τ : NonemptySet ι} (h : σ.val ⊆ τ.val) q (x : F q σ),
+      m q τ (res h q x) = res' h q (m q σ x))
+    (hd : ∀ σ q (x : F q σ), m (q + 1) σ (d σ q x) = d' σ q (m q σ x))
+    (a q : Nat) (x : Total F a q) :
+    mapTotal m a (q + 1) (differential S F res d a q x) =
+      differential S' F' res' d' a q (mapTotal m a q x) := by
+  have hv (a q : Nat) (x : Cochain F a q) :
+      mapCochain m a (q + 1) (derivative S F d a q x) =
+        derivative S' F' d' a q (mapCochain m a q x) := by
+    funext I
+    exact hd I.val q (x I)
+  have hh (a q : Nat) (x : Cochain F a q) :
+      mapCochain m (a + 1) q (delta S F res a q x) =
+        delta S' F' res' a q (mapCochain m a q x) := by
+    funext I
+    change m q I.val (∑ i : I.val.val, _) = ∑ i : I.val.val, _
+    simp only [map_sum, map_smulₛₗ, hr, FiniteOrderedCech.sign, map_pow, map_neg, map_one]
+    rfl
+  induction q generalizing a with
+  | zero =>
+      simp only [differential_zero, mapTotal_succ, mapTotal_zero, map_smulₛₗ,
+        map_pow, map_neg, map_one, hv, hh]
+  | succ q ih =>
+      rw [differential_succ, mapTotal_succ m a (q + 1), mapTotal_succ m a q,
+        differential_succ]
+      simp only [map_smulₛₗ, map_pow, map_neg, map_one, hv, map_add, mapTotal_head, hh,
+        ih (a + 1) x.2]
+
+end Map
+
 variable (hcomp : ∀ {σ τ υ : NonemptySet ι} (h : σ.val ⊆ τ.val)
     (h' : τ.val ⊆ υ.val) q, (res h' q).comp (res h q) = res (h.trans h') q)
   (hcomm : ∀ {σ τ : NonemptySet ι} (h : σ.val ⊆ τ.val) q (x : F q σ),
