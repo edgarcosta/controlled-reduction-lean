@@ -4571,4 +4571,76 @@ theorem cartierTwistSection_empty (X : Scheme.{u}) (m : Nat) :
           (dualMap (emptyIdealPowerIso X (m + 1)).hom))
     rw [<- emptyIdealPowerIso_step, dualMap_comp, CategoryTheory.Functor.map_comp, Category.assoc]
 
+section TensorFrame
+
+variable {Y : Scheme.{0}} (D : EffectiveCartierData Y) (M : Y.Modules)
+  (U : Y.affineOpens) (t : Y.presheaf.obj (op U.1)) (ht : D.val.ideal U = Ideal.span {t})
+  (hreg : Function.Injective (fun a : Y.presheaf.obj (op U.1) => t * a)) (m : Nat)
+
+/-- The reciprocal frame trivializes the twist of a module sheaf on an affine open. -/
+def cartierTensorFrame :
+    (sheafTensor (cartierTwist D m) M).over U.1 ≅ M.over U.1 :=
+  tensorRestrictionIso (cartierTwist D m) M U.1 ≪≫
+    overTensorIso (cartierTwist_affine D U t ht hreg m) (Iso.refl _) ≪≫
+    overTensorUnitIso U.1 (M.over U.1)
+
+private theorem cartierTensorFrame_inv_section (B : Over U.1) (x : M.val.obj (op B.left)) :
+    (cartierTensorFrame D M U t ht hreg m).inv.val.app (op B) x =
+      twistTensorSection (cartierTwist D m) M (op B.left)
+        ((cartierTwist_affine D U t ht hreg m).inv.val.app (op B)
+          (1 : Y.presheaf.obj (op B.left))) x := by
+  change (tensorRestrictionIso (cartierTwist D m) M U.1).inv.val.app (op B)
+    ((overTensorIso (cartierTwist_affine D U t ht hreg m) (Iso.refl _)).inv.val.app (op B)
+      ((overTensorUnitIso U.1 (M.over U.1)).inv.val.app (op B) x)) = _
+  rw [overTensorUnitIso_inv_section]
+  change (tensorRestrictionIso (cartierTwist D m) M U.1).inv.val.app (op B)
+    ((overTensorIso (cartierTwist_affine D U t ht hreg m).symm (Iso.refl _)).hom.val.app (op B)
+      (overTensorSection U.1 (SheafOfModules.unit (Y.ringCatSheaf.over U.1))
+        (M.over U.1) (op B) (1 : Y.presheaf.obj (op B.left)) x)) = _
+  rw [overTensorIso_hom_section, tensorRestrictionIso_inv_section]
+  rfl
+
+/-- In reciprocal frames, restriction of the twisted module scales the restricted numerator
+by the inverse power of the equation's transition unit. -/
+theorem cartierTensorFrame_inv_restrict (V : Y.affineOpens) (h : V.1 ≤ U.1)
+    (t' : Y.presheaf.obj (op V.1)) (ht' : D.val.ideal V = Ideal.span {t'})
+    (hreg' : Function.Injective (fun a : Y.presheaf.obj (op V.1) => t' * a))
+    (v : (Y.presheaf.obj (op V.1))ˣ)
+    (hv : Y.presheaf.map (homOfLE h).op t = v.val * t') (x : M.val.obj (op U.1)) :
+    (sheafTensor (cartierTwist D m) M).val.map (homOfLE h).op
+        ((cartierTensorFrame D M U t ht hreg m).inv.val.app (op (Over.mk (𝟙 U.1))) x) =
+      (cartierTensorFrame D M V t' ht' hreg' m).inv.val.app (op (Over.mk (𝟙 V.1)))
+        (v.inv ^ m • M.val.map (homOfLE h).op x) := by
+  rw [cartierTensorFrame_inv_section, cartierTensorFrame_inv_section]
+  change (twistTensor (cartierTwist D m) M).val.map (homOfLE h).op
+    (twistTensorSection (cartierTwist D m) M (op U.1) _ _) = _
+  rw [twistTensorSection_restrict]
+  let e := ((SheafOfModules.evaluation (Y.ringCatSheaf.over V.1)
+    (op (Over.mk (𝟙 V.1)))).mapIso (cartierTwist_affine D V t' ht' hreg' m)).toLinearEquiv
+  let a := (cartierTwist_affine D U t ht hreg m).inv.val.app (op (Over.mk (𝟙 U.1)))
+    (1 : Y.presheaf.obj (op U.1))
+  have he : (cartierTwist D m).val.map (homOfLE h).op a =
+      v.inv ^ m • e.symm (1 : Y.presheaf.obj (op V.1)) := by
+    apply e.injective
+    rw [map_smul, e.apply_symm_apply]
+    change (show Y.presheaf.obj (op V.1) from
+      (cartierTwist_affine D V t' ht' hreg' m).hom.val.app (op (Over.mk (𝟙 V.1)))
+        ((cartierTwist D m).val.map (homOfLE h).op a)) =
+      v.inv ^ m * (1 : Y.presheaf.obj (op V.1))
+    simpa only [map_one] using
+      cartierTwist_affine_transition D U V h t t' v ht ht' hreg hreg' hv m 1
+  change twistTensorSection (cartierTwist D m) M (op V.1)
+      ((cartierTwist D m).val.map (homOfLE h).op a) _ =
+    twistTensorSection (cartierTwist D m) M (op V.1)
+      (e.symm (1 : Y.presheaf.obj (op V.1))) _
+  rw [he]
+  let g := e.symm (1 : Y.presheaf.obj (op V.1))
+  let y := M.val.map (homOfLE h).op x
+  have hl := twistTensorSection_smul_smul (cartierTwist D m) M (op V.1) (v.inv ^ m) 1 g y
+  have hr := twistTensorSection_smul_smul (cartierTwist D m) M (op V.1) 1 (v.inv ^ m) g y
+  simp only [one_smul, mul_one, one_mul] at hl hr
+  exact hl.trans hr.symm
+
+end TensorFrame
+
 end Projective.GeometricCohomology

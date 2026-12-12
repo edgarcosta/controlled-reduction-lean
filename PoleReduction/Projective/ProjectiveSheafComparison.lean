@@ -49,7 +49,7 @@ local notation "pA" => Spec.map (CommRingCat.ofHom (algebraMap R A))
 local notation "pB" => Spec.map (CommRingCat.ofHom (algebraMap R B))
 local notation "k" => Spec.map (CommRingCat.ofHom φ.toRingHom)
 
-private theorem projectiveTopAlgebraMap (a : A) :
+theorem projectiveTopAlgebraMap (a : A) :
     algebraMap A ((Spec (CommRingCat.of A)).presheaf.obj (op ⊤)) a =
       (Scheme.ΓSpecIso (CommRingCat.of A)).inv a := by
   change (Spec (CommRingCat.of A)).presheaf.map (𝟙 (op ⊤))
@@ -350,7 +350,7 @@ def projectiveOrderedTransport_restrict {I J : StandardIntersectionIndex n}
       (projectiveAffineInclusion R n J) _ (projectiveAffineInclusion_restrict R n h))
     (OrderedSections.inter_le (projectiveOrderedCover R n) h) s
 
-private theorem projectiveSectionTransportInverseRestriction {T : TopCat.{0}}
+theorem projectiveSectionTransportInverseRestriction {T : TopCat.{0}}
     (F : (TopologicalSpace.Opens T)ᵒᵖ ⥤ ModuleCat R)
     {U V U' V' : TopologicalSpace.Opens T} (hU : U = U') (hV : V = V')
     (h : V ≤ U) (h' : V' ≤ U') (x : F.obj (op U)) :
@@ -588,7 +588,7 @@ theorem projectiveDeRham_acyclic :
 
 
 
-private theorem projectiveIntrinsicHZero {T : TopCat.{0}} (M : RSheaf R T)
+theorem projectiveIntrinsicHZero {T : TopCat.{0}} (M : RSheaf R T)
     (hM : CategoryTheory.Limits.IsZero M) (r : Nat) :
     Subsingleton (SheafH (R := R) (T := T) M r) := by
   have hv := Sheaf.subsingleton_H_of_isZero ((rSheafToAbelian R T).map_isZero hM) r
