@@ -4,8 +4,6 @@ import Mathlib.AlgebraicGeometry.Modules.Sheaf
 
 noncomputable section
 
-set_option backward.isDefEq.respectTransparency false
-
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 
 namespace Projective.GeometricCohomology
@@ -19,6 +17,7 @@ instance : Preadditive (TopCat.Sheaf (ModuleCat.{0} R) (TopCat.of X)) :=
 def baseScalarMap : R →+* Γ(X, ⊤) :=
   ((Scheme.ΓSpecIso (CommRingCat.of R)).inv ≫ pX.appTop).hom
 
+set_option backward.isDefEq.respectTransparency false in
 def baseLinear : X.Modules ⥤ TopCat.Sheaf (ModuleCat R) (TopCat.of X) :=
   SheafOfModules.forgetToSheafModuleCat X.ringCatSheaf (op ⊤) (isTerminalTop.op _) ⋙
     sheafCompose _ (ModuleCat.restrictScalars (baseScalarMap pX))
@@ -39,6 +38,7 @@ theorem baseLinear_map {M N : X.Modules} (φ : M ⟶ N) (U : X.Opens)
     (x : ((baseLinear pX).obj M).obj.obj (op U)) :
     (((baseLinear pX).map φ).hom.app (op U)).hom x = φ.app U x := rfl
 
+set_option backward.isDefEq.respectTransparency false in
 theorem baseLinear_smul (M : X.Modules) (U : X.Opens) (r : R)
     (x : ((baseLinear pX).obj M).obj.obj (op U)) :
     r • x = (X.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op (baseScalarMap pX r)) •
