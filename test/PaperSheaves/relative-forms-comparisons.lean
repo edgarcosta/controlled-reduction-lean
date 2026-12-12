@@ -2369,8 +2369,8 @@ variable (A B : Type) [CommRing A] [CommRing B] [Algebra A B]
 variable {X : Scheme} (i : Spec (CommRingCat.of A) ⟶ X) [IsOpenImmersion i]
 example (M : ModuleCat A) (p q : Nat)
     [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A B)))] :
-    let mu := ModuleCat.ofHom (TensorProduct.lift
-      (DirectSum.gMulLHom A (fun n : Nat => ⋀[A]^n M) (i := p) (j := q)))
+    let mu : (M.exteriorPower p ⊗[A] M.exteriorPower q) →ₗ[A] M.exteriorPower (p + q) :=
+      TensorProduct.lift (DirectSum.gMulLHom A (fun n : Nat => ⋀[A]^n M) (i := p) (j := q))
     (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).map
         (sheafExteriorWedge (tilde (R := CommRingCat.of A) M) p q) ≫
       (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).map
@@ -2390,18 +2390,18 @@ example (M : ModuleCat A) (p q : Nat)
       (TensorProduct.AlgebraTensorModule.distribBaseChange A B (M.exteriorPower p)
         (M.exteriorPower q)).symm.toModuleIso.hom ≫
     tilde.map (R := CommRingCat.of B) (ModuleCat.ofHom
-      (TensorProduct.AlgebraTensorModule.map (LinearMap.id : B →ₗ[B] B) mu.hom)) :=
+      (TensorProduct.AlgebraTensorModule.map (LinearMap.id : B →ₗ[B] B) mu)) :=
   sheafExteriorTildeIso_open_wedge A B M p q
 
 example (M : ModuleCat A) (p q : Nat)
     [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A B)))] :
-    let mu := ModuleCat.ofHom (TensorProduct.lift
-      (DirectSum.gMulLHom A (fun n : Nat => ⋀[A]^n M) (i := p) (j := q)))
+    let mu : (M.exteriorPower p ⊗[A] M.exteriorPower q) →ₗ[A] M.exteriorPower (p + q) :=
+      TensorProduct.lift (DirectSum.gMulLHom A (fun n : Nat => ⋀[A]^n M) (i := p) (j := q))
     (sheafExteriorTildeWedgeRestrictionIso A B M p q).inv ≫
       (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).map
         (sheafExteriorWedge (tilde (R := CommRingCat.of A) M) p q) =
     tilde.map (R := CommRingCat.of B) (ModuleCat.ofHom
-      (TensorProduct.AlgebraTensorModule.map (LinearMap.id : B →ₗ[B] B) mu.hom)) ≫
+      (TensorProduct.AlgebraTensorModule.map (LinearMap.id : B →ₗ[B] B) mu)) ≫
       (sheafExteriorTildeRestrictionIso A B M (p + q)).inv :=
   sheafExteriorTildeIso_inv_open_wedge A B M p q
 
@@ -2553,16 +2553,18 @@ example (M : ModuleCat (ZMod 4)) (m : M) :
   exact sheafTildeRestrictIso_hom_toOpen (ZMod 4) (ZMod 4) M _ m
 
 example (M : ModuleCat (ZMod 2)) :
+    let mu : (M.exteriorPower 1 ⊗[ZMod 2] M.exteriorPower 1) →ₗ[ZMod 2] M.exteriorPower (1 + 1) :=
+      TensorProduct.lift (DirectSum.gMulLHom (ZMod 2) (fun n : Nat => ⋀[ZMod 2]^n M)
+        (i := 1) (j := 1))
     (sheafExteriorTildeWedgeRestrictionIso (ZMod 2) (ZMod 2) M 1 1).inv ≫
       (Scheme.Modules.restrictFunctor
         (Spec.map (CommRingCat.ofHom (algebraMap (ZMod 2) (ZMod 2))))).map
           (sheafExteriorWedge (tilde (R := CommRingCat.of (ZMod 2)) M) 1 1) =
     tilde.map (R := CommRingCat.of (ZMod 2)) (ModuleCat.ofHom
-      (TensorProduct.AlgebraTensorModule.map (LinearMap.id : (ZMod 2) →ₗ[ZMod 2] (ZMod 2))
-        (ModuleCat.ofHom (TensorProduct.lift (DirectSum.gMulLHom (ZMod 2)
-          (fun n : Nat => ⋀[ZMod 2]^n M) (i := 1) (j := 1)))).hom)) ≫
+      (TensorProduct.AlgebraTensorModule.map (LinearMap.id : (ZMod 2) →ₗ[ZMod 2] (ZMod 2)) mu)) ≫
       (sheafExteriorTildeRestrictionIso (ZMod 2) (ZMod 2) M (1 + 1)).inv := by
-  exact sheafExteriorTildeIso_inv_open_wedge (ZMod 2) (ZMod 2) M 1 1
+  simpa only [ModuleCat.hom_ofHom] using
+    sheafExteriorTildeIso_inv_open_wedge (ZMod 2) (ZMod 2) M 1 1
 
 example (A B : Type) [CommRing A] [CommRing B] [Algebra A B]
     [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A B)))] (M : ModuleCat A) :
