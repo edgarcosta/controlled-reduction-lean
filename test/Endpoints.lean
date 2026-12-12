@@ -150,6 +150,7 @@ run_cmd do
     ``Projective.GeometricCohomology.paper_toric_model,
     ``Projective.GeometricCohomology.paper_toric_vanishing,
     ``Projective.ToricChart.SmoothFan.paper_toric_sections,
+    ``Projective.CommonResidue.GeometricSNC.geometric_common_integral_residue,
     ``Projective.CommonResidue.faithfullyFlat_tensorProduct_of_range_subset,
     ``Projective.CommonResidue.faithfullyFlat_tensorProduct_of_map_span_eq_top,
     ``Projective.CommonResidue.exists_finitePresentation_faithfullyFlat_refinement,
