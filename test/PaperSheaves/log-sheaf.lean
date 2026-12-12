@@ -141,19 +141,6 @@ end
 
 end Projective.ToricChart.SmoothFan.LogSheafTest
 
-/-
-ADDITIVE PUBLIC ENDPOINT SOURCE CLAIM — NOT COMPILED OR KERNEL CHECKED.
-
-Append after the unchanged original endpoint and its original namespace end.
-The original endpoint imports remain exactly:
-  import PoleReduction.Toric.ToricLogSheaf
-  import PoleReduction.DifferentialForms.SheafLogForms
-
-These examples refer to the actual new global constructions.  They do not
-execute a build, an audit, the held runtime recipe, or a preservation guard.
-They do not assert release or acceptance.
--/
-
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite MvPolynomial

@@ -146,6 +146,7 @@ run_cmd do
 run_cmd do
   let endpoints := #[
     ``Projective.GeometricCohomology.paper_projective_ambient,
+    ``Projective.GeometricCohomology.projective_bounded_row_vanishing,
     ``Projective.GeometricCohomology.paper_toric_model,
     ``Projective.GeometricCohomology.paper_toric_vanishing,
     ``Projective.ToricChart.SmoothFan.paper_toric_sections,

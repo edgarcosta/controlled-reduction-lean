@@ -1,7 +1,7 @@
 import PoleReduction.DifferentialForms.CommonResidue.GeometricSheafCover
 
 /-!
-Endpoint and axiom audit for crl-mjj.5.6.
+# Geometric logarithmic sheaf maps
 
 The typed examples state all 64 targets and all six downstream interfaces
 at arbitrary parameters. The following full-statement examples also use

@@ -1,7 +1,8 @@
 import PoleReduction.DifferentialForms.CommonResidue.GeometricResidueTotal
 
 /-!
-Endpoint tests for crl-mjj.5.8 against the supplied .5.5/.5.6 interfaces.
+# Signed residue on the geometric total complexes
+
 Every target is applied on an arbitrary finite affine cover, with no chart,
 IsAdapted, or injectivity input. The commands display each public declaration
 and its kernel axioms.

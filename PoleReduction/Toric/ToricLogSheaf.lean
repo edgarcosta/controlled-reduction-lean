@@ -1230,21 +1230,6 @@ end
 
 end Projective.ToricChart.SmoothFan
 
-/- ROUND 1 RESPONSE SOURCE CLAIMS. No additions below have been elaborated,
-compiled, kernel checked, or accepted. Original prefix above is reproduced as
-provided. This response artifact has not been applied to the held repository. -/
-
-/- ===== Response source block 01: source_normalizations_claim.txt ===== -/
-
-/-
-Static source claim only: not elaborated or kernel checked in this session.
-
-Insert in the same allocated ToricLogSheaf.lean source, after the canonical
-source block in attachment 044.  The three characterTilde* constructions are
-the existing proposed owned helpers in that block, not imported private APIs.
-No accepted file is changed by this text.
--/
-
 namespace Projective.ToricChart.SmoothFan
 
 open CategoryTheory AlgebraicGeometry Opposite
@@ -1433,15 +1418,6 @@ end
 
 end Projective.ToricChart.SmoothFan
 
-
-/- ===== Response source block 02: character_coefficient_claim.txt ===== -/
-
-/-
-Static source claim, not elaborated or kernel checked in this session.
-Intended as additions in the original ToricLogSheaf.lean import context.
-The all-degree algebraic map has the literal twice-extended character source.
-No additional basis, isomorphism, or naturality premise is supplied.
--/
 
 namespace Projective.ToricChart
 
@@ -1754,15 +1730,6 @@ end
 end Projective.ToricChart
 
 
-/- ===== Response source block 03: intrinsic_unit_claim.txt ===== -/
-
-/-
-Static source claim for the original allocated ToricLogSheaf.lean context.
-This text has not been elaborated or kernel checked in this session.
-It adds intrinsic signed-unit identities; it does not define a global character map.
-The generic block depends only on the original four imports.
--/
-
 namespace Projective.GeometricCohomology
 
 open CategoryTheory AlgebraicGeometry Opposite
@@ -1902,19 +1869,6 @@ end
 
 end Projective.GeometricCohomology
 
-
-/- ===== Response source block 04: intrinsic_affine_transport_claim.txt ===== -/
-
-/-
-STATIC CODE CLAIM. Not compiled or kernel checked in this session.
-Intended as additions to the original owned ToricLogSheaf.lean, after its
-unchanged prefix. This file does not modify or expose an imported private API.
-
-This is a generic intrinsic affine transport bridge. Its geometric input is
-the equality of actual comapped boundary ideals; its algebraic regularity
-conditions must still be discharged in a toric specialization. It does not
-state or prove characterChartSection_overlap.
--/
 
 namespace Projective.GeometricCohomology
 
@@ -2233,11 +2187,6 @@ end
 end Projective.GeometricCohomology
 
 
-/- ===== Response source block 05: overlap_open_claim.txt ===== -/
-
-/- Static, uncompiled source addition in the same original ToricLogSheaf.lean
-context as the corrected characterChartOpen definition. -/
-
 namespace Projective.ToricChart.SmoothFan
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -2431,19 +2380,6 @@ theorem characterOverlap_appLE_otherCoordinate (c d : F.Cone) (i : s) :
 
 end Projective.ToricChart.SmoothFan
 
-
-/- ===== Response source block 06: intrinsic_chart_normalizations_claim.txt ===== -/
-
-/-
-Static code claim only; no Lean invocation was performed.
-
-The first namespace block only uses public accepted APIs.  The second is
-intended as additions in the original owned ToricLogSheaf.lean module, after
-the corrected characterRayFrame and characterChartSection helpers.  Its
-references to chartRayEquations and its two proof lemmas are references to
-private declarations already owned by that unchanged module, not imported
-private declarations.
--/
 
 namespace Projective.GeometricCohomology
 
@@ -3133,15 +3069,6 @@ end
 end Projective.ToricChart.SmoothFan
 
 
-/- ===== Response source block 07: intrinsic_unit_frame_square_claim.txt ===== -/
-
-/-
-Static source claim only; no Lean execution has occurred.
-Uses public accepted affine presentations and unitChangeEquiv, plus the
-affine-frame label/value normalizations in intrinsic_chart_normalizations_claim.txt.
-The changed equations, their ideal identities, and their regularity are derived.
--/
-
 namespace Projective.GeometricCohomology
 
 open CategoryTheory AlgebraicGeometry Opposite
@@ -3412,15 +3339,6 @@ end
 
 end Projective.ToricChart.SmoothFan
 
-
-/- ===== Response source block 08: intrinsic_overlap_presentations_claim.txt ===== -/
-
-/-
-STATIC CODE CLAIM; not compiled or kernel checked.
-Intended in the original owned ToricLogSheaf.lean after the unchanged original
-prefix, the corrected unit-label helper, and intrinsic_affine_transport_claim.
-The imported private tilde constructions are neither named nor modified.
--/
 
 namespace Projective.ToricChart.SmoothFan
 
@@ -3729,18 +3647,6 @@ end
 end Projective.ToricChart.SmoothFan
 
 
-/- ===== Response source block 09: intrinsic_character_overlap_claim.txt ===== -/
-
-/-
-STATIC CODE CLAIM; not compiled. This addition uses the actual affine overlap
-boundary and the actual intrinsic pushforward. It depends on the complete
-owned helper blocks, intrinsic_overlap_presentations_claim, and
-overlap_open_claim. No arbitrary sheaf comparison or naturality premise is
-introduced. The final theorem below is still a statement on intrinsic affine
-overlap sections; its conversion to equality of restrictions on the actual
-intersection open is a separate final step.
--/
-
 namespace Projective.ToricChart.SmoothFan
 
 open CategoryTheory AlgebraicGeometry Opposite MvPolynomial
@@ -4038,11 +3944,6 @@ end OrderedCoordinates
 end Projective.ToricChart.SmoothFan
 
 
-/- ===== Response source block 10: intrinsic_open_transport_claim.txt ===== -/
-
-/- Static, uncompiled additions. The derived injectivity below uses the
-accepted logCotangentPullbackTo_isIso proof; no IsIso premise is supplied. -/
-
 namespace Projective.GeometricCohomology
 
 open CategoryTheory AlgebraicGeometry Opposite
@@ -4148,11 +4049,6 @@ end
 end Projective.GeometricCohomology
 
 
-/- ===== Response source block 11: character_overlap_final_claim.txt ===== -/
-
-/- Static, uncompiled addition after the actual affine overlap constructions
-and logCotangentOpen_eq_of_pullback.  No overlap premise is introduced. -/
-
 namespace Projective.ToricChart.SmoothFan
 
 open CategoryTheory AlgebraicGeometry Opposite
@@ -4213,15 +4109,6 @@ end
 
 end Projective.ToricChart.SmoothFan
 
-
-/- ===== Response source block 12: intrinsic_overlap_forms_claim.txt ===== -/
-
-/-
-STATIC CODE CLAIM; not compiled. This follows intrinsic_affine_transport_claim
-and intrinsic_overlap_presentations_claim in the original owned source. It
-identifies the actual intrinsic overlap map with algebraic logarithmic
-pullback before invoking characterFormsEquiv_pullback.
--/
 
 namespace Projective.GeometricCohomology
 
@@ -4482,32 +4369,6 @@ end
 
 end Projective.ToricChart.SmoothFan
 
-
-/- ===== Response source block 13: global_gluing_dependent_claim.txt ===== -/
-
-/-
-STATIC CODE CLAIM — NOT ELABORATED OR KERNEL CHECKED.
-
-This block is designed to follow the corrected canonical-source helpers and
-characterChartSection helpers in the owned source, and the actual overlap
-proof in character_overlap_final_claim.txt.  The preceding theorem has header:
-
-theorem characterChartSection_overlap (c d : F.Cone) (u : s → ℤ) :
-    (logCotangentSheaf F.schemeBase F.toricLogBoundary).val.map
-        (homOfLE (inf_le_left :
-          (F.characterChartOpen c).1 ⊓ (F.characterChartOpen d).1 ≤
-            (F.characterChartOpen c).1)).op
-        (F.characterChartSection c u) =
-      (logCotangentSheaf F.schemeBase F.toricLogBoundary).val.map
-        (homOfLE (inf_le_right :
-          (F.characterChartOpen c).1 ⊓ (F.characterChartOpen d).1 ≤
-            (F.characterChartOpen d).1)).op
-        (F.characterChartSection d u)
-
-No axiom or hypothesis for this theorem is introduced below.  The actual
-overlap proof is a preceding code claim, not an extra premise.  No declaration
-in this block has been compiled.  The original source is untouched.
--/
 
 namespace Projective.ToricChart.SmoothFan
 
@@ -4791,15 +4652,6 @@ end
 
 end Projective.ToricChart.SmoothFan
 
-
-/- ===== Response source block 14: global_wedge_overlap_coordinates_claim.txt ===== -/
-
-/-
-STATIC CODE CLAIM, uncompiled. This block follows the actual-overlap lemmas
-and global character construction. Every coordinate below is that of the
-actual global character wedge, transported through the original intrinsic
-omegaLog constructor and the actual overlap immersion.
--/
 
 namespace Projective.GeometricCohomology
 
@@ -5106,18 +4958,6 @@ end OrderedGlobalCoordinates
 
 end Projective.ToricChart.SmoothFan
 
-
-/- ===== Response source block 15: character_overlap_restriction_coherence_claim.txt ===== -/
-
-/-
-STATIC SOURCE CLAIM; not compiled or kernel checked.
-
-This follows the actual overlap presentations, intrinsic transport, and
-global_wedge_overlap_coordinates blocks in the same original owned source.
-It proves compatibility for every actual intrinsic section on the overlap,
-not merely for the distinguished global character wedges. The proof uses
-the accepted intrinsic composition theorem and the actual scheme glue law.
--/
 
 namespace Projective.GeometricCohomology
 
@@ -5616,19 +5456,6 @@ end OrderedActualSections
 end Projective.ToricChart.SmoothFan
 
 
-/- ===== Response source block 16: global_character_isiso_dependent_claim.txt ===== -/
-
-/-
-Internal static work product; not compiled or kernel checked.
-
-Depends on the preceding global gluing code claim, including its actual
-`characterChartSection_overlap` proof, both source normalizations,
-the polynomial algebraic coefficient equivalence, and the actual target
-normalization `toricLogAffineIso_characterChartWedge`.  No hypothesis or axiom
-for any of these facts is added here.  All referenced proofs are supplied in
-preceding static source claims; no standalone compilation is claimed.
--/
-
 namespace Projective.ToricChart.SmoothFan
 
 open CategoryTheory AlgebraicGeometry Opposite
@@ -6046,15 +5873,6 @@ end
 end Projective.ToricChart.SmoothFan
 
 
-/- ===== Response source block 17: character_exterior_compatibility_claim.txt ===== -/
-
-/-
-Static source claim only; no Lean execution has occurred.
-Depends on the preceding canonical source and global character constructions.
-The isomorphism proof uses the independently constructed characterLogMap_isIso.
-No desired comparison or IsIso premise is introduced.
--/
-
 namespace Projective.ToricChart.SmoothFan
 
 open CategoryTheory AlgebraicGeometry Opposite
@@ -6373,15 +6191,6 @@ end
 end Projective.ToricChart.SmoothFan
 
 
-/- ===== Response source block 18: character_open_restriction_claim.txt ===== -/
-
-/-
-Static code claim, not elaborated or kernel checked.
-Requires the preceding completed global character construction, affine
-normalizations and every-degree isomorphism proof.  The source remains the
-canonical pullback of the original twice-extended integral exterior module.
--/
-
 namespace Projective.ToricChart.SmoothFan
 
 open CategoryTheory AlgebraicGeometry Opposite
@@ -6536,11 +6345,6 @@ end
 end Projective.ToricChart.SmoothFan
 
 
-/- ===== Response source block 19: character_intrinsic_unit_compatibility_claim.txt ===== -/
-
-/- Static, uncompiled addition after the global character construction and
-the intrinsic signed-unit identities. -/
-
 namespace Projective.ToricChart.SmoothFan
 
 open CategoryTheory AlgebraicGeometry Opposite
@@ -6624,14 +6428,6 @@ end
 
 end Projective.ToricChart.SmoothFan
 
-
-/- ===== Response source block 20: character_local_compatibility_claim.txt ===== -/
-
-/- Static source claims, not elaborated or kernel checked.
-This block follows the global construction, the every-open comparison,
-and characterSection_on_subchart. It gives the local frame formula for
-every actual open immersion and the public uniqueness statement for gluing.
--/
 
 namespace Projective.ToricChart.SmoothFan
 
@@ -6729,13 +6525,6 @@ end
 
 end Projective.ToricChart.SmoothFan
 
-
-/- ===== Response source block 21: character_basechange_claim.txt ===== -/
-
-/- Static source claims, not compiled or kernel checked.
-These use the accepted generic base-change constructor on its literal
-Cartesian scheme and literal flat-pulled-back labelled boundary.
--/
 
 namespace Projective.GeometricCohomology
 
@@ -6950,16 +6739,6 @@ end FractionField
 end Projective.ToricChart.SmoothFan
 
 
-/- ===== Response source block 22: character_basechange_local_square_claim.txt ===== -/
-
-/-
-Static source claim: not elaborated or kernel checked.
-The actual Cartesian lift and both projection identities are constructed here.
-The comparison below specializes the accepted generic base-change naturality
-theorem to an arbitrary actual open immersion and its literal pulled-back
-labelled boundary. No naturality or Cartesian-square premise is introduced.
--/
-
 namespace Projective.ToricChart.SmoothFan
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -7105,15 +6884,6 @@ end Zero
 
 end Projective.ToricChart.SmoothFan
 
-
-/- ===== Response source block 23: torus_intrinsic_comparison_claim.txt ===== -/
-
-/-
-STATIC CODE CLAIM; not compiled. This is an addition in the original owned
-ToricLogSheaf.lean, following the corrected unit-label helper. The torus
-boundary retains every ray label; its unit relations produce the ordinary
-cotangent comparison below.
--/
 
 namespace Projective.ToricChart.SmoothFan
 
@@ -7333,15 +7103,6 @@ end
 
 end Projective.ToricChart.SmoothFan
 
-
-/- ===== Response source block 24: torus_character_normalization_claim.txt ===== -/
-
-/-
-STATIC CODE CLAIM; not compiled. This follows torus_intrinsic_comparison_claim,
-the actual appLE helpers, the signed intrinsic unit formulas, and the global
-character construction. It identifies the actual torus restriction with
-ordinary logarithmic differentiation of the actual Laurent character units.
--/
 
 namespace Projective.GeometricCohomology
 
@@ -7964,14 +7725,6 @@ end
 end Projective.ToricChart.SmoothFan
 
 
-/- ===== Response source block 25: torus_character_all_open_claim.txt ===== -/
-
-/-
-STATIC SOURCE CLAIM, not compiled or kernel checked.  This final torus block
-uses the unchanged canonical source on the actual torus, the proved intrinsic
-unit-label elimination, and the literal omegaLogRestrictIso comparison.
--/
-
 namespace Projective.ToricChart.SmoothFan
 
 open CategoryTheory AlgebraicGeometry Opposite
@@ -8149,17 +7902,6 @@ end
 
 end Projective.ToricChart.SmoothFan
 
-
-/- ===== Response source block 26: character_log_map_overlap_square_claim.txt ===== -/
-
-/-
-STATIC SOURCE CLAIM, not compiled or kernel checked.  This block is appended
-inside the original owned module, after the completed global-map claims,
-the source affine normalizations, the intrinsic overlap presentation, the
-actual global-wedge coordinates, and omegaLogPushforwardTo_normalizedOpen.
-The morphism square below concerns the actual restricted characterLogMap,
-the canonical source, and the accepted intrinsic affine presentation.
--/
 
 namespace Projective.GeometricCohomology
 

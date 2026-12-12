@@ -12,10 +12,8 @@ links the paper, this blueprint, and the Lean source.
 
 The projective pole bound, Theorem~\ref{thm:projective}, and its
 coordinate corollary are formalized completely.
-The common residue theorem, Theorem~\ref{thm:common-residue}, is formalized
-from its two local lemmas.
-These lemmas are formalized on the standard cover of projective space with
-empty boundary, and on charts that are principal opens of affine space.
+Lean proves the common residue bound of Theorem~\ref{thm:common-residue}
+for relative strict simple normal crossings pairs using a finite adapted affine cover.
 The toric pole bound, Theorem~\ref{thm:toric}, is formalized for every pole
 order without a supplied fan. Its coordinate corollary retains the assumed
 rational basis and integral splittings.
@@ -141,18 +139,16 @@ conclusion holds on every intersection.
 
 \begin{auxlemma}[Existence of an adapted cover]
 \label{lem:adapted-cover-exists}
+\lean{Projective.CommonResidue.snc_finite_adapted_atlas,
+  Projective.CommonResidue.GeometricSNC.exists_finiteAdaptedAtlas,
+  Projective.CommonResidue.GeometricSNC.geometricAdaptedCover_isAdapted}
+\leanok
 \uses{def:adapted-cover}
 For $(X,B,D)$ as above, a finite ordered affine cover with the local
 equations described above exists, and its forms, pole filtrations,
 logarithmic forms, and residues form an adapted cover.
-\leanstatus{Not formalized for a general pair. The standard cover of
-$\PP^n_R$ with empty boundary is constructed in
-Lemma~\ref{lem:standard-cover}. Lean proves the common residue theorem with
-a boundary only on covers with logarithmic chart models
-(Corollary~\ref{cor:common-residue-log-charts}). The toric refinement
-supplies such models (Theorem~\ref{thm:toric-adapted}). A smooth proper curve of positive genus
-has no such charts; for the toric pair of Chapter~\ref{chap:toric-geometry}
-Lean constructs them on a principal-open refinement of the toric charts.}
+\leanstatus{Strict normal crossings coordinates give an adapted affine neighbourhood of each point.
+Properness gives a finite subcover, and adaptedness persists on its intersections.}
 \end{auxlemma}
 
 \begin{proof}
@@ -165,6 +161,9 @@ points, and all intersections are affine because $X$ is separated
 
 \begin{lemma}[Mixed denominators in one normal coordinate]
 \label{lem:common-local-reduction}
+\lean{Projective.CommonResidue.GeometricSNC.geometric_mixed_residue,
+  Projective.CommonResidue.GeometricSNC.geometricAdaptedCover_mixed}
+\leanok
 \uses{def:adapted-cover}
 Let $V$ be an intersection of members of $\mathfrak U$, and let
 $1\leq b\leq n$. Suppose
@@ -184,11 +183,8 @@ such that, with $\beta=\sum_{j,k}\beta_{j,k}/(c_jk)$,
  \Res_D(\alpha-\dd\beta)=\sum_j\frac{z_j}{c_j}.
 \]
 If $V$ misses $D$, take $\beta=0$ and all residues zero.
-\leanstatus{Proved in Lean on charts that miss $D$, for ordinary forms on
-the standard cover of $\PP^n_R$ (Lemma~\ref{lem:standard-cover}), and for
-logarithmic forms on logarithmic chart models
-(Lemma~\ref{lem:log-chart-local}). Not formalized on the charts of a
-general adapted cover.}
+\leanstatus{Lean chooses adapted coordinates on each affine intersection that meets $D$.
+On intersections disjoint from $D$, the primitive and residue can both be taken to be zero.}
 \end{lemma}
 
 \begin{proof}
@@ -206,13 +202,13 @@ the residue of the remainder is the weight-zero normal coefficient
 
 \begin{lemma}[The terminal function]
 \label{lem:common-terminal-function}
+\lean{Projective.CommonResidue.GeometricSNC.geometric_terminal,
+  Projective.CommonResidue.GeometricSNC.geometricAdaptedCover_terminal}
+\leanok
 \uses{def:adapted-cover}
 If $a\in\Gamma(V_K,\OO(*D))$ has logarithmic differential along $B+D$, then
 $a$ is regular along $D$.
-\leanstatus{Proved in Lean on the standard cover of $\PP^n_R$ with empty
-boundary (Lemma~\ref{lem:standard-cover}) and on logarithmic chart models
-(Lemma~\ref{lem:log-chart-local}). Not formalized on the charts of a
-general adapted cover.}
+\leanstatus{Lean chooses adapted coordinates on each affine intersection to prove terminal regularity.}
 \end{lemma}
 
 \begin{proof}
@@ -223,6 +219,8 @@ $a_k=0$ (paper, Lemma~2.2).
 
 \begin{theorem}[Common integral residue bound]
 \label{thm:common-residue}
+\lean{Projective.CommonResidue.GeometricSNC.geometric_common_integral_residue}
+\leanok
 \uses{def:pole-exponent}
 For every $\omega\in\Gamma(X,M^n(mD))$ there are
 \[
@@ -236,20 +234,12 @@ section of $\Omega^{n-a-1}_{D/R}(\log B_D)$ on the corresponding
 intersection. The component with $a=n$ is regular along $D$ and contributes
 no residue. With the usual signs, these integral residue sections form a
 total cocycle on $D$ of degree $n-1$.
-\leanstatus{Lean proves the deduction from
-Lemmas~\ref{lem:common-local-reduction}
-and~\ref{lem:common-terminal-function} for any adapted cover
-(Theorem~\ref{thm:common-residue-deduction}). The theorem is formalized
-with empty boundary on the standard cover of $\PP^n_R$
-(Corollary~\ref{cor:common-residue-standard}), and on adapted covers with
-logarithmic chart models (Corollary~\ref{cor:common-residue-log-charts}).
-For a general pair it is not formalized:
-Lemma~\ref{lem:adapted-cover-exists}, and
-Lemmas~\ref{lem:common-local-reduction}
-and~\ref{lem:common-terminal-function} on general charts, are open.}
+\leanstatus{Lean constructs the finite adapted affine cover of Lemma~\ref{lem:adapted-cover-exists}
+and applies the local reduction and terminal regularity lemmas on its intersections.}
 \end{theorem}
 
 \begin{proof}
+\leanok
 \uses{lem:adapted-cover-exists, lem:common-local-reduction,
   lem:common-terminal-function, thm:common-residue-deduction,
   lem:valuation-bound}
@@ -433,17 +423,19 @@ $H^r(M)=H^r(\Tot C^{\bullet,\bullet}(M))$.
 
 \begin{lemma}[Closed integral lift of the residues]
 \label{lem:closed-lift}
+\lean{Projective.CommonResidue.GeometricSNC.geometric_closed_integral_lift}
+\leanok
 \uses{thm:common-residue}
 Suppose $H^{n+1}(M)\to H^{n+1}(M_K)$ is injective. Let $\rho$ be the cocycle
 of Theorem~\ref{thm:common-residue}, and set $e=e_n(m)$. There is an
 integral logarithmic cocycle $\lambda$ such that $\lambda_K-p^e\rho$ is an
 ambient $M_K$-cocycle.
-\leanstatus{Formalized for $\PP^n_R$ with empty boundary
-(Lemma~\ref{lem:closed-lift-projective}) and on the toric effective cover
-(Proposition~\ref{prop:toric-log-representative}).}
+\leanstatus{Lean allows any scalar in $K$ for which the scaled residue comes from an integral cochain.
+Here the scalar is $p^e$.}
 \end{lemma}
 
 \begin{proof}
+\leanok
 \uses{thm:common-residue}
 Lift the integral residues of $p^e\rho$ to integral logarithmic forms on
 each intersection, using the exact residue sequence. The total differential
@@ -454,17 +446,17 @@ $\mu$; subtract $\mu$ (paper, Lemma~3.1).
 
 \begin{lemma}[Bounded gluing and a global generic primitive]
 \label{lem:bounded-gluing}
+\lean{Projective.CommonResidue.GeometricSNC.bounded_gluing}
+\leanok
 Set $C^i=M^i(iD)$ for $0\leq i\leq n$. Suppose $H^{a}(X,C^i)=0$ for every
 $i$ and every $a>0$, and suppose $U$ is affine. If an integral
 $L$-cocycle $\lambda$ represents $p^e[\omega_K]$ on $U$, there are
 $\eta\in\Gamma(X,M^n(nD))$ and $\xi\in\Gamma(U,\Omega^{n-1}_{U/K})$ with
 $p^e\omega_K=\eta_K+\dd\xi$ on $U$.
-\leanstatus{Formalized for $\PP^n_R$ with empty boundary
-(Lemma~\ref{lem:bounded-gluing-projective}); the toric proof supplies
-bounded descent and the global primitive directly in its chart complexes.}
 \end{lemma}
 
 \begin{proof}
+\leanok
 A logarithmic form of positive degree has at most a simple pole along $D$,
 so $L^\bullet\subseteq C^\bullet$. Eliminate the components of $\lambda$ in
 decreasing positive Cech degree using the vanishing of $H^a(X,C^i)$; what
@@ -512,14 +504,14 @@ $\dd\log(x_j/x_i)$, so the hyperplane class restricts to zero, which gives
 
 \begin{lemma}[Projective bounded-row vanishing]
 \label{lem:projective-vanishing}
-\lean{Projective.Hypersurface.integralStandardCechPoleRow_exact,
+\lean{Projective.GeometricCohomology.projective_bounded_row_vanishing,
+  Projective.Hypersurface.integralStandardCechPoleRow_exact,
   Projective.Hypersurface.integralStandardCechRegularFunctionRow_exact,
   Projective.Hypersurface.integralStandardCechBoundedRow_exact}
 \leanok
 For $0\leq i\leq n$ and $a>0$, $H^a(X,\Omega^i_X(iD))=0$.
-\leanstatus{Lean proves this in Cech form on the standard cover: the
-integral Cech rows of $i$-forms of pole order at most $i$ are exact in
-positive degree, for every $i$.}
+\leanstatus{The standard-cover Cech rows compute the sheaf cohomology of the Cartier-twisted forms.
+Exactness in positive degree gives the vanishing, including for the regular function row.}
 \end{lemma}
 
 \begin{proof}
@@ -1596,11 +1588,6 @@ $p$ because $2\nu_i\geq a(n-1)i$.
 
 \chapter{Remaining formal statements}
 \label{chap:remaining}
-
-The general common residue theorem still requires an adapted cover with
-logarithmic chart models. Such principal-open charts do not exist for every
-smooth proper pair. The projective and toric applications supply their
-respective covers; the toric pole theorem and coordinate corollary are proved.
 
 The thesis comparison inputs remain Dwork's comparison theorem, the
 identification of the zeta polynomial, Deligne's Weil bounds and functional

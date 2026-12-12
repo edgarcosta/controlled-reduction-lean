@@ -9,9 +9,6 @@ import Mathlib.RingTheory.Flat.Localization
 /-!
 # Mixed residue on actual sections and the finite adapted atlas
 
-The construction uses the actual sheaf comparisons and generic-fibre maps
-of crl-mjj.5.5 and crl-mjj.5.6.
-
 The comparison maps below are obtained from the specified R-linear chart
 maps and their K-linear base changes. No chart-map definition is unfolded.
 The two local targets bind their adapted chart explicitly; the cover proofs

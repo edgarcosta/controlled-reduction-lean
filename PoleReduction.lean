@@ -4,12 +4,16 @@ import PoleReduction.Projective
 import PoleReduction.Projective.ProjectiveHodgeRows
 import PoleReduction.Projective.ProjectiveTotalCohomology
 import PoleReduction.Projective.HyperplaneGenerator
+import PoleReduction.Projective.ProjectiveBoundedRowVanishing
+import PoleReduction.Projective.ProjectiveSheafComparisonComplementCongruence
 import PoleReduction.Griffiths
 import PoleReduction.Toric
+import PoleReduction.Toric.ToricSheafVanishing
 import PoleReduction.CommonResidue
 import PoleReduction.DifferentialForms.ModularRounding
 import PoleReduction.DifferentialForms.FiniteAffineAtlas
 import PoleReduction.DifferentialForms.SheafBaseLinear
+import PoleReduction.DifferentialForms.SheafFormsAffine
 import PoleReduction.DifferentialForms.PaperSheafEndpoints
 import PoleReduction.DifferentialForms.CommonResidue.IntrinsicLogDifferential
 import PoleReduction.DifferentialForms.CommonResidue.IntrinsicResidue
