@@ -148,6 +148,7 @@ run_cmd do
     ``Projective.GeometricCohomology.paper_projective_ambient,
     ``Projective.GeometricCohomology.paper_toric_model,
     ``Projective.GeometricCohomology.paper_toric_vanishing,
+    ``Projective.ToricChart.SmoothFan.paper_toric_sections,
     ``Projective.GeometricCohomology.baseLinear_sections,
     ``Projective.GeometricCohomology.baseLinear_restriction,
     ``Projective.GeometricCohomology.baseLinear_map,

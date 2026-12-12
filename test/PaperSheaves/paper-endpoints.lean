@@ -57,7 +57,18 @@ run_cmd do
     ``SmoothFan.originSection_fixed, ``paper_toric_vanishing, ``SmoothFan.polytopeNumerators,
     ``SmoothFan.lineChartTrivialization, ``SmoothFan.toricSectionMap_restriction,
     ``SmoothFan.toric_line_sections, ``SmoothFan.toric_line_sections_restriction,
-    ``SmoothFan.toric_line_sections_coefficient, ``SmoothFan.toric_line_vanishing
+    ``SmoothFan.toric_line_sections_coefficient, ``SmoothFan.toric_line_vanishing,
+    ``SmoothFan.paper_toric_sections, ``cartierTwist, ``omegaLog,
+    ``SmoothFan.newtonSupportData, ``SmoothFan.newtonSupportData_q, ``SmoothFan.poleTwistChartFrame,
+    ``SmoothFan.mem_poleNumerators_iff, ``SmoothFan.poleTwistToNewtonLine,
+    ``SmoothFan.poleTwistToNewtonLine_reciprocalFrame, ``SmoothFan.poleTwistToNewtonLine_torusComplement,
+    ``SmoothFan.poleNumerators, ``SmoothFan.toric_pole_sections, ``SmoothFan.toric_pole_sections_eq,
+    ``SmoothFan.toric_pole_sections_one, ``SmoothFan.toric_pole_sections_torusComplement,
+    ``SmoothFan.toricLogBoundary, ``SmoothFan.characterLogMap, ``SmoothFan.characterLogMap_isIso,
+    ``SmoothFan.characterLogMap_decomposable, ``SmoothFan.toricLogTwistBiproductIso,
+    ``SmoothFan.toric_bounded_row_vanishing,
+    ``SmoothFan.characterChartSection_overlap_intrinsic,
+    ``SmoothFan.characterLogMap_overlap_square
   ]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   for name in names do

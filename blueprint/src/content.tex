@@ -717,14 +717,13 @@ integral homology (paper, Lemma~5.2).
 
 \begin{corollary}[Sections and bounded-row vanishing]
 \label{cor:toric-sections}
+\lean{Projective.ToricChart.SmoothFan.paper_toric_sections}
+\leanok
 For $i\geq0$, multiplication by $f^i$ identifies $\OO_X(iD)$ with
 $\mathcal L_{i\Delta}$, and
 $\Gamma(X,\OO_X(iD))=\{h/f^i:h\in R[M],\ \Supp(h)\subseteq i\Delta\}$.
 Moreover $\Omega^j_X(\log B)=\OO_X\otimes_\ZZ\bigwedge^jM$, and each
 $\Omega^j_X(\log B)(jD)$ has zero higher cohomology.
-\leanstatus{The chart-ring consequences used in the endpoint are formalized
-in Theorems~\ref{thm:toric-adapted} and~\ref{thm:toric-rows};
-the scheme statement here is not separately packaged.}
 \end{corollary}
 
 \begin{proof}
