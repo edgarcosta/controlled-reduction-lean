@@ -6,6 +6,7 @@ import PoleReduction.Projective.ProjectiveTotalCohomology
 import PoleReduction.Projective.HyperplaneGenerator
 import PoleReduction.Projective.ProjectiveBoundedRowVanishing
 import PoleReduction.Projective.ProjectiveSheafComparisonComplementCongruence
+import PoleReduction.Projective.ProjectiveSheafComparisonProofArguments
 import PoleReduction.Griffiths
 import PoleReduction.Toric
 import PoleReduction.Toric.ToricSheafVanishing
