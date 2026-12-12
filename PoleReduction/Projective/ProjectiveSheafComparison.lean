@@ -312,6 +312,12 @@ private theorem projectiveSectionTransportRestriction {T : TopCat.{0}}
   rw [F.map_id, F.map_id]
   rfl
 
+/-- The ordered row as the total of a sheaf concentrated in degree zero. -/
+abbrev projectiveRowOrdinaryTotalIso {R : Type} [CommRing R] {T : TopCat.{0}}
+    {I : Type} [Fintype I] [LinearOrder I] (U : FinOpenCover T I) (M : RSheaf R T) :
+    OrderedSections.complex U M ≅ cech U (degreeZero M) :=
+  OrderedSections.rowTotalIso U M
+
 def projectiveOrderedCover :
     FinOpenCover (TopCat.of (space R n)) (Fin (n + 1)) :=
   ⟨projectiveCover R n, projectiveCover_iSup R n⟩

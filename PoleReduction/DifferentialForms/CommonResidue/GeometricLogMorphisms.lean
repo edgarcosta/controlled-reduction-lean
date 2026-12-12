@@ -1336,17 +1336,26 @@ private theorem image_of_adapted_image (F H : G.X.Modules) (i : Quiver.Hom F H)
   rw [hloc]
   exact hy (Subtype.mk c hc)
 
+/-- A section of a fixed pole stage is determined by its meromorphic image. -/
+theorem poleToE_injective_open (U : G.X.Opens) (q s : Nat) :
+    Function.Injective (poleToE G U q s) := by
+  intro a b hab
+  apply adaptedSections_ext G (PoleSheaf G q s) U
+  intro c hc
+  apply poleToE_injective G c.U q s
+  rw [← poleToE_restrict_open G hc, hab, poleToE_restrict_open G hc]
+
 /-- Differentiation raises the ordinary pole order by at most one. -/
-theorem dE_poleSucc (U : G.X.affineOpens) (q s : Nat)
-    (a : PS G U.val q s) :
-    exists b : PS G U.val (q + 1) (s + 1),
-      dE G U.val q (poleToE G U.val q s a) =
-        poleToE G U.val (q + 1) (s + 1) b := by
-  have hloc : forall c : AdaptedAffineChart G, forall hc : c.U.val <= U.val,
+theorem dE_poleSucc_open (U : G.X.Opens) (q s : Nat)
+    (a : PS G U q s) :
+    exists b : PS G U (q + 1) (s + 1),
+      dE G U q (poleToE G U q s a) =
+        poleToE G U (q + 1) (s + 1) b := by
+  have hloc : forall c : AdaptedAffineChart G, forall hc : c.U.val <= U,
       exists b : PS G c.U.val (q + 1) (s + 1),
         poleToE G c.U.val (q + 1) (s + 1) b =
           sectionRestrict G (E G (q + 1)) hc
-            (dE G U.val q (poleToE G U.val q s a)) := by
+            (dE G U q (poleToE G U q s a)) := by
     intro c hc
     obtain ⟨w, hw⟩ := (chartPoleMap_bijective G c.U c.chart q s).2
       (sectionRestrict G (PoleSheaf G q s) hc a)
@@ -1367,14 +1376,62 @@ theorem dE_poleSucc (U : G.X.affineOpens) (q s : Nat)
     have h4 := congrArg (fun z : PS G c.U.val q s =>
       dE G c.U.val q (poleToE G c.U.val q s z)) hw
     have h5 := congrArg (dE G c.U.val q) (poleToE_restrict_open G hc q s a).symm
-    have h6 := (dE_restrict_open G hc q (poleToE G U.val q s a)).symm
+    have h6 := (dE_restrict_open G hc q (poleToE G U q s a)).symm
     exact h0.trans (h1.trans (h2.trans (h3.trans (h4.trans (h5.trans h6)))))
   obtain ⟨b, hb⟩ := image_of_adapted_image G
     (PoleSheaf G (q + 1) (s + 1)) (E G (q + 1))
     (poleToESheaf G (q + 1) (s + 1))
-    (fun c => poleToE_injective G c.U (q + 1) (s + 1)) U.val
-    (dE G U.val q (poleToE G U.val q s a)) hloc
+    (fun c => poleToE_injective G c.U (q + 1) (s + 1)) U
+    (dE G U q (poleToE G U q s a)) hloc
   exact Exists.intro b hb.symm
+
+theorem dE_poleSucc (U : G.X.affineOpens) (q s : Nat)
+    (a : PS G U.val q s) :
+    exists b : PS G U.val (q + 1) (s + 1),
+      dE G U.val q (poleToE G U.val q s a) =
+        poleToE G U.val (q + 1) (s + 1) b :=
+  dE_poleSucc_open G U.val q s a
+
+private theorem localL_mem_pole (C : SmoothLogChart R) (q : Nat) (a : LocalL C q) :
+    a.val ∈ pole R C.P (Localization.Away C.t) C.y C.t q q := by
+  cases q with
+  | zero => exact a.property
+  | succ q =>
+    have h := a.property
+    change a.val ∈ LinearMap.range (reg R C.P (Localization.Away C.t) C.y (q + 1)) ⊔
+      LinearMap.range (logWedge R C.P (Localization.Away C.t) C.y C.t q) at h
+    suffices LinearMap.range (reg R C.P (Localization.Away C.t) C.y (q + 1)) ⊔
+        LinearMap.range (logWedge R C.P (Localization.Away C.t) C.y C.t q) ≤
+          pole R C.P (Localization.Away C.t) C.y C.t (q + 1) (q + 1) from this h
+    apply sup_le
+    · rintro _ ⟨w, rfl⟩
+      exact ⟨C.t ^ (q + 1) • w, divide_mul R C.P (Localization.Away C.t) C.y C.t _ _ w⟩
+    · rintro _ ⟨w, rfl⟩
+      apply pole_mono R C.P (Localization.Away C.t) C.y C.t (q + 1)
+        (Nat.succ_le_succ (Nat.zero_le q))
+      exact ⟨logWedgeLeft R C.P C.y q (LogCotangent.d R C.P C.y C.t) w, rfl⟩
+
+set_option maxHeartbeats 1000000 in
+/-- Logarithmic sections along the enlarged boundary have pole order at most their degree. -/
+theorem logToE_mem_bounded (U : G.X.Opens) (q : Nat) (a : LS G U q) :
+    logToE G U q a ∈ LinearMap.range (poleToE G U q q) := by
+  apply image_of_adapted_image G (PoleSheaf G q q) (E G q)
+    (poleToESheaf G q q) (fun c => poleToE_injective G c.U q q) U
+  intro c hc
+  obtain ⟨w, hw⟩ := (chartLMap_bijective G c.U c.chart q).2
+    (sectionRestrict G (L G q) hc a)
+  obtain ⟨b, hb⟩ := localL_mem_pole (localChart G c.U c.chart) q w
+  refine ⟨chartPoleMap G c.U c.chart q q b, ?_⟩
+  change poleToE G c.U.val q q _ = _
+  calc
+    _ = chartEMap G c.U c.chart q
+        (divide R (localChart G c.U c.chart).P (Localization.Away (localChart G c.U c.chart).t)
+          (localChart G c.U c.chart).y (localChart G c.U c.chart).t q q b) :=
+      chart_poleToE G c.U c.chart q q b
+    _ = chartEMap G c.U c.chart q w.val := congrArg (chartEMap G c.U c.chart q) hb
+    _ = logToE G c.U.val q (chartLMap G c.U c.chart q w) :=
+      (chart_logToE G c.U c.chart q w).symm
+    _ = _ := (congrArg (logToE G c.U.val q) hw).trans (logToE_restrict_open G hc q a).symm
 
 end Projective.CommonResidue.GeometricSNC
 
@@ -1435,13 +1492,13 @@ private theorem localReg_mem_L (C : SmoothLogChart R) (q : Nat) (w : LocalM C q)
 
 /-- Away from the actual transverse closed subscheme every meromorphic
 section has a unique logarithmic preimage. -/
-theorem logToE_surjective_of_missesDivisor (U : G.X.affineOpens)
+theorem logToE_surjective_open_of_missesDivisor (U : G.X.Opens)
     (hD : forall x : G.transverse.subscheme,
-      Not (Membership.mem U.val ((closedInclusion G.transverse).base x)))
-    (q : Nat) : Function.Surjective (logToE G U.val q) := by
+      Not (Membership.mem U ((closedInclusion G.transverse).base x)))
+    (q : Nat) : Function.Surjective (logToE G U q) := by
   intro x
   apply image_of_adapted_image G (L G q) (E G q) (logToESheaf G q)
-    (fun c => logToE_injective G c.U q) U.val x
+    (fun c => logToE_injective G c.U q) U x
   intro c hc
   have ht : IsUnit (localChart G c.U c.chart).t :=
     transverse_isUnit_of_missesDivisor G c.U c.chart (fun z hz => hD z (hc hz))
@@ -1454,6 +1511,12 @@ theorem logToE_surjective_of_missesDivisor (U : G.X.affineOpens)
       (localReg_mem_L (localChart G c.U c.chart) q w)
   refine Exists.intro (chartLMap G c.U c.chart q (Subtype.mk b hmem)) ?_
   exact (chart_logToE G c.U c.chart q (Subtype.mk b hmem)).trans hb
+
+theorem logToE_surjective_of_missesDivisor (U : G.X.affineOpens)
+    (hD : forall x : G.transverse.subscheme,
+      Not (Membership.mem U.val ((closedInclusion G.transverse).base x)))
+    (q : Nat) : Function.Surjective (logToE G U.val q) :=
+  logToE_surjective_open_of_missesDivisor G U.val hD q
 
 end Projective.CommonResidue.GeometricSNC
 
