@@ -1,6 +1,6 @@
 import PoleReduction.DifferentialForms.CommonResidue.ClosedIntegralLift
 import PoleReduction.DifferentialForms.CommonResidue.Theorem
-import PoleReduction.DifferentialForms.CommonResidue.BoundedDescent
+import PoleReduction.DifferentialForms.CommonResidue.BoundedCechComparison
 import PoleReduction.Projective.StandardCommonResidue
 import PoleReduction.DifferentialForms.CommonResidue.TheoremLogCharts
 import PoleReduction.DifferentialForms.CommonResidue.LogEmbedding
