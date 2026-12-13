@@ -172,8 +172,7 @@ theorem signedResidue_cocycle (a q : ℕ) (x : C.GenTotal a (q + 1))
     (hx : C.TotalLogarithmic a (q + 1) x)
     (hclosed : C.genDifferential a (q + 1) x = 0) :
     C.divKDifferential a q (C.signedResidue a q x) = 0 := by
-  have h := C.signedResidue_differential hC a q x hx
-  rw [hclosed, map_zero] at h
-  exact neg_eq_zero.mp h.symm
+  simpa only [hclosed, map_zero, neg_eq_zero] using
+    (C.signedResidue_differential hC a q x hx).symm
 
 end Projective.CommonResidue.AdaptedCover

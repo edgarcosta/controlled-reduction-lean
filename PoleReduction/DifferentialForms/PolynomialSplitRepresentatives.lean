@@ -59,13 +59,7 @@ theorem tangential_monomial_wedge (q n : ℕ) (b : B) (w : Fin q → B) :
   rw [D_monomial, iota_cons_add, iota_cons_smul, iota_cons_smul,
     PolynomialCoefficientExterior.tangentialInclusion_tmul_ιMulti,
     PolynomialCoefficientExterior.normalInclusion_tmul_ιMulti]
-  congr 2
-  · congr 1
-    funext i
-    refine Fin.cases ?_ (fun j => ?_) i <;>
-      simp only [Fin.cons_zero, Fin.cons_succ, map_D, Polynomial.algebraMap_eq]
-  · congr 1
-    funext i
+  congr 2 <;> congr 1 <;> funext i <;>
     refine Fin.cases ?_ (fun j => ?_) i <;>
       simp only [Fin.cons_zero, Fin.cons_succ, map_D, Polynomial.algebraMap_eq]
 

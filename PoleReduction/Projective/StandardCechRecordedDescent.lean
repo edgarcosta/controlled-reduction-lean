@@ -186,15 +186,7 @@ theorem standardCechRecordedDescent_exists (c : R) (m : Nat)
   | succ q ih =>
       have hex (I : StandardCechIndex n a) :=
         standardRecordedForm_exists_reduction R K n f hf I.val hf0 hc hm (x I) (hd I)
-      let gamma (I : StandardCechIndex n a) := Classical.choose (hex I)
-      have hgamma (I : StandardCechIndex n a) :=
-        Classical.choose (Classical.choose_spec (hex I))
-      have hw (I : StandardCechIndex n a) :=
-        Classical.choose_spec (Classical.choose_spec (hex I))
-      let w (I : StandardCechIndex n a) := Classical.choose (hw I)
-      have hlogWitness (I : StandardCechIndex n a) := Classical.choose_spec (hw I)
-      let hlog (I : StandardCechIndex n a) := Classical.choose (hlogWitness I)
-      have hres (I : StandardCechIndex n a) := Classical.choose_spec (hlogWitness I)
+      choose gamma hgamma w hlog hres using hex
       let beta' : StandardCechRecordedForms R n f hf c m (a + 1) a q :=
         fun I => (x I).correction (gamma I) (hgamma I)
       let next : StandardCechRecordedForms R n f hf c m (a + 1) (a + 1) q :=
@@ -207,9 +199,7 @@ theorem standardCechRecordedDescent_exists (c : R) (m : Nat)
         exact standardCechNextDefect_delta R K n f hf a q (beta'.value K)
       have hrholog : x.value K -
           standardCechExteriorDerivative R K n f hf a q (beta'.value K) ∈
-            standardCechLogarithmicForms R K n f hf a (q + 1) := by
-        intro I
-        exact hlog I
+            standardCechLogarithmicForms R K n f hf a (q + 1) := hlog
       have hnextd : standardCechExteriorDerivative R K n f hf (a + 1) q
           (next.value K) ∈ standardCechLogarithmicForms R K n f hf (a + 1) (q + 1) := by
         rw [hnext]
@@ -254,12 +244,8 @@ theorem standardCechRecordedDescent_cocycle (c : R) (m : Nat)
         standardCechTotalDifferential R K n f hf a q rho = 0 ∧
         rho = standardCechTotalHead R K n f hf a q (x.value K) -
           standardCechPrimitiveDifferential R K n f hf a q tau := by
-  have hdlog : standardCechExteriorDerivative R K n f hf a q (x.value K) ∈
-      standardCechLogarithmicForms R K n f hf a (q + 1) := by
-    rw [hd]
-    exact Submodule.zero_mem _
   obtain ⟨rho, tau, hlog, hres, heq⟩ := standardCechRecordedDescent_exists
-    R K n f hf hf0 c m hc hm a q x hdelta hdlog
+    R K n f hf hf0 c m hc hm a q x hdelta (hd ▸ Submodule.zero_mem _)
   refine ⟨rho, tau, hlog, hres, ?_, heq⟩
   rw [heq, map_sub, standardCechTotalDifferential_primitive, sub_zero,
     standardCechTotalDifferential_head, hd, hdelta]

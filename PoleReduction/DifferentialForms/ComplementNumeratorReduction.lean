@@ -127,15 +127,8 @@ theorem complementNumeratorClass_jacobian_one_eq_zero
       (-(n + 1 : ℕ) : ℤ))
     (hsum : ∑ i, a i * pderiv i f = b.val) :
     complementNumeratorClass R S f hf hd 1 b = 0 := by
-  have ha0 : a = 0 := by
-    funext i
-    apply MvPolynomial.ext
-    intro e
-    change (a i).coeff e = 0
-    by_contra h
-    have he := ha i h
-    rw [Koszul.weight_one_int] at he
-    omega
+  have ha0 : a = 0 := funext fun i =>
+    Koszul.coefficientsHomogeneous_eq_zero_of_neg 0 _ (by omega) (a i) (ha i)
   have hb0 : b = 0 := by
     apply Subtype.ext
     change b.val = 0
@@ -153,7 +146,6 @@ theorem complementNumeratorClass_remainder_reduction (k : ℕ)
       k • complementNumeratorClass R S f hf hd (k + 1) r +
         complementNumeratorClass R S f hf hd k (complementNumeratorDivergence R k a ha) := by
   have he : ∑ i, a i * pderiv i f = (b - r).val := by
-    change ∑ i, a i * pderiv i f = b.val - r.val
     exact (eq_sub_iff_add_eq).mpr ((add_comm _ _).trans hsum)
   have h := complementNumeratorClass_jacobian_reduction R S f hf hd k (b - r) a ha he
   rw [map_sub, nsmul_sub] at h

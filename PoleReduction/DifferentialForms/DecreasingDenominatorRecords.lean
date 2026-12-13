@@ -64,11 +64,7 @@ theorem weight_pos {source current : ℕ} (r : Path source current) :
   induction r with
   | initial => simp
   | step previous weight positive below ih =>
-    intro k hk
-    rw [weights_step, List.mem_append, List.mem_singleton] at hk
-    rcases hk with hk | rfl
-    · exact ih k hk
-    · exact positive
+    simpa [or_imp, forall_and] using And.intro ih positive
 
 /-- Every recorded index is strictly below the original input pole bound. -/
 theorem weight_lt_source {source current : ℕ} (r : Path source current) :
@@ -76,11 +72,7 @@ theorem weight_lt_source {source current : ℕ} (r : Path source current) :
   induction r with
   | initial => simp
   | step previous weight positive below ih =>
-    intro k hk
-    rw [weights_step, List.mem_append, List.mem_singleton] at hk
-    rcases hk with hk | rfl
-    · exact ih k hk
-    · exact below.trans_le previous.current_le_source
+    simpa [or_imp, forall_and] using And.intro ih (below.trans_le previous.current_le_source)
 
 /-- Strict decrease is a consequence of the path constructors. -/
 theorem weights_pairwise {source current : ℕ} (r : Path source current) :

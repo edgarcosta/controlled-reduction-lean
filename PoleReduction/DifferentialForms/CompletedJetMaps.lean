@@ -33,14 +33,8 @@ def completedMapOfFinite (r : ℕ)
     change AdicCompletion.transitionMap I N h (F n (x.val (n + r))) = _
     simpa only [LinearMap.comp_apply, LinearMap.restrictScalars_apply,
       x.property (Nat.add_le_add_right h r)] using hc⟩
-  map_add' x y := by
-    apply AdicCompletion.ext
-    intro m
-    exact (F m).map_add _ _
-  map_smul' a x := by
-    apply AdicCompletion.ext
-    intro m
-    exact (F m).map_smul a _
+  map_add' x y := AdicCompletion.ext fun m => (F m).map_add _ _
+  map_smul' a x := AdicCompletion.ext fun m => (F m).map_smul a _
 
 variable {R A I M N}
 variable (r : ℕ)

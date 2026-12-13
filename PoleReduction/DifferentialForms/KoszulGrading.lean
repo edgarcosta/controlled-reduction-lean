@@ -147,12 +147,10 @@ theorem projectCoefficients_differential (xs : List (MvPolynomial σ R)) (d : �
       fun g hg => hxs g (by simp [hg])
     change (projectCoefficients xs.length (q + d)
       (differential (polynomialModule R σ) xs z.1 + f • z.2),
-      projectCoefficients xs.length (q + d) (-differential (polynomialModule R σ) xs z.2)) =
-      (differential (polynomialModule R σ) xs (projectCoefficients xs.length q z.1) +
-        f • projectCoefficients xs.length q z.2,
-        -differential (polynomialModule R σ) xs (projectCoefficients xs.length q z.2))
+      projectCoefficients xs.length (q + d) (-differential (polynomialModule R σ) xs z.2)) = _
     rw [projectCoefficients_add, projectCoefficients_smul _ _ _ _ hf,
       projectCoefficients_neg, ih htail, ih htail]
+    rfl
 
 theorem coefficientsHomogeneous_eq_zero_of_neg (n : ℕ) (q : ℤ) (hq : q < 0)
     (z : term (polynomialModule R σ) n) (hz : coefficientsHomogeneous n q z) : z = 0 := by
@@ -162,8 +160,7 @@ theorem coefficientsHomogeneous_eq_zero_of_neg (n : ℕ) (q : ℤ) (hq : q < 0)
     intro m
     change (z : MvPolynomial σ R).coeff m = 0
     by_contra hm
-    have hcoeff : (z : MvPolynomial σ R).coeff m ≠ 0 := hm
-    have hdeg := hz hcoeff
+    have hdeg := hz hm
     rw [weight_one_int] at hdeg
     omega
   | succ n ih => exact Prod.ext (ih z.1 hz.1) (ih z.2 hz.2)

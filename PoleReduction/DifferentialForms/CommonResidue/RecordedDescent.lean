@@ -45,17 +45,13 @@ theorem exists_reduction {σ : NonemptySet ι} {c : R} {m depth q : ℕ}
       (fun j => (x.records j).denominator)
       (fun j => (x.records j).denominator_ne_zero (by rw [x.originalScalar_eq]; exact hc))
       x.current x.numerator x.numerator_mem hx
-    refine ⟨gamma, hg, z, ?_, ?_⟩
+    refine ⟨gamma, hg, z, ?_, ?_, fun hm' => (hm hm').elim⟩
     · rw [RecordedForm.value_correction]
       exact hl
-    · constructor
-      · refine Eq.trans ?_ hr
-        apply congrArg (C.res σ q)
-        apply Subtype.ext
-        change x.value - C.d σ q (x.correction gamma hg).value = _
-        rw [RecordedForm.value_correction]
-        rfl
-      · exact fun hm' => (hm hm').elim
+    · refine (congrArg (C.res σ q) (Subtype.ext ?_)).trans hr
+      change x.value - C.d σ q (x.correction gamma hg).value = _
+      rw [RecordedForm.value_correction]
+      rfl
 
 end RecordedForm
 
@@ -185,16 +181,7 @@ theorem recordedDescent_exists (c : R) (m : Nat)
   | succ q ih =>
       have hex (I : Index ι a) :=
         RecordedForm.exists_reduction C hC hred hc (x I) (hd I)
-      let gamma (I : Index ι a) := Classical.choose (hex I)
-      have hgamma (I : Index ι a) :=
-        Classical.choose (Classical.choose_spec (hex I))
-      have hw (I : Index ι a) :=
-        Classical.choose_spec (Classical.choose_spec (hex I))
-      let w (I : Index ι a) := Classical.choose (hw I)
-      have hlogWitness (I : Index ι a) := Classical.choose_spec (hw I)
-      let hlog (I : Index ι a) := Classical.choose (hlogWitness I)
-      have hres (I : Index ι a) := (Classical.choose_spec (hlogWitness I)).1
-      have hmiss (I : Index ι a) := (Classical.choose_spec (hlogWitness I)).2
+      choose gamma hgamma w hlog hres hmiss using hex
       let beta' : RecordedCochain C c m (a + 1) a q :=
         fun I => (x I).correction (gamma I) (hgamma I)
       let next : RecordedCochain C c m (a + 1) (a + 1) q :=
@@ -207,9 +194,7 @@ theorem recordedDescent_exists (c : R) (m : Nat)
         exact nextDefect_delta C hC a q (beta'.value)
       have hrholog : x.value -
           C.genDerivative a q (beta'.value) ∈
-            C.genLog a (q + 1) := by
-        intro I
-        exact hlog I
+            C.genLog a (q + 1) := hlog
       have hnextd : C.genDerivative (a + 1) q
           (next.value) ∈ C.genLog (a + 1) (q + 1) := by
         rw [hnext]
@@ -264,10 +249,7 @@ theorem recordedDescent_cocycle (c : R) (m : Nat)
         rho = C.genHead a q (x.value) -
           C.genPrimitiveDifferential a q tau ∧
         C.HeadUnchanged a q x.value rho tau := by
-  have hdlog : C.genDerivative a q (x.value) ∈
-      C.genLog a (q + 1) := by
-    rw [hd]
-    exact Submodule.zero_mem _
+  have hdlog : C.genDerivative a q (x.value) ∈ C.genLog a (q + 1) := by simp [hd]
   obtain ⟨rho, tau, hlog, hres, heq, hmiss⟩ := recordedDescent_exists
     C hC hred hterm c m hc hm a q x hdelta hdlog
   refine ⟨rho, tau, hlog, hres, ?_, heq, hmiss⟩

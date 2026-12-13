@@ -63,10 +63,7 @@ def logFormsEmbedding (q : ℕ) : LogForms R A y q →ₗ[A] (⋀[B]^q Ω[B⁄R]
 @[simp] theorem logFormsEmbedding_ιMulti (q : ℕ) (v : Fin q → LogCotangent R A y) :
     logFormsEmbedding R A y B q (exteriorPower.ιMulti A q v) =
       exteriorPower.ιMulti B q (fun i => logEmbedding R A y B (v i)) := by
-  change ((exteriorPower.alternatingMapLinearEquiv
-    ((localizedWedge R A B q).compLinearMap (logEmbedding R A y B)))
-    (exteriorPower.ιMulti A q v)) = _
-  rw [exteriorPower.alternatingMapLinearEquiv_apply_ιMulti]
+  rw [logFormsEmbedding, exteriorPower.alternatingMapLinearEquiv_apply_ιMulti]
   rfl
 
 variable {σ : Type*} (b : Module.Basis σ A Ω[A⁄R])

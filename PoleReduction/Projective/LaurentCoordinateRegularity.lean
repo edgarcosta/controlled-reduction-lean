@@ -31,11 +31,8 @@ theorem polynomialToLaurent_nonnegative (b : MvPolynomial ι R) :
   | monomial e c =>
     intro v hv i
     rw [CHK.polynomialToLaurent_monomial] at hv
-    by_cases he : (fun j => (e j : ℤ)) = v
-    · rw [← he]
-      exact Int.natCast_nonneg _
-    · simp only [AddMonoidAlgebra.coeff_single, Finsupp.single_apply, ite_eq_right he] at hv
-      exact (hv rfl).elim
+    obtain ⟨rfl, _⟩ := Finsupp.single_apply_ne_zero.mp hv
+    exact Int.natCast_nonneg _
 
 /-- The polynomial embedding preserves integer homogeneous degree. -/
 theorem polynomialToLaurent_homogeneous (b : MvPolynomial ι R) (q : ℤ)
@@ -77,11 +74,8 @@ theorem polynomialToLaurent_coordinate_pow (i : ι) (m : ℕ) :
       AddMonoidAlgebra.single (Pi.single i (m : ℤ)) 1 := by
   rw [MvPolynomial.X_pow_eq_monomial, CHK.polynomialToLaurent_monomial]
   congr 1
-  funext j
-  by_cases h : i = j
-  · subst j
-    simp
-  · simp [Ne.symm h]
+  ext j
+  by_cases h : i = j <;> simp [h, eq_comm]
 
 /-- Clearing a power of the selected coordinate guarantees regularity on its chart. -/
 theorem laurentChartRegular_of_coordinate_clearing

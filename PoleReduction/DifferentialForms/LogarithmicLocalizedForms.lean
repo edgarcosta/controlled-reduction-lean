@@ -40,7 +40,6 @@ theorem mem_logarithmicForms_iff (q : ℕ) (w : Forms R A q) :
 theorem logarithmicForms_zero :
     logarithmicForms R P A t 0 = regularLocalizedForms R P A 0 := by
   ext w
-  change (regularLocalizedForms R P A 0).mkQ w = 0 ↔ _
   exact Submodule.Quotient.mk_eq_zero _
 
 /-- Regular forms belong to the geometric logarithmic module in every degree. -/
@@ -184,9 +183,6 @@ def logarithmicDeRhamInclusion :
     (fun q => ModuleCat.ofHom ((logarithmicForms R P A t q).subtype.restrictScalars R))
     (fun q => by
       rw [logarithmicDeRhamComplex_d, localizedDeRhamComplex_d]
-      apply ModuleCat.hom_ext
-      apply LinearMap.ext
-      intro w
       rfl)
 
 end Projective.LogarithmicLocalizedForms

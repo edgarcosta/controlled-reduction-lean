@@ -228,11 +228,9 @@ def add {M : ModuleCat.{v} R} {xs : List R} {r s : R}
   identity z := by
     change differential M xs (h.hom z + h'.hom z) +
       (h.hom (differential M xs z) + h'.hom (differential M xs z)) = _
-    calc
-      _ = (differential M xs (h.hom z) + h.hom (differential M xs z)) +
-        (differential M xs (h'.hom z) + h'.hom (differential M xs z)) := by
-          rw [map_add]; abel
-      _ = _ := by rw [h.identity, h'.identity, add_smul]
+    simp only [map_add, add_smul]
+    rw [← h.identity z, ← h'.identity z]
+    abel
   homogeneous k z hz := Submodule.add_mem _ (h.homogeneous k z hz)
     (h'.homogeneous k z hz)
 

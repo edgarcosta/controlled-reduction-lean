@@ -69,8 +69,7 @@ theorem complementNumeratorClass_mem_fieldSpan_of_monomial_and_lower
     ring
   have ha' : ∀ i, (a i).IsWeightedHomogeneous (1 : Fin (n + 2) → ℤ)
       ((j : ℤ) * (d : ℤ) - (n + 1 : ℕ)) := by
-    intro i
-    simpa only [hadegree] using ha i
+    simpa only [hadegree] using ha
   have hsum' : ∑ i, a i * pderiv i f = (b - r).val := by
     change _ = b.val - r.val
     rw [hrval]
@@ -88,9 +87,7 @@ theorem complementNumeratorClass_mem_fieldSpan_of_monomial_and_lower
       have hmem : (j : F) • complementNumeratorClass W F f hf hd (j + 1) (b - r) ∈ L := by
         rw [Nat.cast_smul_eq_nsmul, hred]
         exact hlower _
-      have h := L.smul_mem (j : F)⁻¹ hmem
-      have hjF : (j : F) ≠ 0 := Nat.cast_ne_zero.mpr hj
-      simpa only [smul_smul, inv_mul_cancel₀ hjF, one_smul] using h
+      exact (L.smul_mem_iff (Nat.cast_ne_zero.mpr hj)).mp hmem
   rw [map_sub] at hrest
   exact (L.sub_mem_iff_left hr).mp hrest
 
@@ -119,10 +116,7 @@ theorem complementNumeratorPoleSubmodule_le_span_wittGriffiths (r : ℕ) :
     complementNumeratorPoleSubmodule W F f hf hd r ≤
       (Submodule.span F
         (Set.range (wittGriffithsNumeratorFamily F f hf hd r))).restrictScalars W := by
-  apply iSup_le
-  intro j
-  apply iSup_le
-  intro hj
+  refine iSup_le fun j => iSup_le fun hj => ?_
   rintro x ⟨b, rfl⟩
   exact complementNumeratorClass_mem_span_wittGriffiths_of_le F f hf hd r j hj b
 
@@ -159,8 +153,7 @@ theorem wittGriffithsNumeratorFamily_span_allPrimes_of_two_le (hd2 : 2 ≤ d) :
     apply mul_ne_zero
     · exact Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
     · simpa only [map_zero] using (IsFractionRing.injective W F).ne hr
-  have h := T.smul_mem (((m - 1).factorial : F) * algebraMap W F r)⁻¹ ht'
-  simpa only [smul_smul, inv_mul_cancel₀ hscalar, one_smul] using h
+  exact (T.smul_mem_iff hscalar).mp ht'
 
 /-- The specified family spans actual generic-fiber top cohomology for every
 positive degree prime to p, including hyperplanes, and every residue prime. -/
@@ -172,8 +165,7 @@ theorem wittGriffithsNumeratorFamily_span_allPrimes :
     intro x _
     have hz := LinearHypersurface.globalCohomology_eq_zero F (map (algebraMap W F) f)
       (hf.map (algebraMap W F)) (wittEquation_map_ne_zero F f hf h0 hpd) x
-    rw [hz]
-    exact Submodule.zero_mem _
+    simp [hz]
   · exact wittGriffithsNumeratorFamily_span_allPrimes_of_two_le F f hf hd h0 hpd (by omega)
 
 /-- The actual specified integral Griffiths span is a full lattice at every

@@ -155,12 +155,7 @@ def smallSum {E : Type} [Fintype E]
 @[simp]
 theorem value_smallSum {E : Type} [Fintype E] (x : E → RecordedForm C σ c m depth q) :
     (smallSum x).value = ∑ e, (x e).value := by
-  change (∑ j : (e : E) × (x e).Index,
-      (algebraMap R K ((x j.1).records j.2).denominator)⁻¹ •
-        C.toGen σ q
-            ((x j.1).numerator j.2)) = _
-  rw [Fintype.sum_sigma]
-  rfl
+  exact Fintype.sum_sigma _
 
 /-- Finite families are indexed by natural numbers before taking their sum. -/
 def sum {E : Type*} [Fintype E] (x : E → RecordedForm C σ c m depth q) :
@@ -235,11 +230,8 @@ def genLog (a q : ℕ) : Submodule K (C.GenCochain a q) where
 
 theorem genDelta_log (hC : C.IsAdapted) (a q : ℕ) (x : C.GenCochain a q)
     (hx : x ∈ C.genLog a q) : C.genDelta a q x ∈ C.genLog (a + 1) q := by
-  intro I
-  apply (C.log I.val q).sum_mem
-  intro i _
-  apply (C.log I.val q).smul_mem
-  exact hC.restrict_log (I.face_subset i) q _ (hx (I.face i))
+  exact fun I => (C.log I.val q).sum_mem fun i _ =>
+    (C.log I.val q).smul_mem _ (hC.restrict_log (I.face_subset i) q _ (hx (I.face i)))
 
 theorem genDelta_sq (hC : C.IsAdapted) (a q : ℕ) (x : C.GenCochain a q) :
     C.genDelta (a + 1) q (C.genDelta a q x) = 0 :=

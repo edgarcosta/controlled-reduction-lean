@@ -63,10 +63,7 @@ theorem witt_splitting_reduces_all_charts_in_deRham
   obtain ⟨s, hs, _⟩ := witt_splitting_reduces_all_charts_of_smooth f hf h0 hd hcut
   refine ⟨s, hs, ?_⟩
   intro i b k hm
-  have hdpos : 1 ≤ d := by
-    by_contra h
-    have : d = 0 := by omega
-    exact hd (by simp [this])
+  have hdpos : 1 ≤ d := Nat.pos_of_ne_zero (by rintro rfl; exact hd (dvd_zero p))
   exact dehomogenized_splitting_deRham_reduction (WittVector p K)
     (Localization.Away (dehomogenize (WittVector p K) i f)) i f hdpos hf s b k hm
 

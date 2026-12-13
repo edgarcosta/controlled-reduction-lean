@@ -82,11 +82,8 @@ theorem primitivePositive_eq_sum (q m : ℕ) (c : Fin (m + 1) → R)
         (Pi.single i (-x.2 i.succ), (0 : Fin m → G q)) := by
   let L := LinearMap.inl R (Fin m → G (q + 1)) (Fin m → G q)
   have hs : (fun i : Fin m => c i.castSucc • (-x.2 i.succ)) =
-      ∑ i : Fin m, c i.castSucc • Pi.single i (-x.2 i.succ) := by
-    calc
-      _ = ∑ i : Fin m, Pi.single i (c i.castSucc • (-x.2 i.succ)) :=
-        (LinearMap.sum_single_apply (fun _ : Fin m => G (q + 1)) _).symm
-      _ = _ := by simp only [Pi.single_smul]
+      ∑ i : Fin m, c i.castSucc • Pi.single i (-x.2 i.succ) :=
+    primitiveDegreeOne_eq_sum R (fun _ => G (q + 1)) m c (0, x.2)
   change L (fun i : Fin m => c i.castSucc • (-x.2 i.succ)) = _
   rw [hs, map_sum]
   apply Finset.sum_congr rfl

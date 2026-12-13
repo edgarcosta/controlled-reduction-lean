@@ -103,11 +103,10 @@ theorem standardComplementChartEquationUnit_restriction
   let hsub : (StandardCechIndex.singleton j).val.val ⊆ I.val := by
     simpa [StandardCechIndex.singleton, FiniteOrderedCech.Index.singleton]
       using Finset.singleton_subset_iff.mpr hj
-  have h := AlgHom.congr_fun
+  exact AlgHom.congr_fun
     (tensorStandardComplementIntersectionMap_comp R K n f hf hsub hIJ)
     (tensorStandardComplementEquationUnit R K n f hf (StandardCechIndex.singleton j).val :
       TensorStandardComplementIntersectionRing R K n f hf (StandardCechIndex.singleton j).val)
-  exact h
 
 /-- Two original chart equations have their actual degree-powered coordinate transition. -/
 theorem standardComplementChartEquationUnit_compare (I : StandardIntersectionIndex n)

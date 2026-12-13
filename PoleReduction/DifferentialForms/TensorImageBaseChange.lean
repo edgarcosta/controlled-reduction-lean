@@ -74,7 +74,6 @@ theorem rangeEquiv_tmul_rangeRestrict (s : S) (m : M) :
     rangeEquiv R S f g eM eN h (s ⊗ₜ[R] f.rangeRestrict m) =
       g.rangeRestrict (eM (s ⊗ₜ[R] m)) := by
   apply Subtype.ext
-  change eN (s ⊗ₜ[R] f m) = g (eM (s ⊗ₜ[R] m))
   exact LinearMap.congr_fun h (s ⊗ₜ[R] m)
 
 end Projective.TensorImageBaseChange

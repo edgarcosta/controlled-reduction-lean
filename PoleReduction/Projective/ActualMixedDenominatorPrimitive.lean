@@ -12,7 +12,6 @@ integral coordinates and do not select independent generic-fiber sections.
 
 noncomputable section
 set_option maxSynthPendingDepth 8
--- The actual source and target principal-part modules retain their original scalar actions.
 set_option maxRecDepth 2048
 open scoped TensorProduct BigOperators
 
@@ -90,8 +89,7 @@ theorem mixedTotal_coordinates (q : ℕ) (m : J → ℕ) (M : ℕ) (h : ∀ j, m
       FinitePolarMixedDenominators.mixedTotal R K G H rho q m M h c
         (fun j => coord q (m j + 1) (hinj (q + 1)) (x j)) := by
   rw [mixedTotal, FinitePolarMixedDenominators.mixedTotal, map_sum]
-  apply Finset.sum_congr rfl
-  intro j _
+  refine Finset.sum_congr rfl fun j _ => ?_
   rw [map_smul,
     ScalarExtendedPrincipalPartCoordinates.positive_inclusion R K P A PK AK hcomm t ht hinj
       q (Nat.succ_le_succ (h j)),
@@ -121,10 +119,9 @@ theorem correctionPositive_coordinates (q m : ℕ) (i : Fin m)
         (0 : Fin (i.val + 1) → H q)) := by
   rw [ScalarExtendedPrincipalPartCoordinates.positive_tmul,
     SingleWeightPrincipalParts.correctionPositive_coordinates]
-  apply Prod.ext
-  · rfl
-  · funext j
-    simp
+  refine Prod.ext rfl ?_
+  ext j
+  simp
 
 set_option maxHeartbeats 1000000 in
 -- Function coordinates retain the nested actual scalar-extension and pole-module actions.
@@ -136,11 +133,9 @@ theorem mixedCorrection_degreeZero_coordinates (m : J → ℕ) (M : ℕ)
       FinitePolarMixedDenominators.mixedCorrection R K (G 0) (H 0) (rho 0) m M h c
         (fun j => (coord 0 (m j + 1) (hinj 1) (x j)).2) := by
   rw [mixedCorrection, FinitePolarMixedDenominators.mixedCorrection, map_sum]
-  apply Finset.sum_congr rfl
-  intro j _
+  refine Finset.sum_congr rfl fun j _ => ?_
   rw [map_sum]
-  apply Finset.sum_congr rfl
-  intro i _
+  refine Finset.sum_congr rfl fun i _ => ?_
   rw [map_smul,
     ScalarExtendedPrincipalPartCoordinates.degreeZero_inclusion R K P A PK AK hcomm t ht hinj
       ((Nat.succ_le_of_lt i.isLt).trans (h j))]
@@ -167,10 +162,8 @@ theorem mixedCorrection_positive_coordinates (q : ℕ) (m : J → ℕ) (M : ℕ)
       (fun j => (coord (q + 1) (m j + 1) (hinj (q + 2)) (x j)).2))
   rw [mixedCorrection, FinitePolarMixedDenominators.mixedCorrection]
   simp only [map_sum, map_smul]
-  apply Finset.sum_congr rfl
-  intro j _
-  apply Finset.sum_congr rfl
-  intro i _
+  refine Finset.sum_congr rfl fun j _ => ?_
+  refine Finset.sum_congr rfl fun i _ => ?_
   rw [map_smul]
   apply congrArg (fun z : (Fin M → H (q + 1)) × (Fin M → H q) =>
     (algebraMap R K (c j) * ((i.val + 1 : ℕ) : K))⁻¹ • z)
@@ -254,10 +247,8 @@ theorem mixedForm_mem_pole (q : ℕ) (m : J → ℕ) (M : ℕ) (h : ∀ j, m j �
     mixedForm R K A AK q m c gamma ∈
       localizedPoleForms K PK AK (algebraMap P PK t) q M := by
   unfold mixedForm
-  apply Submodule.sum_mem
-  intro j _
-  apply Submodule.sum_mem
-  intro i _
+  refine Submodule.sum_mem _ fun j _ => ?_
+  refine Submodule.sum_mem _ fun i _ => ?_
   apply Submodule.smul_mem
   obtain ⟨w, hw⟩ := hg j i
   rw [← hw, relativeFormMap_localizedPoleFormMap R K P A PK AK hcomm t q (i.val + 1) w]
@@ -282,10 +273,8 @@ theorem mixedForm_mk (q : ℕ) (m : J → ℕ) (M : ℕ) (h : ∀ j, m j ≤ M)
     I (mixedCorrection R K P A PK AK hcomm t ht hinj q m M h c x)
   rw [mixedForm, mixedCorrection]
   simp only [map_sum]
-  apply Finset.sum_congr rfl
-  intro j _
-  apply Finset.sum_congr rfl
-  intro i _
+  refine Finset.sum_congr rfl fun j _ => ?_
+  refine Finset.sum_congr rfl fun i _ => ?_
   rw [map_smul, map_smul]
   apply congrArg (fun z : LocalizedPrincipalParts K PK AK q =>
     (algebraMap R K (c j) * ((i.val + 1 : ℕ) : K))⁻¹ • z)

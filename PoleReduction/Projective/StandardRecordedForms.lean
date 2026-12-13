@@ -145,10 +145,7 @@ def sign (x : StandardRecordedForm R n f hf I c m depth q) (a : Nat) :
   originalScalar_eq := x.originalScalar_eq
   length_eq := x.length_eq
   numerator := fun j => if Even a then x.numerator j else -x.numerator j
-  numerator_mem := fun j => by
-    split_ifs
-    · exact x.numerator_mem j
-    · exact Submodule.neg_mem _ (x.numerator_mem j)
+  numerator_mem := fun j => by split_ifs <;> simpa using x.numerator_mem j
 
 @[simp]
 theorem value_sign (K : Type u) [Field K] [Algebra R K]
@@ -193,8 +190,8 @@ theorem value_restrict (K : Type u) [Field K] [Algebra R K]
     (x.restrict hIJ).value K =
       formMapOfHom K (TensorStandardComplementIntersectionRing R K n f hf I)
         (TensorStandardComplementIntersectionRing R K n f hf J)
-        (tensorStandardComplementIntersectionMap R K n f hf hIJ) q (x.value K) := by
-  exact (tensorStandardComplementIntersectionMap_mixedInputForm
+        (tensorStandardComplementIntersectionMap R K n f hf hIJ) q (x.value K) :=
+  (tensorStandardComplementIntersectionMap_mixedInputForm
     R K n f hf hIJ q (fun j => (x.records j).denominator) x.numerator).symm
 
 /-- Finite addition keeps the individual integral summands and their individual records. -/
@@ -214,13 +211,7 @@ def sum {E : Type} [Fintype E]
 theorem value_sum (K : Type u) [Field K] [Algebra R K]
     {E : Type} [Fintype E] (x : E → StandardRecordedForm R n f hf I c m depth q) :
     (sum x).value K = ∑ e, (x e).value K := by
-  change (∑ j : (e : E) × (x e).Index,
-      (algebraMap R K ((x j.1).records j.2).denominator)⁻¹ •
-        relativeFormMap R K (StandardComplementIntersectionRing R n f hf I)
-          (TensorStandardComplementIntersectionRing R K n f hf I) q
-            ((x j.1).numerator j.2)) = _
-  rw [Fintype.sum_sigma]
-  rfl
+  exact Fintype.sum_sigma _
 
 /-- The integral pole bounds required for the actual correction numerators. -/
 def correctionPoleBounds (x : StandardRecordedForm R n f hf I c m depth (q + 1))

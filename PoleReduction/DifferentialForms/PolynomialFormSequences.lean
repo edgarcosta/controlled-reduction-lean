@@ -81,12 +81,7 @@ theorem mem_idealPower_iff (q m : ℕ) (x : CompletedForms R B (q + 1)) :
     ← (finiteEquiv R B q m).map_eq_zero_iff, completedEquiv_eval]
   change ((fun i : Fin m => (completedEquiv R B q x).1 i.val),
     (fun i : Fin m => (completedEquiv R B q x).2 i.val)) = (0, 0) ↔ _
-  rw [Prod.mk.injEq]
-  constructor
-  · rintro ⟨ha, hb⟩
-    exact ⟨fun n hn => congrFun ha ⟨n, hn⟩, fun n hn => congrFun hb ⟨n, hn⟩⟩
-  · rintro ⟨ha, hb⟩
-    exact ⟨funext (fun i => ha i.val i.isLt), funext (fun i => hb i.val i.isLt)⟩
+  simp only [Prod.mk.injEq, funext_iff, Pi.zero_apply, Fin.forall_iff]
 
 /-- Degree-zero original forms identified with degree-zero coefficient forms,
 using only the canonical exterior degree-zero equivalences and base change. -/
@@ -178,10 +173,6 @@ theorem mem_zero_idealPower_iff (m : ℕ) (x : CompletedForms R B 0) :
     (M := PolynomialForms R B 0) (n := m)
     (Submodule.fg_span_singleton (X : B[X])), LinearMap.mem_ker,
     ← (finiteZeroEquiv R B m).map_eq_zero_iff, completedZeroEquiv_eval]
-  constructor
-  · intro h n hn
-    exact congrFun h ⟨n, hn⟩
-  · intro h
-    exact funext (fun i => h i.val i.isLt)
+  simp only [funext_iff, Pi.zero_apply, Fin.forall_iff]
 
 end Projective.PolynomialFormSequences

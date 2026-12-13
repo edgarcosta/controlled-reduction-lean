@@ -103,8 +103,8 @@ theorem complementChartBaseChange_homogeneous (a : ComplementChartRing R n f hf 
       (hf.map (algebraMap R S)) i (complementChartBaseChange R S n f hf i a) =
       coefficientAwayBaseChange R S n (X i * f)
         (X i * MvPolynomial.map (algebraMap R S) f) (by simp)
-        (complementChartHomogeneousEquiv R n f hf i a) := by
-  exact (complementChartHomogeneousEquiv S n (MvPolynomial.map (algebraMap R S) f)
+        (complementChartHomogeneousEquiv R n f hf i a) :=
+  (complementChartHomogeneousEquiv S n (MvPolynomial.map (algebraMap R S) f)
     (hf.map (algebraMap R S)) i).apply_symm_apply _
 
 /-- Coefficient extension commutes with the actual global-to-chart ring restriction. -/
@@ -212,31 +212,10 @@ theorem complementChartBaseChange_invSelf :
           (hf.map (algebraMap R S)) i)
         (chartEquation S (n + 1) (MvPolynomial.map (algebraMap R S) f)
           (hf.map (algebraMap R S)) i) := by
-  let A := ComplementChartRing R (n + 1) f hf i
-  let B := ComplementChartRing S (n + 1) (MvPolynomial.map (algebraMap R S) f)
-    (hf.map (algebraMap R S)) i
-  let x := algebraMap (ChartRing S (n + 1) i) B
-    (chartEquation S (n + 1) (MvPolynomial.map (algebraMap R S) f)
-      (hf.map (algebraMap R S)) i)
-  let v := IsLocalization.Away.invSelf (S := B)
-    (chartEquation S (n + 1) (MvPolynomial.map (algebraMap R S) f)
-      (hf.map (algebraMap R S)) i)
-  let u := complementChartBaseChange R S (n + 1) f hf i
-    (IsLocalization.Away.invSelf (S := A) (chartEquation R (n + 1) f hf i))
-  have hx : x * v = 1 := IsLocalization.Away.mul_invSelf _
-  have hu : x * u = 1 := by
-    have h := congrArg (complementChartBaseChange R S (n + 1) f hf i)
-      (IsLocalization.Away.mul_invSelf (S := A) (chartEquation R (n + 1) f hf i))
-    simp only [map_mul, map_one] at h
-    change complementChartBaseChange R S (n + 1) f hf i
-      (algebraMap (ChartRing R (n + 1) i) (ComplementChartRing R (n + 1) f hf i)
-        (chartEquation R (n + 1) f hf i)) * u = 1 at h
-    rw [complementChartBaseChange_equation R S f hf i] at h
-    exact h
-  change u = v
-  calc
-    u = u * (x * v) := by rw [hx, mul_one]
-    _ = (x * u) * v := by ring
-    _ = v := by rw [hu, one_mul]
+  refine inv_unique ?_ (IsLocalization.Away.mul_invSelf _)
+  simpa only [map_mul, map_one, complementChartBaseChange_equation] using
+    congrArg (complementChartBaseChange R S (n + 1) f hf i)
+      (IsLocalization.Away.mul_invSelf (S := ComplementChartRing R (n + 1) f hf i)
+        (chartEquation R (n + 1) f hf i))
 
 end Projective.DifferentialForms

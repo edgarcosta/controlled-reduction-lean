@@ -93,10 +93,8 @@ theorem coordK_mixedSourceClass (q : ℕ) (m : J → ℕ) (M : ℕ)
       FinitePolarMixedDenominators.mixedTotal R K G (H R K P y t)
         (divToK R K P y t) q m M h c (fun j => coordinates q (m j + 1) (x j)) := by
   classical
-  rw [mixedSourceClass, map_sum]
-  apply Finset.sum_congr rfl
-  intro j _
-  rw [map_smul, coordK_incLE R K P A y t hyS ht f e hy, coordK_tmul]
+  simp only [mixedSourceClass, map_sum, map_smul,
+    coordK_incLE R K P A y t hyS ht f e hy, coordK_tmul]
   rfl
 
 /-- The finite source class is the class of the actual incoming mixed form. -/
@@ -108,10 +106,7 @@ theorem mixedSourceClass_class (q : ℕ) (m : J → ℕ) (M : ℕ)
       ppKMap R K P A y t (q + 1) (M + 1)
         (mixedSourceClass R K P A y t q m M h c (fun j => poleClass R P A y t _ _ (eta j) (heta j))) := by
   classical
-  rw [mixedInput, mixedSourceClass, map_sum, map_sum]
-  apply Finset.sum_congr rfl
-  intro j _
-  rw [map_smul, map_smul, ppKMap_incKLE]
+  simp only [mixedInput, mixedSourceClass, map_sum, map_smul, ppKMap_incKLE]
   rfl
 
 /-- The finite class of the primitive retains each input's strict weight range. -/

@@ -160,9 +160,7 @@ theorem integralStandardCechTotal_mixed_terms (a b : Nat)
 theorem integralStandardCechExteriorDerivative_sq (a b : Nat) :
     (integralStandardCechExteriorDerivative R n f hf a (b + 1)).comp
       (integralStandardCechExteriorDerivative R n f hf a b) = 0 := by
-  apply LinearMap.ext
-  intro x
-  funext I
+  refine LinearMap.ext fun x => funext fun I => ?_
   exact exteriorDerivative_sq R
     (StandardComplementIntersectionRing R n f hf I.val)
     (standardComplementIntersectionPolynomial R n f hf I.val)
@@ -177,9 +175,7 @@ theorem integralStandardCechExteriorDerivative_sq_apply (a b : Nat)
 /-- Exterior differentiation vanishes in the top degree of every actual intersection. -/
 theorem integralStandardCechExteriorDerivative_eq_zero_of_dimension_le (a b : Nat) (hb : n ≤ b) :
     integralStandardCechExteriorDerivative R n f hf a b = 0 := by
-  apply LinearMap.ext
-  intro x
-  funext I
+  refine LinearMap.ext fun x => funext fun I => ?_
   have h := exteriorDerivative_eq_zero_of_card_le R
     (StandardComplementIntersectionRing R n f hf I.val)
     (standardComplementIntersectionPolynomial R n f hf I.val)
@@ -188,8 +184,7 @@ theorem integralStandardCechExteriorDerivative_eq_zero_of_dimension_le (a b : Na
 
 /-- No ordered intersection has Cech degree greater than the dimension. -/
 theorem integralStandardCechForms_eq_zero_of_dimension_lt (a b : Nat) (ha : n < a)
-    (x : IntegralStandardCechForms R n f hf a b) : x = 0 := by
-  funext I
-  exact (Nat.not_lt_of_ge I.degree_le_dimension ha).elim
+    (x : IntegralStandardCechForms R n f hf a b) : x = 0 :=
+  funext fun I => (Nat.not_lt_of_ge I.degree_le_dimension ha).elim
 
 end Projective.Hypersurface

@@ -194,9 +194,7 @@ theorem linearMap_ext {M : Type*} [AddCommGroup M] [Module R M]
         (a • exteriorPower.ιMulti A q (fun i => KaehlerDifferential.D R A (v i))))) : F = G := by
   let p : Forms R A q →ₗ[R] RegularJet R A t q m :=
     (t ^ m • (⊤ : Submodule A (Forms R A q))).mkQ.restrictScalars R
-  have hp : F.comp p = G.comp p := by
-    apply forms_linearMap_ext_general R A q
-    exact h
+  have hp : F.comp p = G.comp p := forms_linearMap_ext_general R A q _ _ h
   apply LinearMap.ext
   intro x
   obtain ⟨w, rfl⟩ := Submodule.Quotient.mk_surjective _ x
@@ -317,11 +315,8 @@ theorem normalExteriorEquiv_symm_truncate_apply (q : Nat) {m n : Nat} (h : m ≤
     truncate R A t q h ((normalExteriorEquiv R A t ht q n).symm x) =
       (normalExteriorEquiv R A t ht q m).symm
         (truncate R (Polynomial (A ⧸ Ideal.span {t})) Polynomial.X q h x) := by
-  have hcompat := normalExteriorEquiv_truncate_apply R A t ht q h
-    ((normalExteriorEquiv R A t ht q n).symm x)
-  have hinverse := congrArg (truncate R (Polynomial (A ⧸ Ideal.span {t})) Polynomial.X q h)
-    ((normalExteriorEquiv R A t ht q n).apply_symm_apply x)
-  exact ((normalExteriorEquiv R A t ht q m).symm_apply_eq.mpr
-    (hinverse.symm.trans hcompat)).symm
+  apply (normalExteriorEquiv R A t ht q m).eq_symm_apply.mpr
+  simpa only [LinearEquiv.apply_symm_apply] using (normalExteriorEquiv_truncate_apply R A t ht q h
+    ((normalExteriorEquiv R A t ht q n).symm x)).symm
 
 end Projective.NormalJetExterior

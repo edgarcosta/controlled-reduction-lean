@@ -87,11 +87,9 @@ def boundaryRestriction : LogCotangent R P (LogResidueOne.boundary P y t) →ₗ
 private theorem boundaryRestriction_inclusion :
     (boundaryRestriction R P A y t).comp (LogResidueOne.inclusion R P y t) =
       LogCotangent.restrictionLinear R P y A := by
-  apply LogCotangent.linearMap_ext_d
-  · intro a
-    simp only [LinearMap.comp_apply, LogResidueOne.inclusion_d, boundaryRestriction_d]
-  · intro i
-    simp only [LinearMap.comp_apply, LogResidueOne.inclusion_dlog, boundaryRestriction_dlog_some]
+  apply LogCotangent.linearMap_ext_d <;> intros <;>
+    simp only [LinearMap.comp_apply, LogResidueOne.inclusion_d, boundaryRestriction_d,
+      LogResidueOne.inclusion_dlog, boundaryRestriction_dlog_some]
 
 /-- Restriction of all exterior degrees of the boundary `none = t`, `some i = y i`. -/
 def boundaryFormMap (q : ℕ) : LogForms R P (LogResidueOne.boundary P y t) q →ₗ[P]
@@ -111,12 +109,7 @@ private theorem boundaryFormMap_presentation (q : ℕ) :
         (ExteriorRankOne.equiv P (LogCotangent R P y) q).toLinearMap := by
   apply ExteriorRankOne.linearMap_ext_tangential_normal
   · intro v
-    change boundaryFormMap R P A y t (q + 1)
-      (exteriorPower.map (q + 1) (boundaryPresentation R P y t)
-        (exteriorPower.ιMulti P (q + 1) (fun i => (v i, 0)))) =
-      ((reg R P A y (q + 1)).coprod (logWedge R P A y t q))
-        (ExteriorRankOne.equiv P (LogCotangent R P y) q
-          (exteriorPower.ιMulti P (q + 1) (fun i => (v i, 0))))
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
     rw [ExteriorRankOne.equiv_tangential_generator, LinearMap.coprod_apply, map_zero, add_zero,
       exteriorPower.map_apply_ιMulti, boundaryFormMap_ιMulti]
     have he : (fun i => boundaryRestriction R P A y t
@@ -131,12 +124,7 @@ private theorem boundaryFormMap_presentation (q : ℕ) :
     exact (logFormMap_ιMulti R P y A (q + 1) v).symm
   · intro v
     let n := ExteriorRankOne.normalVector P (LogCotangent R P y)
-    change boundaryFormMap R P A y t (q + 1)
-      (exteriorPower.map (q + 1) (boundaryPresentation R P y t)
-        (exteriorPower.ιMulti P (q + 1) (Fin.cons n (fun i => (v i, 0))))) =
-      ((reg R P A y (q + 1)).coprod (logWedge R P A y t q))
-        (ExteriorRankOne.equiv P (LogCotangent R P y) q
-          (exteriorPower.ιMulti P (q + 1) (Fin.cons n (fun i => (v i, 0)))))
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
     rw [ExteriorRankOne.equiv_normal_generator, LinearMap.coprod_apply, map_zero, zero_add,
       exteriorPower.map_apply_ιMulti, boundaryFormMap_ιMulti]
     have he : (fun i : Fin (q + 1) => boundaryRestriction R P A y t

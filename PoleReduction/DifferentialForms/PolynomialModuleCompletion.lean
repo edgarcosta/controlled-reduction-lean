@@ -61,15 +61,10 @@ def fromSequence : (ℕ → M) →ₗ[B] Completed B M where
   map_add' c d := by
     apply AdicCompletion.ext
     intro m
-    change (jetEquiv B M m).symm (fun i => (c + d) i.val) =
-      (jetEquiv B M m).symm (fun i => c i.val) +
-        (jetEquiv B M m).symm (fun i => d i.val)
     exact map_add (jetEquiv B M m).symm _ _
   map_smul' b c := by
     apply AdicCompletion.ext
     intro m
-    change (jetEquiv B M m).symm (fun i => (b • c) i.val) =
-      b • (jetEquiv B M m).symm (fun i => c i.val)
     exact map_smul (jetEquiv B M m).symm b _
 
 @[simp]
@@ -114,9 +109,8 @@ theorem completedEquiv_eval (m : ℕ) (x : Completed B M) :
 theorem completedEquiv_symm_eval (m : ℕ) (c : ℕ → M) :
     AdicCompletion.eval (parameterIdeal B) (PolynomialModule B M) m
         ((completedEquiv B M).symm c) =
-      Submodule.Quotient.mk (prefixPolynomial B M m (fun i => c i.val)) := by
-  change (jetEquiv B M m).symm (fun i => c i.val) = _
-  exact jetEquiv_symm_apply B M m _
+      Submodule.Quotient.mk (prefixPolynomial B M m (fun i => c i.val)) :=
+  jetEquiv_symm_apply B M m _
 
 @[simp]
 theorem completedEquiv_of (p : PolynomialModule B M) (n : ℕ) :
@@ -168,8 +162,8 @@ def completedTensorEquiv : CompletedTensor B M ≃ₗ[B] (ℕ → M) :=
 theorem completedTensorEquiv_eval (m : ℕ) (x : CompletedTensor B M) :
     tensorJetEquiv B M m
         (AdicCompletion.eval (parameterIdeal B) (B[X] ⊗[B] M) m x) =
-      fun i => completedTensorEquiv B M x i.val := by
-  exact completedEquiv_eval B M m (completedTensorToPolynomial B M x)
+      fun i => completedTensorEquiv B M x i.val :=
+  completedEquiv_eval B M m (completedTensorToPolynomial B M x)
 
 @[simp]
 theorem completedTensorEquiv_of (p : B[X] ⊗[B] M) (n : ℕ) :

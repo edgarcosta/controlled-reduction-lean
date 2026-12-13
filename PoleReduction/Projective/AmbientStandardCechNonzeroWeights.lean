@@ -48,8 +48,8 @@ theorem standardIntersectionFormWeightProjection_toLaurent
     standardIntersectionFormToLaurent R (n + 1) I q
         (standardIntersectionFormWeightProjection R n I q alpha w) =
       standardLaurentFormWeightProjection R (n + 1) q alpha
-        (standardIntersectionFormToLaurent R (n + 1) I q w) := by
-  exact congrArg Subtype.val
+        (standardIntersectionFormToLaurent R (n + 1) I q w) :=
+  congrArg Subtype.val
     ((LinearEquiv.ofInjective (standardIntersectionFormToLaurent R (n + 1) I q)
       (standardIntersectionFormToLaurent_injective R n I q)).apply_symm_apply
         ⟨_, standardIntersectionFormToLaurent_weightProjection_mem_range R (n + 1) I q alpha w⟩)
@@ -117,8 +117,8 @@ theorem ambientStandardCechFormWeightProjection_delta (a q : Nat)
     ambientStandardCechDelta R (n + 1) a q
         (ambientStandardCechFormWeightProjection R n a q alpha x) =
       ambientStandardCechFormWeightProjection R n (a + 1) q alpha
-        (ambientStandardCechDelta R (n + 1) a q x) := by
-  exact LinearMap.congr_fun (FiniteOrderedCech.delta_map R
+        (ambientStandardCechDelta R (n + 1) a q x) :=
+  LinearMap.congr_fun (FiniteOrderedCech.delta_map R
     (fun I => Forms R (StandardIntersectionRing R (n + 1) I.val) q)
     (fun hIJ => ambientStandardCechRestriction R (n + 1) q hIJ)
     (fun I => Forms R (StandardIntersectionRing R (n + 1) I.val) q)
@@ -218,9 +218,7 @@ theorem ambientStandardCechCocycle_sub_zeroWeight_exact (a q : Nat)
   refine ⟨∑ alpha ∈ S.erase 0, y alpha, ?_⟩
   rw [map_sum]
   trans ∑ alpha ∈ S.erase 0, ambientStandardCechFormWeightProjection R n (a + 1) q alpha x
-  · apply Finset.sum_congr rfl
-    intro alpha halpha
-    exact hy alpha (Finset.mem_erase.mp halpha).1
+  · exact Finset.sum_congr rfl (fun alpha halpha => hy alpha (Finset.mem_erase.mp halpha).1)
   · apply (eq_sub_iff_add_eq).mpr
     rw [Finset.sum_erase_add S
       (fun alpha => ambientStandardCechFormWeightProjection R n (a + 1) q alpha x)

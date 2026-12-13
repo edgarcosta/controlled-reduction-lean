@@ -79,14 +79,8 @@ theorem complementOverlap_primitive_int {q : ℤ} (f : Coordinates R (n + 1))
       have h : (q.toNat : ℤ) + (n + 1 : ℕ) = (k : ℤ) * (d : ℤ) := by rwa [hqn]
       exact_mod_cast h
     exact complementOverlap_primitive R f hf a ha' i j k he
-  · have ha0 : a = fun _ => 0 := by
-      funext l
-      ext e
-      change (a l).coeff e = 0
-      by_contra h
-      have he := ha l h
-      rw [Koszul.weight_one_int] at he
-      omega
+  · have ha0 : a = fun _ => 0 := funext fun l =>
+      Koszul.coefficientsHomogeneous_eq_zero_of_neg 0 q (by omega) (a l) (ha l)
     simp only [ha0, complementChartReductionPrimitive, map_zero,
       eulerReductionPrimitive_zero_coeff]
 

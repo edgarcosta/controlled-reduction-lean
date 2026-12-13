@@ -186,9 +186,6 @@ theorem divisorOverlapToStandardIntersection_left (hij : i ≠ j) :
   apply Ideal.Quotient.algHom_ext
   apply AlgHom.ext
   intro a
-  change Ideal.Quotient.mk _
-      (overlapToStandardIntersection R n I.val i j hi hj hij (overlapLeft R n i j a)) =
-    Ideal.Quotient.mk _ (chartToStandardIntersection R n I.val i hi a)
   exact congrArg (Ideal.Quotient.mk _)
     (overlapToStandardIntersection_left_apply R n I.val i j hi hj hij a)
 
@@ -200,9 +197,6 @@ theorem divisorOverlapToStandardIntersection_right (hij : i ≠ j) :
   apply Ideal.Quotient.algHom_ext
   apply AlgHom.ext
   intro a
-  change Ideal.Quotient.mk _
-      (overlapToStandardIntersection R n I.val i j hi hj hij (overlapRight R n i j a)) =
-    Ideal.Quotient.mk _ (chartToStandardIntersection R n I.val j hj a)
   exact congrArg (Ideal.Quotient.mk _)
     (overlapToStandardIntersection_right_apply R n I.val i j hi hj hij a)
 

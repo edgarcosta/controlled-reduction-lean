@@ -48,8 +48,7 @@ theorem logNormalExteriorEquiv_wedge (q r : ℕ) (w : LogForms R P y q) :
         weightedLogWedge R P y (q + 1) a (Fin.cons (Sum.inl t) v) := by
       simp only [weightedLogWedge, map_smul, logWedgeLeft_ιMulti]
       congr 2
-      funext i
-      exact Fin.cases rfl (fun _ => rfl) i
+      exact (Fin.comp_cons (logDifferentialGenerator R P y) (Sum.inl t) v).symm
     have hn := logNormalExteriorEquiv_weightedLogWedge_of_lifts R P y hyS t ht q r u hu a v
     have h := logNormalExteriorEquiv_weightedLogWedge_of_images R P y hyS t ht
       (q + 1) r a (Fin.cons (Sum.inl t) v) (u a)
@@ -131,9 +130,7 @@ theorem logNormalExterior_evaluation (q : ℕ) (w : LogForms R P y q)
       congr 1
       funext i
       cases v i <;> simp [he]
-  have h := hall w
-  rw [hp] at h
-  exact h
+  exact (congrArg evJet hp).symm.trans (hall w)
 
 set_option maxHeartbeats 4000000 in
 -- The numerator coordinates pass through both finite quotients.

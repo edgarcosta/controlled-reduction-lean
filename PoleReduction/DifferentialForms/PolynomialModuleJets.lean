@@ -151,10 +151,8 @@ theorem jetEquiv_mk (m : ℕ) (p : PolynomialModule B M) (i : Fin m) :
 /-- The inverse finite coordinate map is represented by the finite monomial sum. -/
 theorem jetEquiv_symm_apply (m : ℕ) (c : Fin m → M) :
     (jetEquiv B M m).symm c = Submodule.Quotient.mk (prefixPolynomial B M m c) := by
-  apply (jetEquiv B M m).injective
-  rw [LinearEquiv.apply_symm_apply]
-  funext i
-  simp
+  apply (jetEquiv B M m).symm_apply_eq.mpr
+  exact (coefficients_prefixPolynomial B M m c).symm
 
 /-- All finite coordinate maps commute with truncation, including order zero. -/
 theorem jetEquiv_truncate {m n : ℕ} (h : m ≤ n) (x : Jet B M n) (i : Fin m) :
@@ -210,7 +208,6 @@ theorem tensorJetEquiv_mk (m : ℕ) (p : B[X] ⊗[B] M) (i : Fin m) :
 theorem polynomialTensorEquiv_tmul_coeff (p : B[X]) (w : M) (n : ℕ) :
     (PolynomialModule.polynomialTensorProductLEquivPolynomialModule B M
       (p ⊗ₜ[B] w)).coeff n = p.coeff n • w := by
-  change (p • PolynomialModule.lsingle B 0 w).coeff n = _
   change (p • PolynomialModule.single B 0 w).coeff n = _
   simp [PolynomialModule.smul_single_apply]
 
@@ -237,9 +234,7 @@ theorem tensorJetEquiv_symm_apply (m : ℕ) (c : Fin m → M) :
   have hs : e.symm (prefixPolynomial B M m c) =
       ∑ i : Fin m, (X ^ i.val : B[X]) ⊗ₜ[B] c i := by
     rw [prefixPolynomial_eq_sum, map_sum]
-    apply Finset.sum_congr rfl
-    intro i _
-    exact polynomialTensorEquiv_symm_single B M i.val (c i)
+    simp only [e, polynomialTensorEquiv_symm_single]
   rw [← hs]
   apply (tensorJetEquiv B M m).injective
   rw [LinearEquiv.apply_symm_apply]

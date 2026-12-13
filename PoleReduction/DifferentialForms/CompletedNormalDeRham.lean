@@ -150,9 +150,7 @@ def completedComplex : CochainComplex (ModuleCat R) ℕ :=
     (fun q => ModuleCat.ofHom (completedDifferential R A f t ht q))
     (fun q => by
       apply ModuleCat.hom_ext
-      apply LinearMap.ext
-      intro x
-      exact completedDifferential_sq R A f t ht q x)
+      exact LinearMap.ext fun x => completedDifferential_sq R A f t ht q x)
 
 theorem completedComplex_d (q : ℕ) :
     (completedComplex R A f t ht).d q (q + 1) =
@@ -212,9 +210,7 @@ def completedCoordinateIso :
       subst j
       rw [completedComplex_d, completedDeRhamComplex_d]
       apply ModuleCat.hom_ext
-      apply LinearMap.ext
-      intro x
-      exact completedDifferential_coordinate R A f t ht q x)
+      exact LinearMap.ext fun x => completedDifferential_coordinate R A f t ht q x)
 
 /-- The isomorphism's component is the selected compatible completed exterior
 normal-coordinate map, rather than an unrelated abstract equivalence. -/

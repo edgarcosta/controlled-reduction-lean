@@ -162,8 +162,7 @@ theorem finiteNormalCoordinateEquiv_mk (t : A) (ht : Function.Injective (t * ·)
     (hsigma : (reduction R (Ideal.span {t}) s).comp sigma = AlgHom.id R _)
     (P : Polynomial (A ⧸ Ideal.span {t})) :
     finiteNormalCoordinateEquiv t ht s sigma hsigma (Ideal.Quotient.mk _ P) =
-      evaluation sigma (normalParameter t s) P := by
-  rfl
+      evaluation sigma (normalParameter t s) P := rfl
 
 @[simp]
 theorem finiteNormalCoordinateEquiv_X (t : A) (ht : Function.Injective (t * ·))
@@ -206,8 +205,8 @@ def normalCoordinateEquiv (t : A) [Algebra.FormallySmooth R (A ⧸ Ideal.span {t
 theorem normalCoordinateEquiv_mk (t : A) [Algebra.FormallySmooth R (A ⧸ Ideal.span {t})]
     (ht : Function.Injective (t * ·)) (s : ℕ) (P : Polynomial (A ⧸ Ideal.span {t})) :
     normalCoordinateEquiv R t ht s (Ideal.Quotient.mk _ P) =
-      evaluation (sections R (Ideal.span {t}) s) (normalParameter t s) P := by
-  exact finiteNormalCoordinateEquiv_mk _ _ _ _ _ _
+      evaluation (sections R (Ideal.span {t}) s) (normalParameter t s) P :=
+  finiteNormalCoordinateEquiv_mk _ _ _ _ _ _
 
 /-- The selected normal-coordinate isomorphisms commute with every truncation. -/
 theorem normalCoordinateEquiv_truncate (t : A)

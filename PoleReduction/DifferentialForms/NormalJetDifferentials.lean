@@ -116,9 +116,8 @@ def jetEquivOfAlgEquiv (e : A ≃ₐ[R] B) (t : A) (u : B) (hu : e t = u) (m : N
 theorem jetEquivOfAlgEquiv_mk_D (e : A ≃ₐ[R] B) (t : A) (u : B) (hu : e t = u)
     (m : Nat) (a : A) :
     jetEquivOfAlgEquiv R e t u hu m (Submodule.Quotient.mk (KaehlerDifferential.D R A a)) =
-      Submodule.Quotient.mk (KaehlerDifferential.D R B (e a)) := by
-  change Submodule.Quotient.mk (mapOfHom R e.toAlgHom (KaehlerDifferential.D R A a)) = _
-  exact congrArg Submodule.Quotient.mk (mapOfHom_D R e.toAlgHom a)
+      Submodule.Quotient.mk (KaehlerDifferential.D R B (e a)) :=
+  congrArg Submodule.Quotient.mk (mapOfHom_D R e.toAlgHom a)
 
 section ScalarChange
 

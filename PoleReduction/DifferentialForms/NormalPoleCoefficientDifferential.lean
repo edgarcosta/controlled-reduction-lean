@@ -147,8 +147,7 @@ theorem coefficientFiniteEquiv_correctedNormal (q m : ℕ) (a : CoefficientForms
         m • (PolynomialModule.polynomialTensorProductLEquivPolynomialModule B
           (Forms R B q) a).coeff i.val = _
     rw [polynomialNormalDerivative_euler_coefficient]
-    rw [sub_nsmul _ i.isLt.le]
-    abel
+    simp only [sub_nsmul _ (Nat.le_of_lt i.isLt), neg_add_rev, neg_neg, sub_eq_add_neg]
 
 end Euler
 

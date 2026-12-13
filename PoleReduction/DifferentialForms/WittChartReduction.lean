@@ -56,12 +56,12 @@ theorem quarticCoefficients_homogeneous (c : W3) (i : Fin 3) :
 def quarticChart : MvPolynomial (Fin 2) W3 := dehomogenize W3 (2 : Fin 3) quartic
 
 theorem dehomogenize_quartic_X_zero :
-    dehomogenize W3 (2 : Fin 3) (X (0 : Fin 3)) = X (0 : Fin 2) := by
-  exact dehomogenize_X_succAbove W3 (2 : Fin 3) (0 : Fin 2)
+    dehomogenize W3 (2 : Fin 3) (X (0 : Fin 3)) = X (0 : Fin 2) :=
+  dehomogenize_X_succAbove W3 (2 : Fin 3) (0 : Fin 2)
 
 theorem dehomogenize_quartic_X_one :
-    dehomogenize W3 (2 : Fin 3) (X (1 : Fin 3)) = X (1 : Fin 2) := by
-  exact dehomogenize_X_succAbove W3 (2 : Fin 3) (1 : Fin 2)
+    dehomogenize W3 (2 : Fin 3) (X (1 : Fin 3)) = X (1 : Fin 2) :=
+  dehomogenize_X_succAbove W3 (2 : Fin 3) (1 : Fin 2)
 
 theorem quarticChart_eq : quarticChart = X 0 ^ 4 + X 1 ^ 4 + 1 := by
   simp [quarticChart, quartic, Koszul.Examples.fermatPolynomial, Fin.sum_univ_succ,

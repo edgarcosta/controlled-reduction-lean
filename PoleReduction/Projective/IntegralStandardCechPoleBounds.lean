@@ -64,15 +64,12 @@ theorem integralStandardCechDelta_mem_logarithmic (a b : Nat)
       integralStandardCechLogarithmicForms R n f hf (a + 1) b := by
   intro I
   rw [integralStandardCechDelta_apply]
-  apply ((logarithmicForms R (StandardIntersectionRing R n I.val.val)
+  let L := (logarithmicForms R (StandardIntersectionRing R n I.val.val)
     (StandardComplementIntersectionRing R n f hf I.val)
-    (standardIntersectionEquation R n f hf I.val) b).restrictScalars R).sum_mem
-  intro i _
-  apply ((logarithmicForms R (StandardIntersectionRing R n I.val.val)
-    (StandardComplementIntersectionRing R n f hf I.val)
-    (standardIntersectionEquation R n f hf I.val) b).restrictScalars R).smul_mem
-  exact standardComplementIntersectionMap_mem_logarithmic R n f hf
-    (I.face_subset i) b (x (I.face i)) (hx (I.face i))
+    (standardIntersectionEquation R n f hf I.val) b).restrictScalars R
+  exact L.sum_mem fun i _ => L.smul_mem _
+    (standardComplementIntersectionMap_mem_logarithmic R n f hf
+      (I.face_subset i) b (x (I.face i)) (hx (I.face i)))
 
 /-- The actual exterior derivative preserves integral logarithmic cochains. -/
 theorem integralStandardCechExteriorDerivative_mem_logarithmic (a b : Nat)
@@ -125,13 +122,12 @@ theorem integralStandardCechTotalDifferential_mem_logarithmic (a q : Nat)
   | succ q ih =>
       change _ ∈ integralStandardCechLogarithmicForms R n f hf a (q + 2) ∧
         _ ∈ integralStandardCechTotalLogarithmicForms R n f hf (a + 1) (q + 1)
-      refine ⟨Submodule.smul_mem _ _
+      exact ⟨Submodule.smul_mem _ _
         (integralStandardCechExteriorDerivative_mem_logarithmic R n f hf a (q + 1)
-          x.1 hx.1), ?_⟩
-      apply Submodule.add_mem
-      · exact integralStandardCechTotalHead_mem_logarithmic R n f hf (a + 1) (q + 1) _
-          (integralStandardCechDelta_mem_logarithmic R n f hf a (q + 1) x.1 hx.1)
-      · exact ih (a + 1) x.2 hx.2
+          x.1 hx.1), Submodule.add_mem _
+        (integralStandardCechTotalHead_mem_logarithmic R n f hf (a + 1) (q + 1) _
+          (integralStandardCechDelta_mem_logarithmic R n f hf a (q + 1) x.1 hx.1))
+        (ih (a + 1) x.2 hx.2)⟩
 
 /-- A fixed ordinary pole bound on actual integral Cech cochains. -/
 def integralStandardCechPoleForms (a b m : Nat) :
@@ -228,13 +224,12 @@ theorem integralStandardCechTotalDifferential_mem_pole (a q : Nat)
   | succ q ih =>
       change _ ∈ integralStandardCechPoleForms R n f hf a (q + 2) (q + 2) ∧
         _ ∈ integralStandardCechTotalPoleForms R n f hf (a + 1) (q + 1)
-      refine ⟨Submodule.smul_mem _ _
+      exact ⟨Submodule.smul_mem _ _
         (integralStandardCechExteriorDerivative_mem_pole R n f hf a (q + 1) (q + 1)
-          x.1 hx.1), ?_⟩
-      apply Submodule.add_mem
-      · exact integralStandardCechTotalHead_mem_pole R n f hf (a + 1) (q + 1) _
-          (integralStandardCechDelta_mem_pole R n f hf a (q + 1) (q + 1) x.1 hx.1)
-      · exact ih (a + 1) x.2 hx.2
+          x.1 hx.1), Submodule.add_mem _
+        (integralStandardCechTotalHead_mem_pole R n f hf (a + 1) (q + 1) _
+          (integralStandardCechDelta_mem_pole R n f hf a (q + 1) (q + 1) x.1 hx.1))
+        (ih (a + 1) x.2 hx.2)⟩
 
 /-- The restriction of the actual total differential to bounded integral forms. -/
 def integralStandardCechBoundedDifferential (a q : Nat) :
@@ -247,9 +242,8 @@ def integralStandardCechBoundedDifferential (a q : Nat) :
 theorem integralStandardCechBoundedDifferential_sq (a q : Nat)
     (x : integralStandardCechTotalPoleForms R n f hf a q) :
     integralStandardCechBoundedDifferential R n f hf a (q + 1)
-      (integralStandardCechBoundedDifferential R n f hf a q x) = 0 := by
-  apply Subtype.ext
-  exact integralStandardCechTotalDifferential_sq_apply R n f hf a q x.val
+      (integralStandardCechBoundedDifferential R n f hf a q x) = 0 :=
+  Subtype.ext (integralStandardCechTotalDifferential_sq_apply R n f hf a q x.val)
 
 /-- The actual degree-b pole bounds form an integral total cochain complex. -/
 def integralStandardCechBoundedComplex (a : Nat) : CochainComplex (ModuleCat R) Nat :=

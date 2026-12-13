@@ -57,14 +57,11 @@ theorem bounded_principalPart_eq_zero (m : Nat) (x : Forms K A 0)
   let y : polePrincipalParts K P A t 0 m :=
     ⟨(regularLocalizedForms K P A 0).mkQ x,
       (mem_polePrincipalParts_iff K P A t 0 m _).mpr ⟨x, hx, rfl⟩⟩
-  have hlog : (boundedPrincipalPartDifferential K P A f g t 0 m y :
-      LocalizedPrincipalParts K P A 1) ∈ logarithmicPrincipalParts K P A t 1 := by
-    exact hd
   have hy : y = 0 :=
     PrincipalPartPolarCalculus.unit_logarithmic_differential_degreeZero_eq_zero
       K P A f g t ht hinj m (positiveWeightUnit K m)
       (positiveWeightUnit_val K m) y
-      ((mem_logarithmic_iff_eq_logarithmicPart K P A t ht hinj 0 m _).mp hlog)
+      ((mem_logarithmic_iff_eq_logarithmicPart K P A t ht hinj 0 m _).mp hd)
   exact congrArg Subtype.val hy
 
 include f ht hinj in

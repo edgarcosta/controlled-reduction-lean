@@ -99,8 +99,7 @@ theorem mixedInputForm_mk (q : ℕ) (m : J → ℕ) (M : ℕ) (h : ∀ j, m j �
       (fun j => boundedSourceClass R P A t (q + 1) (m j + 1) (eta j) (heta j)))
   rw [mixedInputForm, ActualMixedDenominatorPrimitive.mixedTotal]
   simp only [map_sum]
-  apply Finset.sum_congr rfl
-  intro j _
+  refine Finset.sum_congr rfl fun j _ => ?_
   rw [map_smul, map_smul]
   apply congrArg (fun z : LocalizedPrincipalParts K PK AK (q + 1) =>
     (algebraMap R K (c j))⁻¹ • z)
@@ -151,8 +150,8 @@ theorem exists_mixedForm_reduction (q : ℕ) (m : J → ℕ) (M : ℕ)
         localizedPoleForms K PK AK (algebraMap P PK t) q M ∧
       mixedInputForm R K A AK (q + 1) c eta - exteriorDerivative K AK gK q
           (ActualMixedDenominatorPrimitive.mixedForm R K A AK q m c gamma) ∈
-        LogarithmicLocalizedForms.logarithmicForms K PK AK (algebraMap P PK t) (q + 1) := by
-  exact ActualMixedDenominatorReduction.exists_mixedForm_reduction
+        LogarithmicLocalizedForms.logarithmicForms K PK AK (algebraMap P PK t) (q + 1) :=
+  ActualMixedDenominatorReduction.exists_mixedForm_reduction
     R K P A PK AK hcomm t ht hinj f g fK gK q m M h c
       (fun j => boundedSourceClass R P A t (q + 1) (m j + 1) (eta j) (heta j))
       (mixedInputForm R K A AK (q + 1) c eta)

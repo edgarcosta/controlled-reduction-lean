@@ -30,10 +30,7 @@ theorem logWedgeLeft_self (q : ℕ) (v : LogCotangent R B y) (w : LogForms R B y
     simp only [LinearMap.compAlternatingMap_apply, LinearMap.comp_apply, logWedgeLeft_ιMulti,
       LinearMap.zero_apply]
     exact (exteriorPower.ιMulti B (q + 2)).map_eq_zero_of_eq _
-      (i := (0 : Fin (q + 2))) (j := (1 : Fin (q + 2))) rfl (by
-        intro h
-        have := congrArg Fin.val h
-        simp at this)
+      (i := (0 : Fin (q + 2))) (j := (1 : Fin (q + 2))) rfl (by simp)
   exact LinearMap.congr_fun h w
 
 namespace LogPolynomialResidue
@@ -173,8 +170,7 @@ theorem evaluate_wedge (q : ℕ) (w : E q) :
         weightedLogWedge R B[X] Y (q + 1) a (Fin.cons (Sum.inl X) v) := by
       simp only [weightedLogWedge, map_smul, logWedgeLeft_ιMulti]
       congr 2
-      funext i
-      exact Fin.cases rfl (fun _ => rfl) i
+      exact (Fin.comp_cons (logDifferentialGenerator R B[X] Y) (Sum.inl X) v).symm
     rw [he]
     change LogFormMaps.map R B[X] Y B y (CoefficientDeRham.evaluationHom R B) _ (q + 1) _ = 0
     rw [LogFormMaps.map_weightedLogWedge]

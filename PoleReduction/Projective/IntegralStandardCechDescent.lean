@@ -106,11 +106,8 @@ theorem integralStandardCechChartValue_compatible_on_intersection (q : Nat)
     have hp := integralStandardCechDelta_zero_pair R n f hf q x k l hkl
     rw [hx] at hp
     have he := (sub_eq_zero.mp hp.symm).symm
-    let hsub : (StandardCechIndex.pair k l hkl).val.val ⊆ I.val := by
-      intro z hz
-      rcases Finset.mem_insert.mp hz with rfl | hz
-      · exact hk
-      · exact Finset.mem_singleton.mp hz ▸ hl
+    let hsub : (StandardCechIndex.pair k l hkl).val.val ⊆ I.val :=
+      Finset.insert_subset_iff.mpr ⟨hk, Finset.singleton_subset_iff.mpr hl⟩
     have hre := congrArg (integralStandardCechRestriction R n f hf q hsub) he
     rw [integralStandardCechChartValue_restrict,
       integralStandardCechChartValue_restrict]
@@ -193,10 +190,9 @@ theorem integralStandardCechZeroCocycle_glues (hd : 0 < d) (q : Nat)
       ((complementGlobalFormsEquiv R f hf hd q).apply_symm_apply y)
   refine ⟨w, ?_⟩
   intro I
-  have hI := StandardCechIndex.eq_singleton_of_mem I
-    (StandardIntersectionIndex.anchor I.val) (StandardIntersectionIndex.anchor_mem I.val)
-  obtain ⟨i, rfl⟩ : ∃ i : Fin (n + 2), I = StandardCechIndex.singleton i :=
-    ⟨(StandardIntersectionIndex.anchor I.val), hI⟩
+  obtain ⟨i, hi⟩ := I.val.property
+  have hI := StandardCechIndex.eq_singleton_of_mem I i hi
+  subst I
   rw [standardGlobalFormRestriction_eq_chart R (n + 1) f hf hd _ i
     (by simp [StandardCechIndex.singleton, FiniteOrderedCech.Index.singleton]), hw]
   exact integralStandardCechChartValue_singleton R (n + 1) f hf q x i

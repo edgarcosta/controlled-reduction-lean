@@ -127,21 +127,8 @@ theorem normalNumeratorD_generator (q s : ℕ) (a : Polynomial C)
       Submodule.Quotient.mk
         (logWedgeLeft R (Polynomial C) yPoly q (LogCotangent.d R (Polynomial C) yPoly Polynomial.X)
           (weightedLogWedge R (Polynomial C) yPoly q a v)) := by
-    have hp : logWedgeLeft R P y q (LogCotangent.d R P y t)
-        (weightedLogWedge R P y q (lift a) (fun i => (v i).map lift id)) =
-        weightedLogWedge R P y (q + 1) (lift a)
-          (Fin.cons (Sum.inl t) (fun i => (v i).map lift id)) := by
-      simp only [weightedLogWedge, map_smul, logWedgeLeft_ιMulti, Fin.comp_cons]
-      rfl
-    have hpoly : logWedgeLeft R (Polynomial C) yPoly q
-        (LogCotangent.d R (Polynomial C) yPoly Polynomial.X)
-        (weightedLogWedge R (Polynomial C) yPoly q a v) =
-        weightedLogWedge R (Polynomial C) yPoly (q + 1) a
-          (Fin.cons (Sum.inl Polynomial.X) v) := by
-      simp only [weightedLogWedge, map_smul, logWedgeLeft_ιMulti, Fin.comp_cons]
-      rfl
-    exact (congrArg (fun w => N (q + 1) (s + 1) (Submodule.Quotient.mk w)) hp).trans
-      (hnormal.trans (congrArg Submodule.Quotient.mk hpoly.symm))
+    simpa only [weightedLogWedge, map_smul, logWedgeLeft_ιMulti, Fin.comp_cons,
+      logDifferentialGenerator] using hnormal
   refine (congrArg (normalNumeratorD R P y f e hy t hyS ht q s) hlow.symm).trans ?_
   exact (normalNumeratorD_original R P y f e hy t hyS ht q s
     (weightedLogWedge R P y q (lift a) (fun i => (v i).map lift id))).trans

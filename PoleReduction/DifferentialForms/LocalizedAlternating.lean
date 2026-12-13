@@ -1,3 +1,4 @@
+import Mathlib.Data.FunLike.Module
 import Mathlib.LinearAlgebra.ExteriorPower.Basic
 import Mathlib.LinearAlgebra.Multilinear.Curry
 import Mathlib.RingTheory.Localization.BaseChange
@@ -18,12 +19,6 @@ variable (S : Submonoid R) [IsLocalization S A]
 variable {M N : Type*} [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
 variable (f : M →ₗ[R] N) [IsLocalizedModule S f]
 variable (Q : Type*) [AddCommGroup Q] [Module R Q] [Module A Q] [IsScalarTower R A Q]
-
-local instance localizedMultilinearTower (q : ℕ) :
-    IsScalarTower R A (MultilinearMap R (fun _ : Fin q => N) Q) where
-  smul_assoc r a F := by
-    ext v
-    exact smul_assoc r a (F v)
 
 include A in
 theorem localizedTargetUnits (s : S) :
@@ -80,6 +75,8 @@ theorem exists_localizedMultilinear (q : ℕ)
           change G (r • x) (fun i => f (v i)) = r • G x (fun i => f (v i))
           rw [hG, hG]
           exact congrArg (fun H => H v) (F.curryLeft.map_smul r x) }
+    let : IsScalarTower R A (MultilinearMap R (fun _ : Fin q => N) Q) :=
+      FunLike.isScalarTower
     let g' := IsLocalizedModule.lift S f g
       (localizedTargetUnits R A S (MultilinearMap R (fun _ : Fin q => N) Q))
     refine ⟨g'.uncurryLeft, ?_⟩

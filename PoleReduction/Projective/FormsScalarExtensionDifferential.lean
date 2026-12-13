@@ -68,8 +68,7 @@ theorem relativeFormMap_degreeZero (a : P) :
   rw [exteriorPower.zeroEquiv_symm_apply, relativeFormMap_smul, relativeFormMap_ιMulti,
     exteriorPower.zeroEquiv_symm_apply]
   congr 2
-  funext i
-  exact Fin.elim0 i
+  exact funext fun i => Fin.elim0 i
 
 /-- In degree one relative form pullback is the actual Kahler differential map. -/
 theorem relativeFormMap_degreeOne (v : KaehlerDifferential R P) :
@@ -146,16 +145,12 @@ theorem relativeFormMap_exteriorDerivative (q : ℕ) (w : Forms R P q) :
       exteriorDerivative S P_S g q (relativeFormMap R S P P_S q w) := by
   apply relativeFormMap_derivative_natural R P S P_S q
     (exteriorDerivative R P f q) (exteriorDerivative S P_S g q)
-  · intro a z
+  all_goals
+    intro a z
     rw [exteriorDerivative_smul_exact_wedge]
     congr 1
     funext i
-    refine Fin.cases ?_ (fun j => ?_) i <;> rfl
-  · intro a z
-    rw [exteriorDerivative_smul_exact_wedge]
-    congr 1
-    funext i
-    refine Fin.cases ?_ (fun j => ?_) i <;> rfl
+    exact Fin.cases rfl (fun _ => rfl) i
 
 /-- The original quotient-rule numerator commutes with relative base change. -/
 theorem relativeFormMap_poleNumeratorDifferential (t : P) (q m : ℕ)
@@ -219,16 +214,12 @@ theorem relativeFormMap_coefficientDifferential (q : ℕ)
     (P_S ⧸ Ideal.span {u}) q
     (CoefficientDeRham.differential R P f t ht q)
     (CoefficientDeRham.differential S P_S g u hu q)
-  · intro a z
+  all_goals
+    intro a z
     rw [CoefficientDeRham.differential_weighted_exact_wedge]
     congr 1
     funext i
-    refine Fin.cases ?_ (fun j => ?_) i <;> rfl
-  · intro a z
-    rw [CoefficientDeRham.differential_weighted_exact_wedge]
-    congr 1
-    funext i
-    refine Fin.cases ?_ (fun j => ?_) i <;> rfl
+    exact Fin.cases rfl (fun _ => rfl) i
 
 variable [Algebra.IsPushout R S (P ⧸ Ideal.span {t}) (P_S ⧸ Ideal.span {u})]
 

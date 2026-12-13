@@ -28,8 +28,8 @@ theorem quartic_residue_coordinate_powers (i : Fin 3) :
 
 theorem quartic_integral_linear_splitting :
     Nonempty (Koszul.HomogeneousSplitting (fun i => pderiv i quartic)
-      3 (fun _ => quartic_homogeneous.pderiv) 13) := by
-  exact Koszul.witt_homogeneousSplitting_nonempty quartic quartic_homogeneous
+      3 (fun _ => quartic_homogeneous.pderiv) 13) :=
+  Koszul.witt_homogeneousSplitting_nonempty quartic quartic_homogeneous
     quartic_residue_coordinate_powers 13 (by decide)
 
 theorem four_isUnit : IsUnit (4 : W3) := by

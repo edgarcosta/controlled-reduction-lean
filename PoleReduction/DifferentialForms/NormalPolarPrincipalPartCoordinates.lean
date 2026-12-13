@@ -42,8 +42,8 @@ theorem reverseArray_apply (m : ℕ) (a : Fin m → M) (i : Fin m) :
 /-- A zero prefix in numerator order is a zero suffix in Laurent order. -/
 theorem reverseArray_cons_zero (m : ℕ) (a : Fin m → M) :
     reverseArray R M (m + 1) (Fin.cons 0 a) =
-      PolarCoefficientComplex.extend R M m (reverseArray R M m a) := by
-  exact Fin.cons_comp_rev 0 a
+      PolarCoefficientComplex.extend R M m (reverseArray R M m a) :=
+  Fin.cons_comp_rev 0 a
 
 end Arrays
 

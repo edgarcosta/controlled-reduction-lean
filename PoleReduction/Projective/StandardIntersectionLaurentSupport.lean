@@ -80,23 +80,10 @@ theorem standardIntersectionFormToLaurent_logarithmic_weight_pos
   have hmem : j ∈ Set.range (Set.powersetCard.ofFinEmbEquiv.symm s) :=
     (Set.powersetCard.mem_range_ofFinEmbEquiv_symm_iff_mem _ j).mpr hjs
   obtain ⟨k, hk⟩ := hmem
-  have ht : (1 : Int) ≤ t j := by
-    dsimp only [t]
-    rw [Finset.sum_apply]
-    have hterm : (Pi.single (Set.powersetCard.ofFinEmbEquiv.symm s k) (1 : Int) :
-        Fin (n + 1) → Int) j = 1 := by
-      simp only [hk, Pi.single_eq_same]
-    calc
-      1 = (Pi.single (Set.powersetCard.ofFinEmbEquiv.symm s k) (1 : Int) :
-        Fin (n + 1) → Int) j := hterm.symm
-      _ ≤ _ := by
-        apply Finset.single_le_sum (f := fun l : Fin q =>
-          (Pi.single (Set.powersetCard.ofFinEmbEquiv.symm s l) (1 : Int) :
-            Fin (n + 1) → Int) j)
-        · intro l _
-          simp only [Pi.single_apply]
-          split_ifs <;> omega
-        · exact Finset.mem_univ k
+  have ht : t j = 1 := by
+    rw [← hk]
+    simp [t, Finset.sum_apply, Pi.single_apply,
+      (Set.powersetCard.ofFinEmbEquiv.symm s).injective.eq_iff]
   simp only [Pi.add_apply, Pi.neg_apply] at hp
   omega
 

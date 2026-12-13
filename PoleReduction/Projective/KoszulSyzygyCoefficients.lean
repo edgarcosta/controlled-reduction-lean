@@ -42,10 +42,8 @@ theorem oneCoefficients_includeOne (M : ModuleCat.{v} R) (n : ℕ) (a : Fin n �
   induction n with
   | zero => funext i; exact Fin.elim0 i
   | succ n ih =>
-    funext i
-    refine Fin.cases ?_ (fun i => ?_) i
-    · exact projectZero_includeZero M n (a 0)
-    · exact congrFun (ih (fun j => a j.succ)) i
+    simpa only [oneCoefficients, includeOne, projectZero_includeZero, ih, Fin.tail_def] using
+      Fin.cons_self_tail a
 
 theorem includeOne_oneCoefficients (M : ModuleCat.{v} R) (n : ℕ)
     (z : term M n) (hz : z ∈ degree M n 1) :
@@ -63,9 +61,7 @@ theorem oneCoefficients_zero (M : ModuleCat.{v} R) (n : ℕ) :
   | zero => funext i; exact Fin.elim0 i
   | succ n ih =>
     funext i
-    refine Fin.cases ?_ (fun i => ?_) i
-    · exact map_zero (projectZero M n)
-    · exact congrFun ih i
+    exact Fin.cases (map_zero (projectZero M n)) (congrFun ih) i
 
 theorem oneCoefficients_add (M : ModuleCat.{v} R) (n : ℕ) (z z' : term M n) :
     oneCoefficients M n (z + z') = oneCoefficients M n z + oneCoefficients M n z' := by
@@ -73,9 +69,7 @@ theorem oneCoefficients_add (M : ModuleCat.{v} R) (n : ℕ) (z z' : term M n) :
   | zero => funext i; exact Fin.elim0 i
   | succ n ih =>
     funext i
-    refine Fin.cases ?_ (fun i => ?_) i
-    · exact map_add (projectZero M n) z.2 z'.2
-    · exact congrFun (ih z.1 z'.1) i
+    exact Fin.cases (map_add (projectZero M n) z.2 z'.2) (congrFun (ih z.1 z'.1)) i
 
 theorem oneCoefficients_smul (M : ModuleCat.{v} R) (n : ℕ) (a : R) (z : term M n) :
     oneCoefficients M n (a • z) = a • oneCoefficients M n z := by
@@ -83,9 +77,7 @@ theorem oneCoefficients_smul (M : ModuleCat.{v} R) (n : ℕ) (a : R) (z : term M
   | zero => funext i; exact Fin.elim0 i
   | succ n ih =>
     funext i
-    refine Fin.cases ?_ (fun i => ?_) i
-    · exact map_smul (projectZero M n) a z.2
-    · exact congrFun (ih z.1) i
+    exact Fin.cases (map_smul (projectZero M n) a z.2) (congrFun (ih z.1)) i
 
 /-- In degree one the recursive Koszul differential is the usual dot product. -/
 theorem differential_includeOne (M : ModuleCat.{v} R) (xs : List R)
@@ -195,9 +187,7 @@ theorem exists_skew_of_regular_in_ideal (xs us : List R)
     _ = ∑ j, xs.get j • twoCoefficients M xs.length y i j :=
       oneCoefficients_differential_two M xs y hy i
     _ = ∑ j, twoCoefficients M xs.length y i j * xs.get j := by
-      apply Finset.sum_congr rfl
-      intro j _
-      exact mul_comm _ _
+      exact Finset.sum_congr rfl fun j _ => mul_comm _ _
 
 /-- The coordinate-power criterion supplies the concrete skew-syzygy statement.
 There is no separate regular-sequence or syzygy-generation hypothesis. -/
@@ -257,8 +247,7 @@ theorem exists_homogeneous_skew_of_coordinate_powers {n : ℕ}
       _ = ∑ j, weightedHomogeneousComponent (1 : Fin n → ℤ) q (B i j * g j) := by
         rw [hB, map_sum]
       _ = ∑ j, weightedHomogeneousComponent (1 : Fin n → ℤ) (q - d) (B i j) * g j := by
-        apply Finset.sum_congr rfl
-        intro j _
+        refine Finset.sum_congr rfl fun j _ => ?_
         simpa only [sub_add_cancel, mul_comm] using weighted_component_mul (hg j) (B i j) (q - d)
 
 end Projective.Koszul

@@ -75,14 +75,10 @@ theorem wittStandardCechGlobalResidueIntegral [PerfectRing k p]
             (standardCechGlobalAugmentation W F (n + 1) f hf (n + 1) omega) -
           standardCechPrimitiveDifferential W F (n + 1) f hf 0 (n + 1) tau := by
   let : CharZero F := wittFractionField_charZero (p := p) (k := k) F
-  have h :=
+  obtain ⟨rho, tau, hlog, hrecords, hclosed, hclass⟩ :=
     standardCechGlobalLogarithmicRepresentative W F f hf hf0 hd m hm omega homega
-  let rho := h.choose
-  have hrho := h.choose_spec
-  let tau := hrho.choose
-  have htau := hrho.choose_spec
-  exact ⟨rho, tau, htau.1, htau.2.1,
+  exact ⟨rho, tau, hlog, hrecords,
     standardCechResidueWitnesses_integral F (n + 1) f hf hf0
-      (n + 1) m 0 (n + 1) rho htau.2.1 (by omega), htau.2.2.1, htau.2.2.2⟩
+      (n + 1) m 0 (n + 1) rho hrecords (by omega), hclosed, hclass⟩
 
 end Projective.Hypersurface

@@ -46,8 +46,7 @@ theorem coefficientChange_delta
       (-1 : R) ^ (I.val.val.filter (fun j => j < i.val)).card •
         resM (I.face_subset i) (x (I.face i))) = _
   rw [map_sum]
-  apply Finset.sum_congr rfl
-  intro i _
+  refine Finset.sum_congr rfl fun i _ => ?_
   rw [additiveMap_sign R S M N]
   exact congrArg ((-1 : S) ^ (I.val.val.filter (fun j => j < i.val)).card • ·)
     (hcomm (I.face_subset i) (x (I.face i))).symm

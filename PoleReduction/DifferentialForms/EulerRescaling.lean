@@ -62,20 +62,15 @@ theorem alternatize_smulRight_cons {q : ℕ} (p : M →ₗ[A] A)
   rw [AlternatingMap.alternatizeUncurryFin_apply, Fin.sum_univ_succ]
   simp only [Fin.val_zero, pow_zero, one_smul, Fin.cons_zero, Fin.cons_succ,
     Fin.val_succ, pow_succ, LinearMap.smulRight_apply, AlternatingMap.smul_apply]
-  have h0 : (0 : Fin (q + 2)).removeNth (Fin.cons z v : Fin (q + 2) → M) = v := by
-    ext i
-    simp [Fin.removeNth]
-  rw [h0, sub_eq_add_neg, AlternatingMap.alternatizeUncurryFin_apply,
-    ← Finset.sum_neg_distrib]
+  rw [Fin.removeNth_zero, Fin.tail_cons, sub_eq_add_neg,
+    AlternatingMap.alternatizeUncurryFin_apply, ← Finset.sum_neg_distrib]
   congr 1
   apply Finset.sum_congr rfl
   intro i _
   have hi : i.succ.removeNth (Fin.cons z v : Fin (q + 2) → M) =
       Fin.cons z (i.removeNth v) := by
     ext j
-    refine Fin.cases ?_ (fun j => ?_) j
-    · simp [Fin.removeNth]
-    · simp [Fin.removeNth]
+    refine Fin.cases ?_ (fun j => ?_) j <;> simp [Fin.removeNth]
   rw [hi]
   simp only [mul_neg_one, neg_smul, LinearMap.smulRight_apply,
     AlternatingMap.smul_apply, AlternatingMap.curryLeft_apply_apply, Matrix.vecCons]

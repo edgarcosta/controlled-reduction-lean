@@ -28,13 +28,13 @@ def inclusion : LogCotangent R A y →ₗ[A] LogCotangent R A (boundary A y t) :
       exact LogCotangent.relation R A (boundary A y t) (some i))
 
 @[simp] theorem inclusion_d (a : A) :
-    inclusion R A y t (LogCotangent.d R A y a) = LogCotangent.d R A (boundary A y t) a := by
-  exact LogCotangent.lift_d _ _ _ _
+    inclusion R A y t (LogCotangent.d R A y a) = LogCotangent.d R A (boundary A y t) a :=
+  LogCotangent.lift_d _ _ _ _
 
 @[simp] theorem inclusion_dlog (i : I) :
     inclusion R A y t (LogCotangent.dlog R A y i) =
-      LogCotangent.dlog R A (boundary A y t) (some i) := by
-  exact LogCotangent.lift_dlog _ _ _ _
+      LogCotangent.dlog R A (boundary A y t) (some i) :=
+  LogCotangent.lift_dlog _ _ _ _
 
 /-- The map of presentations that inserts zero in the new boundary coordinate. -/
 def presentationInclusion (_y : I → A) : (Ω[A⁄R] × (I →₀ A)) →ₗ[A] (Ω[A⁄R] × (Option I →₀ A)) :=
@@ -79,10 +79,7 @@ def residue : LogCotangent R A (boundary A y t) →ₗ[A] A ⧸ Ideal.span {t} :
     ((Ideal.span {t}).mkQ.comp ((Finsupp.lapply none).comp (LinearMap.snd A _ _))) (by
       rw [logRelations, Submodule.span_le]
       rintro _ ⟨i, rfl⟩
-      cases i with
-      | none =>
-          simp [LinearMap.mem_ker, boundary]
-      | some i => simp [LinearMap.mem_ker])
+      cases i <;> simp [LinearMap.mem_ker, boundary])
 
 @[simp] theorem residue_mk (w : Ω[A⁄R]) (a : Option I →₀ A) :
     residue R A y t ((logRelations R A (boundary A y t)).mkQ (w, a)) =
@@ -106,11 +103,9 @@ theorem residue_surjective : Function.Surjective (residue R A y t) := by
   simp [Ideal.Quotient.algebraMap_eq, Algebra.smul_def]
 
 @[simp] theorem residue_comp_inclusion : (residue R A y t).comp (inclusion R A y t) = 0 := by
-  apply LogCotangent.linearMap_ext_d
-  · intro a
-    simp only [LinearMap.comp_apply, inclusion_d, residue_d, LinearMap.zero_apply]
-  · intro i
-    simp only [LinearMap.comp_apply, inclusion_dlog, residue_dlog_some, LinearMap.zero_apply]
+  apply LogCotangent.linearMap_ext_d <;> intro x <;>
+    simp only [LinearMap.comp_apply, inclusion_d, residue_d, inclusion_dlog,
+      residue_dlog_some, LinearMap.zero_apply]
 
 /-- The residue sequence is exact in the middle. -/
 theorem ker_residue : LinearMap.ker (residue R A y t) = LinearMap.range (inclusion R A y t) := by
@@ -166,10 +161,7 @@ private theorem relation_invariant (v : Ω[A⁄R] × (Option I →₀ A))
       | some i =>
           refine ⟨0, ?_, ?_⟩
           · change (logRelations R A y).mkQ (D R A (y i), (-Finsupp.single (some i) (y i)).some) = _
-            have he : (-Finsupp.single (some i) (y i) : Option I →₀ A).some =
-                -Finsupp.single i (y i) := by
-                  rw [hneg, Finsupp.some_single_some]
-            rw [he, zero_smul]
+            rw [hneg, Finsupp.some_single_some, zero_smul]
             exact (Submodule.Quotient.mk_eq_zero _).mpr (Submodule.subset_span ⟨i, rfl⟩)
           · simp
   | zero => exact ⟨0, by simp, by simp⟩
@@ -198,11 +190,8 @@ theorem inclusion_injective (ht : Function.Injective (fun a : A => t * a)) :
   obtain ⟨⟨w, a⟩, rfl⟩ := (logRelations R A y).mkQ_surjective z
   rw [LinearMap.mem_ker, inclusion_mk] at hz
   obtain ⟨b, hb, hb'⟩ := relation_invariant R A y t _ ((Submodule.Quotient.mk_eq_zero _).mp hz)
-  have hbt : t * b = t * 0 := by
-    have hzero : b * t = 0 := by
-      simpa [presentationInclusion, Finsupp.mapDomain] using hb'.symm
-    simpa [mul_comm] using hzero
-  have hb0 : b = 0 := ht hbt
+  have hb0 : b = 0 := ht (by
+    simpa [presentationInclusion, Finsupp.mapDomain, mul_comm] using hb'.symm)
   have he : dropPresentation R A y (presentationInclusion R A y (w, a)) =
       (logRelations R A y).mkQ (w, a) := by
     rw [presentationInclusion_apply]

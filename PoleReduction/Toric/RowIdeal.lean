@@ -36,12 +36,7 @@ theorem range_rowValue (m : ι → R) (a : R) (ha : ∀ i, a ∣ m i)
   · rintro ⟨r, rfl⟩
     obtain ⟨i, u, hu⟩ := hatt
     refine ⟨Pi.single i (↑u⁻¹ * r), ?_⟩
-    simp only [rowValue]
-    rw [Finset.sum_eq_single i]
-    · simp [hu, mul_assoc, mul_left_comm]
-    · intro j _ hji
-      simp [Pi.single_eq_of_ne hji]
-    · simp
+    simp [rowValue, Pi.single_apply, hu, mul_assoc, mul_left_comm]
 
 end Ring
 
@@ -75,12 +70,7 @@ theorem divided_power_eq (π k : R) (N a s : ℕ) (u : Rˣ)
       (algebraMap R K π) ^ ((N : ℤ) + a - s) * algebraMap R K (↑u⁻¹ * r) := by
   rw [hk, zpow_sub₀ hπ, zpow_add₀ hπ]
   simp only [map_mul, map_pow, zpow_natCast, div_eq_mul_inv, mul_inv_rev]
-  have hu : algebraMap R K (↑u : R) * algebraMap R K (↑u⁻¹ : R) = 1 := by
-    rw [← map_mul]
-    simp
-  have hui : algebraMap R K (↑u⁻¹ : R) = (algebraMap R K (↑u : R))⁻¹ := by
-    exact eq_inv_of_mul_eq_one_right hu
-  rw [hui]
+  rw [map_units_inv]
   ring
 
 /-- Common entrywise divisibility gives a guaranteed output precision. -/

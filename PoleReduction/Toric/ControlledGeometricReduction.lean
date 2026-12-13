@@ -132,16 +132,10 @@ theorem storedCHK_deRham_reduction
       topDeRhamClass K A F n (by simp)
         (logarithmicPoleForm K A x u
           (CHK.monomial A x w * CHK.eval R A x (CHK.numerator (k : R) w ν fits A₀ As g)) k) := by
-  calc
-    _ = topDeRhamClass K A F n (by simp)
-        (k • logarithmicPoleForm K A x u
-          (CHK.monomial A x (w + ν) * CHK.eval R A x (CHK.laurent g)) (k + 1)) :=
-      (map_nsmul (topDeRhamClass K A F n (by simp)) k _).symm
-    _ = _ := (topDeRhamClass_eq_iff K A F n (by simp) _ _).mpr (by
-      rw [← range_exteriorDerivative K A F n]
-      exact ⟨logarithmicReductionPrimitive K A x u (CHK.monomial A x w)
-        (fun i => CHK.eval R A x (CHK.laurent (CHK.component ν fits (As i) g))) k,
-        storedCHK_exact_difference R K A F x hx f u hu k w ν fits A₀ As hsplit g⟩)
+  rw [← map_nsmul, topDeRhamClass_eq_iff, ← range_exteriorDerivative K A F n]
+  exact ⟨logarithmicReductionPrimitive K A x u (CHK.monomial A x w)
+    (fun i => CHK.eval R A x (CHK.laurent (CHK.component ν fits (As i) g))) k,
+    storedCHK_exact_difference R K A F x hx f u hu k w ν fits A₀ As hsplit g⟩
 
 include hx in
 /-- A supplied inverse of k gives the paper's single divided numerator in actual cohomology. -/

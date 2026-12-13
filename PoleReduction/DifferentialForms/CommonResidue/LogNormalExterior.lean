@@ -60,18 +60,10 @@ def jetEquiv (e : A ≃ₐ[R] B) (he : ∀ i, e (y i) = z i)
     (mapJet R A y B z e.toAlgHom he t s hs q m)
     (mapJet R B z A y e.symm.toAlgHom (fun i => e.symm_apply_eq.mpr (he i).symm)
       s t (e.symm_apply_eq.mpr hs.symm) q m)
-    (by
-      apply LinearMap.ext
-      intro x
-      obtain ⟨w, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-      exact congrArg Submodule.Quotient.mk
-        ((LogFormMaps.equiv R A y B z e he q).apply_symm_apply w))
-    (by
-      apply LinearMap.ext
-      intro x
-      obtain ⟨w, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-      exact congrArg Submodule.Quotient.mk
-        ((LogFormMaps.equiv R A y B z e he q).symm_apply_apply w))
+    (LinearMap.ext fun x => Quotient.inductionOn' x fun w =>
+      congrArg Submodule.Quotient.mk ((LogFormMaps.equiv R A y B z e he q).apply_symm_apply w))
+    (LinearMap.ext fun x => Quotient.inductionOn' x fun w =>
+      congrArg Submodule.Quotient.mk ((LogFormMaps.equiv R A y B z e he q).symm_apply_apply w))
 
 set_option maxHeartbeats 800000 in
 -- Comparing the scalar actions through the quotient requires additional normalization.
@@ -81,8 +73,8 @@ set_option maxHeartbeats 800000 in
     jetEquiv R A y B z e he t s hs q m
       (Submodule.Quotient.mk (weightedLogWedge R A y q a v)) =
       Submodule.Quotient.mk (weightedLogWedge R B z q (e a)
-        (fun i => (v i).map e id)) := by
-  exact congrArg Submodule.Quotient.mk
+        (fun i => (v i).map e id)) :=
+  congrArg Submodule.Quotient.mk
     (LogFormMaps.map_weightedLogWedge R A y B z e.toAlgHom he q a v)
 
 set_option maxHeartbeats 1000000 in
@@ -151,8 +143,8 @@ set_option maxHeartbeats 800000 in
 -- Comparing the scalar actions through the quotient requires additional normalization.
 theorem finiteComparison_smul (t : A) (q m : ℕ) (a : A) (x : Jet R A y t q m) :
     finiteComparison R A y t q m (a • x) =
-      Ideal.Quotient.mk ((Ideal.span {t}) ^ (m + 1)) a • finiteComparison R A y t q m x := by
-  exact (congrArg
+      Ideal.Quotient.mk ((Ideal.span {t}) ^ (m + 1)) a • finiteComparison R A y t q m x :=
+  (congrArg
     (scalarJetEquiv R A (LogFiniteJet.Thickening A t m)
       (fun i => algebraMap A (LogFiniteJet.Thickening A t m) (y i)) t q m)
     ((logFiniteExteriorEquiv R A y t q m).map_smul a x)).trans

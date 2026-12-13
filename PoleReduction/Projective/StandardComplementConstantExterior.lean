@@ -71,8 +71,8 @@ theorem standardComplementNormalizedEquationVector_form (I : StandardIntersectio
     (exteriorPower.oneEquiv (TensorStandardComplementIntersectionRing R K n f hf I)
       (KaehlerDifferential K (TensorStandardComplementIntersectionRing R K n f hf I))).symm
         (standardComplementNormalizedEquationVector R K n f hf I j) =
-          standardComplementNormalizedEquationForm R K n f hf I j := by
-  exact normalizedUnitLogarithmicVector_form K _ _ _
+          standardComplementNormalizedEquationForm R K n f hf I j :=
+  normalizedUnitLogarithmicVector_form K _ _ _
 
 /-- Actual equation vectors have the coordinate-ratio logarithmic difference. -/
 theorem standardComplementNormalizedEquationVector_difference [CharZero K]
@@ -135,8 +135,8 @@ theorem standardLaurentConstantToComplement_sub_anchor (I : StandardIntersection
         standardLaurentLogarithmicBasis R n (v k) - standardLaurentLogarithmicBasis R n i)) =
       exteriorPower.ιMulti (TensorStandardComplementIntersectionRing R K n f hf I) q
         (fun k => standardComplementNormalizedEquationVector R K n f hf I (v k) -
-          standardComplementNormalizedEquationVector R K n f hf I i) := by
-  exact (congrArg (standardComplementConstantRealization R K n f hf I q)
+          standardComplementNormalizedEquationVector R K n f hf I i) :=
+  (congrArg (standardComplementConstantRealization R K n f hf I q)
     (standardLaurentConstantExterior_sub_anchor R n q i v)).trans
       (constantExteriorRealization_sub_anchor R _ _ _ q i v)
 

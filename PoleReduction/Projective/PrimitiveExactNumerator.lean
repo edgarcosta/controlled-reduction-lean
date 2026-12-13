@@ -38,12 +38,8 @@ theorem homogeneous_equation_mem_jacobian :
     exact Ideal.mul_mem_left J _ (Ideal.subset_span (Set.mem_range_self i))
   have hj' : (d : K) • f ∈ J := by
     simpa only [hf.sum_X_mul_pderiv, Nat.cast_smul_eq_nsmul] using hj
-  have hu := (J.restrictScalars K).smul_mem (d : K)⁻¹ hj'
-  change (d : K)⁻¹ • ((d : K) • f) ∈ J at hu
-  change f ∈ J
-  simpa only [smul_smul,
-    inv_mul_cancel₀ (show (d : K) ≠ 0 from Nat.cast_ne_zero.mpr (Nat.ne_of_gt hd)),
-    one_smul] using hu
+  exact ((J.restrictScalars K).smul_mem_iff
+    (Nat.cast_ne_zero.mpr (Nat.ne_of_gt hd))).mp hj'
 
 /-- The literal numerator of every displayed primitive derivative is in the Jacobian ideal. -/
 theorem complementPrimitiveNumerator_mem_jacobian (s : ℕ)
@@ -133,8 +129,7 @@ theorem numerator_mem_jacobian_of_explicit_global_primitive (m s : ℕ)
   cases m with
   | zero =>
     have hb := complementNumeratorSpace_eq_zero_of_neg K 0 (n := n) (d := d) (by omega) b
-    rw [hb]
-    exact Ideal.zero_mem _
+    simp [hb]
   | succ m =>
     induction s using Nat.strong_induction_on generalizing a with
     | h s ih =>
@@ -160,8 +155,7 @@ theorem numerator_mem_jacobian_of_explicit_global_primitive (m s : ℕ)
             have hb0 : b = 0 := by
               apply complementGlobalNumeratorLinear_injective K f hf hf0 hd (m + 1)
               rw [map_zero, hexact, hz]
-            rw [hb0]
-            exact Ideal.zero_mem _
+            simp [hb0]
           · obtain ⟨c, hc, _, he⟩ := complementGlobalJacobianPrimitive_lower_divisible
               K f hf hd hpowers
               k a ha v hv (d : K)⁻¹ (k : K)⁻¹

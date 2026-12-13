@@ -90,8 +90,8 @@ theorem polePrincipalPartMap_apply (q m : ℕ) (w : Forms R P q) :
 /-- A finite principal part vanishes precisely when its displayed fraction is regular. -/
 theorem polePrincipalPartMap_eq_zero_iff (q m : ℕ) (w : Forms R P q) :
     polePrincipalPartMap R P A f q m w = 0 ↔
-      localizedPoleFormMap R P A f q m w ∈ regularLocalizedForms R P A q := by
-  exact Submodule.Quotient.mk_eq_zero _
+      localizedPoleFormMap R P A f q m w ∈ regularLocalizedForms R P A q :=
+  Submodule.Quotient.mk_eq_zero _
 
 /-- The principal-part stage is the image of the independently defined geometric pole stage. -/
 theorem mem_polePrincipalParts_iff (q m : ℕ) (x : LocalizedPrincipalParts R P A q) :
@@ -212,15 +212,9 @@ theorem polynomial_formMap_injective (hg : g ≠ 0) (q : ℕ) :
     Function.Injective (formMapAlgebraLinear R (MvPolynomial σ R) B q) := by
   classical
   let : LinearOrder σ := linearOrderOfSTO WellOrderingRel
-  let b := (mvPolynomialBasis R σ).exteriorPower q
-  apply formMapAlgebraLinear_injective_of_regular R (MvPolynomial σ R) B g q
-  intro w z hwz
-  apply b.repr.injective
-  apply Finsupp.ext
-  intro i
-  have h := congrArg (fun v => b.repr v i) hwz
-  simp only [map_smul, Finsupp.smul_apply, smul_eq_mul] at h
-  exact mul_left_cancel₀ hg h
+  let := Module.Free.of_basis ((mvPolynomialBasis R σ).exteriorPower q)
+  exact formMapAlgebraLinear_injective_of_regular R (MvPolynomial σ R) B g q
+    (IsSMulRegular.of_ne_zero hg)
 
 /-- The actual principal-part equivalence on a polynomial chart needs only a nonzero equation. -/
 def polynomialPoleNumeratorJetEquivPrincipalParts (hg : g ≠ 0) (q m : ℕ) :

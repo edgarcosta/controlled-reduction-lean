@@ -48,8 +48,8 @@ theorem standardLaurentSupportedCechValue_delta (a q : Nat)
     FiniteOrderedCech.commonDelta R (Forms R L q) a
         (standardLaurentSupportedCechValue R n a q x) =
       standardLaurentSupportedCechValue R n (a + 1) q
-        (standardLaurentSupportedCechDelta R n a q x) := by
-  exact LinearMap.congr_fun (FiniteOrderedCech.delta_map R _
+        (standardLaurentSupportedCechDelta R n a q x) :=
+  LinearMap.congr_fun (FiniteOrderedCech.delta_map R _
     (fun hIJ => standardLaurentSupportedRestriction R n q hIJ)
     (fun _ => Forms R L q) (fun _ => LinearMap.id)
     (fun I => (standardLaurentFormWeight R n q 0 ⊓
@@ -102,8 +102,8 @@ theorem standardLaurentCommonDelta_map {q r : Nat}
 theorem standardLaurentCommonDelta_square (q a : Nat)
     (x : StandardLaurentCommonCechForms R n a q) :
     FiniteOrderedCech.commonDelta R (Forms R L q) (a + 1)
-      (FiniteOrderedCech.commonDelta R (Forms R L q) a x) = 0 := by
-  exact LinearMap.congr_fun (FiniteOrderedCech.delta_comp R
+      (FiniteOrderedCech.commonDelta R (Forms R L q) a x) = 0 :=
+  LinearMap.congr_fun (FiniteOrderedCech.delta_comp R
     (fun _ : StandardIntersectionIndex n => Forms R L q) (fun _ => LinearMap.id)
     (fun _ _ => rfl) a) x
 
@@ -192,8 +192,7 @@ theorem standardLaurentZeroHorizontalCommon_delta_saturated
         FiniteOrderedCech.commonDelta R (Forms R L q) a z = x := by
   induction q generalizing a with
   | zero =>
-      obtain ⟨z, hz, hzx⟩ := standardLaurentSupportedCommon_exact R n 0 (Nat.zero_le n) a x hm hx
-      exact ⟨z, hz, hzx⟩
+      exact standardLaurentSupportedCommon_exact R n 0 (Nat.zero_le n) a x hm hx
   | succ q ih =>
       have hmK : ∀ I, x I ∈ standardLaurentZeroSupportedForms R n I.val.val (q + 1) :=
         fun I => (hm I).1
@@ -220,17 +219,14 @@ theorem standardLaurentZeroHorizontalCommon_delta_saturated
           have hcu : c • u - y = 0 := standardLaurentSupportedCommon_zero_closed_eq_zero
             R n (q + 1) (by omega) hq (c • u - y) hcuK hcuc
           have hcv : c • v = 0 := by
-            have h := congrArg (standardLaurentCommonCechContraction R n 0 q) hcu
-            rw [map_sub, map_smul, hyc, sub_zero, map_zero] at h
-            exact h
+            simpa only [map_sub, map_smul, hyc, sub_zero, map_zero] using
+              congrArg (standardLaurentCommonCechContraction R n 0 q) hcu
           have hv0 : v = 0 := by
             funext I
             exact standardLaurentFormWeight_zero_smul_eq_zero R n q c hc (v I)
               (standardLaurentZeroHorizontalForms_weight R n I.val.val q (hv I))
               (congrFun hcv I)
-          refine ⟨u, ?_, hux⟩
-          intro I
-          exact ⟨hu I, congrFun hv0 I⟩
+          exact ⟨u, fun I => ⟨hu I, congrFun hv0 I⟩, hux⟩
       | succ a =>
           obtain ⟨t, ht, htc⟩ := standardLaurentSupportedCommon_exact R n (q + 1) hq a
             (c • u - y) hcuK hcuc
@@ -247,9 +243,7 @@ theorem standardLaurentZeroHorizontalCommon_delta_saturated
           let dl := FiniteOrderedCech.commonDelta R (Forms R L (q + 1)) a l
           have hdl : ∀ I, dl I ∈ standardLaurentZeroSupportedForms R n I.val.val (q + 1) :=
             fun I => standardLaurentCommonDelta_mem_supported R n (q + 1) a l hl I
-          have hlc : standardLaurentCommonCechContraction R n a q l = w := by
-            funext I
-            exact hlw I
+          have hlc : standardLaurentCommonCechContraction R n a q l = w := funext hlw
           have hdlc : standardLaurentCommonCechContraction R n (a + 1) q dl = v := by
             rw [← standardLaurentCommonCechContraction_delta, hlc, hwv]
           refine ⟨u - dl, ?_, ?_⟩

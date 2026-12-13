@@ -68,11 +68,10 @@ theorem twistedStandardCechDelta_sq (t a q : Nat)
     (x : AmbientStandardCechForms R (n + 1) a q) :
     twistedStandardCechDelta R (n + 1) t (a + 1) q
       (twistedStandardCechDelta R (n + 1) t a q x) = 0 := by
-  have h := LinearMap.congr_fun (FiniteOrderedCech.delta_comp R
+  exact LinearMap.congr_fun (FiniteOrderedCech.delta_comp R
     (fun I => Forms R (StandardIntersectionRing R (n + 1) I.val) q)
     (fun hIJ => standardIntersectionTwistedFormRestriction R (n + 1) t q hIJ)
     (fun hIJ hJK => standardIntersectionTwistedFormRestriction_comp R n t q hIJ hJK) a) x
-  exact h
 
 /-- The union of actual component supports is finite. -/
 def twistedStandardCechWeightSupport (t a q : Nat)

@@ -84,9 +84,8 @@ theorem logarithmicRestriction_coe (q : ℕ)
 theorem logarithmicRestriction_generator (q : ℕ) (w : Forms R P q) :
     logarithmicRestriction R P A Q C hP hA hcomm t q
         (logarithmicGenerator R P A t q w) =
-      logarithmicGenerator R Q C (hP t) q (formMapOfHom R P Q hP q w) := by
-  apply Subtype.ext
-  exact principalPartRestriction_logarithmicMap R P A Q C hP hA hcomm t q w
+      logarithmicGenerator R Q C (hP t) q (formMapOfHom R P Q hP q w) :=
+  Subtype.ext (principalPartRestriction_logarithmicMap R P A Q C hP hA hcomm t q w)
 
 omit [IsLocalization.Away t A] [IsLocalization.Away (hP t) C] in
 /-- The actual divisor quotient map induced by the original ambient algebra map. -/

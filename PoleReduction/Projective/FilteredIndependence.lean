@@ -108,8 +108,7 @@ theorem sigma_linearIndependent_of_kernel_control
   choose rho hrho using fun j => exists_linear_factor_of_kernel_le (C j) (q j) (hker j)
   have hmono : Monotone (fun j => LinearMap.range (C j)) := by
     apply monotone_nat_of_le_succ
-    intro j x hx
-    obtain ⟨y, rfl⟩ := hx
+    rintro j x ⟨y, rfl⟩
     exact ⟨raise j y, LinearMap.congr_fun (hraise j) y⟩
   apply linearIndependent_of_leading_maps _ Sigma.fst rho
   · intro j i hij
@@ -126,24 +125,10 @@ theorem sigma_linearIndependent_of_kernel_control
         _ = 0 := LinearMap.congr_fun (hquot j) y
   · intro j
     have he : {i : Σ j, ι j | i.1 = j} = Set.range (Sigma.mk j) := by
-      ext i
-      rcases i with ⟨l, i⟩
-      constructor
-      · intro h
-        change l = j at h
-        subst l
-        exact ⟨i, rfl⟩
-      · rintro ⟨i', hi'⟩
-        exact (congrArg Sigma.fst hi').symm
-    have hinj : Function.Injective (Sigma.mk j : ι j → Σ j, ι j) := by
-      intro x y h
-      exact eq_of_heq (Sigma.mk.inj_iff.mp h).2
-    rw [he, linearIndepOn_range_iff hinj]
-    have hf : (fun i => rho j (C j (b j i))) = fun i => q j (b j i) :=
-      funext (fun i => LinearMap.congr_fun (hrho j) (b j i))
+      simpa only [Set.preimage, Set.mem_singleton_iff] using (Set.range_sigmaMk (α := ι) j).symm
+    rw [he, linearIndepOn_range_iff sigma_mk_injective]
     change LinearIndependent K (fun i => rho j (C j (b j i)))
-    rw [hf]
-    exact hli j
+    simpa only [← LinearMap.comp_apply, hrho] using hli j
 
 end NumeratorMaps
 

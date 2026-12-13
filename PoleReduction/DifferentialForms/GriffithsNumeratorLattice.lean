@@ -68,10 +68,7 @@ omit [CharP k p] [PerfectRing k p] in
 theorem wittGriffithsNumeratorSubmodule_le (m : ℕ) :
     wittGriffithsNumeratorSubmodule S f hf hd m ≤
       complementNumeratorPoleSubmodule W S f hf hd m := by
-  apply iSup_le
-  intro j
-  apply iSup_le
-  intro hj
+  refine iSup_le fun j => iSup_le fun hj => ?_
   apply Submodule.span_le.mpr
   rintro z ⟨u, rfl⟩
   exact complementNumeratorClass_mem_poleSubmodule W S f hf hd hj _
@@ -125,9 +122,7 @@ theorem complementNumeratorClass_mem_of_monomial_and_lower
       rw [complementNumeratorClass_jacobian_one_eq_zero W S f hf hd (b - r) a ha0 hsum']
       exact L.zero_mem
     · obtain ⟨u, hu⟩ := hunit
-      have hinv : (↑(u⁻¹) : W) * (j : W) = 1 := by
-        rw [← hu]
-        exact Units.inv_mul u
+      have hinv : (↑(u⁻¹) : W) * (j : W) = 1 := by simp [← hu]
       rw [complementNumeratorClass_jacobian_reduction_unit W S f hf hd j (b - r)
         a ha' hsum' (↑(u⁻¹) : W) hinv]
       exact L.smul_mem _ (hlower _)

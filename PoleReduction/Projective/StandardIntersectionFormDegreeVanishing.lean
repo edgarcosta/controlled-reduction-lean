@@ -20,8 +20,7 @@ theorem standardIntersectionForm_eq_zero_of_dim_lt (I : StandardIntersectionInde
     (q : Nat) (hq : n < q) (w : Forms R (StandardIntersectionRing R n I.val) q) : w = 0 := by
   let b := (standardIntersectionAnchorBasis R n I I.anchor I.anchor_mem).exteriorPower q
   apply b.repr.injective
-  apply Finsupp.ext
-  intro s
+  ext s
   have hc := Finset.card_le_univ s.val
   rw [s.property, Fintype.card_fin] at hc
   omega

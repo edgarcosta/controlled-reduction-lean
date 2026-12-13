@@ -169,8 +169,7 @@ theorem wittJacobianQuotient_finrank_of_smooth
     (∑ q : Fin ((n + 1) * (D - 2) + 1),
         Module.finrank (WittVector p k) (quotientPiece I (q.val : ℤ))) =
         ∑ q : Fin ((n + 1) * (D - 2) + 1), hilbertFunction J (q.val : ℤ) := by
-      apply Finset.sum_congr rfl
-      intro q _
+      refine Finset.sum_congr rfl fun q _ => ?_
       rw [Module.finrank_eq_nat_card_basis (wittJacobianMonomialBasis f hf h0 hD _)]
       exact card_quotientMonomialBasisIndex k (Fin (n + 1)) J (q.val : ℤ)
     _ = (D - 1) ^ (n + 1) := by

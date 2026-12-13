@@ -48,8 +48,7 @@ theorem exists_primitive_of_finite_projected_extensions
     apply exists_primitive_of_insert_extendable K V M res E hE hEinj (j k) a (xk k)
       (hclosed k)
     intro I hj
-    rw [hxk]
-    exact hExtend k I hj
+    simpa only [hxk] using hExtend k I hj
   choose y hy using hprim
   refine ⟨∑ k, y k, ?_⟩
   rw [map_sum]

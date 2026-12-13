@@ -47,10 +47,8 @@ theorem complementGlobalForms_overlap (i j : Fin (n + 2)) (q : ℕ) :
     (complementOverlapFormsLeftGlobal R f hf i j q).comp
         (complementGlobalFormRestriction R f hf i q) =
       (complementOverlapFormsRightGlobal R f hf hd i j q).comp
-        (complementGlobalFormRestriction R f hf j q) := by
-  apply LinearMap.ext
-  intro w
-  exact (complementGlobalToCompatible R f hf hd q w).property i j
+        (complementGlobalFormRestriction R f hf j q) :=
+  LinearMap.ext fun w => (complementGlobalToCompatible R f hf hd q w).property i j
 
 set_option maxHeartbeats 1600000 in
 -- Restrict scalars through two homogeneous localization presentations.

@@ -155,15 +155,10 @@ theorem coord_inc (q s : ℕ) (x : PP R P A y t (q + 1) s) :
       @PolarCoefficientComplex.includePositive R _ G (fun _j => inferInstance)
         (fun j => Module.compHom (G j) (algebraMap R C)) s q
         (coord R P y hyS t ht A f e hy q s x) := by
-  classical
-  let w : LogForms R P y (q + 1) := Classical.choose x.property
-  have hx : numerator R P A y t (q + 1) s w = x :=
-    Subtype.ext (Classical.choose_spec x.property)
+  obtain ⟨w, rfl⟩ := LinearMap.surjective_rangeRestrict
+    ((classOf R P A y (q + 1)).comp (divide R P A y t (q + 1) s)) x
   let J := @PolarCoefficientComplex.includePositive R _ G (fun _j => inferInstance)
     (fun j => Module.compHom (G j) (algebraMap R C)) s q
-  let F := fun z : PP R P A y t (q + 1) s =>
-    coord R P y hyS t ht A f e hy q (s + 1) (inc R P A y t z)
-  let H := fun z : PP R P A y t (q + 1) s => J (coord R P y hyS t ht A f e hy q s z)
   let rh := (NormalPolarPrincipalPartCoordinates.reverseArray R (G (q + 1)) (s + 1)).prodCongr
     (NormalPolarPrincipalPartCoordinates.reverseArray R (G q) (s + 1))
   let rl := (NormalPolarPrincipalPartCoordinates.reverseArray R (G (q + 1)) s).prodCongr
@@ -174,13 +169,11 @@ theorem coord_inc (q s : ℕ) (x : PP R P A y t (q + 1) s) :
       (logNumeratorCoordinates R P y hyS t ht q s (Submodule.Quotient.mk w)).1)
     (NormalPolarPrincipalPartCoordinates.reverseArray_cons_zero R (G q) s
       (logNumeratorCoordinates R P y hyS t ht q s (Submodule.Quotient.mk w)).2)
-  have hn : F (numerator R P A y t (q + 1) s w) = H (numerator R P A y t (q + 1) s w) :=
-    (congrArg (coord R P y hyS t ht A f e hy q (s + 1))
+  exact (congrArg (coord R P y hyS t ht A f e hy q (s + 1))
       (inc_numerator R P A y t (q + 1) s w)).trans
       ((coord_numerator R P y hyS t ht A f e hy q (s + 1) (t • w)).trans
         ((congrArg rh (logNumeratorCoordinates_succ R P y hyS t ht q s w)).trans
           (hrev.trans (congrArg J (coord_numerator R P y hyS t ht A f e hy q s w)).symm)))
-  exact (congrArg F hx).symm.trans (hn.trans (congrArg H hx))
 
 set_option maxHeartbeats 1000000 in
 -- The finite quotient actions require additional normalization.
@@ -188,23 +181,16 @@ set_option maxHeartbeats 1000000 in
 theorem coordZero_inc (s : ℕ) (x : PP R P A y t 0 s) :
     coordZero R P y hyS t ht A f e hy (s + 1) (inc R P A y t x) =
       PolarCoefficientComplex.extend R (G 0) s (coordZero R P y hyS t ht A f e hy s x) := by
-  classical
-  let w : LogForms R P y 0 := Classical.choose x.property
-  have hx : numerator R P A y t 0 s w = x :=
-    Subtype.ext (Classical.choose_spec x.property)
+  obtain ⟨w, rfl⟩ := LinearMap.surjective_rangeRestrict
+    ((classOf R P A y 0).comp (divide R P A y t 0 s)) x
   let J := PolarCoefficientComplex.extend R (G 0) s
-  let F := fun z : PP R P A y t 0 s =>
-    coordZero R P y hyS t ht A f e hy (s + 1) (inc R P A y t z)
-  let H := fun z : PP R P A y t 0 s => J (coordZero R P y hyS t ht A f e hy s z)
   let rh := NormalPolarPrincipalPartCoordinates.reverseArray R (G 0) (s + 1)
   have hrev := NormalPolarPrincipalPartCoordinates.reverseArray_cons_zero R (G 0) s
     (logZeroNumeratorCoordinates R P y hyS t ht s (Submodule.Quotient.mk w))
-  have hn : F (numerator R P A y t 0 s w) = H (numerator R P A y t 0 s w) :=
-    (congrArg (coordZero R P y hyS t ht A f e hy (s + 1))
+  exact (congrArg (coordZero R P y hyS t ht A f e hy (s + 1))
       (inc_numerator R P A y t 0 s w)).trans
       ((coordZero_numerator R P y hyS t ht A f e hy (s + 1) (t • w)).trans
         ((congrArg rh (logZeroNumeratorCoordinates_succ R P y hyS t ht s w)).trans
           (hrev.trans (congrArg J (coordZero_numerator R P y hyS t ht A f e hy s w)).symm)))
-  exact (congrArg F hx).symm.trans (hn.trans (congrArg H hx))
 
 end Projective.CommonResidue

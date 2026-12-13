@@ -38,22 +38,10 @@ def completedEquivOfFinite
     apply (F m).injective
     rw [← hF h, LinearEquiv.apply_symm_apply, y.property h,
       LinearEquiv.apply_symm_apply]⟩
-  left_inv x := by
-    apply AdicCompletion.ext
-    intro m
-    exact (F m).symm_apply_apply (x.val m)
-  right_inv y := by
-    apply AdicCompletion.ext
-    intro m
-    exact (F m).apply_symm_apply (y.val m)
-  map_add' x y := by
-    apply AdicCompletion.ext
-    intro m
-    exact (F m).map_add (x.val m) (y.val m)
-  map_smul' r x := by
-    apply AdicCompletion.ext
-    intro m
-    exact (F m).map_smul r (x.val m)
+  left_inv x := AdicCompletion.ext fun m => (F m).symm_apply_apply (x.val m)
+  right_inv y := AdicCompletion.ext fun m => (F m).apply_symm_apply (y.val m)
+  map_add' x y := AdicCompletion.ext fun m => (F m).map_add (x.val m) (y.val m)
+  map_smul' r x := AdicCompletion.ext fun m => (F m).map_smul r (x.val m)
 
 variable {R A B I J M N}
   (F : ∀ m : ℕ, (M ⧸ (I ^ m • (⊤ : Submodule A M))) ≃ₗ[R]
@@ -81,10 +69,8 @@ theorem completedEquivOfFinite_of (x : M) (y : N)
     (hxy : ∀ m, F m ((I ^ m • (⊤ : Submodule A M)).mkQ x) =
       (J ^ m • (⊤ : Submodule B N)).mkQ y) :
     completedEquivOfFinite R A B I J M N F hF (AdicCompletion.of I M x) =
-      AdicCompletion.of J N y := by
-  apply AdicCompletion.ext
-  intro m
-  exact hxy m
+      AdicCompletion.of J N y :=
+  AdicCompletion.ext hxy
 
 /-- For finitely generated ideals the equivalence preserves and reflects
 every completed ideal-power stage. -/

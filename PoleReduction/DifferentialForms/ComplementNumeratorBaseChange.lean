@@ -30,14 +30,7 @@ abbrev complementNumeratorSpace (n d k : ℕ) :=
 theorem complementNumeratorSpace_eq_zero_of_neg (k : ℕ)
     (hneg : (k : ℤ) * (d : ℤ) - (n + 2 : ℕ) < 0)
     (b : complementNumeratorSpace R n d k) : b = 0 := by
-  apply Subtype.ext
-  apply MvPolynomial.ext
-  intro e
-  change b.val.coeff e = 0
-  by_contra h
-  have he := b.property h
-  rw [Koszul.weight_one_int] at he
-  omega
+  exact Subtype.ext (Koszul.coefficientsHomogeneous_eq_zero_of_neg 0 _ hneg b.val b.property)
 
 variable (f : Coordinates R (n + 1)) (hf : f.IsHomogeneous d) (hd : 0 < d)
 
@@ -167,19 +160,13 @@ def complementNumeratorPoleSubmodule (m : ℕ) :
 theorem complementNumeratorClass_mem_poleSubmodule {k m : ℕ} (hkm : k ≤ m)
     (b : complementNumeratorSpace R n d k) :
     complementNumeratorClass R S f hf hd k b ∈ complementNumeratorPoleSubmodule R S f hf hd m := by
-  have h : LinearMap.range (complementNumeratorClass R S f hf hd k) ≤
-      complementNumeratorPoleSubmodule R S f hf hd m :=
-    le_iSup_of_le k (le_iSup_of_le hkm le_rfl)
-  exact h ⟨b, rfl⟩
+  exact Submodule.mem_iSup_of_mem k (Submodule.mem_iSup_of_mem hkm ⟨b, rfl⟩)
 
 /-- The bounded numerator images form an increasing filtration of `R`-submodules. -/
 theorem complementNumeratorPoleSubmodule_mono : Monotone (complementNumeratorPoleSubmodule R S f hf hd) := by
   intro m l hml
-  apply iSup_le
-  intro k
-  apply iSup_le
-  intro hkm
-  exact le_iSup_of_le k (le_iSup_of_le (hkm.trans hml) le_rfl)
+  exact iSup_le fun k => iSup_le fun hkm =>
+    le_iSup_of_le k (le_iSup_of_le (hkm.trans hml) le_rfl)
 
 /-- The bounded span is already the image of the numerator space at its maximum order. -/
 theorem complementNumeratorPoleSubmodule_eq_range (m : ℕ) :

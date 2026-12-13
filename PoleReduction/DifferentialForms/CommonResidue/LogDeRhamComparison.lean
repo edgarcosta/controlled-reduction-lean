@@ -69,14 +69,11 @@ theorem exteriorDerivative_wedge_logGenerator (q : ℕ) (v : Sum A I)
       (D R B).leibniz_of_mul_eq_one hs
     simp only [logDifferentialGenerator, logEmbedding_dlog]
     change DifferentialForms.exteriorDerivative R B g (q + 1)
-      (DifferentialForms.wedgeLeft R B q
-        (s • D R B (algebraMap A B (y i))) w) =
-      -(DifferentialForms.wedgeLeft R B (q + 1)
-        (s • D R B (algebraMap A B (y i)))
-        (DifferentialForms.exteriorDerivative R B g q w))
+      (DifferentialForms.wedgeLeft R B q (s • _) w) = _
     simp only [map_smul, LinearMap.smul_apply, DifferentialForms.exteriorDerivative_smul,
       DifferentialForms.exteriorDerivative_wedge_D, hd,
       DifferentialForms.wedgeLeft_self, smul_zero, zero_add, smul_neg]
+    rfl
 
 /-- Every wedge of ordinary and logarithmic generators is closed on the complement. -/
 theorem exteriorDerivative_logGenerator_wedge (q : ℕ) (v : Fin q → Sum A I) :
@@ -93,9 +90,8 @@ theorem exteriorDerivative_logGenerator_wedge (q : ℕ) (v : Fin q → Sum A I) 
   | succ q ih =>
     have he : (fun j => logEmbedding R A y B (logDifferentialGenerator R A y (v j))) =
         Fin.cons (logEmbedding R A y B (logDifferentialGenerator R A y (v 0)))
-          (fun j => logEmbedding R A y B (logDifferentialGenerator R A y (v j.succ))) := by
-      funext j
-      refine Fin.cases ?_ (fun j => ?_) j <;> rfl
+          (fun j => logEmbedding R A y B (logDifferentialGenerator R A y (v j.succ))) :=
+      (Fin.cons_self_tail _).symm
     rw [he, ← DifferentialForms.wedgeLeft_ιMulti, exteriorDerivative_wedge_logGenerator,
       ih, map_zero, neg_zero]
 
@@ -143,13 +139,9 @@ theorem logFormsEmbedding_exteriorDerivative (q : ℕ) (w : LogForms R A y q) :
         0 := by
     simp only [bs, exteriorPower.basis_apply, exteriorPower.ιMulti_family,
       logFormsEmbedding_ιMulti, Function.comp_apply]
-    have he : (fun j => logEmbedding R A y B (b (Set.powersetCard.ofFinEmbEquiv.symm s j))) =
-        (fun j => logEmbedding R A y B
-          (logDifferentialGenerator R A y (v (Set.powersetCard.ofFinEmbEquiv.symm s j)))) := by
-      funext j
-      rw [show b _ = _ from hv _]
-    rw [he]
-    exact exteriorDerivative_logGenerator_wedge R A y B g q _
+    simpa only [show ∀ j, b j = logDifferentialGenerator R A y (v j) from hv] using
+      exteriorDerivative_logGenerator_wedge R A y B g q
+        (fun j => v (Set.powersetCard.ofFinEmbEquiv.symm s j))
   conv_lhs => rw [← bs.sum_repr w]
   conv_rhs => rw [← bs.sum_repr w]
   simp only [map_sum]

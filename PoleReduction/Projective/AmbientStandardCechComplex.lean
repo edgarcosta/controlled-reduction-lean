@@ -158,10 +158,8 @@ theorem ambientStandardCechTotal_mixed_terms (a b : Nat)
 theorem ambientStandardCechExteriorDerivative_sq (a b : Nat) :
     (ambientStandardCechExteriorDerivative R n a (b + 1)).comp
       (ambientStandardCechExteriorDerivative R n a b) = 0 := by
-  apply LinearMap.ext
-  intro x
-  funext I
-  exact exteriorDerivative_sq R
+  ext x : 1
+  exact funext fun I => exteriorDerivative_sq R
     (StandardIntersectionRing R n I.val.val)
     (standardIntersectionPolynomial R n I.val)
     b (x I)
@@ -175,8 +173,7 @@ theorem ambientStandardCechExteriorDerivative_sq_apply (a b : Nat)
 /-- Exterior differentiation vanishes in the top degree of every actual intersection. -/
 theorem ambientStandardCechExteriorDerivative_eq_zero_of_dimension_le (a b : Nat) (hb : n ≤ b) :
     ambientStandardCechExteriorDerivative R n a b = 0 := by
-  apply LinearMap.ext
-  intro x
+  ext x : 1
   funext I
   have h := exteriorDerivative_eq_zero_of_card_le R
     (StandardIntersectionRing R n I.val.val)
@@ -187,7 +184,6 @@ theorem ambientStandardCechExteriorDerivative_eq_zero_of_dimension_le (a b : Nat
 /-- No ordered intersection has Cech degree greater than the dimension. -/
 theorem ambientStandardCechForms_eq_zero_of_dimension_lt (a b : Nat) (ha : n < a)
     (x : AmbientStandardCechForms R n a b) : x = 0 := by
-  funext I
-  exact (Nat.not_lt_of_ge I.degree_le_dimension ha).elim
+  exact funext fun I => (Nat.not_lt_of_ge I.degree_le_dimension ha).elim
 
 end Projective.Hypersurface

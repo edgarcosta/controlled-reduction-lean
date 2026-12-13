@@ -45,8 +45,8 @@ theorem complementGlobalNumerator_range_le_geometricPoleForms (hd : 0 < d) (m : 
 
 /-- Every actual top cohomology class is represented by an actual global top form. -/
 theorem complementGlobalTopClass_surjective (hd : 0 < d) :
-    Function.Surjective (complementGlobalTopClass R f hf hd) := by
-  exact (complementGlobalTopIso R f hf hd).symm.toLinearEquiv.surjective.comp
+    Function.Surjective (complementGlobalTopClass R f hf hd) :=
+  (complementGlobalTopIso R f hf hd).symm.toLinearEquiv.surjective.comp
     (Submodule.mkQ_surjective _)
 
 /-- The geometric pole filtration on actual top de Rham cohomology. -/
@@ -57,9 +57,8 @@ def complementGeometricPoleCohomology (hd : 0 < d) (m : ℕ) :
 
 /-- Geometric pole classes increase with their allowed pole order. -/
 theorem complementGeometricPoleCohomology_mono (hd : 0 < d) :
-    Monotone (complementGeometricPoleCohomology R f hf hd) := by
-  intro m k hmk
-  exact Submodule.map_mono (complementGeometricPoleForms_mono R f hf (n + 1) hmk)
+    Monotone (complementGeometricPoleCohomology R f hf hd) :=
+  fun _ _ hmk => Submodule.map_mono (complementGeometricPoleForms_mono R f hf (n + 1) hmk)
 
 /-- Every top cohomology class has a finite geometric pole representative. -/
 theorem exists_mem_complementGeometricPoleCohomology (hd : 0 < d)
@@ -105,9 +104,8 @@ theorem complementNumeratorPoleSubmodule_le_geometric (hd : 0 < d) (m : ℕ) :
 
 /-- Coefficient extension preserves the increasing geometric pole filtration. -/
 theorem complementGeometricPoleSubmodule_mono (hd : 0 < d) :
-    Monotone (complementGeometricPoleSubmodule R f hf S hd) := by
-  intro m k hmk
-  exact Submodule.map_mono (complementGeometricPoleCohomology_mono R f hf hd hmk)
+    Monotone (complementGeometricPoleSubmodule R f hf S hd) :=
+  fun _ _ hmk => Submodule.map_mono (complementGeometricPoleCohomology_mono R f hf hd hmk)
 
 /-- Every class in the integral coefficient-extension image has a finite geometric pole bound. -/
 theorem exists_mem_complementGeometricPoleSubmodule (hd : 0 < d)

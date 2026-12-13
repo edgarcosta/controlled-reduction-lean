@@ -124,7 +124,6 @@ theorem integralStandardCechGlobalAugmentation_derivative (hd : 0 < d) (q : Nat)
         (complementGlobalDerivative R f hf hd q w) =
       integralStandardCechExteriorDerivative R (n + 1) f hf 0 q
         (integralStandardCechGlobalAugmentation R (n + 1) f hf q w) := by
-  funext I
-  exact standardGlobalFormRestriction_derivative R f hf hd I.val q w
+  exact funext fun I => standardGlobalFormRestriction_derivative R f hf hd I.val q w
 
 end Projective.Hypersurface

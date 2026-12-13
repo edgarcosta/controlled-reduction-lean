@@ -53,9 +53,8 @@ theorem integralStandardCechPoleFromNumerator_apply (a q m : Nat)
 theorem integralStandardCechPoleFromNumerator_mem_pole (a q m : Nat)
     (x : AmbientStandardCechForms R n a q) :
     integralStandardCechPoleFromNumerator R n f hf a q m x ∈
-      integralStandardCechPoleForms R n f hf a q m := by
-  intro I
-  exact ⟨x I, rfl⟩
+      integralStandardCechPoleForms R n f hf a q m :=
+  fun I => ⟨x I, rfl⟩
 
 /-- Every original bounded cochain has actual integral numerator components. -/
 theorem integralStandardCechPoleFromNumerator_surjective_on_pole (a q m : Nat)
@@ -71,8 +70,8 @@ theorem integralStandardCechPoleFromNumerator_injective [IsDomain R] (hf0 : f �
     (a q m : Nat) :
     Function.Injective (integralStandardCechPoleFromNumerator R n f hf a q m) := by
   intro x y h
-  funext I
-  exact standardIntersectionPoleFormMap_injective R n f hf hf0 I.val q m (congrFun h I)
+  exact funext fun I =>
+    standardIntersectionPoleFormMap_injective R n f hf hf0 I.val q m (congrFun h I)
 
 /-- The actual fixed-pole numerator comparison intertwines both alternating differentials. -/
 theorem integralStandardCechPoleFromNumerator_delta [IsDomain R] (hf0 : f ≠ 0)

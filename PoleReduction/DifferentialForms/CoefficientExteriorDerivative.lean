@@ -166,15 +166,8 @@ theorem differential_weighted_exact_wedge (q : ℕ)
   dsimp only [differential, LinearMap.comp_apply]
   rw [includeJet_weighted_exact_wedge, NormalJetDeRham.differential_weighted_exact_wedge,
     evaluateJet_mk]
-  have he :
-      Fin.cons (D R (Polynomial (A ⧸ Ideal.span {t})) (Polynomial.C a))
-          (fun i => D R (Polynomial (A ⧸ Ideal.span {t})) (Polynomial.C (w i))) =
-        (fun i => D R (Polynomial (A ⧸ Ideal.span {t}))
-          ((Fin.cons (Polynomial.C a) (fun i => Polynomial.C (w i)) :
-            Fin (q + 1) → Polynomial (A ⧸ Ideal.span {t})) i)) := by
-    funext i
-    refine Fin.cases ?_ (fun i => ?_) i <;> rfl
-  rw [he, formMapOfHom_exact_wedge]
+  erw [← Fin.comp_cons (fun b => D R (Polynomial (A ⧸ Ideal.span {t})) (Polynomial.C b)) a w,
+    formMapOfHom_exact_wedge]
   congr 1
   funext i
   refine Fin.cases ?_ (fun i => ?_) i <;> simp
@@ -211,14 +204,7 @@ theorem differential_comp (q : ℕ) :
   apply forms_linearMap_ext_general R (A ⧸ Ideal.span {t}) q
   intro a w
   simp only [LinearMap.comp_apply, LinearMap.zero_apply, differential_weighted_exact_wedge]
-  have he :
-      Fin.cons (D R (A ⧸ Ideal.span {t}) a)
-          (fun i => D R (A ⧸ Ideal.span {t}) (w i)) =
-        (fun i => D R (A ⧸ Ideal.span {t})
-          ((Fin.cons a w : Fin (q + 1) → A ⧸ Ideal.span {t}) i)) := by
-    funext i
-    refine Fin.cases ?_ (fun i => ?_) i <;> rfl
-  rw [he, differential_exact_wedge]
+  erw [← Fin.comp_cons (D R (A ⧸ Ideal.span {t})) a w, differential_exact_wedge]
 
 /-- The coefficient differential squares to zero on every actual form. -/
 theorem differential_sq (q : ℕ) (w : Forms R (A ⧸ Ideal.span {t}) q) :

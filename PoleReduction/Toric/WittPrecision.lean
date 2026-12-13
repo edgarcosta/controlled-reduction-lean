@@ -43,18 +43,15 @@ theorem fraction_prime_ne_zero : (p : K p a) ≠ 0 := by
 /-- A natural integer prime to `p` is a unit of the Witt coefficient ring. -/
 theorem natCast_isUnit (k : ℕ) (hk : ¬p ∣ k) : IsUnit (k : R p a) := by
   apply WittVector.isUnit_of_coeff_zero_ne_zero
-  have hcoeff : (k : R p a).coeff 0 = (k : GaloisField p a) := by
-    change WittVector.constantCoeff (k : R p a) = _
-    exact map_natCast _ k
-  rw [hcoeff]
-  exact (CharP.cast_eq_zero_iff (GaloisField p a) p k).not.mpr hk
+  change WittVector.constantCoeff (k : R p a) ≠ 0
+  simpa only [map_natCast] using
+    (CharP.cast_eq_zero_iff (GaloisField p a) p k).not.mpr hk
 
 /-- The natural denominator factors with exactly its usual `p`-adic exponent. -/
 theorem natCast_factorization (k : ℕ) (hk : k ≠ 0) :
     ∃ u : (R p a)ˣ, (k : R p a) = (p : R p a) ^ padicValNat p k * u := by
-  have hu := natCast_isUnit p a (k.divMaxPow p)
+  obtain ⟨u, hu⟩ := natCast_isUnit p a (k.divMaxPow p)
     (Nat.not_dvd_divMaxPow (Fact.out : p.Prime).one_lt hk)
-  obtain ⟨u, hu⟩ := hu
   refine ⟨u, ?_⟩
   rw [hu]
   simpa only [Nat.cast_mul, Nat.cast_pow] using
@@ -144,23 +141,17 @@ theorem storedRow_negative_test :
     CHK.storedErrors (K := K p a) (p : R p a) (unitStoredRow p a) (p : R p a) 0 =
       CHK.fractionalPower (p : R p a) (-1) := by
   rw [CHK.storedErrors_eq_rowError]
-  have hmin : ∀ z : singletonSupport, (0 : ℕ∞) ≤
-      IsDiscreteValuationRing.addVal (R p a) (CHK.entry (unitStoredRow p a) z) :=
-    fun _ ↦ bot_le
-  have hatt : ∃ z : singletonSupport,
-      IsDiscreteValuationRing.addVal (R p a) (CHK.entry (unitStoredRow p a) z) = 0 := by
-    exact ⟨⟨0, by simp [singletonSupport]⟩, by simp [unitStoredRow_entry]⟩
   simpa using CHK.rowError_eq_fractionalPower (K := K p a) (p : R p a)
     (prime_irreducible p a) (CHK.entry (unitStoredRow p a)) (p : R p a) 0 0 1
-    hmin hatt (prime_addVal p a)
+    (fun _ => bot_le)
+    ⟨⟨0, by simp [singletonSupport]⟩, by simp [unitStoredRow_entry]⟩ (prime_addVal p a)
 
 /-- The negative example contains the inverse prime, which is genuinely nonintegral. -/
 theorem inverse_prime_mem_negative_test :
     (p : K p a)⁻¹ ∈
       CHK.storedErrors (K := K p a) (p : R p a) (unitStoredRow p a) (p : R p a) 0 := by
   rw [storedRow_negative_test]
-  refine ⟨1, ?_⟩
-  simp
+  exact ⟨1, by simp⟩
 
 /-- Setting every splitting component to zero yields an actual zero stored row. -/
 def zeroStoredRow : (singletonSupport → R p a) →ₗ[R p a] R p a :=
@@ -177,9 +168,7 @@ theorem zeroStoredRow_apply (g : singletonSupport → R p a) :
 
 theorem storedRow_zero_test (N : ℕ) :
     CHK.storedErrors (K := K p a) (p : R p a) (zeroStoredRow p a) (p : R p a) N = {0} := by
-  apply CHK.storedErrors_zero
-  intro z
-  exact zeroStoredRow_apply p a _
+  exact CHK.storedErrors_zero _ _ _ _ (fun _ => zeroStoredRow_apply p a _)
 
 section StoredRow
 

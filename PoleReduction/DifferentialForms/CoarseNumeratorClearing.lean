@@ -138,10 +138,7 @@ theorem complementNumeratorPoleSubmodule_padic_factorial_clears (h0 : f ≠ 0)
     (↑(u⁻¹) : W) (complementNumeratorPoleSubmodule_factorial_clears S f hf hd h0 hpd hd2 m x hx)
   have he : (↑(u⁻¹) : W) * ((m - 1).factorial : W) =
       (p : W) ^ padicValNat p (m - 1).factorial := by
-    rw [hu]
-    calc
-      _ = (p : W) ^ padicValNat p (m - 1).factorial * ((↑(u⁻¹) : W) * u) := by ring
-      _ = _ := by rw [Units.inv_mul, mul_one]
+    rw [hu, mul_left_comm, Units.inv_mul, mul_one]
   simpa only [smul_smul, he] using h
 
 /-- Under the large-prime condition, the actual selected Griffiths span has a

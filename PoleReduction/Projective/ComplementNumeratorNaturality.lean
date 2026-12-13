@@ -64,8 +64,8 @@ theorem complementBaseChangeForm_restrict (q : ℕ)
       relativeFormMap R S (ComplementChartRing R (n + 1) f hf i)
         (ComplementChartRing S (n + 1) (MvPolynomial.map (algebraMap R S) f)
           (hf.map (algebraMap R S)) i) q
-        (formMapOfHom R _ _ (complementRestriction R (n + 1) f hf i) q w) := by
-  exact relativeFormMap_naturality R S (ComplementRing R (n + 1) f)
+        (formMapOfHom R _ _ (complementRestriction R (n + 1) f hf i) q w) :=
+  relativeFormMap_naturality R S (ComplementRing R (n + 1) f)
     (ComplementRing S (n + 1) (MvPolynomial.map (algebraMap R S) f))
     (ComplementChartRing R (n + 1) f hf i)
     (ComplementChartRing S (n + 1) (MvPolynomial.map (algebraMap R S) f)

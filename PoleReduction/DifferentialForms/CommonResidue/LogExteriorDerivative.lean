@@ -68,14 +68,7 @@ theorem logExteriorDerivative_smul_basis (q : ℕ) (a : A) (s : Set.powersetCard
     LinearMap.flip_apply, Module.Basis.coord_apply, map_smul,
     Module.Basis.repr_self, smul_eq_mul,
     Finsupp.single_apply]
-  simp only [apply_ite, mul_one, mul_zero, map_zero]
-  rw [Finset.sum_eq_single s]
-  · simp only [ite_true]
-    rfl
-  · intro j _ hjs
-    rw [ite_eq_right (Ne.symm hjs)]
-    rfl
-  · simp
+  simp [apply_ite, ite_apply]
 
 /-- Only the scalar coefficient of a coordinate wedge is differentiated. -/
 theorem logExteriorDerivative_smul_coordinateWedge

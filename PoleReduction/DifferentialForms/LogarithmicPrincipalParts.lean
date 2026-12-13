@@ -183,17 +183,10 @@ theorem logarithmicStageMap_coordinates_one (q : ℕ) (w : Forms R P q) :
     rfl
   rw [h, NormalPolarPrincipalPartCoordinates.finitePrincipalPartCoordinates_apply,
     finitePrincipalPartCoordinates_numerator]
-  cases q with
-  | zero =>
-    rw [finiteNumeratorCoordinates_wedge_zero]
-    apply Prod.ext
-    · rfl
-    · funext i
-      have hi : i = 0 := Subsingleton.elim _ _
-      subst i
-      rfl
-  | succ q =>
-    rw [finiteNumeratorCoordinates_wedge]
+  cases q <;> first
+    | rw [finiteNumeratorCoordinates_wedge_zero]
+    | rw [finiteNumeratorCoordinates_wedge]
+  all_goals
     apply Prod.ext
     · rfl
     · funext i
@@ -254,16 +247,8 @@ theorem mem_logarithmic_iff_coordinates (q m : ℕ)
         FinitePolarLogReduction.logarithmicPart R G m q
           (coord q (m + 1) (hinj (q + 1)) x) := by
   rw [mem_logarithmic_iff_eq_logarithmicPart R P A t ht hinj q m x]
-  constructor
-  · intro hx
-    calc
-      _ = coord q (m + 1) (hinj (q + 1))
-          (PrincipalPartPolarCalculus.logarithmicPart R P A t ht hinj q m x) := congrArg _ hx
-      _ = _ := PrincipalPartPolarCalculus.logarithmicPart_coordinates R P A t ht hinj q m x
-  · intro hx
-    apply (coord q (m + 1) (hinj (q + 1))).injective
-    rw [PrincipalPartPolarCalculus.logarithmicPart_coordinates]
-    exact hx
+  rw [← PrincipalPartPolarCalculus.logarithmicPart_coordinates R P A t ht hinj q m x,
+    (coord q (m + 1) (hinj (q + 1))).injective.eq_iff]
 
 /-- Equivalently, every positive Laurent-weight pair vanishes for a geometric log form. -/
 theorem mem_logarithmic_iff_weights (q m : ℕ)
@@ -341,8 +326,7 @@ def logarithmicComplex : CochainComplex (ModuleCat R) ℕ :=
     (fun q => ModuleCat.ofHom (logarithmicDifferential R P A t f g q))
     (fun q => by
       apply ModuleCat.hom_ext
-      apply LinearMap.ext
-      exact logarithmicDifferential_sq R P A t f g q)
+      exact LinearMap.ext (logarithmicDifferential_sq R P A t f g q))
 
 theorem logarithmicComplex_d (q : ℕ) :
     (logarithmicComplex R P A t f g).d q (q + 1) =
@@ -356,9 +340,6 @@ def logarithmicComplexInclusion :
     (fun q => ModuleCat.ofHom ((logarithmicPrincipalParts R P A t q).subtype.restrictScalars R))
     (fun q => by
       rw [logarithmicComplex_d, principalPartDeRhamComplex_d]
-      apply ModuleCat.hom_ext
-      apply LinearMap.ext
-      intro x
       rfl)
 
 end Differential

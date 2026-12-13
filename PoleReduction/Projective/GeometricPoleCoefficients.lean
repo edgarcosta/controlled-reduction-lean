@@ -41,16 +41,12 @@ theorem formMapOfHom_coefficients_eq (F : A →ₐ[K] C) (G : B →ₐ[K] C)
     change c • x = e • x
     change x = s • y at hv
     rw [hv, smul_comm c s, smul_comm e s, he]
-  have hF : formMapOfHom K A C F q (z • (a • alpha)) = F a • x :=
-    (congrArg (formMapOfHom K A C F q) (smul_comm z a alpha)).trans
-      (formMapOfHom_smul K A C F q a (z • alpha))
-  have hG : formMapOfHom K B C G q (t • (b • beta)) = G b • y :=
-    (congrArg (formMapOfHom K B C G q) (smul_comm t b beta)).trans
-      (formMapOfHom_smul K B C G q b (t • beta))
+  rw [smul_comm z a alpha, smul_comm t b beta,
+    formMapOfHom_smul, formMapOfHom_smul] at hc
   apply hy
   change (F a * s) • y = G b • y
   rw [mul_smul, ← hv]
-  exact hF.symm.trans (hc.trans hG)
+  exact hc
 
 end ScalarComparison
 

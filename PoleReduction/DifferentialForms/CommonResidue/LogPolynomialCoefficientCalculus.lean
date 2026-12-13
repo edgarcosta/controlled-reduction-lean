@@ -78,9 +78,6 @@ theorem coefficients_correctedEuler (q s : ℕ) (a : Coeff R C y q) :
   cases i using Fin.lastCases with
   | last =>
     simp only [Fin.snoc_last, tensorCoefficients_mk]
-    change (PolynomialModule.polynomialTensorProductLEquivPolynomialModule C
-      (LogForms R C y q) ((Polynomial.X : Polynomial C) •
-        tensorNormalDerivative C (LogForms R C y q) a - s • a)).coeff s = 0
     rw [map_sub, map_nsmul]
     change (PolynomialModule.polynomialTensorProductLEquivPolynomialModule C
       (LogForms R C y q) ((Polynomial.X : Polynomial C) •
@@ -90,9 +87,6 @@ theorem coefficients_correctedEuler (q s : ℕ) (a : Coeff R C y q) :
     rw [euler_coefficient, sub_self]
   | cast i =>
     simp only [Fin.snoc_castSucc, tensorCoefficients_mk]
-    change (PolynomialModule.polynomialTensorProductLEquivPolynomialModule C
-      (LogForms R C y q) ((Polynomial.X : Polynomial C) •
-        tensorNormalDerivative C (LogForms R C y q) a - s • a)).coeff i.val = _
     rw [map_sub, map_nsmul]
     change (PolynomialModule.polynomialTensorProductLEquivPolynomialModule C
       (LogForms R C y q) ((Polynomial.X : Polynomial C) •
@@ -100,8 +94,8 @@ theorem coefficients_correctedEuler (q s : ℕ) (a : Coeff R C y q) :
       s • (PolynomialModule.polynomialTensorProductLEquivPolynomialModule C
         (LogForms R C y q) a).coeff i.val = _
     rw [euler_coefficient]
-    rw [sub_nsmul _ i.isLt.le]
-    abel
+    rw [sub_nsmul _ (Nat.le_of_lt i.isLt)]
+    simp only [neg_add_rev, neg_neg, sub_eq_add_neg]
 
 /-- Finite coefficients of the corrected split formula, before reversing indices. -/
 theorem finite_corrected (q s : ℕ)

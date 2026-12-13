@@ -99,12 +99,7 @@ theorem dE_divide (q s : ℕ) (w : LogForms R P y q) :
     ← logFormMap_exteriorDerivative R P y f e hy A g eA hyA q w]
   simp only [differentialNumerator, LinearMap.sub_apply, LinearMap.smul_apply,
     LinearMap.restrictScalars_apply, map_sub, map_smul, map_nsmul]
-  rw [show logFormMap R P y A (q + 1) (logWedgeLeft R P y q (LogCotangent.d R P y t) w) =
-      logWedgeLeft R A (fun i => algebraMap P A (y i)) q
-        (LogCotangent.d R A (fun i => algebraMap P A (y i)) (algebraMap P A t))
-        (logFormMap R P y A q w) from by
-          exact (logFormMap_wedgeLeft R P y A q _ w).trans
-            (by rw [LogCotangent.restrictionLinear_d])]
+  rw [logFormMap_wedgeLeft, LogCotangent.restrictionLinear_d]
   change _ = u ^ (s + 1) •
     (algebraMap P A t • logFormMap R P y A (q + 1) (dP R P y f e hy q w) -
       s • logWedgeLeft R A _ q (LogCotangent.d R A _ (algebraMap P A t))

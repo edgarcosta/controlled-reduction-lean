@@ -39,21 +39,13 @@ theorem coefficientFiniteEquiv_mk_X_smul (q m : ℕ) (w : CoefficientForms R B q
       Fin.cons 0 (PolynomialCoefficientSequences.finiteEquiv R B q m
         (Submodule.Quotient.mk w)) := by
   funext i
-  refine Fin.cases ?_ (fun j => ?_) i
-  · change
-      (PolynomialModule.polynomialTensorProductLEquivPolynomialModule B
-        (BaseForms R B q) ((X : B[X]) • w)).coeff 0 = 0
-    rw [map_smul, ← pow_one (X : B[X]),
-      PolynomialModuleCoordinates.X_pow_smul_coeff]
-    simp
-  · change
-      (PolynomialModule.polynomialTensorProductLEquivPolynomialModule B
-        (BaseForms R B q) ((X : B[X]) • w)).coeff (j.val + 1) =
-      (PolynomialModule.polynomialTensorProductLEquivPolynomialModule B
-        (BaseForms R B q) w).coeff j.val
-    rw [map_smul, ← pow_one (X : B[X]),
-      PolynomialModuleCoordinates.X_pow_smul_coeff]
-    simp
+  change (PolynomialModule.polynomialTensorProductLEquivPolynomialModule B
+    (BaseForms R B q) ((X : B[X]) • w)).coeff i.val =
+      Fin.cons (α := fun _ => BaseForms R B q) 0 (fun j : Fin m =>
+        (PolynomialModule.polynomialTensorProductLEquivPolynomialModule B
+          (BaseForms R B q) w).coeff j.val) i
+  rw [map_smul, ← pow_one (X : B[X]), PolynomialModuleCoordinates.X_pow_smul_coeff]
+  refine Fin.cases ?_ (fun j => ?_) i <;> simp
 
 /-- Actual positive-degree form jets have zero-prefix coordinates after
 multiplication of a representative by the normal parameter. -/

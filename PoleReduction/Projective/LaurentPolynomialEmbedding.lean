@@ -17,11 +17,8 @@ variable (R : Type*) [CommRing R]
 omit [Fintype ι] [DecidableEq ι] in
 /-- Natural monomial exponents embed faithfully in the integer exponent lattice. -/
 theorem naturalExponent_injective :
-    Function.Injective (fun d : ι →₀ ℕ => (fun i => (d i : ℤ))) := by
-  intro d e h
-  apply Finsupp.ext
-  intro i
-  exact Int.ofNat_inj.mp (congrFun h i)
+    Function.Injective (fun d : ι →₀ ℕ => (fun i => (d i : ℤ))) :=
+  fun _ _ h => Finsupp.ext fun i => Int.ofNat_inj.mp (congrFun h i)
 
 /-- The canonical Laurent map preserves each ordinary polynomial coefficient. -/
 theorem polynomialToLaurent_coeff (f : MvPolynomial ι R) (d : ι →₀ ℕ) :
