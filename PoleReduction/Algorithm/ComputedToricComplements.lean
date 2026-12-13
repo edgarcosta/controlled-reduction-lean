@@ -1,6 +1,4 @@
 import PoleReduction.Algorithm.ToricRankCheck
-import PoleReduction.Algorithm.LaurentCoefficientMatrices
-import PoleReduction.DifferentialForms.KoszulHilbertFunction
 import Mathlib.RingTheory.Localization.FractionRing
 import Mathlib.LinearAlgebra.Projection
 
@@ -20,7 +18,6 @@ remainder zero. The cited regularity and vanishing prove completeness of the che
 -/
 
 noncomputable section
-set_option backward.isDefEq.respectTransparency true
 
 namespace Projective.VerifiedAlgorithm
 

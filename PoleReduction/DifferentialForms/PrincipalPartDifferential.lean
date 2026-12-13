@@ -1,5 +1,4 @@
 import PoleReduction.DifferentialForms.PoleNumeratorDifferential
-import PoleReduction.DifferentialForms.LocalizedDeRhamNaturality
 import PoleReduction.DifferentialForms.PrincipalPartPoleMaps
 
 /-!

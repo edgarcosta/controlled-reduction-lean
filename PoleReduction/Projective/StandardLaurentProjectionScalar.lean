@@ -1,5 +1,4 @@
 import PoleReduction.Projective.StandardLaurentFormWeights
-import PoleReduction.Projective.StandardIntersectionLaurentRegularity
 
 /-!
 # Scalar and character identities for actual Laurent weight projections

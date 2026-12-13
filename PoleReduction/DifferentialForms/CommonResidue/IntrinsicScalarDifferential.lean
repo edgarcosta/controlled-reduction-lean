@@ -6,10 +6,6 @@ import PoleReduction.DifferentialForms.CommonResidue.LogScalarDifferential
 
 noncomputable section
 set_option autoImplicit false
-set_option maxSynthPendingDepth 8
-set_option maxRecDepth 2048
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 800000
 open scoped Pointwise TensorProduct BigOperators
 
 namespace Projective.CommonResidue.Intrinsic
@@ -71,6 +67,8 @@ theorem coordK_d (q s : ℕ) (x : PPK R K P A y t (q + 1) s) :
       (coordK_tmul R K P A y t hyS ht q s a x).symm
   | add x z hx hz => simp only [map_add, hx, hz]
 
+set_option maxHeartbeats 800000 in
+-- The scalar-extended zero-degree differential exceeds the default heartbeat budget.
 theorem coordZeroK_d (s : ℕ) (x : PPK R K P A y t 0 s) :
     coordinatesK 0 (s + 1) (boundedDK R K P A y t 0 s x) =
       PolarCoefficientComplex.degreeZero K (H R K P y t) (fun q => (d q).baseChange K) s

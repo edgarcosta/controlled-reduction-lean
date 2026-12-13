@@ -1,3 +1,4 @@
+import Mathlib.RingTheory.Finiteness.Prod
 import PoleReduction.DifferentialForms.KoszulGrading
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.LinearAlgebra.Dimension.Constructions

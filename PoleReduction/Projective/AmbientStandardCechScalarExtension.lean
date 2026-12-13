@@ -1,6 +1,5 @@
 import PoleReduction.Projective.AmbientStandardCechTotalComplex
 import PoleReduction.Projective.TensorAmbientStandardCechTotalComplex
-import PoleReduction.Projective.FormsScalarExtensionDifferential
 import PoleReduction.Projective.RelativeFormCoefficientAction
 
 /-!

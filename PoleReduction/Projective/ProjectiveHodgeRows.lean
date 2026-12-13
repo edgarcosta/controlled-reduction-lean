@@ -8,9 +8,6 @@ Euler connecting maps give the induction; projective dimension zero is computed 
 
 noncomputable section
 set_option autoImplicit false
-set_option maxSynthPendingDepth 8
-set_option maxRecDepth 2048
-set_option backward.isDefEq.respectTransparency false
 open scoped BigOperators
 open CategoryTheory CategoryTheory.Limits
 open Projective Projective.Hypersurface Projective.DifferentialForms
@@ -59,6 +56,8 @@ theorem horizontalBasis (b : Nat) (hb : b ≤ n) (a : Nat) :
           exact ⟨by simpa only [Nat.succ.injEq] using
             (B.map (horizontalHomologyShiftIso R n b hb a).toLinearEquiv)⟩
 
+set_option backward.isDefEq.respectTransparency false in
+-- The constant zero-form map must unfold the induced scalar actions.
 def pointConstant (I : StandardIntersectionIndex 0) :
     R →ₗ[R] Forms R (StandardIntersectionRing R 0 I.val) 0 :=
   (LinearMap.restrictScalars R

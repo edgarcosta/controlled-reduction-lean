@@ -1,4 +1,3 @@
-import PoleReduction.Projective.StandardIntersectionLaurentRegularity
 import PoleReduction.Projective.StandardLaurentFormWeights
 import PoleReduction.Projective.AmbientStandardCechComplex
 import PoleReduction.Projective.FiniteOrderedCechStarContraction

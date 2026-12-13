@@ -11,7 +11,6 @@ exactness. Coefficient base change applies this to the actual supported lift.
 -/
 
 noncomputable section
-set_option backward.isDefEq.respectTransparency true
 
 namespace Projective.VerifiedAlgorithm
 

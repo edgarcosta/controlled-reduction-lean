@@ -8,9 +8,6 @@ A coefficient equal to one makes the ordered logarithmic wedge a primitive gener
 
 noncomputable section
 set_option autoImplicit false
-set_option maxSynthPendingDepth 8
-set_option maxRecDepth 2048
-set_option backward.isDefEq.respectTransparency false
 open scoped BigOperators
 open CategoryTheory
 open Projective Projective.Hypersurface Projective.DifferentialForms
@@ -112,6 +109,8 @@ theorem horizontalWedge_coefficient (q : Nat) (I : StandardCechIndex n (q + 1)) 
     rfl
   rw [he, Module.Basis.repr_self, Finsupp.single_eq_same]
 
+set_option backward.isDefEq.respectTransparency false in
+-- The diagonal coefficient map must unfold the induced scalar actions.
 def diagonalCoefficient (q : Nat) (I : StandardCechIndex n (q + 1)) :
     DiagonalCycles R n q →ₗ[R] R :=
   (standardLaurentConstantCoefficient R n).comp
@@ -156,6 +155,8 @@ theorem diagonal_index_exists (q : Nat) (hq : q + 1 ≤ n) :
     (n := q + 2) (by simpa using Nat.add_le_add_right hq 1)
   exact ⟨⟨⟨s, Finset.card_pos.mp (by omega)⟩, hs⟩⟩
 
+set_option backward.isDefEq.respectTransparency false in
+-- The generator rewrite must unfold the ambient Cech chain map.
 theorem logarithmicWedge_generates (q : Nat) (hq : q + 1 ≤ n + 1)
     (x : AmbientStandardCechForms R (n + 1) (q + 1) (q + 1))
     (hx : ambientStandardCechDelta R (n + 1) (q + 1) (q + 1) x = 0) :

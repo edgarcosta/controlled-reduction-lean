@@ -9,7 +9,6 @@ Each move lowers the pole by one, so the schedule takes `t - (n + 1)` moves.
 -/
 
 noncomputable section
-set_option backward.isDefEq.respectTransparency true
 
 namespace Projective.VerifiedAlgorithm
 

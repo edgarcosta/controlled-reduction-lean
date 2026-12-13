@@ -34,9 +34,8 @@ theorem unitMulIsLocalization (P A : Type*) [CommRing P] [CommRing A]
 /-- The original equation is a localization equation whenever its unit multiple is. -/
 theorem isLocalizationOfUnitMul (P A : Type*) [CommRing P] [CommRing A]
     [Algebra P A] (t : P) (u : Pˣ) [IsLocalization.Away ((u : P) * t) A] :
-    IsLocalization.Away t A := by
-  have h := unitMulIsLocalization P A ((u : P) * t) u⁻¹
-  simpa only [Units.inv_mul_cancel_left] using h
+    IsLocalization.Away t A :=
+  .of_associated (r := (u : P) * t) ⟨u⁻¹, by rw [mul_comm (u : P) t, Units.mul_inv_cancel_right]⟩
 
 attribute [local instance] unitMulIsLocalization
 

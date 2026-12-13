@@ -61,32 +61,13 @@ def ColumnDivisible (p : R) (w : ι → ℕ) (A : Matrix ι ι R) : Prop :=
 def ColumnCongruent (p : R) (c : ι → ℕ) (A B : Matrix ι ι R) : Prop :=
   ∀ i j, p ^ c j ∣ A i j - B i j
 
-private theorem pow_dvd_weaken {p x : R} {u v : ℕ} (huv : u ≤ v)
-    (hx : p ^ v ∣ x) : p ^ u ∣ x := by
-  obtain ⟨s, rfl⟩ := Nat.exists_eq_add_of_le huv
-  exact (show p ^ u ∣ p ^ (u + s) from ⟨p ^ s, pow_add p u s⟩).trans hx
-
-private theorem pow_dvd_mul {p x y : R} {u v : ℕ}
-    (hx : p ^ u ∣ x) (hy : p ^ v ∣ y) : p ^ (u + v) ∣ x * y := by
-  obtain ⟨x', hx⟩ := hx
-  obtain ⟨y', hy⟩ := hy
-  refine ⟨x' * y', ?_⟩
-  rw [hx, hy, pow_add]
-  ring
-
-private theorem pow_dvd_map {p x : R} {u : ℕ} (σ : R →+* R)
-    (hσ : σ p = p) (hx : p ^ u ∣ x) : p ^ u ∣ σ x := by
-  obtain ⟨y, hy⟩ := hx
-  refine ⟨σ y, ?_⟩
-  rw [hy, map_mul, map_pow, hσ]
-
 private theorem columnDivisible_of_congruent {p : R} {w c : ι → ℕ}
     {A B : Matrix ι ι R} (hwc : ∀ j, w j ≤ c j)
     (hA : ColumnDivisible p w A) (hAB : ColumnCongruent p c A B) :
     ColumnDivisible p w B := by
   intro i j
   have h : p ^ w j ∣ A i j - (A i j - B i j) :=
-    dvd_sub (hA i j) (pow_dvd_weaken (hwc j) (hAB i j))
+    dvd_sub (hA i j) ((pow_dvd_pow p (hwc j)).trans (hAB i j))
   have hEq : A i j - (A i j - B i j) = B i j := by ring
   rwa [hEq] at h
 
@@ -108,7 +89,7 @@ private theorem columnDivisible_map {p : R} {w : ι → ℕ}
     {A : Matrix ι ι R} (σ : R →+* R) (hσ : σ p = p)
     (hA : ColumnDivisible p w A) : ColumnDivisible p w (σ.mapMatrix A) := by
   intro i j
-  exact pow_dvd_map σ hσ (hA i j)
+  simpa only [map_pow, hσ, RingHom.mapMatrix_apply, Matrix.map_apply] using map_dvd σ (hA i j)
 
 private theorem columnCongruent_map {p : R} {c : ι → ℕ}
     {A B : Matrix ι ι R} (σ : R →+* R) (hσ : σ p = p)
@@ -117,7 +98,7 @@ private theorem columnCongruent_map {p : R} {c : ι → ℕ}
   intro i j
   change p ^ c j ∣ σ (A i j) - σ (B i j)
   rw [← map_sub]
-  exact pow_dvd_map σ hσ (hAB i j)
+  simpa only [map_pow, hσ] using map_dvd σ (hAB i j)
 
 omit [DecidableEq ι] in
 private theorem columnDivisible_mul {p : R} {d : ℕ} {v : ι → ℕ}
@@ -126,7 +107,7 @@ private theorem columnDivisible_mul {p : R} {d : ℕ} {v : ι → ℕ}
     ColumnDivisible p (fun j => d + v j) (A * C) := by
   intro i j
   rw [Matrix.mul_apply]
-  exact Finset.dvd_sum fun k _ => pow_dvd_mul (hA i k) (hC k j)
+  exact Finset.dvd_sum fun k _ => pow_add p _ _ ▸ mul_dvd_mul (hA i k) (hC k j)
 
 omit [DecidableEq ι] in
 private theorem columnCongruent_mul {p : R} {d e : ℕ} {v f t : ι → ℕ}
@@ -142,8 +123,8 @@ private theorem columnCongruent_mul {p : R} {d e : ℕ} {v f t : ι → ℕ}
       (A i k - B i k) * C k j + B i k * (C k j - D k j) := by ring
   rw [hterm]
   exact dvd_add
-    (pow_dvd_weaken (ht₁ j) (pow_dvd_mul (hAB i k) (hC k j)))
-    (pow_dvd_weaken (ht₂ j) (pow_dvd_mul (hB i k) (hCD k j)))
+    ((pow_dvd_pow p (ht₁ j)).trans (pow_add p _ _ ▸ mul_dvd_mul (hAB i k) (hC k j)))
+    ((pow_dvd_pow p (ht₂ j)).trans (pow_add p _ _ ▸ mul_dvd_mul (hB i k) (hCD k j)))
 
 /-- Each additional Frobenius factor adds the uniform lower column weight `d`. -/
 theorem frobeniusProduct_column_divisible {p : R} {w : ι → ℕ} {d : ℕ}
@@ -151,7 +132,7 @@ theorem frobeniusProduct_column_divisible {p : R} {w : ι → ℕ} {d : ℕ}
     (hd : ∀ j, d ≤ w j) (hA : ColumnDivisible p w A) (a : ℕ) :
     ColumnDivisible p (fun j => w j + a * d) (frobeniusProduct σ A (a + 1)) := by
   have hA' : ColumnDivisible p (fun _ => d) A :=
-    fun i j => pow_dvd_weaken (hd j) (hA i j)
+    fun i j => (pow_dvd_pow p (hd j)).trans (hA i j)
   induction a with
   | zero => simpa only [Nat.zero_mul, Nat.add_zero, Nat.zero_add, frobeniusProduct_one] using hA
   | succ a ih =>
@@ -172,9 +153,9 @@ theorem frobeniusProduct_column_precision {p : R} {w c : ι → ℕ} {d e : ℕ}
       (frobeniusProduct σ A (a + 2)) (frobeniusProduct σ B (a + 2)) := by
   have hB := columnDivisible_of_congruent hwc hA hAB
   have hB' : ColumnDivisible p (fun _ => d) B :=
-    fun i j => pow_dvd_weaken (hd j) (hB i j)
+    fun i j => (pow_dvd_pow p (hd j)).trans (hB i j)
   have hAB' : ColumnCongruent p (fun _ => e) A B :=
-    fun i j => pow_dvd_weaken (he j) (hAB i j)
+    fun i j => (pow_dvd_pow p (he j)).trans (hAB i j)
   induction a with
   | zero =>
       simp only [frobeniusProduct, map_one, mul_one, Nat.zero_add, Nat.one_mul,
@@ -213,11 +194,11 @@ theorem frobeniusProduct_uniform_weighted_precision {p : R} {w c : ι → ℕ}
   | zero =>
       simpa only [Nat.zero_mul, Nat.add_zero, Nat.zero_add, frobeniusProduct_one] using
         (show ColumnCongruent p (fun _ => e) A B from
-          fun i j => pow_dvd_weaken (he j) (hAB i j))
+          fun i j => (pow_dvd_pow p (he j)).trans (hAB i j))
   | succ a =>
       have h := frobeniusProduct_column_precision σ hσ hd he hwc hA hAB a
       intro i j
-      apply pow_dvd_weaken (hx := h i j)
+      refine (pow_dvd_pow p ?_).trans (h i j)
       have hdj := hd j
       have hej := he j
       simp only [Nat.add_mul, Nat.one_mul]
@@ -432,16 +413,9 @@ open Polynomial
 /-- Two integers in `[-B, B]` with the same residue modulo `M > 2 * B` are equal. -/
 theorem int_eq_of_dvd_sub_of_abs_le {x y B M : ℤ}
     (hx : |x| ≤ B) (hy : |y| ≤ B) (hM : 2 * B < M) (hxy : M ∣ x - y) :
-    x = y := by
-  apply sub_eq_zero.mp
-  apply Int.eq_zero_of_abs_lt_dvd hxy
-  calc
-    |x - y| = |x + -y| := rfl
-    _ ≤ |x| + |-y| := abs_add_le _ _
-    _ = |x| + |y| := by rw [abs_neg]
-    _ ≤ B + B := add_le_add hx hy
-    _ = 2 * B := (two_mul B).symm
-    _ < M := hM
+    x = y :=
+  sub_eq_zero.mp <| Int.eq_zero_of_abs_lt_dvd hxy <|
+    ((abs_sub x y).trans (add_le_add hx hy)).trans_lt (two_mul B ▸ hM)
 
 /-- The integer recovery criterion specialized to a power modulus; primality is unnecessary. -/
 theorem int_eq_of_pow_dvd_sub_of_abs_le (p s : ℕ) {x y B : ℤ}

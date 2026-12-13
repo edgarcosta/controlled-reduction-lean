@@ -6,10 +6,6 @@ import PoleReduction.DifferentialForms.CommonResidue.IntrinsicScalarDifferential
 
 noncomputable section
 set_option autoImplicit false
-set_option maxSynthPendingDepth 8
-set_option maxRecDepth 2048
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 800000
 open scoped Pointwise TensorProduct BigOperators
 
 namespace Projective.CommonResidue.Intrinsic
@@ -48,6 +44,8 @@ private theorem classK_sub_dK (q s : ℕ)
   refine (congrArg₂ (fun a b : K ⊗[R] Q R P A y (q + 1) => a - b) hx hd).trans ?_
   exact (map_sub (ppKMap R K P A y t (q + 1) (s + 1)) x (bd q s b)).symm
 
+set_option maxHeartbeats 800000 in
+-- The mixed reduction comparison exceeds the default heartbeat budget.
 theorem log_mixed_reduction {J : Type*} [Fintype J] (q : ℕ)
     (s : J → ℕ) (c : J → R) (_hc : ∀ j, algebraMap R K (c j) ≠ 0)
     (eta : J → E (q + 1)) (hp : ∀ j, eta j ∈ pole R P A y t (q + 1) (s j))

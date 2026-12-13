@@ -1,8 +1,14 @@
 import PoleReduction.DifferentialForms.CommonResidue.AdaptedCover
 
+/-!
+# Transport of terminal regularity
+
+Degreewise linear equivalences that commute with the differential and preserve
+logarithmic forms transfer terminal regularity between adapted covers.
+-/
+
 noncomputable section
 set_option autoImplicit false
-set_option maxSynthPendingDepth 8
 
 namespace Projective.CommonResidue
 

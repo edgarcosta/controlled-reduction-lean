@@ -1,9 +1,14 @@
+import Mathlib.Algebra.Order.Field.Basic
+import Mathlib.Tactic.Module
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.Module.Defs
 import Mathlib.Data.Finset.Max
 import Mathlib.RingTheory.Localization.Integer
 import Mathlib.RingTheory.Localization.Rat
-import Mathlib.Tactic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Ring
 
 /-! # Integer models for finitely many ordered-group signs
 

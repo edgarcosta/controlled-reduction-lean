@@ -1,6 +1,4 @@
 import PoleReduction.Projective.AmbientStandardCechScalarExtension
-import PoleReduction.Projective.TensorAmbientStandardCechTotalComplex
-import PoleReduction.Projective.FormsScalarExtension
 import Mathlib.LinearAlgebra.TensorProduct.Pi
 import Mathlib.LinearAlgebra.TensorProduct.Prod
 

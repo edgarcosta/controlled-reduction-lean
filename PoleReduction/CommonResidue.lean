@@ -1,6 +1,8 @@
 import PoleReduction.DifferentialForms.CommonResidue.ClosedIntegralLift
+import PoleReduction.DifferentialForms.CommonResidue.GeometricClosedIntegralLift
 import PoleReduction.DifferentialForms.CommonResidue.Theorem
-import PoleReduction.DifferentialForms.CommonResidue.BoundedDescent
+import PoleReduction.DifferentialForms.CommonResidue.BoundedCechComparison
+import PoleReduction.DifferentialForms.CommonResidue.GeometricBoundedGluing
 import PoleReduction.Projective.StandardCommonResidue
 import PoleReduction.DifferentialForms.CommonResidue.TheoremLogCharts
 import PoleReduction.DifferentialForms.CommonResidue.LogEmbedding
@@ -9,6 +11,7 @@ import PoleReduction.DifferentialForms.CommonResidue.LogResidueOne
 import PoleReduction.DifferentialForms.CommonResidue.DivisorFlat
 import PoleReduction.DifferentialForms.CommonResidue.LogChartDivisor
 import PoleReduction.DifferentialForms.CommonResidue.LogChartHom
+import PoleReduction.DifferentialForms.CommonResidue.SNCFiniteAtlas
 
 /-!
 # The common residue theorem: what is proved so far

@@ -1,5 +1,4 @@
 import PoleReduction.Algorithm.FiniteProjectiveSparseSum
-import PoleReduction.Projective.DworkFrobeniusCount
 
 /-!
 # Source congruences for finite projective sparse numerators
@@ -12,7 +11,6 @@ its common factor `p^(m-1)` outside the sum.
 
 noncomputable section
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency true
 
 namespace Projective.DifferentialForms
 

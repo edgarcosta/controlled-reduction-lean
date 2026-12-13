@@ -1,5 +1,4 @@
 import PoleReduction.Algorithm.ToricKoszulMatrices
-import PoleReduction.DifferentialForms.FiniteOrderedCech
 
 /-!
 # The supported toric Koszul complex
@@ -10,7 +9,6 @@ compose to zero over any commutative coefficient ring.
 -/
 
 noncomputable section
-set_option backward.isDefEq.respectTransparency true
 
 open scoped BigOperators
 open Projective.Toric Projective.ToricChart

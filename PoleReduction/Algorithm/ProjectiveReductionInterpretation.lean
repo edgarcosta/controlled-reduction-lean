@@ -1,6 +1,5 @@
 import PoleReduction.Algorithm.ProjectiveReductionSchedule
 import PoleReduction.Projective.ThesisPublicEndpoints
-import PoleReduction.Projective.WittCharacteristicZero
 
 /-!
 # Factorials in the computed projective reduction
@@ -11,7 +10,6 @@ outputs, each block retains the factorial of its own terminal pole.
 -/
 
 noncomputable section
-set_option backward.isDefEq.respectTransparency true
 
 namespace Projective.VerifiedAlgorithm
 

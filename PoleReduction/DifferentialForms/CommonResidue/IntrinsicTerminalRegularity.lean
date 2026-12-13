@@ -6,10 +6,6 @@ import PoleReduction.DifferentialForms.CommonResidue.IntrinsicStageInclusions
 
 noncomputable section
 set_option autoImplicit false
-set_option maxSynthPendingDepth 8
-set_option maxRecDepth 2048
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 800000
 open scoped Pointwise TensorProduct BigOperators
 
 namespace Projective.CommonResidue.Intrinsic
@@ -77,6 +73,8 @@ local notation "bd" => boundedDK R K P A y t
 
 include hyS ht
 
+set_option maxHeartbeats 800000 in
+-- The terminal logarithmic comparison exceeds the default heartbeat budget.
 theorem log_terminal_regularity (w : EK R K P A y 0)
     (hd : dgen 0 w ∈ LK R K P A y t 1) : w ∈ LK R K P A y t 0 := by
   obtain ⟨s, x, hx⟩ := exists_finite_class R K P A y t 0 w

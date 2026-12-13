@@ -1,6 +1,4 @@
-import PoleReduction.DifferentialForms.CommonResidue.LogChartData
 import PoleReduction.DifferentialForms.CommonResidue.TheoremLogCharts
-import PoleReduction.DifferentialForms.CommonResidue.LogFormTransport
 import PoleReduction.Projective.SmoothDivisorFormScalarExtension
 import Mathlib.RingTheory.Flat.TorsionFree
 import PoleReduction.DifferentialForms.CommonResidue.DivisorFlat

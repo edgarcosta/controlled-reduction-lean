@@ -1,6 +1,5 @@
 import PoleReduction.Projective.StandardIntersectionGlobalRestriction
 import PoleReduction.Projective.TensorStandardIntersectionRestriction
-import PoleReduction.Projective.FormsScalarExtensionDifferential
 
 /-!
 # Global integral forms in the actual generic-fiber intersections

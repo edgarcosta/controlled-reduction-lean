@@ -2,14 +2,14 @@ import PoleReduction.Toric.ToricCechVanishing
 import PoleReduction.Toric.ToricSupport
 import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.Analysis.Convex.Topology
-import PoleReduction.DifferentialForms.FiniteOrderedCech
-import PoleReduction.Projective.FiniteOrderedCechStarContraction
 import Mathlib.Topology.Instances.Rat
 import Mathlib.Topology.NhdsWithin
 import Mathlib.LinearAlgebra.Basis.Defs
 import Mathlib.LinearAlgebra.Matrix.DotProduct
 import Mathlib.Algebra.Ring.Rat
-import Mathlib.Tactic
+import Mathlib.Tactic.FunProp
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 
 /-!
 # Rational weight cones and Newton support

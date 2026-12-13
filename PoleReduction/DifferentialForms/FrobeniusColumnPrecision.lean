@@ -159,14 +159,8 @@ theorem normalizedColumn_divisible (hp : p.Prime) (hnp : n + 1 < p)
 private theorem sum_range_sub_mem (S : Submodule R H) (u : ℕ → H) {k I : ℕ}
     (hkI : k ≤ I) (hu : ∀ i, k ≤ i → u i ∈ S) :
     (∑ i ∈ Finset.range I, u i) - ∑ i ∈ Finset.range k, u i ∈ S := by
-  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hkI
-  clear hkI
-  induction j with
-  | zero => simp
-  | succ j ih =>
-      rw [Nat.add_succ, Finset.sum_range_succ]
-      convert S.add_mem ih (hu (k + j) (by omega)) using 1
-      abel
+  rw [Finset.sum_range_sub_sum_range hkI]
+  exact S.sum_mem fun i hi => hu i (Finset.mem_filter.mp hi).2
 
 /-- Costa's tail condition bounds the remainder for any proved clearing function. -/
 theorem truncation_of_tail (hp : p.Prime) (hm : 1 ≤ m) (e : ℕ → ℕ)

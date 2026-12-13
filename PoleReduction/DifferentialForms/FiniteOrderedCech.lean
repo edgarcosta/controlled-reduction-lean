@@ -1,9 +1,10 @@
+import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Algebra.Module.Pi
 import Mathlib.LinearAlgebra.Pi
 import Mathlib.Data.Finset.Card
-import Mathlib.Tactic
+import Mathlib.Tactic.Ring
 
 /-!
 # Alternating restriction on finite ordered intersections

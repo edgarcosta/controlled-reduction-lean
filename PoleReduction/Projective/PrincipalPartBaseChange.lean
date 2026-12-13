@@ -1,6 +1,4 @@
 import PoleReduction.DifferentialForms.TensorImageBaseChange
-import PoleReduction.DifferentialForms.PrincipalPartPoleMaps
-import PoleReduction.Projective.RelativeFormNaturality
 import PoleReduction.Projective.FormsScalarExtensionDifferential
 import PoleReduction.DifferentialForms.PrincipalPartDifferential
 

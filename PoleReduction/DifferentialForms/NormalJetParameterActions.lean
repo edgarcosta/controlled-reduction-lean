@@ -1,5 +1,4 @@
 import PoleReduction.DifferentialForms.CompletedNormalExterior
-import PoleReduction.DifferentialForms.ExteriorWedge
 
 /-!
 # Parameter multiplication and normal wedges in actual jet coordinates

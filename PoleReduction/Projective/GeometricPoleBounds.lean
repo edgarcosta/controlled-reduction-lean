@@ -1,4 +1,3 @@
-import PoleReduction.Projective.GeometricPoleNumeratorEquality
 import PoleReduction.Projective.InitialNumeratorPoleBound
 
 /-! # Actual geometric pole bounds over the Witt ring

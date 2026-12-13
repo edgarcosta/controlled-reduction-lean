@@ -122,14 +122,8 @@ omit [Algebra (MvPolynomial (Fin (n + 1)) R) A]
 /-- Differentiation lowers the integer coefficient degree by one. -/
 theorem pderiv_weighted_homogeneous {σ : Type*} {p : MvPolynomial σ R} {q : ℤ}
     (hp : p.IsWeightedHomogeneous (1 : σ → ℤ) q) (i : σ) :
-    (pderiv i p).IsWeightedHomogeneous (1 : σ → ℤ) (q - 1) := by
-  intro u hu
-  rw [coeff_pderiv] at hu
-  have h := hp (left_ne_zero_of_mul hu)
-  rw [Koszul.weight_one_int, map_add, Finsupp.degree_single,
-    Nat.cast_add, Nat.cast_one] at h
-  rw [Koszul.weight_one_int]
-  omega
+    (pderiv i p).IsWeightedHomogeneous (1 : σ → ℤ) (q - 1) :=
+  hp.pderiv (by simp)
 
 omit [Algebra (MvPolynomial (Fin (n + 1)) R) A]
     [IsScalarTower R (MvPolynomial (Fin (n + 1)) R) A] in

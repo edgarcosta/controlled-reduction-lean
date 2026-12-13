@@ -1,7 +1,6 @@
 import PoleReduction.DifferentialForms.PrincipalPartLogProjection
 import PoleReduction.DifferentialForms.NormalPoleCoefficientDifferential
 import PoleReduction.DifferentialForms.PrincipalPartDifferential
-import PoleReduction.DifferentialForms.FinitePolarPrimitive
 
 /-! # Actual principal-part differentiation and finite polar primitives
 

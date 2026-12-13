@@ -1,5 +1,4 @@
 import PoleReduction.Projective.ComplementConeForms
-import PoleReduction.DifferentialForms.LocalizedDifferentialBasis
 
 /-! # Homogeneous coefficients in the actual cone localization
 

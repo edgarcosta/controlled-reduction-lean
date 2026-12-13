@@ -35,15 +35,18 @@ structure ToricInput (C : CoefficientInput) where
     forall i, (lower i : Real) <= x i /\ x i <= (upper i : Real)
   full_dimensional : affineSpan Real (newtonPolytope equation) =
     (Top.top : AffineSubspace Real (Fin N -> Real))
-  unit_vertices : forall v, Membership.mem equation.coeff.support v ->
-    Membership.mem ((newtonPolytope equation).extremePoints Real) (exponentPoint v) ->
-      IsUnit (equation.coeff v)
   special_nondegenerate : FaceNondegenerate equation
   normal : forall m : Nat, 0 < m -> forall v : Fin N -> Int,
     Membership.mem (HSMul.hSMul (m : Real) (newtonPolytope equation)) (exponentPoint v) ->
     exists terms : Fin m -> Fin N -> Int,
       (forall j, Membership.mem (newtonPolytope equation) (exponentPoint (terms j))) /\
         Finset.univ.sum terms = v
+
+theorem ToricInput.unit_vertices {C : CoefficientInput} (I : ToricInput C)
+    (v : Fin I.N -> Int) (hv : v ∈ I.equation.coeff.support)
+    (_ : Membership.mem ((newtonPolytope I.equation).extremePoints Real) (exponentPoint v)) :
+    IsUnit (I.equation.coeff v) :=
+  isUnit_iff_ne_zero.mpr (Finsupp.mem_support_iff.mp hv)
 
 /-- Apply the coefficient lift to the supplied finite Laurent polynomial. -/
 noncomputable def toricLift {C : CoefficientInput} (I : ToricInput C) :

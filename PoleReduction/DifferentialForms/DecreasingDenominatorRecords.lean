@@ -1,8 +1,8 @@
+import Mathlib.Data.Fintype.Sigma
 import Mathlib.Data.List.Pairwise
 import Mathlib.Data.List.ProdSigma
 import Mathlib.Algebra.Algebra.Basic
 import Mathlib.Algebra.CharZero.Defs
-import Mathlib.Tactic
 
 /-!
 # Strict denominator histories for successive local corrections

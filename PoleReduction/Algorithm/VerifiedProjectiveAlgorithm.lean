@@ -22,9 +22,6 @@ the search succeeds for S-smooth inputs with `|S| <= d`.
 
 noncomputable section
 
-set_option maxSynthPendingDepth 8
-set_option backward.isDefEq.respectTransparency false
-
 namespace Projective.VerifiedAlgorithm
 
 open MvPolynomial DifferentialForms FrobeniusColumn FrobeniusPrecision FrobeniusSummary Hypersurface
@@ -301,6 +298,8 @@ variable (hfrob : DworkComparison (FractionRing (WittVector C.p C.k))
 
 include h frob hfrob
 
+set_option backward.isDefEq.respectTransparency false in
+-- The precision proof must unfold the selected input and budget definitions.
 private def algorithmColumnApproximation :
     ColumnApproximation L C.p (I.N - 1)
       (computedGriffithsPole C (d := I.d) f) (fun _ => projectiveAlgorithmRelative C I) where
@@ -536,6 +535,10 @@ def ProjectiveIntegralWeilBound (T : ProjectiveFrobeniusComparison C I) : Prop :
       ((Module.finrank K H).choose i : Real) *
         (C.p ^ C.a : Real) ^ ((((I.N - 1) * i : Nat) : Real) / 2)
 
+/-- Suppose `projectiveAlgorithm` returns `result`, with the supplied Frobenius comparison
+and integral Weil bounds. After mapping to `K`, it equals the reciprocal determinant
+of normalized q-Frobenius on complement cohomology. Each chosen modulus exceeds twice
+the coefficient bound, so centered reconstruction recovers the integer coefficients. -/
 theorem projectiveAlgorithm_correct {result : Polynomial Int}
     (hout : projectiveAlgorithm C I = some result) (T : ProjectiveFrobeniusComparison C I)
     (hintegral : ProjectiveIntegralWeilBound C I T) :

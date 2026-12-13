@@ -1,5 +1,5 @@
 import PoleReduction.DifferentialForms.KoszulQuotientDimension
-import Mathlib.Data.ZMod.Basic
+import Mathlib.Algebra.Field.ZMod
 
 /-! # Fermat examples for the checked Jacobian Hilbert function -/
 

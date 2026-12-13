@@ -3,6 +3,13 @@ import Mathlib.Algebra.Order.Group.Int
 import Mathlib.Data.Int.ModEq
 import Lean.Elab.Tactic.Omega
 
+/-!
+# Integer reconstruction from a residue
+
+The centered representative recovers an integer `x` from its residue modulo `m`
+when `|x| <= c` and `2 * c < m`. This is the uniqueness step in coefficient recovery.
+-/
+
 noncomputable section
 set_option autoImplicit false
 

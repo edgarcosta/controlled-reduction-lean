@@ -1,7 +1,5 @@
 import PoleReduction.Projective.TensorAmbientStandardCechTotalComplex
 import PoleReduction.Projective.StandardCechTotalComplex
-import PoleReduction.Projective.TensorStandardIntersectionRestriction
-import PoleReduction.DifferentialForms.ComplexDescent
 
 /-!
 # Actual generic ambient cochains inside the complement complex

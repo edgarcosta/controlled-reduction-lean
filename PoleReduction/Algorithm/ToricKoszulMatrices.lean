@@ -8,7 +8,6 @@ Exterior faces index the higher terms, with the equation first in the generator 
 -/
 
 noncomputable section
-set_option backward.isDefEq.respectTransparency true
 
 namespace Projective.VerifiedAlgorithm
 

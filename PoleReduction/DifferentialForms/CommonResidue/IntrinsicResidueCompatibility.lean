@@ -5,9 +5,6 @@ Scalar extension carries its integral values to the generic logarithmic stage. -
 
 noncomputable section
 set_option autoImplicit false
-set_option maxSynthPendingDepth 8
-set_option maxRecDepth 2048
-set_option backward.isDefEq.respectTransparency false
 open scoped TensorProduct
 
 namespace Projective.CommonResidue.Intrinsic
@@ -69,6 +66,8 @@ private theorem resL_eq_intrinsic_residue (q : ℕ)
 variable (K : Type*) [CommRing K] [Algebra R K] [Module.Flat R K]
 set_option maxHeartbeats 800000 in
 -- The tensor image is identified with the extended logarithmic submodule.
+set_option maxRecDepth 2048 in
+-- The scalar-extended residue comparison exceeds the default recursion depth.
 /-- The scalar residue extends the residue supplied by the intrinsic sequence. -/
 theorem resK_intrinsic_tmul (q : ℕ) (a : K)
     (x : L R P (Localization.Away t) y t (q + 1)) :

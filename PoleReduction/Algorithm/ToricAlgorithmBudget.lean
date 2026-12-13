@@ -12,8 +12,6 @@ The existing bounded searches then give cutoffs and a common working modulus.
 
 noncomputable section
 
-set_option maxSynthPendingDepth 8
-
 namespace Projective.VerifiedAlgorithm
 
 open Projective.FrobeniusColumn Projective.FrobeniusPrecision
