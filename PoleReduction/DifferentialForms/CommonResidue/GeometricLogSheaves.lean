@@ -796,7 +796,7 @@ include hk in
 private theorem relabelCotangentBackSymbol_image (i : I) :
     relabelCotangentBackSymbol R P y k (k i) = LogCotangent.dlog R P y i := by
   classical
-  simp only [relabelCotangentBackSymbol, dif_pos (Set.mem_range_self i)]
+  simp only [relabelCotangentBackSymbol, dite_eq_left (Set.mem_range_self i)]
   congr 1
   exact hk (Exists.choose_spec (Set.mem_range_self i))
 
@@ -804,7 +804,7 @@ private theorem relabelCotangentBackSymbol_omitted (j : K)
     (hj : Not (Membership.mem (Set.range k) j)) :
     relabelCotangentBackSymbol R P y k j = 0 := by
   classical
-  simp only [relabelCotangentBackSymbol, dif_neg hj]
+  simp only [relabelCotangentBackSymbol, dite_eq_right hj]
 
 private def relabelCotangentBackward :
     LinearMap (RingHom.id P) (LogCotangent R P z) (LogCotangent R P y) :=
@@ -1235,7 +1235,7 @@ private theorem adaptedEquation_label (i : Fin C.r) :
     adaptedEquation G U C (adaptedLabel G U C i) = C.y i := by
   classical
   simp only [adaptedEquation, adaptedLabel, Equiv.symm_apply_apply,
-    dif_pos (Set.mem_range_self i)]
+    dite_eq_left (Set.mem_range_self i)]
   congr 1
   exact C.labels.injective (Exists.choose_spec (Set.mem_range_self i))
 
@@ -1250,7 +1250,7 @@ private theorem adaptedEquation_omitted (j : Fin (Nat.card G.J))
     refine Exists.intro i ?_
     simpa only [adaptedLabel, Equiv.apply_symm_apply] using
       congrArg (Finite.equivFin G.J) hi
-  exact dif_neg h
+  exact dite_eq_right h
 
 private theorem adaptedEquation_ideal (j : Fin (Nat.card G.J)) :
     ((pairLogBoundary G).component ((Finite.equivFin G.J).symm j)).val.ideal U =
@@ -1261,11 +1261,11 @@ private theorem adaptedEquation_ideal (j : Fin (Nat.card G.J)) :
     have hh := Exists.choose_spec hj
     change (G.boundary ((Finite.equivFin G.J).symm j)).ideal U = _
     rw [<- hh, C.boundaryIdeal]
-    simp only [adaptedEquation, dif_pos hj]
+    simp only [adaptedEquation, dite_eq_left hj]
   next =>
     change (G.boundary ((Finite.equivFin G.J).symm j)).ideal U = _
     rw [C.omittedIdeal _ hj]
-    simp only [adaptedEquation, dif_neg hj, Ideal.span_singleton_one]
+    simp only [adaptedEquation, dite_eq_right hj, Ideal.span_singleton_one]
 
 private theorem adaptedEquation_regular (j : Fin (Nat.card G.J)) :
     Function.Injective (fun a : AffineSections G.X U => adaptedEquation G U C j * a) := by
@@ -3721,7 +3721,7 @@ private def divisorFullY (j : Fin (Nat.card G.J)) : AffineDivisorSections G U :=
 private theorem divisorFullY_image (i : Fin C.r) :
     divisorFullY G U C (divisorLabelIndex G U C i) = divisorChartY G U C i := by
   classical
-  simp only [divisorFullY, dif_pos (Set.mem_range_self i)]
+  simp only [divisorFullY, dite_eq_left (Set.mem_range_self i)]
   congr 1
   exact divisorLabelIndex_injective G U C (Exists.choose_spec (Set.mem_range_self i))
 
@@ -3729,7 +3729,7 @@ private theorem divisorFullY_omitted (j : Fin (Nat.card G.J))
     (hj : Not (Membership.mem (Set.range (divisorLabelIndex G U C)) j)) :
     divisorFullY G U C j = 1 := by
   classical
-  exact dif_neg hj
+  exact dite_eq_right hj
 
 private theorem divisorChartY_regular (i : Fin C.r) :
     Function.Injective (fun a : AffineDivisorSections G U => divisorChartY G U C i * a) := by
@@ -3959,7 +3959,7 @@ private theorem bBoundaryTarget_some {U V : G.X.affineOpens}
   classical
   by_cases hj : exists k : Fin C'.r, C'.labels k = C.labels i
   next =>
-    rw [bBoundaryTarget, dif_pos hj]
+    rw [bBoundaryTarget, dite_eq_left hj]
     constructor
     next =>
       intro e
@@ -3969,7 +3969,7 @@ private theorem bBoundaryTarget_some {U V : G.X.affineOpens}
       intro e
       exact congrArg Option.some (C'.labels.injective ((Classical.choose_spec hj).trans e.symm))
   next =>
-    rw [bBoundaryTarget, dif_neg hj]
+    rw [bBoundaryTarget, dite_eq_right hj]
     constructor
     next => intro e; cases e
     next => intro e; exact False.elim (hj (Exists.intro j e))

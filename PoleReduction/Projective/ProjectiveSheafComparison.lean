@@ -630,10 +630,10 @@ private def projectiveHodgeModelIso (b a : Nat) :
   let B := Classical.choice (exists_basis_ambientStandardCech_homology R n a b)
   split_ifs with h
   · let B' : Module.Basis (Fin 1) R ((ambientStandardCechComplex R n b).homology a) := by
-      simpa only [if_pos h] using B
+      simpa only [ite_eq_left h] using B
     exact (B'.equivFun.trans (LinearEquiv.funUnique (Fin 1) R R)).toModuleIso
   · let B' : Module.Basis (Fin 0) R ((ambientStandardCechComplex R n b).homology a) := by
-      simpa only [if_neg h] using B
+      simpa only [ite_eq_right h] using B
     letI : Subsingleton ((ambientStandardCechComplex R n b).homology a) :=
       B'.equivFun.injective.subsingleton
     letI : Subsingleton ((0 : ModuleCat R) : Type) :=
@@ -815,7 +815,7 @@ private theorem projectiveTotalTermMap_backward (s t m : Nat) (h : s + t = m)
       ModuleCat.ofHom (projectiveAlgebraicInject R n s t a q (by omega) ha) := by
   dsimp only [projectiveTotalTermMap, projectiveTotalBackwardAt, cechInject]
   erw [Category.assoc, HomologicalComplex₂.ι_totalDesc]
-  rw [dif_pos ha, ← Category.assoc, Iso.hom_inv_id, Category.id_comp]
+  rw [dite_eq_left ha, ← Category.assoc, Iso.hom_inv_id, Category.id_comp]
 
 private theorem projectiveTotalTermMap_backward_apply (s t m : Nat) (h : s + t = m)
     (a q : Nat) (hq : a + q = m) (ha : s ≤ a)
@@ -1141,10 +1141,10 @@ private def projectiveDeRhamModelIso (m : Nat) :
   let B := Classical.choice (exists_basis_ambientStandardCechTotal_homology R n m)
   split_ifs with h
   · let B' : Module.Basis (Fin 1) R ((ambientStandardCechTotalComplex R n 0).homology m) := by
-      simpa only [if_pos h] using B
+      simpa only [ite_eq_left h] using B
     exact (B'.equivFun.trans (LinearEquiv.funUnique (Fin 1) R R)).toModuleIso
   · let B' : Module.Basis (Fin 0) R ((ambientStandardCechTotalComplex R n 0).homology m) := by
-      simpa only [if_neg h] using B
+      simpa only [ite_eq_right h] using B
     letI : Subsingleton ((ambientStandardCechTotalComplex R n 0).homology m) :=
       B'.equivFun.injective.subsingleton
     letI : Subsingleton ((0 : ModuleCat R) : Type) :=
@@ -1526,7 +1526,7 @@ private theorem complementTotalTermMap_backward (s t m : Nat) (h : s + t = m)
       ModuleCat.ofHom (complementAlgebraicInject R n f hf s t a q (by omega) ha) := by
   dsimp only [complementTotalTermMap, complementTotalBackwardAt, cechInject]
   erw [Category.assoc, HomologicalComplex₂.ι_totalDesc]
-  simp only [dif_pos ha]
+  simp only [dite_eq_left ha]
   exact (complementRowComponents R n f hf hd q a).toModuleIso.hom_inv_id_assoc _
 
 private theorem complementTotalTermMap_backward_apply (s t m : Nat) (h : s + t = m)

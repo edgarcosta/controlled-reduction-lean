@@ -45,9 +45,9 @@ theorem induction (p : Submodule R M) {P : p.baseChange K → Prop}
     (htmul : ∀ (a : K) (m : p),
       P ⟨a ⊗ₜ[R] (m : M), Submodule.tmul_mem_baseChange_of_mem a m.property⟩)
     (hadd : ∀ x y, P x → P y → P (x + y)) (x : p.baseChange K) : P x := by
+  have _ := hzero
   obtain ⟨z, rfl⟩ := Submodule.toBaseChange_surjective K p x
-  induction z using TensorProduct.induction_on with
-  | zero => simpa only [map_zero] using hzero
+  induction z using TensorProduct.inductionOn with
   | tmul a m => exact htmul a m
   | add z w hz hw => simpa only [map_add] using hadd _ _ hz hw
 

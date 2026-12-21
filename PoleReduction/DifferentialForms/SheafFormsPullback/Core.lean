@@ -474,7 +474,7 @@ variable (R S A B : Type*) [CommRing R] [CommRing S] [CommRing A] [CommRing B]
 
 def kaehlerExterior (q : Nat) :
     (⋀[B]^q (B ⊗[A] Ω[A⁄R])) ≃ₗ[B] Forms S B q :=
-  LinearEquiv.ofLinear
+  LinearEquiv.ofLinearMap
     (exteriorPower.map q (tensorKaehlerEquiv R S A B).toLinearMap)
     (exteriorPower.map q (tensorKaehlerEquiv R S A B).symm.toLinearMap)
     (by rw [← exteriorPower.map_comp, LinearEquiv.comp_coe, LinearEquiv.symm_trans_self,

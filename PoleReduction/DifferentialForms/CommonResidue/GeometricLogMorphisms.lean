@@ -1693,12 +1693,10 @@ private theorem intrinsic_wedge_leibniz (p q : Nat)
   | hv a v =>
       induction b using logForms_induction R A y q with
       | hz =>
-          simp only [map_zero, LinearMap.zero_apply,
-            (formDegreeCast_zero (R := R) y (Nat.add_right_comm p 1 q)),
+          simp only [map_zero, (formDegreeCast_zero (R := R) y (Nat.add_right_comm p 1 q)),
             (formDegreeCast_zero (R := R) y (Nat.add_assoc p q 1).symm), zero_add, smul_zero]
       | ha b b' hb hb' =>
-          simp only [map_add, LinearMap.add_apply,
-            (formDegreeCast_add (R := R) y (Nat.add_right_comm p 1 q)),
+          simp only [map_add, (formDegreeCast_add (R := R) y (Nat.add_right_comm p 1 q)),
             (formDegreeCast_add (R := R) y (Nat.add_assoc p q 1).symm), hb, hb', smul_add]
           abel
       | hv b w =>
@@ -1728,8 +1726,8 @@ private theorem intrinsic_wedge_leibniz (p q : Nat)
                 (fun j => logDifferentialGenerator R A y (w j)) := by
             funext j
             refine Fin.addCases ?_ ?_ j
-            next => intro k; simp only [Function.comp_apply, Fin.append_left]
-            next => intro k; simp only [Function.comp_apply, Fin.append_right]
+            next => intro k; simp only [Fin.append_left]
+            next => intro k; simp only [Fin.append_right]
           simp only [SMul.smul_eq_hSMul]
           rw [happ]
           simp only [totalWedge_succ, Fin.cons_zero, Fin.tail_cons]
@@ -1749,8 +1747,7 @@ private theorem intrinsic_wedge_leibniz (p q : Nat)
           rw [hsign]
           have hcoeff : ((-1 : A) ^ p) * (a * ((-1 : A) ^ p)) = a := by
             rw [mul_left_comm, scalarSign_square, mul_one]
-          simp only [Algebra.smul_mul_assoc, Algebra.mul_smul_comm, smul_smul,
-            mul_assoc, hcoeff, scalarSign_square, one_smul]
+          simp only [Algebra.smul_mul_assoc, smul_smul, mul_assoc, hcoeff]
           module
 
 end IntrinsicProducts
@@ -1883,9 +1880,9 @@ private theorem chartMMap_product (U : G.X.affineOpens) (C : AdaptedChartOn G U)
   | hv a v =>
       induction b using logForms_induction R (AffineSections G.X U) C.y q with
       | hz =>
-          simp only [map_zero, LinearMap.zero_apply, nativeWedgeMS_formula]
+          simp only [map_zero, nativeWedgeMS_formula]
       | ha b b' hb hb' =>
-          simp only [map_add, LinearMap.add_apply, hb, hb', nativeWedgeMS_formula]
+          simp only [map_add, hb, hb', nativeWedgeMS_formula]
       | hv b w =>
           have hp := chartMMap_generator G U C p a v
           have hq := chartMMap_generator G U C q b w
@@ -1935,9 +1932,9 @@ private theorem chartNMap_product (U : G.X.affineOpens) (C : AdaptedChartOn G U)
   | hv a v =>
       induction b using logForms_induction R (LocalDivRing (localChart G U C)) z q with
       | hz =>
-          simp only [map_zero, LinearMap.zero_apply, nativeWedgeNS_formula]
+          simp only [map_zero, nativeWedgeNS_formula]
       | ha b b' hb hb' =>
-          simp only [map_add, LinearMap.add_apply, hb, hb', nativeWedgeNS_formula]
+          simp only [map_add, hb, hb', nativeWedgeNS_formula]
       | hv b w =>
           have hp := chartNMap_generator G U C p a v
           have hq := chartNMap_generator G U C q b w
@@ -2018,8 +2015,8 @@ private theorem chartAugmentedMap_product (U : G.X.affineOpens)
   | ha a a' ha ha' => simp only [map_add, LinearMap.add_apply, ha, ha', nativeWedgeLS_formula]
   | hv a v =>
       induction b using logForms_induction R (AffineSections G.X U) z q with
-      | hz => simp only [map_zero, LinearMap.zero_apply, nativeWedgeLS_formula]
-      | ha b b' hb hb' => simp only [map_add, LinearMap.add_apply, hb, hb', nativeWedgeLS_formula]
+      | hz => simp only [map_zero, nativeWedgeLS_formula]
+      | ha b b' hb hb' => simp only [map_add, hb, hb', nativeWedgeLS_formula]
       | hv b w =>
           have hp := nativeChartAugmented_generator G U C p a v
           have hq := nativeChartAugmented_generator G U C q b w
@@ -2398,15 +2395,14 @@ private def glueAdaptedBilinear (F H J : G.X.Modules)
     intro c hc
     change J.val.map (homOfLE hc).op (B U x (y + z)) =
       J.val.map (homOfLE hc).op (B U x y + B U x z)
-    simp only [SMul.smul_eq_hSMul, B, chartBilinearValue_restrict,
-      (chartBilinearValue_chart G F H J b hb c), map_add]
+    simp only [B, chartBilinearValue_restrict, (chartBilinearValue_chart G F H J b hb c), map_add]
   have haddL (U : G.X.Opens) (x z : F.val.obj (op U)) (y : H.val.obj (op U)) :
       B U (x + z) y = B U x y + B U z y := by
     apply adaptedSections_ext G J U
     intro c hc
     change J.val.map (homOfLE hc).op (B U (x + z) y) =
       J.val.map (homOfLE hc).op (B U x y + B U z y)
-    simp only [SMul.smul_eq_hSMul, B, chartBilinearValue_restrict,
+    simp only [B, chartBilinearValue_restrict,
       (chartBilinearValue_chart G F H J b hb c),
       map_add, LinearMap.add_apply]
   have hsmulR (U : G.X.Opens) (r : G.X.presheaf.obj (op U))
@@ -2416,8 +2412,8 @@ private def glueAdaptedBilinear (F H J : G.X.Modules)
     intro c hc
     change J.val.map (homOfLE hc).op (B U x (SMul.smul r y)) =
       J.val.map (homOfLE hc).op (SMul.smul r (B U x y))
-    simp only [SMul.smul_eq_hSMul, B, chartBilinearValue_restrict, PresheafOfModules.map_smul,
-      (chartBilinearValue_chart G F H J b hb c), map_smul, RingHom.id_apply]
+    simp only [SMul.smul_eq_hSMul, B, chartBilinearValue_restrict,
+      (chartBilinearValue_chart G F H J b hb c), map_smul]
     change (b c (F.val.map (homOfLE hc).op x))
         ((G.X.presheaf.map (homOfLE hc).op r) • H.val.map (homOfLE hc).op y) =
       (G.X.presheaf.map (homOfLE hc).op r) •
@@ -2430,8 +2426,8 @@ private def glueAdaptedBilinear (F H J : G.X.Modules)
     intro c hc
     change J.val.map (homOfLE hc).op (B U (SMul.smul r x) y) =
       J.val.map (homOfLE hc).op (SMul.smul r (B U x y))
-    simp only [SMul.smul_eq_hSMul, B, chartBilinearValue_restrict, PresheafOfModules.map_smul,
-      (chartBilinearValue_chart G F H J b hb c), map_smul, RingHom.id_apply, LinearMap.smul_apply]
+    simp only [SMul.smul_eq_hSMul, B, chartBilinearValue_restrict,
+      (chartBilinearValue_chart G F H J b hb c), map_smul]
     change b c ((G.X.presheaf.map (homOfLE hc).op r) • F.val.map (homOfLE hc).op x)
         (H.val.map (homOfLE hc).op y) =
       (G.X.presheaf.map (homOfLE hc).op r) •
@@ -2494,19 +2490,19 @@ private theorem pull_product {y : I -> P} {z : J -> Q} {phi : AlgHom R P Q}
   | ha a a' ha ha' => simp only [map_add, LinearMap.add_apply, ha, ha']
   | hv a v =>
       induction b using logForms_induction R P y q with
-      | hz => simp only [map_zero, LinearMap.zero_apply]
-      | ha b b' hb hb' => simp only [map_add, LinearMap.add_apply, hb, hb']
+      | hz => simp only [map_zero]
+      | ha b b' hb hb' => simp only [map_add, hb, hb']
       | hv b w =>
           rw [logarithmicProduct_generator, pull_generator F hz,
             pull_generator F hz, pull_generator F hz]
-          simp only [map_smul, LinearMap.smul_apply, RingHom.id_apply,
+          simp only [map_smul, LinearMap.smul_apply,
             smul_smul, map_mul, logarithmicProduct_wedgeFin, mul_comm]
           congr 1
           congr 1
           funext i
           refine Fin.addCases ?_ ?_ i
-          next => intro j; simp only [Function.comp_apply, Fin.append_left]
-          next => intro j; simp only [Function.comp_apply, Fin.append_right]
+          next => intro j; simp only [Fin.append_left]
+          next => intro j; simp only [Fin.append_right]
 
 set_option backward.isDefEq.respectTransparency false in
 set_option maxHeartbeats 800000 in
@@ -2523,8 +2519,8 @@ private theorem regular_product (C : SmoothLogChart R) (p q : Nat)
   | ha a a' ha ha' => simp only [map_add, LinearMap.add_apply, ha, ha']
   | hv a v =>
       induction b using logForms_induction R C.P C.y q with
-      | hz => simp only [map_zero, LinearMap.zero_apply]
-      | ha b b' hb hb' => simp only [map_add, LinearMap.add_apply, hb, hb']
+      | hz => simp only [map_zero]
+      | ha b b' hb hb' => simp only [map_add, hb, hb']
       | hv b w =>
           rw [logarithmicProduct_generator]
           simp only [reg, logFormMap_weightedLogWedge,
@@ -2532,8 +2528,8 @@ private theorem regular_product (C : SmoothLogChart R) (p q : Nat)
           congr 1
           funext i
           refine Fin.addCases ?_ ?_ i
-          next => intro j; simp only [Function.comp_apply, Fin.append_left]
-          next => intro j; simp only [Function.comp_apply, Fin.append_right]
+          next => intro j; simp only [Fin.append_left]
+          next => intro j; simp only [Fin.append_right]
 
 private def localMeromorphicAction (C : SmoothLogChart R) (p q : Nat) :
     LinearMap (RingHom.id C.P) (LocalM C p)

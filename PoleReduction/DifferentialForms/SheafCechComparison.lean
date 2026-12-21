@@ -553,7 +553,7 @@ lemma face_front_right (a b : Nat) (J : FiniteOrderedCech.Index I (a + b + 1))
   congr 1
   apply Fin.ext
   simp only [Fin.succAbove]
-  split_ifs <;> simp_all only [Fin.val_castLE, Fin.val_castSucc, Fin.val_succ,
+  split_ifs <;> simp_all only [Fin.val_castSucc, Fin.val_succ,
     Fin.lt_def] <;> omega
 
 lemma face_back_right (a b : Nat) (J : FiniteOrderedCech.Index I (a + b + 1))
@@ -569,7 +569,7 @@ lemma face_back_right (a b : Nat) (J : FiniteOrderedCech.Index I (a + b + 1))
   congr 1
   apply Fin.ext
   simp only [Fin.succAbove]
-  split_ifs <;> simp_all only [Fin.val_castLE, Fin.val_castSucc, Fin.val_succ,
+  split_ifs <;> simp_all only [Fin.val_castSucc, Fin.val_succ,
     Fin.lt_def] <;> omega
 
 lemma face_front_last (a b : Nat) (J : FiniteOrderedCech.Index I (a + b + 1)) :
@@ -752,8 +752,7 @@ lemma orderedPairing_leibniz_at {M N P : RSheaf R T} (U : FinOpenCover T I)
       ∑ i, (-1 : R) ^ i.val • r i := by
     unfold pairOn
     erw [delta_vertices U N b y D]
-    simp only [map_sum, map_smul, LinearMap.sum_apply,
-      LinearMap.smul_apply, restrict_comp_value, r, pairOn]
+    simp only [map_sum, map_smul, restrict_comp_value, r, pairOn]
   change _ = pairOn U mu (OrderedSections.delta U M a x) y J.val A B _ _ +
     (-1 : R) ^ a • pairOn U mu x (OrderedSections.delta U N b y) J.val C D _ _
   rw [hd, hl, hr]
@@ -2489,7 +2488,7 @@ lemma cechBidegreePairing_unit_left (U : FinOpenCover T I) (A : SectionDGA K)
       (eqToHom (congrArg (fun n => ModuleCat.of R (doubleTerm U K n (0 + q))) (Nat.zero_add a))
         (cechBidegreePairing U A.toSectionPairing 0 0 a q
           (fun J => A.unit (inter U J)) x)) = x := by
-  simp only [cechBidegreePairing, LinearMap.smul_apply, zero_mul, pow_zero, one_smul]
+  simp only [cechBidegreePairing, zero_mul, pow_zero, one_smul]
   funext J
   rw [CechProducts.internalTransport_apply, CechProducts.orderedPairing_cast]
   · change sectionDegreeTransport K (Nat.zero_add q) (inter U J)
@@ -2514,7 +2513,7 @@ lemma cechBidegreePairing_unit_right (U : FinOpenCover T I) (A : SectionDGA K)
       (eqToHom (congrArg (fun n => ModuleCat.of R (doubleTerm U K n (q + 0))) (Nat.add_zero a))
         (cechBidegreePairing U A.toSectionPairing a q 0 0 x
           (fun J => A.unit (inter U J)))) = x := by
-  simp only [cechBidegreePairing, LinearMap.smul_apply, mul_zero, pow_zero, one_smul]
+  simp only [cechBidegreePairing, mul_zero, pow_zero, one_smul]
   funext J
   rw [CechProducts.internalTransport_apply, CechProducts.orderedPairing_cast]
   · change sectionDegreeTransport K (Nat.add_zero q) (inter U J)
@@ -3074,7 +3073,7 @@ lemma cechGodementBidegreePairing_unit_left (U : FinOpenCover T I) (A : SectionD
           (Nat.zero_add a))
           (cechGodementBidegreePairing U A.toSectionPairing 0 0 0 a r q
             (fun J => SectionBilinear.unitSection A.unit 1 (inter U J)) x))) = x := by
-  simp only [cechGodementBidegreePairing, zero_add, zero_mul, add_zero, pow_zero, one_smul]
+  simp only [cechGodementBidegreePairing, zero_mul, add_zero, pow_zero, one_smul]
   funext J
   rw [CechProducts.internalTransport_apply, CechProducts.internalTransport_apply,
     CechProducts.orderedPairing_cast]
@@ -4092,8 +4091,7 @@ def skyscraperIso (x : T) (A : ModuleCat B) :
     dsimp [skyscraperSectionIso, forgetSheaf, sheafCompose, skyscraperSheaf,
       skyscraperPresheaf]
     simp only [h, hV, dite_true, Iso.trans_hom, Iso.symm_hom, eqToIso.hom,
-      Functor.mapIso_inv, eqToIso.inv, eqToHom_map, eqToHom_trans, Category.assoc,
-      eqToHom_trans_assoc]
+      Functor.mapIso_inv, eqToIso.inv, eqToHom_map, eqToHom_trans]
   · have hz : IsZero ((res rho).obj (⊤_ (ModuleCat B))) :=
       (res rho).map_isZero (show IsTerminal (⊤_ (ModuleCat B)) from terminalIsTerminal).isZero
     have hz' : IsZero ((res rho).obj (if x ∈ W.unop then A else ⊤_ (ModuleCat B))) := by
@@ -4841,8 +4839,8 @@ theorem comparison_square (K : RSheafComplex B T) (n : Nat) :
         (hyperHRestrictionIso rho T K n).hom := by
   apply (cancel_mono ((res rho).map
     (HomologicalComplex.homologyMap (godementRestriction U K) n))).mp
-  simp only [comparisonMap, Functor.map_comp, Category.assoc, ← Functor.map_comp,
-    IsIso.inv_hom_id, Functor.map_id, Category.comp_id]
+  simp only [comparisonMap, Category.assoc, ← Functor.map_comp,
+    IsIso.inv_hom_id, Category.comp_id]
   rw [restriction_homology_square, IsIso.inv_hom_id_assoc]
   exact unit_homology_square rho U K n
 

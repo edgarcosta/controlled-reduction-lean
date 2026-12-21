@@ -203,8 +203,7 @@ def unitLogGenericMap (q : ℕ) :
     unitLogGenericMap R S A U y z hz (q + 1)
       ((logExteriorDerivative R A y f e hy q).baseChange S w) =
       exteriorDerivative S U g q (unitLogGenericMap R S A U y z hz q w) := by
-  induction w using TensorProduct.induction_on with
-  | zero => simp only [map_zero]
+  induction w using TensorProduct.inductionOn with
   | add w v hw hv => simp only [map_add, hw, hv]
   | tmul a w =>
       rw [LinearMap.baseChange_tmul]

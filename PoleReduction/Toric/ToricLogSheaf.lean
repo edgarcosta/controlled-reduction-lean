@@ -319,7 +319,7 @@ private theorem rayOf_injective (c : F.Cone) : Function.Injective (F.rayOf c) :=
 private theorem chartLogValue_present (c : F.Cone) (i : s) :
     chartLogValue F c (F.rayOf c i) = LogCotangent.dlog R _ (fun i : s => X i) i := by
   have h : ∃ j, F.rayOf c j = F.rayOf c i := ⟨i, rfl⟩
-  rw [chartLogValue, dif_pos h, rayOf_injective F c h.choose_spec]
+  rw [chartLogValue, dite_eq_left h, rayOf_injective F c h.choose_spec]
 
 private theorem chartLogValue_relation (c : F.Cone) (r : F.Ray) :
     F.rayEquation c r • chartLogValue F c r =
@@ -331,7 +331,7 @@ private theorem chartLogValue_relation (c : F.Cone) (r : F.Ray) :
   · have hr : ∀ i, F.basis c i ≠ r.val := by
       intro i hi
       exact h ⟨i, Subtype.ext hi⟩
-    rw [F.rayEquation_absent c r hr, chartLogValue, dif_neg h]
+    rw [F.rayEquation_absent c r hr, chartLogValue, dite_eq_right h]
     simp
 
 private def chartLogToCoordinates (c : F.Cone) :
@@ -930,7 +930,7 @@ private theorem retainedLabelValue_present (e : J ↪ I) (j : J) :
     retainedLabelValue R A y e (e j) = dlog R A (fun j => y (e j)) j := by
   classical
   have h : ∃ k, e k = e j := ⟨j, rfl⟩
-  rw [retainedLabelValue, dif_pos h, e.injective h.choose_spec]
+  rw [retainedLabelValue, dite_eq_left h, e.injective h.choose_spec]
 
 private theorem retainedLabelValue_relation (e : J ↪ I)
     (hu : ∀ i, i ∉ Set.range e → IsUnit (y i)) (i : I) :
@@ -941,7 +941,7 @@ private theorem retainedLabelValue_relation (e : J ↪ I)
   · obtain ⟨j, rfl⟩ := h
     rw [retainedLabelValue_present]
     exact relation R A (fun j => y (e j)) j
-  · rw [retainedLabelValue, dif_neg h, smul_smul,
+  · rw [retainedLabelValue, dite_eq_right h, smul_smul,
       Ring.mul_inverse_cancel _ (hu i h), one_smul]
 
 private def removeUnitLabelsMap (e : J ↪ I)
@@ -979,7 +979,7 @@ def removeUnitLabelsEquiv (e : J ↪ I)
           removeUnitLabelsMap, includeLabelsMap, lift_dlog, retainedLabelValue_present]
       · simp only [LinearMap.comp_apply, LinearMap.id_apply,
           removeUnitLabelsMap, includeLabelsMap, lift_dlog,
-          retainedLabelValue, dif_neg h, map_smul, lift_d]
+          retainedLabelValue, dite_eq_right h, map_smul, lift_d]
         exact (dlog_eq_inverse_smul R A y i (hu i h)).symm
 
 theorem removeUnitLabelsEquiv_d (e : J ↪ I)
@@ -1004,7 +1004,8 @@ theorem removeUnitLabelsEquiv_dlog_omitted (e : J ↪ I)
       Ring.inverse (y i) • d R A (fun j => y (e j)) (y i) := by
   classical
   change removeUnitLabelsMap R A y e hu (dlog R A y i) = _
-  rw [removeUnitLabelsMap, lift_dlog, retainedLabelValue, dif_neg (show ¬ ∃ j, e j = i from hi)]
+  rw [removeUnitLabelsMap, lift_dlog, retainedLabelValue,
+    dite_eq_right (show ¬ ∃ j, e j = i from hi)]
 
 def removeUnitLabelsFormsEquiv (e : J ↪ I)
     (hu : ∀ i, i ∉ Set.range e → IsUnit (y i)) (q : ℕ) :

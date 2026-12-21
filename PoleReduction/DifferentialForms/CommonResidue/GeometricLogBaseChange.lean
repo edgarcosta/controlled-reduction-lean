@@ -1742,10 +1742,10 @@ private theorem bcFullEquation_ideal (U : G.X.affineOpens) (C : AdaptedChartOn G
   classical
   by_cases h : Membership.mem (Set.range (bcLabel G C b)) j
   next =>
-    rw [bcFullEquation, dif_pos h]
+    rw [bcFullEquation, dite_eq_left h]
     exact (congrArg (fun j => ((bcBoundary G b).component j).val.ideal U)
       h.choose_spec).symm.trans (bcLocalY_ideal G C b h.choose)
-  next => rw [bcFullEquation, dif_neg h, bcLocalY_omitted G C b j h,
+  next => rw [bcFullEquation, dite_eq_right h, bcLocalY_omitted G C b j h,
     Ideal.span_singleton_one]
 
 private theorem bcFullEquation_regular (U : G.X.affineOpens) (C : AdaptedChartOn G U)
@@ -1753,8 +1753,8 @@ private theorem bcFullEquation_regular (U : G.X.affineOpens) (C : AdaptedChartOn
     Function.Injective (fun a : AffineSections G.X U => bcFullEquation G U C b j * a) := by
   classical
   by_cases h : Membership.mem (Set.range (bcLabel G C b)) j
-  next => simpa only [bcFullEquation, dif_pos h] using bcLocalY_regular G C b h.choose
-  next => intro a a' haa; simpa only [bcFullEquation, dif_neg h, one_mul] using haa
+  next => simpa only [bcFullEquation, dite_eq_left h] using bcLocalY_regular G C b h.choose
+  next => intro a a' haa; simpa only [bcFullEquation, dite_eq_right h, one_mul] using haa
 
 private def bcFullFrame (U : G.X.affineOpens) (C : AdaptedChartOn G U)
     (b : Bool) (j : (bcBoundary G b).J) : LogFrame (bcBoundary G b) U.val where
@@ -1785,14 +1785,14 @@ private theorem bcFullSymbol_section (U : G.X.affineOpens) (C : AdaptedChartOn G
   classical
   by_cases h : Membership.mem (Set.range (bcLabel G C b)) j
   next =>
-    rw [bcFullSymbol, dif_pos h, bcCotangentSection_dlog]
+    rw [bcFullSymbol, dite_eq_left h, bcCotangentSection_dlog]
     apply logCotangentDlog_congr
     next => exact congrArg (Finite.equivFin (bcBoundary G b).J) h.choose_spec
-    next => simp only [bcCoordinateFrame_value, bcFullFrame_value, bcFullEquation, dif_pos h]
+    next => simp only [bcCoordinateFrame_value, bcFullFrame_value, bcFullEquation, dite_eq_left h]
   next =>
-    rw [bcFullSymbol, dif_neg h, map_zero]
+    rw [bcFullSymbol, dite_eq_right h, map_zero]
     have he : (bcFullFrame G U C b j).value = 1 := by
-      rw [bcFullFrame_value, bcFullEquation, dif_neg h]
+      rw [bcFullFrame_value, bcFullEquation, dite_eq_right h]
     have hd := (logCotangentDerivation G.toBase (bcBoundary G b)).boundary
       (op U.val) (bcFullFrame G U C b j)
     change (bcFullFrame G U C b j).value •

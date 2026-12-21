@@ -625,7 +625,7 @@ theorem integralCoordinates_supported
       · subst k
         simp only [zero_add, ite_true, laurentPoleClass_zero]
         exact integralCoordinates_zero K f B
-      · rw [if_neg (by omega)]
+      · rw [ite_eq_right (by omega)]
         have hderiv : SupportedIn (newtonPolytope f) k
             (∑ i, logarithmicDerivative i (gi i)) := by
           apply supportedIn_sum Finset.univ
@@ -734,7 +734,7 @@ open Projective Projective.CommonResidue Projective.DifferentialForms Projective
   cases hu : u i with
   | ofNat k => simp
   | negSucc k =>
-      rw [if_neg (by omega), Ring.inverse_unit]
+      rw [ite_eq_right (by omega), Ring.inverse_unit]
       change (↑(x i)⁻¹ : U) ^ (k + 1) = ↑(x i ^ (-((k + 1 : ℕ) : ℤ)))
       rw [zpow_neg, zpow_natCast, ← inv_pow, Units.val_pow_eq_pow_val]
 

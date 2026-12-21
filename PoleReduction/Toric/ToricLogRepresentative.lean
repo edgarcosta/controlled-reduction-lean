@@ -308,8 +308,7 @@ private theorem fixedEvalK_d (c : F.Cone) (hc : IsUnit (f.coeff (F.vertex c)))
     (q : ℕ) (s : Set.powersetCard (Fin (n + 1)) (q + 1))
     (w : (F.effectiveCover K).Gen (F.fixedIndex c).val q) :
     F.fixedEvalK K c hc (q + 1) s ((F.effectiveCover K).d (F.fixedIndex c).val q w) = 0 := by
-  induction w using TensorProduct.induction_on with
-  | zero => simp only [map_zero]
+  induction w using TensorProduct.inductionOn with
   | tmul a w =>
     change LinearMap.liftBaseChange K _ (a ⊗ₜ[R] F.effectiveD (F.fixedIndex c).val q w) = 0
     simp [LinearMap.liftBaseChange_tmul, fixedEval_d]
