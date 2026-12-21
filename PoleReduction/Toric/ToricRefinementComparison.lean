@@ -1,6 +1,6 @@
 import PoleReduction.Toric.ToricChartSections
 import PoleReduction.Toric.ToricAdaptedCover
-import PoleReduction.DifferentialForms.FiniteCechCoverComparison
+import PoleReduction.DifferentialForms.FiniteOrderedCech.CoverComparison
 import PoleReduction.Projective.FiniteLocalizationCechExactness
 
 /-!

@@ -1,5 +1,5 @@
 import PoleReduction.DifferentialForms.SheafGodement.Core
-import PoleReduction.DifferentialForms.FiniteOrderedCech
+import PoleReduction.DifferentialForms.FiniteOrderedCech.Basic
 
 /-!
 # Ordered section complexes

@@ -29,7 +29,7 @@ import PoleReduction.Toric.ToricAmbientLift
 import PoleReduction.Toric.ToricLogRepresentative
 import PoleReduction.Toric.ToricPoleBound
 import PoleReduction.Toric.ToricTheorem
-import PoleReduction.DifferentialForms.FiniteCechCoverComparison
+import PoleReduction.DifferentialForms.FiniteOrderedCech.CoverComparison
 
 /-!
 # Toric pole reduction: results proved so far

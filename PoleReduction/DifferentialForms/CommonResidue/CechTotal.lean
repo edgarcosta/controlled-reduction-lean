@@ -1,4 +1,4 @@
-import PoleReduction.DifferentialForms.FiniteOrderedCech
+import PoleReduction.DifferentialForms.FiniteOrderedCech.Basic
 
 /-!
 # Total cochains on an ordered cover

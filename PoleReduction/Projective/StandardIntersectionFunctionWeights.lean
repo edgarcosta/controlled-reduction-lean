@@ -1,6 +1,6 @@
 import PoleReduction.Projective.StandardLaurentFormWeights
 import PoleReduction.Projective.AmbientStandardCechComplex
-import PoleReduction.Projective.FiniteOrderedCechStarContraction
+import PoleReduction.DifferentialForms.FiniteOrderedCech.StarContraction
 
 /-!
 # Actual degree-zero forms and their Laurent weights

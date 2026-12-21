@@ -1716,21 +1716,6 @@ set_option maxSynthPendingDepth 8
 set_option maxRecDepth 2048
 open scoped BigOperators
 
-namespace Projective.FiniteOrderedCech.Index
-variable {ι : Type*} [LinearOrder ι]
-theorem exists_pair (I : Index ι 1) : ∃ i j, ∃ hij : i < j, I = pair i j hij := by
-  obtain ⟨i, j, hij, hI⟩ := Finset.card_eq_two.mp I.property
-  rcases lt_or_gt_of_ne hij with hlt | hgt
-  · refine ⟨i, j, hlt, ?_⟩
-    apply Subtype.ext
-    apply Subtype.ext
-    exact hI
-  · refine ⟨j, i, hgt, ?_⟩
-    apply Subtype.ext
-    apply Subtype.ext
-    simpa only [pair, Finset.pair_comm] using hI
-end Projective.FiniteOrderedCech.Index
-
 namespace Projective.ToricChart.SmoothFan
 open CommonResidue FiniteOrderedCech Toric
 variable {R : Type} [CommRing R] [IsDomain R] {n : ℕ}

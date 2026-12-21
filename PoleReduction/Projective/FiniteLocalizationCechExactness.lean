@@ -1,5 +1,5 @@
 import Mathlib.Data.SetLike.Fintype
-import PoleReduction.Projective.FiniteOrderedCechStarContraction
+import PoleReduction.DifferentialForms.FiniteOrderedCech.StarContraction
 import PoleReduction.DifferentialForms.FiniteLocalizationDescent
 
 /-!

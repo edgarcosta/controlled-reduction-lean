@@ -1,6 +1,6 @@
 import PoleReduction.Projective.AmbientStandardCechNonzeroWeights
 import PoleReduction.Projective.StandardIntersectionLaurentSupport
-import PoleReduction.Projective.FiniteOrderedCechZeroCompatibility
+import PoleReduction.DifferentialForms.FiniteOrderedCech.ZeroCompatibility
 
 /-!
 # Ambient zero-Cech cocycles have only weight zero

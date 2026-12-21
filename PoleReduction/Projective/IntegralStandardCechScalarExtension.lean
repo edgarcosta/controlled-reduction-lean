@@ -1,7 +1,7 @@
 import PoleReduction.Projective.IntegralStandardCechTotalComplex
 import PoleReduction.Projective.StandardCechTotalComplex
 import PoleReduction.Projective.RelativeFormCoefficientAction
-import PoleReduction.Projective.FiniteCechCoefficientChange
+import PoleReduction.DifferentialForms.FiniteOrderedCech.CoefficientChange
 
 /-!
 # Coefficient extension of the actual integral complement complex

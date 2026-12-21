@@ -1,5 +1,5 @@
 import PoleReduction.DifferentialForms.SheafGodement.TotalInvariance
-import PoleReduction.Projective.FiniteOrderedCechStarContraction
+import PoleReduction.DifferentialForms.FiniteOrderedCech.StarContraction
 
 /-!
 # Godement sections on finite ordered covers
@@ -231,21 +231,6 @@ omit [LinearOrder I] in
     rawAugment opens N s (Index.singleton i) = N.obj.map (homOfLE le_top).op s := by
   simp [rawAugment, Index.singleton]
 
-private theorem index_one_pair (J : Index I 1) :
-    ∃ i j : I, ∃ hij : i < j, J = Index.pair i j hij := by
-  obtain ⟨i, j, hij, he⟩ := Finset.card_eq_two.mp J.property
-  rcases lt_or_gt_of_ne hij with h | h
-  · refine ⟨i, j, h, ?_⟩
-    apply Subtype.ext
-    apply Subtype.ext
-    ext k
-    simpa [Index.pair] using congrArg (fun s => k ∈ s) he
-  · refine ⟨j, i, h, ?_⟩
-    apply Subtype.ext
-    apply Subtype.ext
-    ext k
-    simpa [Index.pair, Finset.pair_comm] using congrArg (fun s => k ∈ s) he
-
 omit [LinearOrder I] in
 private theorem rawRestriction_augment (opens : I → Opens T) (N : RSheaf R T)
     (s : sections N ⊤) (J : Index I 0) (L : NonemptySet I) (h : J.val.val ⊆ L.val) :
@@ -258,7 +243,7 @@ private theorem rawRestriction_augment (opens : I → Opens T) (N : RSheaf R T)
 theorem rawDelta_augment (opens : I → Opens T) (N : RSheaf R T)
     (s : sections N ⊤) : rawDelta opens N 0 (rawAugment opens N s) = 0 := by
   funext J
-  obtain ⟨i, j, hij, rfl⟩ := index_one_pair J
+  obtain ⟨i, j, hij, rfl⟩ := Index.exists_pair J
   change delta R _ _ 0 _ _ = 0
   rw [delta_zero_pair, rawRestriction_augment, rawRestriction_augment, sub_self]
 

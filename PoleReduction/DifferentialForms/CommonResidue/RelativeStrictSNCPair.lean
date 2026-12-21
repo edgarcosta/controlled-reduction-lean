@@ -1,6 +1,6 @@
 import PoleReduction.DifferentialForms.CommonResidue.IntrinsicChartData
 import PoleReduction.DifferentialForms.CommonResidue.SNCAdaptedAtlas
-import PoleReduction.DifferentialForms.FiniteOrderedCech
+import PoleReduction.DifferentialForms.FiniteOrderedCech.Basic
 import PoleReduction.DifferentialForms.SheafCartierData
 import PoleReduction.DifferentialForms.SheafInterfaces
 import Mathlib.AlgebraicGeometry.Morphisms.Proper

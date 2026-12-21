@@ -1,5 +1,5 @@
 import PoleReduction.Projective.StandardIntersectionTwistedWeightExtension
-import PoleReduction.Projective.FiniteOrderedCechWeightContraction
+import PoleReduction.DifferentialForms.FiniteOrderedCech.WeightContraction
 
 /-!
 # Integral Cech exactness of actual positively twisted projective forms

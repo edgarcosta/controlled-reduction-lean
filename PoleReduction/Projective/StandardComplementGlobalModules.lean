@@ -1,6 +1,6 @@
 import PoleReduction.Projective.StandardComplementRestrictionForms
 import PoleReduction.Projective.IntegralStandardCechComplex
-import PoleReduction.Projective.FiniteCechCoefficientChange
+import PoleReduction.DifferentialForms.FiniteOrderedCech.CoefficientChange
 
 /-!
 # Global complement coefficients on the original intersection forms
