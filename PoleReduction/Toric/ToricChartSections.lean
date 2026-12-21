@@ -153,11 +153,9 @@ namespace Projective.ToricChart.SmoothFan
 
 open FiniteOrderedCech ToricVanishing
 universe u
-variable {R : Type u} [CommRing R] [hR : IsDomain R]
+variable {R : Type u} [CommRing R]
   {σ : Type u} [Fintype σ] [DecidableEq σ]
   {f : AddMonoidAlgebra R (σ → ℤ)} (F : SmoothFan f)
-
-include hR
 
 /-- The character dual to a primitive ray of a cone. -/
 def dualCharacter (c : F.Cone) (i : σ) : σ → ℤ :=
@@ -284,8 +282,6 @@ def twistedInterMap (m : ℕ) (V : NonemptySet F.Cone) (c : F.Cone) :
     Localization.Away (F.maximalInterElement V c) →ₗ[R] AddMonoidAlgebra R (σ → ℤ) :=
   (LinearMap.mulLeft R (AddMonoidAlgebra.single (fun i => (m : ℤ) * F.vertex c i) 1)).comp
     (F.maximalInterToLaurent V c).toLinearMap
-
-omit hR
 
 private theorem clear_rational_coordinates (w : σ → ℚ) :
     ∃ n : ℕ, 0 < n ∧ ∃ z : σ → ℤ, (fun k => (z k : ℚ)) = (n : ℚ) • w := by
@@ -445,8 +441,6 @@ theorem mem_allowed_inter_iff (m : ℕ) (V : NonemptySet F.Cone)
         rintro ⟨j, hj⟩
         exact hia (F.mem_commonRays.mpr ⟨j, hj⟩)
       rw [F.inter_rational c a w (hw' c hc) (hw' a ha) i hnot, zero_mul]
-
-include hR
 
 lemma maximalInter_unit_coordinate (V : NonemptySet F.Cone) (c : F.Cone) (i : σ)
     (h : ∃ a ∈ V.val, i ∉ F.commonRays c a) :
@@ -669,7 +663,6 @@ theorem local_pole_generator (m : ℕ) (V : NonemptySet F.Cone) (c : F.Cone)
   exact LocalAlgebraHelpers.character_pole_identity _ (F.vertex c) f
     (F.maximalInterToLaurent V c b) m
 
-omit hR in
 private theorem allowed_mono_intersection {ι : Type*}
     (C : ι → Set (σ → ℚ)) (Q : Finset (σ → ℤ)) {s t : Finset ι}
     (hst : s ⊆ t) : allowed C Q s ⊆ allowed C Q t := by
@@ -678,7 +671,6 @@ private theorem allowed_mono_intersection {ι : Type*}
   simp only [Set.mem_iInter] at hw ⊢
   exact fun i hi => hw i (hst hi)
 
-omit hR in
 private theorem commonDelta_linearMap {ι : Type*} [LinearOrder ι]
     {A B : Type*} [AddCommGroup A] [Module R A] [AddCommGroup B] [Module R B]
     (e : A →ₗ[R] B) (a : ℕ) (x : CommonCochains (ι := ι) A a) :

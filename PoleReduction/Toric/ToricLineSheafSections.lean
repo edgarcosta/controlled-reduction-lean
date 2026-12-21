@@ -140,157 +140,13 @@ lemma mem_polytopeNumerators_iff (g : AddMonoidAlgebra R (s → ℤ)) :
     obtain ⟨c, hc⟩ := complete_of_lattice F.basis F.complete w
     exact hg c hu w (by simpa using hc)
 
-
-private lemma sections_dualCharacter_eq_dualBasis (c : F.Cone) (i : s) :
-    F.dualCharacter c i = LocalAlgebraHelpers.dualBasis (F.basis c) i := by
-  ext j
-  simp [dualCharacter]
-
-private lemma sections_dotProduct_dualCharacter (c : F.Cone) (i j : s) :
-    dotProduct (F.dualCharacter c i) (F.basis c j) = if i = j then 1 else 0 := by
-  rw [F.sections_dualCharacter_eq_dualBasis]
-  exact LocalAlgebraHelpers.dotProduct_dualBasis _ _ _
-
-private lemma sections_sum_dotProduct_dualCharacter (c : F.Cone) (w : s → ℤ) :
-    (∑ i, dotProduct w (F.basis c i) • F.dualCharacter c i) = w := by
-  simpa only [F.sections_dualCharacter_eq_dualBasis, LocalAlgebraHelpers.dualBasis_repr] using
-    (LocalAlgebraHelpers.dualBasis (F.basis c)).sum_repr w
-
-private lemma sections_chartToLaurent_eq_embedding (c : F.Cone) :
-    F.chartToLaurent c = LocalAlgebraHelpers.embedding (F.basis c) := by
-  simp only [chartToLaurent, LocalAlgebraHelpers.embedding, F.sections_dualCharacter_eq_dualBasis]
-
-private lemma sections_chartToLaurent_X (c : F.Cone) (i : s) :
-    F.chartToLaurent c (X i) = AddMonoidAlgebra.single (F.dualCharacter c i) 1 := by
-  simp [chartToLaurent]
-
-private theorem sections_chartToLaurent_injective (c : F.Cone) :
-    Function.Injective (F.chartToLaurent c) := by
-  rw [F.sections_chartToLaurent_eq_embedding]
-  exact LocalAlgebraHelpers.embedding_injective _
-
-private lemma sections_chartToLaurent_monomial (c : F.Cone) (d : s →₀ ℕ) (r : R) :
-    F.chartToLaurent c (monomial d r) = AddMonoidAlgebra.single (F.chartWeight c d) r := by
-  rw [F.sections_chartToLaurent_eq_embedding]
-  exact LocalAlgebraHelpers.embedding_monomial _ _ _
-
-private theorem sections_isUnit_chartToLaurent_inter (V : NonemptySet F.Cone) (c : F.Cone) :
-    IsUnit (F.chartToLaurent c (F.maximalInterElement V c)) := by
-  classical
-  simp only [maximalInterElement, overlapElement, map_prod]
-  apply IsUnit.prod_iff.mpr
-  intro a ha
-  apply IsUnit.prod_iff.mpr
-  intro i hi
-  rw [F.sections_chartToLaurent_X]
-  exact (CHK.latticeUnit R _).isUnit
-
 def lineIntersectionToLaurent (V : NonemptySet F.Cone) (c : F.Cone) :
     Localization.Away (F.maximalInterElement V c) →ₐ[R] AddMonoidAlgebra R (s → ℤ) :=
-  IsLocalization.Away.liftAlgHom _ (F.sections_isUnit_chartToLaurent_inter V c)
-
-private lemma sections_maximalInterToLaurent_algebraMap (V : NonemptySet F.Cone) (c : F.Cone)
-    (p : MvPolynomial s R) :
-    F.lineIntersectionToLaurent V c (algebraMap (MvPolynomial s R) _ p) = F.chartToLaurent c p := by
-  exact IsLocalization.Away.lift_eq (F.maximalInterElement V c)
-    (F.sections_isUnit_chartToLaurent_inter V c) p
+  F.maximalInterToLaurent V c
 
 theorem lineIntersectionToLaurent_injective (V : NonemptySet F.Cone) (c : F.Cone) :
-    Function.Injective (F.lineIntersectionToLaurent V c) := by
-  apply (IsLocalization.injective_iff_map_algebraMap_eq
-    (Submonoid.powers (F.maximalInterElement V c)) (F.lineIntersectionToLaurent V c).toRingHom).2
-  intro p q
-  constructor
-  · intro h
-    exact congrArg (F.lineIntersectionToLaurent V c) h
-  · intro h
-    apply congrArg (algebraMap (MvPolynomial s R) _)
-    apply F.sections_chartToLaurent_injective c
-    simpa only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
-      F.sections_maximalInterToLaurent_algebraMap] using h
-
-private lemma sections_maximalInter_unit_coordinate (V : NonemptySet F.Cone) (c : F.Cone) (i : s)
-    (h : ∃ a ∈ V.val, i ∉ F.commonRays c a) :
-    IsUnit (algebraMap (MvPolynomial s R)
-      (Localization.Away (F.maximalInterElement V c)) (X i)) := by
-  obtain ⟨a, ha, hi⟩ := h
-  apply IsLocalization.Away.isUnit_of_dvd (F.maximalInterElement V c)
-  exact (Finset.dvd_prod_of_mem (fun j => (X j : MvPolynomial s R))
-    (Finset.mem_compl.mpr hi)).trans
-      (Finset.dvd_prod_of_mem (F.overlapElement c) ha)
-
-private lemma sections_chartToLaurent_interElement (V : NonemptySet F.Cone) (c : F.Cone) :
-    F.chartToLaurent c (F.maximalInterElement V c) =
-      AddMonoidAlgebra.single (F.interWeight V c) 1 := by
-  simp [maximalInterElement, overlapElement, map_prod, F.sections_chartToLaurent_X,
-    AddMonoidAlgebra.prod_single, interWeight]
-
-private lemma sections_dotProduct_interWeight (V : NonemptySet F.Cone) (c : F.Cone) (i : s)
-    (hi : ∀ a ∈ V.val, i ∈ F.commonRays c a) :
-    dotProduct (F.interWeight V c) (F.basis c i) = 0 := by
-  simp only [interWeight, sum_dotProduct]
-  apply Finset.sum_eq_zero
-  intro a ha
-  apply Finset.sum_eq_zero
-  intro j hj
-  rw [F.sections_dotProduct_dualCharacter]
-  have hji : j ≠ i := by
-    intro h
-    subst j
-    exact (Finset.mem_compl.mp hj) (hi a ha)
-  simp [hji]
-
-private lemma sections_chartToLaurent_supported (c : F.Cone) (p : MvPolynomial s R) :
-    (F.chartToLaurent c p).coeff ∈ Finsupp.supported R R
-      {w | ∀ i, 0 ≤ dotProduct w (F.basis c i)} := by
-  induction p using MvPolynomial.induction_on' with
-  | monomial d r =>
-      rw [F.sections_chartToLaurent_monomial]
-      exact Finsupp.single_mem_supported R r (fun i => by
-        change 0 ≤ dotProduct (LocalAlgebraHelpers.weight (F.basis c) d) (F.basis c i)
-        rw [LocalAlgebraHelpers.dotProduct_weight]
-        exact Int.natCast_nonneg _)
-  | add p q hp hq =>
-      rw [map_add, AddMonoidAlgebra.coeff_add]
-      exact Submodule.add_mem _ hp hq
-
-private lemma sections_maximalInterToLaurent_support (V : NonemptySet F.Cone) (c : F.Cone)
-    (b : Localization.Away (F.maximalInterElement V c))
-    (u : s → ℤ) (hu : u ∈ (F.lineIntersectionToLaurent V c b).coeff.support)
-    (i : s) (hi : ∀ a ∈ V.val, i ∈ F.commonRays c a) :
-    0 ≤ dotProduct u (F.basis c i) := by
-  obtain ⟨n, p, hp⟩ := IsLocalization.Away.surj (F.maximalInterElement V c) b
-  have he := congrArg (F.lineIntersectionToLaurent V c) hp
-  simp only [map_mul, map_pow, F.sections_maximalInterToLaurent_algebraMap,
-    F.sections_chartToLaurent_interElement, AddMonoidAlgebra.single_pow, one_pow] at he
-  have hc := congrArg (fun z : AddMonoidAlgebra R (s → ℤ) =>
-    z.coeff (u + n • F.interWeight V c)) he
-  simp only [AddMonoidAlgebra.coeff_mul_single_add, mul_one] at hc
-  have hs : u + n • F.interWeight V c ∈ (F.chartToLaurent c p).coeff.support := by
-    rw [Finsupp.mem_support_iff, ← hc]
-    exact Finsupp.mem_support_iff.mp hu
-  have hh := (Finsupp.mem_supported R _).mp (F.sections_chartToLaurent_supported c p) hs i
-  simpa only [add_dotProduct, smul_dotProduct, F.sections_dotProduct_interWeight V c i hi,
-    smul_zero, add_zero] using hh
-
-private lemma sections_maximalInterToLaurent_laurentMonomial (V : NonemptySet F.Cone) (c : F.Cone)
-    (w : s → ℤ)
-    (hw : ∀ i, (∀ a ∈ V.val, i ∈ F.commonRays c a) →
-      0 ≤ dotProduct w (F.basis c i)) :
-    F.lineIntersectionToLaurent V c
-      (laurentMonomial
-        (fun i => algebraMap (MvPolynomial s R)
-          (Localization.Away (F.maximalInterElement V c)) (X i))
-        (fun i => dotProduct w (F.basis c i))) = AddMonoidAlgebra.single w 1 := by
-  change (F.lineIntersectionToLaurent V c).toRingHom _ = _
-  rw [map_laurentMonomial]
-  · simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
-      F.sections_maximalInterToLaurent_algebraMap, F.sections_chartToLaurent_X]
-    rw [LocalAlgebraHelpers.laurentMonomial_single, F.sections_sum_dotProduct_dualCharacter]
-  · intro i hi
-    apply F.sections_maximalInter_unit_coordinate
-    by_contra! h
-    exact (not_le_of_gt hi) (hw i h)
+    Function.Injective (F.lineIntersectionToLaurent V c) :=
+  F.maximalInterToLaurent_injective V c
 
 /-- The coefficient in frame `c`, multiplied by its support character. -/
 def supportTwistedInterMap (I : NonemptySet F.Cone) (c : F.Cone) :
@@ -311,7 +167,7 @@ lemma mem_supportTwistedInterMap_range_coordinates (V : NonemptySet F.Cone)
       simpa [supportTwistedInterMap, Finsupp.mem_support_iff,
         AddMonoidAlgebra.coeff_single_mul_apply] using hu
     simpa [sub_eq_add_neg, add_comm] using
-      F.sections_maximalInterToLaurent_support V c b _ hu' i hi
+      F.maximalInterToLaurent_support V c b _ hu' i hi
   · intro hg
     let S : Set (s → ℤ) := {u | ∀ i,
       (∀ a ∈ V.val, i ∈ F.commonRays c a) →
@@ -327,8 +183,8 @@ lemma mem_supportTwistedInterMap_range_coordinates (V : NonemptySet F.Cone)
           (Localization.Away (F.maximalInterElement V c)) (X i))
         (fun i => dotProduct (u - a.q c)
           (F.basis c i)), ?_⟩
-      change AddMonoidAlgebra.single _ 1 * F.lineIntersectionToLaurent V c _ = _
-      rw [F.sections_maximalInterToLaurent_laurentMonomial V c _ hu,
+      change AddMonoidAlgebra.single _ 1 * F.maximalInterToLaurent V c _ = _
+      rw [F.maximalInterToLaurent_laurentMonomial V c _ hu,
         AddMonoidAlgebra.single_mul_single, one_mul]
       congr 1
       abel
@@ -362,22 +218,13 @@ lemma supportNumeratorEquiv_apply (I : NonemptySet F.Cone) (c : F.Cone) (hc : c 
     (b : Localization.Away (F.maximalInterElement I c)) :
     (F.supportNumeratorEquiv a I c hc b).val = F.supportTwistedInterMap a I c b := rfl
 
-section Newton
-variable [IsDomain R]
-
 lemma lineIntersectionToLaurent_eq_existing (I : NonemptySet F.Cone) (c : F.Cone) :
-    F.lineIntersectionToLaurent I c = F.maximalInterToLaurent I c := by
-  apply IsLocalization.algHom_ext (Submonoid.powers (F.maximalInterElement I c))
-  apply AlgHom.ext
-  intro p
-  exact (F.sections_maximalInterToLaurent_algebraMap I c p).trans
-    (F.maximalInterToLaurent_algebraMap I c p).symm
+    F.lineIntersectionToLaurent I c = F.maximalInterToLaurent I c := rfl
 
 lemma supportTwistedInterMap_newton (m : ℕ) (I : NonemptySet F.Cone) (c : F.Cone) :
-    F.supportTwistedInterMap (F.newtonSupportData m) I c = F.twistedInterMap m I c := by
-  simp only [supportTwistedInterMap, twistedInterMap,
-    F.lineIntersectionToLaurent_eq_existing, newtonSupportData]
+    F.supportTwistedInterMap (F.newtonSupportData m) I c = F.twistedInterMap m I c := rfl
 
+section Newton
 variable [LinearOrder F.Cone]
 
 lemma Numerators_newton (m : ℕ) (I : NonemptySet F.Cone) :
@@ -571,21 +418,6 @@ lemma toricSectionMap_bijective (I : NonemptySet F.Cone) :
     Function.Bijective (F.toricSectionMap a I) :=
   (F.toricSectionEquivAt a I I.property.choose I.property.choose_spec).bijective
 
-private lemma sections_dotProduct_dualCharacter_apply (c : F.Cone) (i : s) (w : s → ℤ) :
-    dotProduct (F.dualCharacter c i) w = (F.basis c).repr w i := by
-  rw [F.sections_dualCharacter_eq_dualBasis]
-  have h := congrArg (fun l : Module.Dual ℤ (s → ℤ) => l w)
-    ((dotProductEquiv ℤ s).apply_symm_apply ((F.basis c).dualBasis i))
-  change dotProduct ((dotProductEquiv ℤ s).symm ((F.basis c).dualBasis i)) w = _ at h
-  simpa only [Module.Basis.dualBasis_apply, LocalAlgebraHelpers.dualBasis,
-    Module.Basis.map_apply] using h
-
-
-private lemma sections_transitionExponent_dualCharacter_sum (c d : F.Cone) (j : s) :
-    (∑ i, F.transitionExponent d c i j • F.dualCharacter d i) = F.dualCharacter c j := by
-  simpa only [transitionExponent, F.sections_dotProduct_dualCharacter_apply] using
-    F.sections_sum_dotProduct_dualCharacter d (F.dualCharacter c j)
-
 lemma lineIntersectionToLaurent_restriction {I J : NonemptySet F.Cone}
     (h : I.val ⊆ J.val) (c d : F.Cone) (hc : c ∈ I.val) :
     (F.lineIntersectionToLaurent J d).comp (F.toricIntersectionRingMap h c d hc) =
@@ -606,10 +438,9 @@ lemma lineIntersectionToLaurent_restriction {I J : NonemptySet F.Cone}
           (algebraMap (MvPolynomial s R)
             (Localization.Away (F.maximalInterElement J d)) (X j))) i from
     F.map_transitionPoint (F.lineIntersectionToLaurent J d).toRingHom d c _
-      (fun j hj => F.sections_maximalInter_unit_coordinate J d j ⟨c, h hc, hj⟩) i]
-  simp only [F.sections_maximalInterToLaurent_algebraMap, F.sections_chartToLaurent_X,
-    transitionPoint, LocalAlgebraHelpers.laurentMonomial_single,
-    F.sections_transitionExponent_dualCharacter_sum]
+      (fun j hj => F.maximalInter_unit_coordinate J d j ⟨c, h hc, hj⟩) i]
+  simp only [lineIntersectionToLaurent, F.maximalInterToLaurent_algebraMap, F.chartToLaurent_X,
+    F.transitionPoint_chartToLaurent]
 
 /-- The character converting the restricted coefficient from frame `c` to frame `d`. -/
 def lineIntersectionCharacter (J : NonemptySet F.Cone) (c d : F.Cone) :
@@ -623,7 +454,7 @@ lemma lineIntersectionToLaurent_character (J : NonemptySet F.Cone) (c d : F.Cone
     (hc : c ∈ J.val) :
     F.lineIntersectionToLaurent J d (F.lineIntersectionCharacter a J c d) =
       AddMonoidAlgebra.single (a.q c - a.q d) 1 := by
-  apply F.sections_maximalInterToLaurent_laurentMonomial J d
+  apply F.maximalInterToLaurent_laurentMonomial J d
   intro i hi
   exact le_of_eq (F.support_common_ray a d c i (hi c hc)).symm
 
@@ -1117,7 +948,7 @@ lemma toric_line_sections_coefficient (I : NonemptySet F.Cone)
   rw [← F.toric_line_sections_restriction a I z, F.toricSectionMap_eq_anchor a I c hc]
   rfl
 
-lemma toricSectionMap_newton [IsDomain R] (m : ℕ) (I : NonemptySet F.Cone)
+lemma toricSectionMap_newton (m : ℕ) (I : NonemptySet F.Cone)
     (c : F.Cone) (hc : c ∈ I.val)
     (z : GeometricCohomology.SecR F.schemeBase (F.lineSheaf (F.newtonSupportData m))
       (F.toricIntersectionOpen I)) :
