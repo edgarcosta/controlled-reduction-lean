@@ -17,6 +17,8 @@ jobs:
       - run: lake env lean test/Endpoints.lean
       - run: lake env lean test/BoundaryCases.lean
       - run: lake env lean test/BlueprintDecls.lean
+      - run: lake env lean test/PaperSheaves/PaperEndpoints.lean
+      - run: lake env lean test/GeometricSNC/CommonResidue.lean
 
   manuscript:
     runs-on: ubuntu-latest
