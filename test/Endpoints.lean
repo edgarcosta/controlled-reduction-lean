@@ -24,6 +24,7 @@ import PoleReduction.Algorithm.FiniteDeterminant
 import PoleReduction.Algorithm.FiniteFrobeniusProduct
 import PoleReduction.Algorithm.FiniteCutoffs
 import PoleReduction.Algorithm.AllCoefficientBudget
+import PoleReduction.Arithmetic.NormalizedRecoveryBudget
 import PoleReduction.Algorithm.ToricOpenPresentation
 import PoleReduction.Algorithm.ToricOutputContract
 import PoleReduction.Algorithm.ComputedToricComplements
@@ -1550,6 +1551,8 @@ run_cmd do
     ``Projective.DifferentialForms.witt_frobenius_column_precision,
     ``Projective.FrobeniusPrecision.frobeniusProduct_column_precision,
     ``Projective.FrobeniusPrecision.charpolyRev_coeff_congr_weighted,
+    ``Section9.Budget.normalized_budget_comparison,
+    ``Section9.Budget.normalized_product_precision,
     ``Projective.FrobeniusSummary.end_to_end_precision,
     ``Projective.ThesisPrecisionTables.table11,
     ``Projective.ThesisPrecisionTables.table12_p3,
