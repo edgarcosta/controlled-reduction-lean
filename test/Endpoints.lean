@@ -606,6 +606,7 @@ run_cmd do
     ``Projective.VerifiedAlgorithm.decodeIntegerResidue_default,
     ``Projective.VerifiedAlgorithm.decodeIntegerResidue_zero_precision,
     ``Projective.VerifiedAlgorithm.decodeIntegerResidue_coeff,
+    ``Section9.Sign.determinant_norm_and_sign,
 
     ``Projective.VerifiedAlgorithm.finiteCharpolyRev,
     ``Projective.VerifiedAlgorithm.finiteCharpolyRev_map,

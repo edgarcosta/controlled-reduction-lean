@@ -123,3 +123,128 @@ theorem decodeIntegerResidue_coeff (C : CoefficientInput) {nu M : Nat} (hnu : nu
   rw [Polynomial.coeff_map, ← hcongr, hint, map_intCast]
 
 end Projective.VerifiedAlgorithm
+
+namespace Section9.Sign
+
+open Projective.VerifiedAlgorithm Projective.FrobeniusPrecision
+
+/-- Witt vectors over the input field. -/
+abbrev W (C : CoefficientInput) := WittVector C.p C.k
+
+/-- The product of the Frobenius conjugates over the input field. -/
+noncomputable def frobeniusNorm (C : CoefficientInput) (x : W C) : W C :=
+  (Finset.range C.a).prod fun t =>
+    (fun z : W C => WittVector.frobenius z)^[t] x
+
+private theorem det_frobeniusProduct {R : Type*} [CommRing R] {b : Nat}
+    (sigma : R →+* R) (F : Matrix (Fin b) (Fin b) R) (a : Nat) :
+    (frobeniusProduct sigma F a).det =
+      (Finset.range a).prod fun t => sigma^[t] F.det := by
+  induction a with
+  | zero => simp [frobeniusProduct]
+  | succ a ih =>
+    rw [frobeniusProduct, Matrix.det_mul, ← RingHom.map_det, ih, map_prod,
+      Finset.prod_range_succ']
+    simp only [Function.iterate_succ_apply', Function.iterate_zero_apply, mul_comm]
+
+private theorem normalize_columns {R : Type*} [CommRing R] {b r : Nat}
+    (p : R) (h : Fin b → Nat) (U G : Matrix (Fin b) (Fin b) R)
+    (hG : ColumnCongruent p (fun j => h j + r)
+      (U * Matrix.diagonal (fun j => p ^ h j)) G) :
+    ∃ V : Matrix (Fin b) (Fin b) R, G = V * Matrix.diagonal (fun j => p ^ h j) ∧
+      ColumnCongruent p (fun _ => r) U V := by
+  choose E hE using hG
+  let V : Matrix (Fin b) (Fin b) R := fun i j => U i j - p ^ r * E i j
+  refine ⟨V, ?_, ?_⟩
+  · ext i j
+    have he := hE i j
+    rw [Matrix.mul_diagonal, pow_add] at he
+    rw [Matrix.mul_diagonal]
+    dsimp [V]
+    linear_combination -he
+  · intro i j
+    exact ⟨E i j, by simp [V]⟩
+
+private theorem truncate_norm_det (C : CoefficientInput) {b r : Nat}
+    {U V : Matrix (Fin b) (Fin b) (W C)}
+    (hUV : ColumnCongruent (C.p : W C) (fun _ => r) U V) :
+    WittVector.truncate r (frobeniusNorm C U.det) =
+      WittVector.truncate r (frobeniusNorm C V.det) := by
+  have hm : U.map (WittVector.truncate r) = V.map (WittVector.truncate r) := by
+    apply Matrix.ext
+    intro i j
+    exact (truncate_eq_iff_dvd C r _ _).2 (hUV i j)
+  unfold frobeniusNorm
+  rw [← det_frobeniusProduct WittVector.frobenius U,
+    ← det_frobeniusProduct WittVector.frobenius V, RingHom.map_det, RingHom.map_det]
+  change ((frobeniusProduct WittVector.frobenius U C.a).map (WittVector.truncate r)).det =
+    ((frobeniusProduct WittVector.frobenius V C.a).map (WittVector.truncate r)).det
+  rw [finiteFrobeniusProduct_map, finiteFrobeniusProduct_map, hm]
+
+/-- For the integral column factorization and signed leading coefficient of the reciprocal
+characteristic polynomial in Section 9, the Hodge weight sum gives the norm of the normalized
+determinant as `(-1)^b * eps`.
+One digit per normalized column at odd primes and two at 2 suffice to recover `eps`. -/
+theorem determinant_norm_and_sign (C : CoefficientInput) {b weight : Nat}
+    (h : Fin b -> Nat) (hHodge : 2 * Finset.univ.sum h = b * weight)
+    (F U : Matrix (Fin b) (Fin b) (W C))
+    (hF : F = U * Matrix.diagonal (fun j => (C.p : W C) ^ h j))
+    (Q : Polynomial Int) (eps : Int) (heps : eps = 1 \/ eps = -1)
+    (hQ : Q.map (Int.castRingHom (W C)) = (frobeniusProduct WittVector.frobenius F C.a).charpolyRev)
+    (hlead : Q.coeff b = eps * ((C.p : Int) ^ C.a) ^ (b * weight / 2)) :
+    let D := Matrix.diagonal (fun j => (C.p : W C) ^ h j)
+    let r := if C.p = 2 then 2 else 1
+    (frobeniusProduct WittVector.frobenius F C.a).det =
+        ((C.p : W C) ^ C.a) ^ (Finset.univ.sum h) * frobeniusNorm C U.det /\
+      frobeniusNorm C U.det = (-1 : W C) ^ b * (eps : W C) /\
+      forall G : Matrix (Fin b) (Fin b) (W C),
+        ColumnCongruent (C.p : W C) (fun j => h j + r) F G ->
+        exists V : Matrix (Fin b) (Fin b) (W C), G = V * D /\
+          ColumnCongruent (C.p : W C) (fun _ => r) U V /\
+          forall e : Int, (e = 1 \/ e = -1) ->
+            (Dvd.dvd ((C.p : W C) ^ r) (frobeniusNorm C V.det - (-1 : W C) ^ b * (e : W C))
+              <-> e = eps) := by
+  intro D r
+  let P := frobeniusProduct WittVector.frobenius F C.a
+  have hdet : P.det = ((C.p : W C) ^ C.a) ^ (Finset.univ.sum h) *
+      frobeniusNorm C U.det := by
+    dsimp [P]
+    rw [det_frobeniusProduct, hF, Matrix.det_mul, Matrix.det_diagonal,
+      Finset.prod_pow_eq_pow_sum]
+    simp only [← RingHom.coe_pow, map_mul, map_pow, map_natCast, Finset.prod_mul_distrib,
+      Finset.prod_const, Finset.card_range, frobeniusNorm]
+    rw [← pow_mul, Nat.mul_comm, pow_mul, mul_comm]
+  have hcoeff : (Q.coeff b : W C) = P.charpoly.coeff 0 := by
+    have hc := congrArg (fun T : Polynomial (W C) => T.coeff b) hQ
+    simpa [P, ← Matrix.reverse_charpoly, Polynomial.coeff_reverse] using hc
+  have hsign : frobeniusNorm C U.det = (-1 : W C) ^ b * (eps : W C) := by
+    have hp := pow_ne_zero (Finset.univ.sum h) (pow_ne_zero C.a (WittVector.p_nonzero C.p C.k))
+    apply mul_left_cancel₀ hp
+    rw [← hdet, Matrix.det_eq_sign_charpoly_coeff, Fintype.card_fin, ← hcoeff, hlead,
+      show b * weight / 2 = Finset.univ.sum h by omega]
+    push_cast
+    ring
+  refine ⟨hdet, hsign, ?_⟩
+  intro G hFG
+  obtain ⟨V, hV, hUV⟩ := normalize_columns (C.p : W C) h U G (hF ▸ hFG)
+  refine ⟨V, hV, hUV, ?_⟩
+  intro e he
+  rw [← truncate_eq_iff_dvd, ← truncate_norm_det C hUV, hsign, map_mul, map_mul,
+    map_pow, map_neg, map_one, map_intCast, map_intCast,
+    (isUnit_neg_one.pow b).mul_right_inj, intCast_eq_iff_dvd]
+  constructor
+  · intro hd
+    apply Eq.symm
+    apply int_eq_of_dvd_sub_of_abs_le (B := 1) _ _ _ hd
+    · rcases heps with rfl | rfl <;> decide
+    · rcases he with rfl | rfl <;> decide
+    · dsimp [r]
+      split_ifs with hp
+      · norm_num [hp]
+      · have := C.prime.out.two_le
+        simp only [pow_one]
+        omega
+  · rintro rfl
+    simp
+
+end Section9.Sign
