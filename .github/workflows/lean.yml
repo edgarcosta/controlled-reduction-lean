@@ -17,11 +17,52 @@ jobs:
           auto-config: false
           use-mathlib-cache: true
           build: true
-      - run: lake env lean test/Endpoints.lean
-      - run: lake env lean test/BoundaryCases.lean
-      - run: lake env lean test/BlueprintDecls.lean
-      - run: lake env lean test/PaperSheaves/PaperEndpoints.lean
-      - run: lake env lean test/GeometricSNC/CommonResidue.lean
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lean-library
+          path: .lake/build/lib/lean
+          include-hidden-files: true
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+
+  tests:
+    needs: precision
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+          build: false
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: lean-library
+          path: .lake/build/lib/lean
+      - name: Run Lean tests
+        shell: bash
+        env:
+          SHARD_INDEX: ${{ matrix.shard }}
+          SHARD_COUNT: ${{ strategy.job-total }}
+        run: |
+          git ls-files -z -- 'test/*.lean' | {
+            index=0
+            status=0
+            while IFS= read -r -d '' file; do
+              if (( index % SHARD_COUNT == SHARD_INDEX )); then
+                printf 'Checking %s\n' "$file"
+                lake env lean "$file" || status=1
+              fi
+              index=$((index + 1))
+            done
+            exit "$status"
+          }
 
   manuscript:
     runs-on: ubuntu-latest
@@ -97,7 +138,7 @@ jobs:
 
   pages:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [precision, manuscript]
+    needs: [precision, tests, manuscript]
     runs-on: ubuntu-latest
     permissions:
       pages: write
