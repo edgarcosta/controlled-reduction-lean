@@ -18,7 +18,6 @@ open scoped BigOperators TensorProduct
 open KaehlerDifferential
 open Projective Projective.CommonResidue Projective.DifferentialForms
 set_option maxSynthPendingDepth 8
-set_option maxHeartbeats 400000
 
 section
 variable (R S A U : Type*) [CommRing R] [CommRing S] [CommRing A] [CommRing U]
@@ -244,7 +243,6 @@ end
 end
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 open scoped TensorProduct
 open KaehlerDifferential
@@ -283,7 +281,6 @@ end
 end
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 open KaehlerDifferential
 open Projective Projective.CommonResidue Projective.DifferentialForms
@@ -309,7 +306,6 @@ end
 end
 
 noncomputable section
-set_option maxHeartbeats 400000
 open scoped TensorProduct
 open Projective Projective.CommonResidue Projective.DifferentialForms
 
