@@ -1263,7 +1263,10 @@ $2c_i<p^{\nu_i}$, so it vanishes for $i\leq h$; the relations determine the
 remaining coefficients since $k\leq2h+1$ (paper, Theorem~9.4).
 \end{proof}
 
-\paragraph{Remark (The functional-equation sign).}
+\begin{auxtheorem}[The functional-equation sign]
+\label{thm:frobenius-sign}
+\lean{Section9.Sign.determinant_norm_and_sign}
+\leanok
 The computed columns also determine the sign.
 Put $b=\deg Q$, $h_j=n-m_j$, and write
 $F=U\operatorname{diag}(p^{h_j})$ with $U$ integral.
@@ -1279,7 +1282,10 @@ Thus columns known modulo $p^{h_j+1}$ determine $U$ modulo $p$
 and hence $\varepsilon$ for odd $p$, since $1$ and $-1$ are distinct
 modulo $p$. At $p=2$, assuming the same integral column divisibility,
 columns modulo $p^{h_j+2}$ suffice, by distinguishing the signs modulo
-$4$. This determinant identity is not formalized.
+$4$.
+\leanstatus{Lean proves the determinant identity and sign recovery under these hypotheses.}
+\end{auxtheorem}
+
 For even weight $n-1$, the normalized determinant $(-1)^b\varepsilon$
 is the value at Frobenius of the quadratic character defined by the
 signed divided discriminant \cite[Theorem~3.5]{Saito}.
@@ -1293,12 +1299,20 @@ without using the sign.
 For normalized column arithmetic, the same maximum precision suffices
 as for the first half in the quartic curve, quartic surface, and quintic
 threefold cases of \cite[\S1.6]{CostaThesis}.
+
+\begin{auxtheorem}[Normalized recovery budgets]
+\label{thm:normalized-recovery-budgets}
+\lean{Section9.Budget.normalized_product_precision, Section9.Budget.normalized_budget_comparison}
+\leanok
 Indeed, let $H_i$ be the sum of the $i$ smallest $h_j$, and let $N_i$
 be the least integer with $p^{N_i}>2\binom biq^{(n-1)i/2}$.
 The minor divisibilities give a sufficient normalized precision
 $\max_{1\leq i\leq b}(N_i-aH_i)$.
 Hodge symmetry gives $N_{b-i}-aH_{b-i}=N_i-aH_i$ for $1\leq i<b$;
 the determinant needs one normalized digit for odd $p$ and two for $p=2$.
+\leanstatus{Lean proves the coefficient precision estimate for integral columns with a common normalized precision, and the budget comparison for sorted Hodge-symmetric weights in rank at least two.}
+\end{auxtheorem}
+
 The largest absolute column precision can still increase; this comparison
 does not include the precision lost in constructing the columns.
 
