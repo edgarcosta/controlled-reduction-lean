@@ -61,24 +61,23 @@ contains the complete projective and toric pole-bound endpoints.
 The toric endpoint constructs a smooth fan from the nonzero Laurent
 polynomial; its coordinate corollary retains the assumed rational basis
 and integral splittings.
-The common theorem is formalized assuming its two local lemmas.
-Lean supplies these lemmas on the standard projective cover with empty
-boundary and on suitable principal opens of affine space.
-The toric proof constructs an adapted refinement with these chart models.
+Lean proves the common residue theorem for a smooth proper relative
+$n$-fold with a relative strict normal crossings boundary and a smooth
+transverse divisor. It constructs a finite adapted affine cover and proves
+the two local lemmas on its intersections.
 The thesis results include the Dwork expansion and exact regrouping,
-a restricted controlled reduction, recursive reduction with its Hilbert
-count, and factorial clearing.
-The final column and polynomial statements are conditional correctness
-results for supplied computation data.
+controlled reduction on the polynomial domain, recursive reduction with
+its Hilbert count, and factorial clearing.
+The thesis column and polynomial statements prove correctness for supplied
+computation data.
 Dwork's comparison theorem, the identification of the zeta polynomial,
 and Deligne's Weil bounds and functional equation remain cited inputs.
 Macaulay's theorem is a hypothesis of the mixed-degree controlled
 reduction, and Mazur's inequality remains external to the formalized
 precision budget.
-Section~\ref{sec:formal-status} separates these
-claims and identifies the missing statements. The repository's
-continuous integration builds the library and checks the axioms of
-every declaration named there.
+Section~\ref{sec:formal-status} gives the Lean declarations and their hypotheses.
+The repository's continuous integration builds the library and checks the
+axioms of every declaration linked in the blueprint.
 \end{abstract}
 
 \section{Conventions and the two conclusions}
@@ -113,7 +112,6 @@ The geometric argument follows the residue approach to projective
 precision of \cite[\S3.4]{AKR}.
 
 % A self-contained section for inclusion in the unified manuscript.
-% Status: paper proof, not a newly compiled Lean theorem.
 \section{The common residue calculation}
 \label{sec:common-residue}
 
@@ -1289,9 +1287,9 @@ For odd weight the sign is $+1$ \cite[Theorem~2.1.1(c.ii)]{CEJ}.
 
 The verified algorithm recovers every coefficient from Deligne's bounds,
 without using the sign.
-For normalized column arithmetic, the same maximum precision suffices
-as for the first half in the quartic curve, quartic surface, and quintic
-threefold cases of \cite[\S1.6]{CostaThesis}.
+For the quartic curves, quartic surfaces, and rank-four factor of the
+quintic Dwork pencil in \cite[\S1.6]{CostaThesis}, the maximum normalized
+column precision for the first half suffices for all coefficients.
 Indeed, let $H_i$ be the sum of the $i$ smallest $h_j$, and let $N_i$
 be the least integer with $p^{N_i}>2\binom biq^{(n-1)i/2}$.
 The minor divisibilities give a sufficient normalized precision
@@ -1303,12 +1301,11 @@ does not include the precision lost in constructing the columns.
 
 Choosing the relative precisions $r_m$ so that the hypotheses of
 Theorem~\ref{thm:frobenius-polynomial} hold is a separate question.
-The recovery by Newton identities with the Weil bounds on power sums in
-\cite[\S1.6]{CostaThesis} is formalized, together with checks of every row
-of Tables~1.1--1.5; Mazur's inequality \cite{Mazur} is neither proved nor
-used, and the $p=3$ rows of Tables~1.3--1.5 are checked arithmetically only.
-Given the $r_m$, the remaining parameters are arithmetic, and we check
-them against the published tables.
+The recovery argument of \cite[\S1.6]{CostaThesis} uses Newton identities
+and the Weil bounds on power sums. Its formal proof does not use Mazur's
+inequality \cite{Mazur}.
+Given the $r_m$, Proposition~\ref{prop:thesis-tables} checks the truncation
+indices and working precisions for Tables~1.1--1.3.
 
 \begin{proposition}[The tables of \cite{CostaThesis}]
 \label{prop:thesis-tables}
@@ -1337,9 +1334,15 @@ Likewise $v_p((ps_m-1)!)=s_m-1$, since $s_m\leq p$.
 
 So for the rows with $p>n$, Theorem~\ref{thm:frobenius-column} justifies the printed
 $N_m$ and $M$ with no information about $\varphi$ beyond
-Proposition~\ref{prop:phi}. The tables also assert that their $r_m$
-suffice to recover the zeta function; that assertion rests on
-\cite[\S1.6]{CostaThesis} and is not checked here.
+Proposition~\ref{prop:phi}. For $q=p$ and the Hodge multiplicities supplied
+for each row of \cite[Tables~1.1--1.5]{CostaThesis}, the listed $r_m$
+satisfy the recovery certificate.
+Given columns at these precisions, the Weil bounds on power sums and the
+signed functional equation determine the integral polynomial
+$Q=\det(1-tF')$ from the computed congruences.
+In Table~1.5 this is the factor $R(t)$ of the quintic Dwork pencil.
+The $p=3$ rows of Tables~1.3--1.5 are checked arithmetically only, since
+Theorem~\ref{thm:frobenius-column} assumes $p>n$.
 
 \section{Formal theorem map and precise remaining gaps}
 \label{sec:formal-status}
@@ -1371,6 +1374,10 @@ It does not by itself instantiate
 Theorem~\ref{thm:common-residue} for arbitrary log pairs $(X,B)$.
 
 \item[Common residue theorem.]
+For the pair $(X,B,D)$ of Section~\ref{sec:common-residue},
+\code{Projective.CommonResidue.GeometricSNC.geometric_common_integral_residue}
+constructs a finite adapted affine cover, a logarithmic cocycle representing
+the given top form, and a closed integral residue after scaling by $p^{e_n(m)}$.
 \code{Projective.CommonResidue.AdaptedCover.commonResidue} proves
 Theorem~\ref{thm:common-residue} for an abstract adapted cover.
 Lemmas~\ref{lem:common-local-reduction}
@@ -1394,8 +1401,7 @@ polynomial ring in those equations.
 proves Theorem~\ref{thm:common-residue} for any adapted cover whose
 forms, pole filtration, logarithmic forms, and residue are identified
 with those of such a chart on every intersection meeting $D$.
-These identifications, \code{LogChartModel}, are hypotheses of the general
-endpoint. The toric construction supplies them on its adapted refinement.
+The toric construction supplies these identifications on its adapted refinement.
 
 \item[Local and support results.]
 The files
@@ -1414,18 +1420,19 @@ contains the literal fraction-field scalar $p^{e_n(m)}$.
 Example~\ref{ex:line} for all positive pole orders.
 \code{PoleReduction/Arithmetic/PoleExponentFactorial.lean} proves
 Proposition~\ref{prop:factorial}.
-The README of the repository maps each statement of this manuscript
-to its Lean declaration.
+The README maps the numbered results of this manuscript to their Lean
+declarations.
 
 \item[Frobenius precision.]
-Proposition~\ref{prop:phi} is
-\code{Projective.DifferentialForms.griffithsPhi_le_poleExponent}, with
-\code{griffithsPhi_eq_zero_of_le}, \code{griffithsPhi_le_log} and
-\code{griffithsPhi_le_log_sum}, in
-\code{PoleReduction/Projective/GriffithsPrecision.lean}.
-There \code{griffithsPhi} is defined by integrality of the coordinates,
-and \code{griffithsPhi_eq_leastClearingExponent} identifies it with the
-least clearing exponent of the numerator filtration.
+For every choice of monomials lifting the graded residue bases of
+Corollary~\ref{cor:projective-coordinates}, their classes give a basis over
+$K$ when $p\nmid d$.
+For each such basis, \code{GriffithsLiftingFamily.phi} is the least
+exponent clearing the coordinates of the numerator filtration.
+When $p\geq n$, \code{GriffithsLiftingFamily.geometric_coordinates} gives
+the integral scaled coordinates, and
+\code{GriffithsLiftingFamily.phi_le_poleExponent} gives the bound of
+Proposition~\ref{prop:phi} and hence its zero range and logarithmic estimates.
 Lemma~\ref{lem:frobenius-gap} is \code{Projective.poleExponent_prime_mul},
 \code{poleExponent_prime_mul_le}, \code{frobeniusGap_succ},
 \code{frobeniusGap_monotone} and \code{frobeniusGap_ge_of_pow_le}, in
@@ -1445,8 +1452,10 @@ The concrete Dwork expansion and its exact regrouping are proved in
 \code{PoleReduction/Projective/DworkFrobeniusSeries.lean};
 \code{wittIntegralReduction} supplies integral reduction.
 Dwork's comparison with Frobenius remains a cited hypothesis.
-The cutoff uses the sufficient upper bound on the precision function,
-and does not cover every cutoff allowed by the thesis's exact condition.
+For the library's chosen Griffiths basis, \code{witt_dwork_column_precision_phi}
+also accepts the thesis's exact tail condition
+$r+\varphi(p(m+i))\leq m-1+i$ for every $i\geq N$, when $p>n$ and
+$p\nmid d$.
 Theorem~\ref{thm:frobenius-polynomial} is
 \code{Projective.FrobeniusSummary.end_to_end_precision}, with a Witt-vector
 specialization
@@ -1458,23 +1467,30 @@ and the functional equation with its sign remain hypotheses.
 \item[Thesis Chapter 1.]
 \code{PoleReduction/Projective/ThesisFactorialPrecision.lean} proves
 Lemma~1.7 of \cite{CostaThesis}.
-\code{PoleReduction/DifferentialForms/ControlledProjectiveReduction.lean}
-proves Proposition~1.15 for reducing monomials whose exponents are positive
-on the selected subset. The thesis also allows zero exponents there when
-the corresponding exponent parameter is zero; that case is not covered.
-The mixed-degree public endpoint assumes degree at least two and the
-cited hypothesis \code{MacaulayCutoff}.
+For a homogeneous equation of positive degree with $T$-smooth reduction,
+the mixed-degree proof of thesis Proposition~1.15 uses the cited hypothesis
+\code{MacaulayCutoff}.
+For a reducing monomial $x^v$ with $v_i\geq1$ on $T$, the reduction acts
+on the whole homogeneous piece of degree $n(d-1)$.
+If some $v_i=0$ on $T$, the polynomial domain consists of those $g$
+divisible by the product of the corresponding $x_i$.
+Under the projective degree constraint, \code{Remark116.witt_controlled_polynomial_reduction}
+allows these zeros when the corresponding $u_i$ vanish and the supplied
+numerator $b$ satisfies $b\prod_{i\in T}x_i=x^{u+v}g$.
 \code{PoleReduction/DifferentialForms/RecursiveNondegenerateReduction.lean}
 proves Proposition~1.18, with integral quotient complements and the Hilbert
 count in \code{PoleReduction/Projective/IntegralQuotientComplements.lean}.
 \code{PoleReduction/Projective/ThesisPublicEndpoints.lean} joins these
 results into column and polynomial correctness statements.
 They require supplied carried paths, coefficient certificates, rounding
-certificates, basis identification, and polynomial congruences. They do not construct
-the computation. Their explicit precision-budget hypothesis is not Mazur's
-inequality, and the thesis's choice of precisions remains unformalized.
-Proposition~\ref{prop:thesis-tables} is
-\code{PoleReduction/Arithmetic/ThesisPrecisionTables.lean}.
+certificates, basis identification, and polynomial congruences.
+For the relative precisions of the thesis tables, the Newton recovery
+certificates described after Proposition~\ref{prop:thesis-tables} give the
+required coefficient precision without Mazur's inequality.
+The truncation and working-precision checks of
+Proposition~\ref{prop:thesis-tables} are in
+\code{PoleReduction/Arithmetic/ThesisPrecisionTables.lean}, and the recovery
+certificates are in \code{PoleReduction/Arithmetic/ThesisRecoveryTables.lean}.
 
 \item[Existing CHK step.]
 \code{Projective.DifferentialForms.torus_dividedNumerator_reduction}
@@ -1482,15 +1498,6 @@ is an actual one-step cohomological reduction under a specified
 integral splitting. It is not the general all-pole toric theorem.
 \end{description}
 
-For the common theorem with a nonempty boundary, one statement is
-missing. From an actual smooth proper relative $n$-fold $X$, a relative
-SNC boundary $B$, and a smooth transverse divisor $D$, one must
-construct an adapted finite affine cover. It must come with its
-restriction maps and a \code{LogChartModel} on every intersection
-meeting $D$.
-Such charts do not exist for every pair: a chart that is a principal
-open of affine space has a purely transcendental function field, so a
-smooth proper curve of positive genus has none.
 For the toric theorem, Lean constructs an adapted principal-open refinement
 and supplies the logarithmic chart models on its intersections.
 The maximal toric charts with their full boundary need not themselves
