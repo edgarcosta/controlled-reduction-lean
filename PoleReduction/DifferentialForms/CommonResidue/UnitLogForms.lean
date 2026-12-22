@@ -1,6 +1,6 @@
 /-
 Copyright (c) 2026 Edgar Costa. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
+Released under the Apache 2.0 license.
 Authors: Edgar Costa
 -/
 import PoleReduction.DifferentialForms.CommonResidue.LogDeRham
