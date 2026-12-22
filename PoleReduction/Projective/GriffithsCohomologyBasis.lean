@@ -169,6 +169,8 @@ def family (i : B.Index) : H :=
   complementNumeratorClass W F f hf hd i.1.succ.val (homogeneousMonomial W _ _ i.2.val)
 
 include hf in
+/-- At each chosen pole, Nakayama's lemma shows that the supplied lifts generate the graded
+integral Jacobian quotient. -/
 theorem quotient_span (j : Fin (n + 1)) :
     Submodule.span W (Set.range fun i : B.monomials j =>
       quotientMonomial W _ (Ideal.span (Set.range fun a => pderiv a f)) _ i.val) = ⊤ :=
@@ -227,6 +229,8 @@ theorem poleSubmodule_le (L : Submodule W H) (hB : ∀ i, B.family F hf hd i ∈
     exact (show b ∈ T from htop.ge Submodule.mem_top)
 
 omit [IsFractionRing W F] in
+/-- If the prime is at least the projective dimension, invertible pole factors give the cutoff
+lattice as the span of the supplied classes. -/
 theorem span_eq_lattice (hp : n + 1 ≤ p) :
     Submodule.span W (Set.range (B.family F hf hd)) = wittGriffithsNumeratorLattice F f hf hd := by
   rw [wittGriffithsNumeratorLattice,
@@ -243,6 +247,8 @@ theorem span_eq_lattice (hp : n + 1 ≤ p) :
       (Submodule.span W (Set.range (B.family F hf hd))).smul_mem (↑(u⁻¹) : W) hx
 
 omit [CharP k p] [PerfectRing k p] in
+/-- The supplied family and the selected family count the same graded residue dimensions,
+so their index sets have equal cardinality. -/
 theorem card_index :
     Nat.card B.Index = Nat.card (wittGriffithsNumeratorIndex (d := d) f (n + 1)) := by
   classical
