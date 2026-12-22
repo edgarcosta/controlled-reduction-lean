@@ -11,7 +11,6 @@ open scoped BigOperators
 set_option maxRecDepth 2048
 set_option maxSynthPendingDepth 8
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 3000000
 
 namespace Projective.CommonResidue.AdaptedCover
 
@@ -21,6 +20,8 @@ variable {R K : Type u} [CommRing R] [Field K] [Algebra R K]
   [Module.Flat R K] [CharZero K]
   {ι : Type v} [LinearOrder ι] (C : AdaptedCover.{u, v, w} R K ι)
 
+set_option maxHeartbeats 1350000 in
+-- Transporting the mixed primitive across the chart equivalences exceeds the default limit.
 /-- Local logarithmic chart models give mixed-denominator reduction on the cover. -/
 theorem mixedDenominatorReduction_of_logChartModels (hC : C.IsAdapted)
     (models : ∀ V, ¬ C.missesDivisor V → Nonempty (LogChartModel C V)) :

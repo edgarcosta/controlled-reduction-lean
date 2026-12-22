@@ -14,7 +14,6 @@ open scoped TensorProduct BigOperators
 set_option maxRecDepth 2048
 set_option maxSynthPendingDepth 8
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 3000000
 
 namespace Projective.CommonResidue
 
@@ -47,6 +46,8 @@ local notation "d" => dC R P y f e hy t hyS ht
 local notation "dgen" => dK R K P A y g eA hyA
 local notation "bd" => boundedDK R K P A y f g e eA hy hyA t
 
+set_option maxHeartbeats 2750000 in
+-- Elaborating the coordinate identity for the differential exceeds the default heartbeat limit.
 /-- Mixed local reduction with the original scalar and strict pole denominators. -/
 theorem log_mixed_reduction {J : Type*} [Fintype J] (q : ℕ)
     (s : J → ℕ) (c : J → R) (_hc : ∀ j, algebraMap R K (c j) ≠ 0)

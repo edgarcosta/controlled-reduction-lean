@@ -20,7 +20,6 @@ under the stated unit hypothesis and n + 1 <= p.
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 
  theorem localization_relation_transfer
     {C L H U : Type*} [CommRing C] [CommRing L] [CommRing H] [CommRing U]
@@ -55,7 +54,6 @@ end
 noncomputable section
 set_option maxSynthPendingDepth 8
 set_option maxRecDepth 2048
-set_option maxHeartbeats 400000
 open scoped BigOperators
 open MvPolynomial
 namespace Projective.ToricChart.SmoothFan
@@ -207,7 +205,6 @@ end
 noncomputable section
 set_option maxSynthPendingDepth 8
 set_option maxRecDepth 2048
-set_option maxHeartbeats 400000
 set_option backward.isDefEq.respectTransparency false
 open scoped BigOperators
 
@@ -261,7 +258,6 @@ end
 noncomputable section
 set_option maxSynthPendingDepth 8
 set_option maxRecDepth 2048
-set_option maxHeartbeats 400000
 open scoped BigOperators
 
 namespace Projective.Toric
@@ -503,7 +499,6 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 set_option maxRecDepth 2048
 open scoped BigOperators
@@ -561,7 +556,6 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 set_option maxRecDepth 2048
 open scoped BigOperators
@@ -663,7 +657,6 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 set_option maxRecDepth 2048
 open scoped BigOperators TensorProduct
@@ -727,7 +720,6 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 open scoped BigOperators
 open KaehlerDifferential MvPolynomial
@@ -801,7 +793,6 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 open scoped BigOperators
 open KaehlerDifferential
 open Projective Projective.CommonResidue Projective.DifferentialForms Projective.ToricChart
@@ -828,7 +819,6 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 set_option backward.isDefEq.respectTransparency false
 open scoped BigOperators
@@ -905,7 +895,6 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 open scoped BigOperators
 open KaehlerDifferential
@@ -928,7 +917,6 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 open scoped BigOperators
 
@@ -950,6 +938,8 @@ variable {R : Type} [CommRing R] [IsDomain R]
   (f : AddMonoidAlgebra R (Fin (n + 1) → ℤ))
 attribute [local instance 100] formsScalarModule formsScalarTower formsTower
 
+set_option maxHeartbeats 250000 in
+-- Elaborating the rewrite for the Cech differential exceeds the default heartbeat limit.
 theorem effective_global_primitive_of_restriction
     (F : SmoothFan f) [LinearOrder F.Cone] [Nonempty F.Cone] [Nonempty F.EffectivePiece]
     (I : Index F.EffectivePiece 0)
@@ -991,7 +981,6 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 set_option maxRecDepth 2048
 open scoped BigOperators
@@ -1055,7 +1044,6 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 set_option backward.isDefEq.respectTransparency false
 open scoped BigOperators
@@ -1111,7 +1099,6 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 set_option maxRecDepth 2048
 open scoped BigOperators TensorProduct
@@ -1144,7 +1131,6 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 open Projective Projective.CommonResidue Projective.DifferentialForms
 
@@ -1175,7 +1161,6 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 set_option maxRecDepth 2048
 open scoped BigOperators TensorProduct
@@ -1321,7 +1306,6 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 open scoped BigOperators
 open Projective Projective.Toric
 
@@ -1350,7 +1334,6 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 open scoped BigOperators
 open MvPolynomial
@@ -1383,7 +1366,6 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 
 namespace Projective.ToricChart.SmoothFan
@@ -1405,7 +1387,6 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 set_option maxRecDepth 2048
 open scoped BigOperators
@@ -1462,6 +1443,8 @@ theorem effectiveSupportedPoleSection_restrictions_eq (hf : FaceNondegenerate f)
     (fun s => (F.effectiveSupportedPoleSection_coeff hf m g hg I s).trans
       (F.effectiveSupportedPoleSection_coeff hf m g hg J s).symm)
 
+set_option maxHeartbeats 350000 in
+-- Checking the Cech coboundary identity exceeds the default heartbeat limit.
 theorem effectiveSupportedPoleSection_delta (hf : FaceNondegenerate f) (m : ℕ)
     (g : AddMonoidAlgebra R (Fin (n + 1) → ℤ)) (hg : SupportedIn (newtonPolytope f) m g) :
     CechTotal.delta R F.effectiveInt F.effectiveRes 0 (n + 1)
@@ -1482,7 +1465,6 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 set_option maxRecDepth 2048
 open scoped BigOperators
@@ -1601,7 +1583,6 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 set_option maxRecDepth 2048
 open scoped BigOperators
@@ -1661,7 +1642,6 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 set_option maxRecDepth 2048
 open scoped BigOperators
@@ -1754,7 +1734,6 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 set_option maxRecDepth 2048
 open scoped BigOperators
