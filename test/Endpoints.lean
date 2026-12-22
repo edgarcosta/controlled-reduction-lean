@@ -68,6 +68,37 @@ import Lean.Util.CollectAxioms
 
 open Lean Elab Command
 
+section
+
+open Projective Projective.DifferentialForms MvPolynomial AlgebraicGeometry
+attribute [local instance] baseChangeModuleCatModule baseChangeModuleCatTower
+
+universe u
+variable {p n d : ℕ} [Fact p.Prime] {k : Type u} [Field k] [CharP k p] [PerfectRing k p]
+variable (F : Type u) [Field F] [Algebra (WittVector p k) F] [IsFractionRing (WittVector p k) F]
+variable (f : MvPolynomial (Fin (n + 2)) (WittVector p k)) (hf : f.IsHomogeneous d) (hd : 0 < d)
+  (h0 : f ≠ 0) [Smooth (Hypersurface.divisorToBase (WittVector p k) (n + 1) f hf)] (hpd : ¬p ∣ d)
+local notation "W" => WittVector p k
+variable (B : GriffithsLiftingFamily d f)
+
+example (i : B.Index) :
+    B.cohomologyBasis F hf hd h0 hpd i =
+      complementNumeratorClass W F f hf hd i.1.succ.val
+        (Koszul.homogeneousMonomial W _ _ i.2.val) :=
+  B.cohomologyBasis_apply F hf hd h0 hpd i
+
+example (m : ℕ) (b : complementNumeratorSpace W n d m) (i : B.Index) :
+    (B.cohomologyBasis F hf hd h0 hpd).repr
+        (((p : W) ^ B.phi F hf hd h0 hpd m) • complementNumeratorClass W F f hf hd m b) i ∈
+      Set.range (algebraMap W F) :=
+  (B.phi_le_iff_exact_pole F hf hd h0 hpd m _).mp le_rfl b i
+
+example (hp : n + 1 ≤ p) (m : ℕ) :
+    B.phi F hf hd h0 hpd m ≤ poleExponent p (n + 1) m :=
+  B.phi_le_poleExponent F hf hd h0 hpd hp m
+
+end
+
 run_cmd do
   let info ← getConstInfo ``Projective.VerifiedAlgorithm.ToricZetaFan.mk
   let dependencies := info.type.getUsedConstants

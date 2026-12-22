@@ -854,17 +854,16 @@ special fiber.
 
 \begin{corollary}[Projective coordinates]
 \label{cor:projective-coordinates}
-\lean{Projective.DifferentialForms.wittGriffithsCohomologyBasis,
-  Projective.DifferentialForms.mem_wittGriffithsNumeratorLattice_iff_coordinates,
-  Projective.DifferentialForms.complementNumerator_leastClearingExponent_le_all_poleExponent,
-  Projective.DifferentialForms.complementGeometric_leastClearingExponent_le_all_poleExponent}
+\lean{Projective.DifferentialForms.GriffithsLiftingFamily.cohomologyBasis,
+  Projective.DifferentialForms.GriffithsLiftingFamily.cohomologyBasis_apply,
+  Projective.DifferentialForms.GriffithsLiftingFamily.geometric_coordinates}
 \leanok
 \uses{def:pole-exponent}
 Assume $p>n$ and $p\nmid d$. The classes $g\Omega/f^k$, $g\in B_k$,
 $1\leq k\leq n$, are a $K$-basis of $H^n_\dR(U/K)$, and the coordinates of
 $p^{e_n(m)}[\omega_K]$ in this basis lie in $R$.
-\leanstatus{The basis statement in Lean assumes only $p\nmid d$. The
-geometric version of the coordinate statement also assumes $d\geq2$.}
+\leanstatus{For every such choice of monomials, the basis statement holds at every prime $p\nmid d$.
+The coordinate bound holds for $p\geq n$ and $p\nmid d$.}
 \end{corollary}
 
 \begin{proof}
@@ -1030,8 +1029,9 @@ integral and homogeneous of degree $td-n-1$.
 
 \begin{definition}[The precision function]
 \label{def:griffiths-phi}
-\lean{Projective.DifferentialForms.griffithsPhi,
-  Projective.DifferentialForms.griffithsPhi_eq_leastClearingExponent}
+\lean{Projective.DifferentialForms.GriffithsLiftingFamily.phi,
+  Projective.DifferentialForms.GriffithsLiftingFamily.phi_le_iff_exact_pole,
+  Projective.DifferentialForms.GriffithsLiftingFamily.phi_monotone}
 \leanok
 \uses{cor:projective-coordinates}
 For $t\geq1$, $\varphi(t)$ is the least $e\geq0$ with
@@ -1039,18 +1039,17 @@ $p^e\mathcal P_t\subseteq L$, that is, such that $p^e$ times every class in
 $\mathcal P_t$ has all its coordinates in $B$ in $R$. This is
 \cite[Definition~1.6]{CostaThesis}, with ``positive'' read as
 ``nonnegative''.
-\leanstatus{Lean defines $\varphi$ by integrality of the coordinates. It
-proves that such an $e$ exists for every $t$ at every prime $p\nmid d$, and
-identifies $\varphi$ with the least clearing exponent of the numerator
-filtration.}
+\leanstatus{Lean takes the least exponent clearing the numerator filtration into the span of the chosen monomials.
+It proves that $\varphi(t)\leq e$ exactly when $p^e$ makes the coordinates of every class with displayed denominator $f^t$ integral.}
 \end{definition}
 
 \begin{proposition}[The precision function]
 \label{prop:phi}
-\lean{Projective.DifferentialForms.griffithsPhi_le_poleExponent,
-  Projective.DifferentialForms.griffithsPhi_eq_zero_of_le,
-  Projective.DifferentialForms.griffithsPhi_le_log,
-  Projective.DifferentialForms.griffithsPhi_le_log_sum}
+\lean{Projective.DifferentialForms.GriffithsLiftingFamily.clears_exists,
+  Projective.DifferentialForms.GriffithsLiftingFamily.phi_le_poleExponent,
+  Projective.DifferentialForms.GriffithsLiftingFamily.phi_eq_zero_of_le,
+  Projective.DifferentialForms.GriffithsLiftingFamily.phi_le_log,
+  Projective.DifferentialForms.GriffithsLiftingFamily.phi_le_log_sum}
 \leanok
 \uses{def:griffiths-phi, def:pole-exponent}
 The exponent $\varphi(t)$ exists for every $t\geq1$. If $p\geq n$, then
