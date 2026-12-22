@@ -18,6 +18,18 @@ theorem dP_generator (q : ℕ) (a : A) (v : Fin q → Sum A I) :
       weightedLogWedge R A y (q + 1) 1 (Fin.cons (Sum.inl a) v) :=
   (Projective.CommonResidue.exists_logDifferential_sq_zero R A y).choose_spec.1 q a v
 
+theorem dE_eq_dP [Finite I] {σ : Type*} [Fintype σ] [LinearOrder σ]
+    [Algebra (MvPolynomial σ R) A] [IsScalarTower R (MvPolynomial σ R) A]
+    (f : MvPolynomial σ R) [IsLocalization.Away f A] (e : I ↪ σ)
+    (hy : ∀ i, y i = algebraMap (MvPolynomial σ R) A (MvPolynomial.X (e i))) (q : ℕ) :
+    dE R A y f e hy q = dP R A y q := by
+  apply LinearMap.ext
+  intro w
+  induction w using logForms_induction R A y q with
+  | hz => simp only [map_zero]
+  | ha w z hw hz => simp only [map_add, hw, hz]
+  | hv a v => rw [dE_generator, dP_generator]
+
 /-- The scalar product rule retains the universal logarithmic differential. -/
 theorem dP_smul (q : ℕ) (a : A) (w : LogForms R A y q) :
     dP R A y q (a • w) =
