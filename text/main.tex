@@ -1484,9 +1484,9 @@ count in \code{PoleReduction/Projective/IntegralQuotientComplements.lean}.
 results into column and polynomial correctness statements.
 They require supplied carried paths, coefficient certificates, rounding
 certificates, basis identification, and polynomial congruences.
-For the relative precisions of the thesis tables, the Newton recovery
-certificates described after Proposition~\ref{prop:thesis-tables} give the
-required coefficient precision without Mazur's inequality.
+For the relative precisions of the thesis tables,
+\code{witt_end_to_end_precision_newton} uses the certificates after
+Proposition~\ref{prop:thesis-tables} without Mazur's inequality.
 The truncation and working-precision checks of
 Proposition~\ref{prop:thesis-tables} are in
 \code{PoleReduction/Arithmetic/ThesisPrecisionTables.lean}, and the recovery
