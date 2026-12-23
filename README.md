@@ -156,7 +156,7 @@ To compile the paper, run `latexmk -pdf main.tex` in `text/`.
 - `PoleReduction.Projective`: the projective theorem and its inclusions.
 - `PoleReduction.Griffiths`: the Griffiths coordinate corollary and the precision of the Frobenius matrix.
 - `PoleReduction.Toric`: the toric pole theorem, fan construction, and coordinate corollary.
-- `PoleReduction.CommonResidue`: the common residue theorem from its local lemmas, its empty-boundary case, and its logarithmic case on charts that are principal opens of affine space.
+- `PoleReduction.CommonResidue`: the common residue theorem for relative strict simple normal crossings pairs with the closed integral lift and bounded gluing (Lemmas 3.1 and 3.2), the theorem from its local lemmas on an adapted cover, its empty-boundary case, and its logarithmic case on charts that are principal opens of affine space.
 
 The proofs live in four directories under `PoleReduction/`:
 

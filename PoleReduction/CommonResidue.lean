@@ -16,16 +16,25 @@ import PoleReduction.DifferentialForms.CommonResidue.SNCFiniteAtlas
 /-!
 # The common residue theorem: what is proved so far
 
-Theorem 2.3 of `text/main.tex` is proved for an abstract adapted cover, from its two local
+Theorem 2.3 of `text/main.tex` is proved for relative strict simple normal crossings pairs, on a
+finite adapted affine cover, together with Lemma 3.1 (the closed integral lift) and Lemma 3.2
+(bounded gluing). The theorem is also proved for an abstract adapted cover, from its two local
 lemmas. Those lemmas are proved for ordinary forms on the standard cover of projective space. For
 forms logarithmic along a boundary, they are proved on any chart that is a principal open of affine
 space over `R` with the boundary equations among its coordinates.
 
 The theorem, adapted covers, and logarithmic forms are in
-`PoleReduction/DifferentialForms/CommonResidue`. The standard projective cover is in
+`PoleReduction/DifferentialForms/CommonResidue`, with the proofs for strict simple normal crossings
+pairs in its `Geometric*` files. The standard projective cover is in
 `PoleReduction/Projective/StandardAdaptedCover.lean` and
 `PoleReduction/Projective/StandardCommonResidue.lean`.
 
+* `Projective.CommonResidue.GeometricSNC.geometric_common_integral_residue`: Theorem 2.3 for a
+  relative strict simple normal crossings pair, on a finite adapted atlas whose existence it proves.
+* `Projective.CommonResidue.GeometricSNC.geometric_closed_integral_lift`: Lemma 3.1 on a finite
+  adapted atlas of such a pair, assuming ambient cohomology injects in the next degree.
+* `Projective.CommonResidue.GeometricSNC.bounded_gluing`: Lemma 3.2 for such a pair, assuming
+  bounded-row vanishing and an affine generic complement.
 * `Projective.CommonResidue.AdaptedCover.commonResidue`: Theorem 2.3 for an adapted cover, assuming
   Lemma 2.1 (`AdaptedCover.MixedDenominatorReduction`) and Lemma 2.2
   (`AdaptedCover.TerminalRegularity`). The denominator records are kept for the representative
