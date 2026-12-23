@@ -1334,9 +1334,11 @@ Likewise $v_p((ps_m-1)!)=s_m-1$, since $s_m\leq p$.
 
 So for the rows with $p>n$, Theorem~\ref{thm:frobenius-column} justifies the printed
 $N_m$ and $M$ with no information about $\varphi$ beyond
-Proposition~\ref{prop:phi}. For $q=p$ and the Hodge multiplicities supplied
-for each row of \cite[Tables~1.1--1.5]{CostaThesis}, the listed $r_m$
-satisfy the recovery certificate.
+Proposition~\ref{prop:phi}. For $q=p$ and the Hodge multiplicities by pole order, $(3,3)$ for quartic
+curves, $(1,19,1)$ for quartic surfaces, $(4,44,4)$ for quintic surfaces, and
+$(1,1,1,1)$ for the rank-four factor of the quintic Dwork pencil, the $r_m$
+listed in each row of \cite[Tables~1.1--1.5]{CostaThesis} satisfy the
+inequalities of the Lean predicate \code{RecoveryCertificate}.
 Given columns at these precisions, the Weil bounds on power sums and the
 signed functional equation determine the integral polynomial
 $Q=\det(1-tF')$ from the computed congruences.
