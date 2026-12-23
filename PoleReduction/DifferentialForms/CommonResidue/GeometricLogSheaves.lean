@@ -800,7 +800,8 @@ private theorem relabelCotangentBackSymbol_image (i : I) :
   congr 1
   exact hk (Exists.choose_spec (Set.mem_range_self i))
 
-private theorem relabelCotangentBackSymbol_omitted (j : K) (hj : Not (Membership.mem (Set.range k) j)) :
+private theorem relabelCotangentBackSymbol_omitted (j : K)
+    (hj : Not (Membership.mem (Set.range k) j)) :
     relabelCotangentBackSymbol R P y k j = 0 := by
   classical
   simp only [relabelCotangentBackSymbol, dif_neg hj]
@@ -1150,7 +1151,8 @@ private def logAffineSectionMap (q : Nat) :
       HSMul.hSMul ((baseOn (baseScalarMap pX) U) r)
         (affineModelRawMap U (omegaLog pX B q) _ (logAffineIso pX B U hbase y hy hr q) x)
     rw [<- hbase, <- IsScalarTower.algebraMap_smul (AffineSections X U) r x]
-    exact (affineModelRawMap U (omegaLog pX B q) _ (logAffineIso pX B U hbase y hy hr q)).map_smul _ x
+    exact
+      (affineModelRawMap U (omegaLog pX B q) _ (logAffineIso pX B U hbase y hy hr q)).map_smul _ x
 
 /-- Only the function field is projected; the logarithmic sheaf stays opaque. -/
 private theorem logAffineSectionMap_apply (q : Nat)
@@ -2051,7 +2053,8 @@ private theorem exists_normal_functional
     apply (Submodule.Quotient.mk_eq_zero _).mp
     change (Ideal.span {t}).mkQ (f (D S P t) - 1) = 0
     change Ideal.Quotient.mk (Ideal.span {t}) (f (D S P t) - 1) = 0
-    rw [map_sub, show Ideal.Quotient.mk (Ideal.span {t}) (f (D S P t)) = 1 from hft, map_one, sub_self]
+    rw [map_sub, show Ideal.Quotient.mk (Ideal.span {t}) (f (D S P t)) = 1 from hft,
+      map_one, sub_self]
   choose c hc using Ideal.mem_span_singleton.mp hmem
   exact Exists.intro f (Exists.intro c (by
     calc
@@ -2208,7 +2211,8 @@ macro "lAlternatingPureWedge" : term =>
 
 private def exteriorLeft (P V : Type) [CommRing P] [AddCommGroup V] [Module P V]
     (q : Nat) : LinearMap (RingHom.id P) V
-      (LinearMap (RingHom.id P) (ExteriorAlgebra.exteriorPower P q V) (ExteriorAlgebra.exteriorPower P (q + 1) V)) :=
+      (LinearMap (RingHom.id P) (ExteriorAlgebra.exteriorPower P q V)
+        (ExteriorAlgebra.exteriorPower P (q + 1) V)) :=
   exteriorPower.alternatingMapLinearEquiv.toLinearMap.comp
     (lPureWedge P (q + 1)).curryLeft
 
@@ -2474,7 +2478,8 @@ private theorem augmentedFormsMap_reg (q : Nat) (w : LogForms R P y q) :
     apply AlternatingMap.ext
     intro v
     simp only [LinearMap.compAlternatingMap_apply, LinearMap.comp_apply, lMapPureWedge,
-      augmentedFormsMap_pure, Function.comp_apply, augmentedCotangentMap_inclusion, reg, lLogFormPure]
+      augmentedFormsMap_pure, Function.comp_apply, augmentedCotangentMap_inclusion, reg,
+      lLogFormPure]
   exact LinearMap.congr_fun h w
 
 private theorem augmentedFormsMap_left (q : Nat)
@@ -2577,7 +2582,8 @@ private theorem augmentedFormsMap_range (q : Nat) :
   | succ q =>
     change Submodule.map (augmentedFormsMap R P A y t (q + 1))
       (Max.max (LinearMap.range (exteriorPower.map (q + 1) i))
-        (LinearMap.range ((exteriorLeft P (LogCotangent R P (LogResidueOne.boundary P y t)) q e).comp
+        (LinearMap.range
+          ((exteriorLeft P (LogCotangent R P (LogResidueOne.boundary P y t)) q e).comp
           (exteriorPower.map q i)))) = _
     rw [Submodule.map_sup, <- LinearMap.range_comp, <- LinearMap.range_comp, hreg, hlog]
     rfl
@@ -2652,13 +2658,15 @@ private theorem augmentedFormsMap_factor (q : Nat)
       exteriorEquiv A (localizedAugmentedCotangentEquiv R P A y t) q
         (reg R P A (LogResidueOne.boundary P y t) q w) := by
   have h : augmentedFormsMap R P A y t q =
-      (((exteriorEquiv A (localizedAugmentedCotangentEquiv R P A y t) q).toLinearMap.restrictScalars P).comp
+      (((exteriorEquiv A (localizedAugmentedCotangentEquiv R P A y t)
+        q).toLinearMap.restrictScalars P).comp
         (reg R P A (LogResidueOne.boundary P y t) q)) := by
     apply exteriorPower.linearMap_ext
     apply AlternatingMap.ext
     intro v
     simp only [LinearMap.compAlternatingMap_apply, LinearMap.comp_apply,
-      LinearMap.restrictScalars_apply, LinearEquiv.coe_coe, augmentedFormsMap_pure, reg, lLogFormPure]
+      LinearMap.restrictScalars_apply, LinearEquiv.coe_coe, augmentedFormsMap_pure, reg,
+      lLogFormPure]
     change _ = exteriorPower.map q (localizedAugmentedCotangentEquiv R P A y t).toLinearMap _
     rw [lMapPureWedge]
     congr 1
@@ -3611,7 +3619,8 @@ private def logFormsRingEquiv (q : Nat) :
     exact (e.apply_symm_apply b).symm)
   let h : (fun i => e.symm (e (y i))) = y := funext (fun i => e.symm_apply_apply (y i))
   let f := (logFormMap R A y B q).restrictScalars R
-  let g := ((logFormsBoundaryEquiv R A (fun i => e.symm (e (y i))) h q).toLinearMap.restrictScalars R).comp
+  let g :=
+    ((logFormsBoundaryEquiv R A (fun i => e.symm (e (y i))) h q).toLinearMap.restrictScalars R).comp
     ((logFormMap R B (fun i => e (y i)) A q).restrictScalars R)
   refine LinearEquiv.ofLinearMap f g ?_ ?_
   next =>
@@ -4138,7 +4147,8 @@ private theorem bAlternating_wedge
     exteriorPower.alternatingMapLinearEquiv f
       ((exteriorPower.alternatingMapLinearEquiv.symm
         (LinearMap.id : LinearMap (RingHom.id A)
-          (ExteriorAlgebra.exteriorPower A q T) (ExteriorAlgebra.exteriorPower A q T))) v) = f v := by
+          (ExteriorAlgebra.exteriorPower A q T) (ExteriorAlgebra.exteriorPower A q T)))
+            v) = f v := by
   have hf := congrArg (fun a : AlternatingMap A T N (Fin q) => a v)
     (exteriorPower.alternatingMapLinearEquiv.symm_apply_apply f)
   simpa only [exteriorPower.alternatingMapLinearEquiv_symm_apply,

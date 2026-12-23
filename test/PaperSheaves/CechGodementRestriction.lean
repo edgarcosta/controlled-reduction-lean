@@ -64,7 +64,8 @@ example (U : FinOpenCover T I) (K : RSheafComplex R T) (a r q m : Nat) (h : r + 
         (resolvedColumn U K a).ιTotal (ComplexShape.up Nat) r (q + 1) (m + 1) (by
           change r + (q + 1) = m + 1
           omega)) : ModuleCat.of R (tripleTerm U K a r q) ⟶
-            ((resolvedColumn U K a).total (ComplexShape.up Nat)).X (m + 1)) := column_horizontal U K a r q m h
+            ((resolvedColumn U K a).total (ComplexShape.up Nat)).X (m + 1)) :=
+              column_horizontal U K a r q m h
 
 example (U : FinOpenCover T I) (K : RSheafComplex R T) (m a : Nat) (p : Diagonal m) :
     (columnInclusion U K m p).f a ≫ ((tripleBicomplex U K).flip.X m).d a (a + 1) =

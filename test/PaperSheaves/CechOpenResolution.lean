@@ -37,7 +37,8 @@ example (V : Opens T) (M : RSheaf R T) :
   openSectionResolutionIso_augmentation V M
 
 example (V : Opens T) (M : RSheaf R T)
-    (h : ∀ n : Nat, 0 < n → Subsingleton (SheafH (R := R) (T := TopCat.of V) (restrictedSheaf V M) n)) :
+    (h : ∀ n : Nat, 0 < n →
+      Subsingleton (SheafH (R := R) (T := TopCat.of V) (restrictedSheaf V M) n)) :
     QuasiIso (ambientSectionAugmentation V M) :=
   ambientSectionAugmentation_quasiIso V M h
 
@@ -233,7 +234,8 @@ example (V : Opens T) (M : RSheaf R T) (r : Nat) :
   exact (Godement.augmented_exact M r).map _
 
 theorem restricted_ambient_flasque (V : Opens T) (M : RSheaf R T) (r : Nat) :
-    TopCat.Sheaf.IsFlasque (X := TopCat.of V) (restrictedSheaf V ((Godement.resolution M).X r)) := by
+    TopCat.Sheaf.IsFlasque (X := TopCat.of V)
+      (restrictedSheaf V ((Godement.resolution M).X r)) := by
   have := Godement.resolution_isFlasque M r
   constructor
   intro A B i

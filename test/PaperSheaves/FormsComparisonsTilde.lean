@@ -22,7 +22,8 @@ example : sheafExterior (tilde (R := CommRingCat.of A) M) q ≅
 
 example (U : (Spec (CommRingCat.of A)).Opens) (m : M) (n : N) :
     (sheafTensorTildeIso M N).hom.val.app (op U)
-      (sheafTensorSection _ _ (op U) (tilde.toOpen (R := CommRingCat.of A) M U m) (tilde.toOpen (R := CommRingCat.of A) N U n)) =
+      (sheafTensorSection _ _ (op U) (tilde.toOpen (R := CommRingCat.of A) M U m)
+        (tilde.toOpen (R := CommRingCat.of A) N U n)) =
     tilde.toOpen (R := CommRingCat.of A) (ModuleCat.of A (M ⊗[A] N)) U (m ⊗ₜ[A] n) :=
   sheafTensorTildeIso_hom_section M N U m n
 

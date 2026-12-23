@@ -216,7 +216,8 @@ example
         ← IsScalarTower.algebraMap_eq]) N).hom ≫
       (sheafCompose_map (Opens.grothendieckTopology (TopCat.of X))
         (ModuleCat.restrictScalarsComp' (algebraMap R S) (algebraMap S T) (algebraMap R T)
-          (IsScalarTower.algebraMap_eq R S T)).hom).app ((baseLinear pT).obj N) := baseLinearRestrictScalarsIso_comp pR pS pT hRS hST N
+          (IsScalarTower.algebraMap_eq R S T)).hom).app ((baseLinear pT).obj N) :=
+            baseLinearRestrictScalarsIso_comp pR pS pT hRS hST N
 
 example
     (pYR : Y ⟶ Spec (CommRingCat.of R)) (pYS : Y ⟶ Spec (CommRingCat.of S))
@@ -230,7 +231,8 @@ example
     (baseLinearRestrictScalarsIso pYR pYS hY ((Scheme.Modules.pushforward g).obj N)).hom ≫
       (sheafCompose (Opens.grothendieckTopology (TopCat.of Y))
         (ModuleCat.restrictScalars (algebraMap R S))).map
-          (baseLinearPushforwardIso pYS pXS g hS N).hom := baseLinearRestrictScalarsIso_pushforward pYR pYS pXR pXS g hR hS hY hX N
+          (baseLinearPushforwardIso pYS pXS g hS N).hom :=
+          baseLinearRestrictScalarsIso_pushforward pYR pYS pXR pXS g hR hS hY hX N
 
 end ScalarAssertions
 
@@ -473,24 +475,32 @@ run_cmd do
   let retainedRequired : Array (Array Name) := #[
     #[`Projective.GeometricCohomology.instModuleCarrierObjOppositeOpensCarrierCarrierCommRingCatPresheafCarrierCarrierRingCatObjFunctorIsSheafGrothendieckTopologyRingCatSheafObjVal_poleReduction_1,
       `Projective.GeometricCohomology.sheafExteriorMap,
-      (Name.num `_private.PoleReduction.DifferentialForms.SheafExteriorOperations.Core 0 ++ `Projective.GeometricCohomology.emptyWedge),
+      (Name.num `_private.PoleReduction.DifferentialForms.SheafExteriorOperations.Core 0 ++
+        `Projective.GeometricCohomology.emptyWedge),
       `Projective.GeometricCohomology.sheafExterior_hom_ext,
       `Projective.GeometricCohomology.sheafExteriorZeroIso._proof_1,
-      (Name.num `_private.PoleReduction.DifferentialForms.SheafExteriorOperations.Core 0 ++ `Projective.GeometricCohomology.oneAlternating._proof_1),
+      (Name.num `_private.PoleReduction.DifferentialForms.SheafExteriorOperations.Core 0 ++
+        `Projective.GeometricCohomology.oneAlternating._proof_1),
       `Projective.GeometricCohomology.omegaZeroIso,
-      (Name.num `_private.PoleReduction.DifferentialForms.SheafExteriorOperations.Core 0 ++ `Projective.GeometricCohomology.extZeroToUnit),
+      (Name.num `_private.PoleReduction.DifferentialForms.SheafExteriorOperations.Core 0 ++
+        `Projective.GeometricCohomology.extZeroToUnit),
       `Projective.GeometricCohomology.sheafExteriorZeroIso._proof_2,
-      (Name.num `_private.PoleReduction.DifferentialForms.SheafExteriorOperations.Core 0 ++ `Projective.GeometricCohomology.emptyWedge._proof_1),
+      (Name.num `_private.PoleReduction.DifferentialForms.SheafExteriorOperations.Core 0 ++
+        `Projective.GeometricCohomology.emptyWedge._proof_1),
       `Projective.GeometricCohomology.sheafExteriorOneIso_section,
       `Projective.GeometricCohomology.sheafExteriorMap._proof_1,
-      (Name.num `_private.PoleReduction.DifferentialForms.SheafExteriorOperations.Core 0 ++ `Projective.GeometricCohomology.unitToExtZero),
+      (Name.num `_private.PoleReduction.DifferentialForms.SheafExteriorOperations.Core 0 ++
+        `Projective.GeometricCohomology.unitToExtZero),
       `Projective.GeometricCohomology.sheafExteriorZeroIso_inv_one,
       `Projective.GeometricCohomology.sheafExteriorMap_section,
-      (Name.num `_private.PoleReduction.DifferentialForms.SheafExteriorOperations.Core 0 ++ `Projective.GeometricCohomology.extZeroToUnit_section),
+      (Name.num `_private.PoleReduction.DifferentialForms.SheafExteriorOperations.Core 0 ++
+        `Projective.GeometricCohomology.extZeroToUnit_section),
       `Projective.GeometricCohomology.sheafExteriorZeroIso_section,
       `Projective.GeometricCohomology.omegaDerivation_eq_wedge,
-      (Name.num `_private.PoleReduction.DifferentialForms.SheafExteriorOperations.Core 0 ++ `Projective.GeometricCohomology.oneAlternating),
-      (Name.num `_private.PoleReduction.DifferentialForms.SheafExteriorOperations.Core 0 ++ `Projective.GeometricCohomology.unitToExtZero_one),
+      (Name.num `_private.PoleReduction.DifferentialForms.SheafExteriorOperations.Core 0 ++
+        `Projective.GeometricCohomology.oneAlternating),
+      (Name.num `_private.PoleReduction.DifferentialForms.SheafExteriorOperations.Core 0 ++
+        `Projective.GeometricCohomology.unitToExtZero_one),
       `Projective.GeometricCohomology.sheafExteriorMap_id,
       `Projective.GeometricCohomology.sheafExteriorZeroIso,
       `Projective.GeometricCohomology.sheafExteriorMap_comp],
@@ -506,7 +516,8 @@ run_cmd do
       `Projective.GeometricCohomology.tildeTopSectionsLinearEquiv._proof_3,
       `Projective.GeometricCohomology.tildeTopSectionsLinearEquiv],
     #[`Projective.GeometricCohomology.cotangentPushforward,
-      (Name.num `_private.PoleReduction.DifferentialForms.SheafFormsPullback.Core 0 ++ `Projective.GeometricCohomology.exteriorPushforwardAlternating),
+      (Name.num `_private.PoleReduction.DifferentialForms.SheafFormsPullback.Core 0 ++
+        `Projective.GeometricCohomology.exteriorPushforwardAlternating),
       `Projective.GeometricCohomology.baseLinearRestrictScalarsIso._proof_6,
       `Projective.GeometricCohomology.baseLinearPushforwardIso._proof_2,
       `Projective.GeometricCohomology.baseLinearPushforwardIso._proof_3,
@@ -516,12 +527,15 @@ run_cmd do
       `Projective.GeometricCohomology.omegaPushforward_id,
       `Projective.GeometricCohomology.baseScalarMap_restrictScalars,
       `Projective.GeometricCohomology.relativeFormsBaseChangeEquiv,
-      (Name.num `_private.PoleReduction.DifferentialForms.SheafFormsPullback.Core 0 ++ `Projective.GeometricCohomology.cotangentPushforwardDerivation),
+      (Name.num `_private.PoleReduction.DifferentialForms.SheafFormsPullback.Core 0 ++
+        `Projective.GeometricCohomology.cotangentPushforwardDerivation),
       `Projective.GeometricCohomology.restrictScalarsSheaf_additive,
       `Projective.GeometricCohomology.omegaPushforward,
       `Projective.GeometricCohomology.omegaPullback_adjoint,
-      (Name.num `_private.PoleReduction.DifferentialForms.SheafFormsPullback.Core 0 ++ `Projective.GeometricCohomology.exteriorPushforwardAlternating._proof_2),
-      (Name.num `_private.PoleReduction.DifferentialForms.SheafFormsPullback.Core 0 ++ `Projective.GeometricCohomology.exteriorPushforwardAlternating._proof_3),
+      (Name.num `_private.PoleReduction.DifferentialForms.SheafFormsPullback.Core 0 ++
+        `Projective.GeometricCohomology.exteriorPushforwardAlternating._proof_2),
+      (Name.num `_private.PoleReduction.DifferentialForms.SheafFormsPullback.Core 0 ++
+        `Projective.GeometricCohomology.exteriorPushforwardAlternating._proof_3),
       `Projective.GeometricCohomology.omegaPushforward_comp,
       `Projective.GeometricCohomology.omegaPullbackTopSections_generator,
       `Projective.GeometricCohomology.relativeFormsBaseChangeEquiv_tmul,
@@ -530,7 +544,8 @@ run_cmd do
       `Projective.GeometricCohomology.restrictScalarsSheaf_preservesZeroMorphisms,
       `Projective.GeometricCohomology.instModuleCarrierObjOppositeOpensCarrierCarrierCommRingCatPresheafCarrierCarrierRingCatObjFunctorIsSheafGrothendieckTopologyRingCatSheafObjVal_poleReduction_2,
       `Projective.GeometricCohomology.baseLinearPushforwardIso_natural,
-      (Name.num `_private.PoleReduction.DifferentialForms.SheafFormsPullback.Core 0 ++ `Projective.GeometricCohomology.exteriorPushforward._proof_1),
+      (Name.num `_private.PoleReduction.DifferentialForms.SheafFormsPullback.Core 0 ++
+        `Projective.GeometricCohomology.exteriorPushforward._proof_1),
       `Projective.GeometricCohomology.omegaPullbackTopSections_apply,
       `Projective.GeometricCohomology.baseLinearRestrictScalarsIso_natural,
       `Projective.GeometricCohomology.baseLinearRestrictScalarsIso._proof_5,
@@ -550,15 +565,20 @@ run_cmd do
       `Projective.GeometricCohomology.omegaPullbackTopSections_id,
       `Projective.GeometricCohomology.baseLinearPushforwardIso._proof_7,
       `Projective.GeometricCohomology.baseLinearPushforwardIso_hom_apply,
-      (Name.num `_private.PoleReduction.DifferentialForms.SheafFormsPullback.Core 0 ++ `Projective.GeometricCohomology.exteriorPushforwardAlternating._proof_1),
-      (Name.num `_private.PoleReduction.DifferentialForms.SheafFormsPullback.Core 0 ++ `Projective.GeometricCohomology.exteriorPushforward),
+      (Name.num `_private.PoleReduction.DifferentialForms.SheafFormsPullback.Core 0 ++
+        `Projective.GeometricCohomology.exteriorPushforwardAlternating._proof_1),
+      (Name.num `_private.PoleReduction.DifferentialForms.SheafFormsPullback.Core 0 ++
+        `Projective.GeometricCohomology.exteriorPushforward),
       `Projective.GeometricCohomology.omegaPullbackTopSections_comp,
       `Projective.GeometricCohomology.omegaPushforward_section,
-      (Name.num `_private.PoleReduction.DifferentialForms.SheafFormsPullback.Core 0 ++ `Projective.GeometricCohomology.cotangentPushforwardDerivation._proof_1),
+      (Name.num `_private.PoleReduction.DifferentialForms.SheafFormsPullback.Core 0 ++
+        `Projective.GeometricCohomology.cotangentPushforwardDerivation._proof_1),
       `Projective.GeometricCohomology.omegaPullback_id,
-      (Name.num `_private.PoleReduction.DifferentialForms.SheafFormsPullback.Core 0 ++ `Projective.GeometricCohomology.cotangentPushforwardDerivation._proof_3),
+      (Name.num `_private.PoleReduction.DifferentialForms.SheafFormsPullback.Core 0 ++
+        `Projective.GeometricCohomology.cotangentPushforwardDerivation._proof_3),
       `Projective.GeometricCohomology.relativeFormsBaseChangeEquiv_tmul_eq,
-      (Name.num `_private.PoleReduction.DifferentialForms.SheafFormsPullback.Core 0 ++ `Projective.GeometricCohomology.cotangentPushforwardDerivation._proof_2),
+      (Name.num `_private.PoleReduction.DifferentialForms.SheafFormsPullback.Core 0 ++
+        `Projective.GeometricCohomology.cotangentPushforwardDerivation._proof_2),
       `Projective.GeometricCohomology.omegaPushforward_generator,
       `Projective.GeometricCohomology.baseLinearRestrictScalarsIso_hom_apply,
       `Projective.GeometricCohomology.baseLinearRestrictScalarsIso._proof_4,
@@ -1507,7 +1527,8 @@ example (pX : X ⟶ Spec (CommRingCat.of R)) (q : Nat) :
         have hf : f = 𝟙 (Spec (CommRingCat.of R)) := by
           change Spec.map (𝟙 (CommRingCat.of R)) = 𝟙 _
           exact Spec.map_id _
-        simpa only [hf, Category.comp_id] using (pullback.condition (f := pX) (g := f))) (omega ps q)).inv ≫
+        simpa only [hf, Category.comp_id] using (pullback.condition (f := pX) (g := f)))
+          (omega ps q)).inv ≫
       (baseLinear pX).map
         ((Scheme.Modules.pushforward pr).map
           (omegaPushforward ps pX e.inv (omegaBaseChangeSelfSpecIso_inv_snd pX) q) ≫
@@ -1765,17 +1786,29 @@ example (q : Nat) (c : C) (b : B) (w : Forms R A q) :
     let GBC := (
       (Scheme.Modules.pullbackCongr (omegaAffineBaseChangeSpecIso_fst S T B C)).inv.app
       (omega (Spec.map (CommRingCat.ofHom (algebraMap S B))) q) ≫
-      (Scheme.Modules.pullbackComp (omegaAffineBaseChangeSpecIso S T B C).hom (pullback.fst (Spec.map (CommRingCat.ofHom (algebraMap S B))) (Spec.map (CommRingCat.ofHom (algebraMap S T))))).inv.app (omega (Spec.map (CommRingCat.ofHom (algebraMap S B))) q) ≫
-      (Scheme.Modules.pullback (omegaAffineBaseChangeSpecIso S T B C).hom).map (omegaBaseChangeHom (Spec.map (CommRingCat.ofHom (algebraMap S B))) T q) ≫
-      omegaPullback (pullback.snd (Spec.map (CommRingCat.ofHom (algebraMap S B))) (Spec.map (CommRingCat.ofHom (algebraMap S T)))) (Spec.map (CommRingCat.ofHom (algebraMap T C))) (omegaAffineBaseChangeSpecIso S T B C).hom
+      (Scheme.Modules.pullbackComp (omegaAffineBaseChangeSpecIso S T B C).hom
+        (pullback.fst (Spec.map (CommRingCat.ofHom (algebraMap S B)))
+        (Spec.map (CommRingCat.ofHom (algebraMap S T))))).inv.app
+        (omega (Spec.map (CommRingCat.ofHom (algebraMap S B))) q) ≫
+      (Scheme.Modules.pullback (omegaAffineBaseChangeSpecIso S T B C).hom).map
+      (omegaBaseChangeHom (Spec.map (CommRingCat.ofHom (algebraMap S B))) T q) ≫
+      omegaPullback (pullback.snd (Spec.map (CommRingCat.ofHom (algebraMap S B)))
+        (Spec.map (CommRingCat.ofHom (algebraMap S T))))
+        (Spec.map (CommRingCat.ofHom (algebraMap T C))) (omegaAffineBaseChangeSpecIso S T B C).hom
       (omegaAffineBaseChangeSpecIso_snd S T B C) q
     )
     let GAB := (
       (Scheme.Modules.pullbackCongr (omegaAffineBaseChangeSpecIso_fst R S A B)).inv.app
       (omega (Spec.map (CommRingCat.ofHom (algebraMap R A))) q) ≫
-      (Scheme.Modules.pullbackComp (omegaAffineBaseChangeSpecIso R S A B).hom (pullback.fst (Spec.map (CommRingCat.ofHom (algebraMap R A))) (Spec.map (CommRingCat.ofHom (algebraMap R S))))).inv.app (omega (Spec.map (CommRingCat.ofHom (algebraMap R A))) q) ≫
-      (Scheme.Modules.pullback (omegaAffineBaseChangeSpecIso R S A B).hom).map (omegaBaseChangeHom (Spec.map (CommRingCat.ofHom (algebraMap R A))) S q) ≫
-      omegaPullback (pullback.snd (Spec.map (CommRingCat.ofHom (algebraMap R A))) (Spec.map (CommRingCat.ofHom (algebraMap R S)))) (Spec.map (CommRingCat.ofHom (algebraMap S B))) (omegaAffineBaseChangeSpecIso R S A B).hom
+      (Scheme.Modules.pullbackComp (omegaAffineBaseChangeSpecIso R S A B).hom
+        (pullback.fst (Spec.map (CommRingCat.ofHom (algebraMap R A)))
+        (Spec.map (CommRingCat.ofHom (algebraMap R S))))).inv.app
+        (omega (Spec.map (CommRingCat.ofHom (algebraMap R A))) q) ≫
+      (Scheme.Modules.pullback (omegaAffineBaseChangeSpecIso R S A B).hom).map
+      (omegaBaseChangeHom (Spec.map (CommRingCat.ofHom (algebraMap R A))) S q) ≫
+      omegaPullback (pullback.snd (Spec.map (CommRingCat.ofHom (algebraMap R A)))
+        (Spec.map (CommRingCat.ofHom (algebraMap R S))))
+        (Spec.map (CommRingCat.ofHom (algebraMap S B))) (omegaAffineBaseChangeSpecIso R S A B).hom
       (omegaAffineBaseChangeSpecIso_snd R S A B) q
     )
     GBC.val.app (op ⊤)
@@ -1827,7 +1860,8 @@ example (q : Nat) :
       (Scheme.Modules.pullbackComp jS prY).hom.app (omega pY q) ≫
         (Scheme.Modules.pullbackCongr hp).hom.app (omega pY q) ≫
           (Scheme.Modules.pullbackComp prX j).inv.app (omega pY q) ≫
-            (Scheme.Modules.pullback prX).map (((Scheme.Modules.restrictFunctorIsoPullback j).inv.app (omega pY q) ≫
+            (Scheme.Modules.pullback prX).map
+            (((Scheme.Modules.restrictFunctorIsoPullback j).inv.app (omega pY q) ≫
                 (omegaRestrictIso pY j q).hom ≫ eqToHom (congrArg (fun p => omega p q) h))) ≫
               (omegaFlatBaseChange pX S q).hom :=
   omegaFlatBaseChange_open pY pX j h S q
@@ -1847,12 +1881,14 @@ example (q : Nat) :
     let hS : jS ≫ psY = psX := pullback.lift_snd _ _ _
     let hp : jS ≫ prY = prX ≫ j := pullback.lift_fst _ _ _
     ((Scheme.Modules.restrictFunctorIsoPullback jS).inv.app (omega psY q) ≫
-      (omegaRestrictIso psY jS q).hom ≫ eqToHom (congrArg (fun p => omega p q) hS)) ≫ (omegaFlatBaseChange pX S q).inv =
+      (omegaRestrictIso psY jS q).hom ≫ eqToHom (congrArg (fun p => omega p q) hS)) ≫
+        (omegaFlatBaseChange pX S q).inv =
       (Scheme.Modules.pullback jS).map (omegaFlatBaseChange pY S q).inv ≫
         (Scheme.Modules.pullbackComp jS prY).hom.app (omega pY q) ≫
           (Scheme.Modules.pullbackCongr hp).hom.app (omega pY q) ≫
             (Scheme.Modules.pullbackComp prX j).inv.app (omega pY q) ≫
-              (Scheme.Modules.pullback prX).map (((Scheme.Modules.restrictFunctorIsoPullback j).inv.app (omega pY q) ≫
+              (Scheme.Modules.pullback prX).map
+              (((Scheme.Modules.restrictFunctorIsoPullback j).inv.app (omega pY q) ≫
                 (omegaRestrictIso pY j q).hom ≫ eqToHom (congrArg (fun p => omega p q) h))) :=
   omegaFlatBaseChange_inv_open pY pX j h S q
 end Projective.GeometricCohomology
@@ -2100,7 +2136,8 @@ variable (A B : Type) [CommRing A] [CommRing B] [Algebra A B]
 example (M N : ModuleCat A) (a : M ⟶ N)
     [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A B)))] :
     (sheafTildeRestrictIso A B M).inv ≫
-      (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).map (tilde.map (R := CommRingCat.of A) a) =
+      (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).map
+      (tilde.map (R := CommRingCat.of A) a) =
     tilde.map (R := CommRingCat.of B)
       (ModuleCat.ofHom (TensorProduct.AlgebraTensorModule.map (LinearMap.id : B →ₗ[B] B) a.hom)) ≫
       (sheafTildeRestrictIso A B N).inv :=
@@ -2147,23 +2184,29 @@ example (M : ModuleCat A) :
 
 variable (C : Type) [CommRing C] [Algebra B C] [Algebra A C] [IsScalarTower A B C]
 
-private theorem probeTowerSpec : (Spec.map (CommRingCat.ofHom (algebraMap B C))) ≫ (Spec.map (CommRingCat.ofHom (algebraMap A B))) = (Spec.map (CommRingCat.ofHom (algebraMap A C))) := by
+private theorem probeTowerSpec : (Spec.map (CommRingCat.ofHom (algebraMap B C))) ≫
+    (Spec.map (CommRingCat.ofHom (algebraMap A B))) =
+    (Spec.map (CommRingCat.ofHom (algebraMap A C))) := by
   rw [← Spec.map_comp]
   congr 1
   ext a
   exact (IsScalarTower.algebraMap_apply A B C a).symm
 
-private theorem probeTowerOpen [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A B)))] [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap B C)))] :
+private theorem probeTowerOpen [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A B)))]
+    [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap B C)))] :
     IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A C))) := by
   rw [← probeTowerSpec A B C]
   infer_instance
 
-example (M : ModuleCat A) [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A B)))] [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap B C)))] :
+example (M : ModuleCat A) [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A B)))]
+    [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap B C)))] :
     letI := probeTowerOpen A B C
     ((Scheme.Modules.restrictFunctorCongr (probeTowerSpec A B C).symm).app
       (tilde (R := CommRingCat.of A) M)).hom ≫
-    (Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap B C))) (Spec.map (CommRingCat.ofHom (algebraMap A B)))).hom.app (tilde (R := CommRingCat.of A) M) ≫
-    (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap B C)))).map (sheafTildeRestrictIso A B M).hom ≫
+    (Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap B C)))
+      (Spec.map (CommRingCat.ofHom (algebraMap A B)))).hom.app (tilde (R := CommRingCat.of A) M) ≫
+    (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap B C)))).map
+    (sheafTildeRestrictIso A B M).hom ≫
     (sheafTildeRestrictIso B C (ModuleCat.of B (B ⊗[A] M))).hom ≫
     tilde.map (R := CommRingCat.of C)
       (TensorProduct.AlgebraTensorModule.cancelBaseChange A B C C M).toModuleIso.hom =
@@ -2171,14 +2214,17 @@ example (M : ModuleCat A) [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebra
   sheafTildeRestrictIso_comp A B C M
 
 example (M : ModuleCat A)
-    [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A B)))] [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap B C)))] :
+    [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A B)))]
+    [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap B C)))] :
     letI := probeTowerOpen A B C
     (sheafTildeRestrictIso A C M).inv =
     tilde.map (R := CommRingCat.of C)
       (TensorProduct.AlgebraTensorModule.cancelBaseChange A B C C M).toModuleIso.inv ≫
     (sheafTildeRestrictIso B C (ModuleCat.of B (B ⊗[A] M))).inv ≫
-    (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap B C)))).map (sheafTildeRestrictIso A B M).inv ≫
-    (Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap B C))) (Spec.map (CommRingCat.ofHom (algebraMap A B)))).inv.app (tilde (R := CommRingCat.of A) M) ≫
+    (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap B C)))).map
+    (sheafTildeRestrictIso A B M).inv ≫
+    (Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap B C)))
+      (Spec.map (CommRingCat.ofHom (algebraMap A B)))).inv.app (tilde (R := CommRingCat.of A) M) ≫
     ((Scheme.Modules.restrictFunctorCongr (probeTowerSpec A B C).symm).app
       (tilde (R := CommRingCat.of A) M)).inv :=
   sheafTildeRestrictIso_inv_comp A B C M
@@ -2220,37 +2266,47 @@ set_option backward.isDefEq.respectTransparency false
 variable (A B : Type) [CommRing A] [CommRing B] [Algebra A B]
 
 example {X : Scheme} (i : Spec (CommRingCat.of A) ⟶ X) [IsOpenImmersion i]
-    [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A B)))] (F G : X.Modules) (M N : ModuleCat A)
+    [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A B)))] (F G : X.Modules)
+    (M N : ModuleCat A)
     (eF : F.restrict i ≅ tilde (R := CommRingCat.of A) M)
     (eG : G.restrict i ≅ tilde (R := CommRingCat.of A) N) :
-    (Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap A B))) i).hom.app (sheafTensor F G) ≫
+    (Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap A B))) i).hom.app
+    (sheafTensor F G) ≫
       (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).map
         ((sheafTensorRestrictIso i F G).hom ≫ sheafTensorMap eF.hom eG.hom ≫
           (sheafTensorTildeIso M N).hom) ≫
       (sheafTildeRestrictIso A B (ModuleCat.of A (M ⊗[A] N))).hom =
     (sheafTensorRestrictIso ((Spec.map (CommRingCat.ofHom (algebraMap A B))) ≫ i) F G).hom ≫
       sheafTensorMap
-        ((Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap A B))) i).hom.app F ≫
-          (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).map eF.hom ≫ (sheafTildeRestrictIso A B M).hom)
-        ((Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap A B))) i).hom.app G ≫
-          (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).map eG.hom ≫ (sheafTildeRestrictIso A B N).hom) ≫
+        ((Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap A B)))
+          i).hom.app F ≫
+          (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).map
+          eF.hom ≫ (sheafTildeRestrictIso A B M).hom)
+        ((Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap A B)))
+          i).hom.app G ≫
+          (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).map
+          eG.hom ≫ (sheafTildeRestrictIso A B N).hom) ≫
       (sheafTensorTildeIso (ModuleCat.of B (B ⊗[A] M)) (ModuleCat.of B (B ⊗[A] N))).hom ≫
       tilde.map (R := CommRingCat.of B)
         (TensorProduct.AlgebraTensorModule.distribBaseChange A B M N).symm.toModuleIso.hom :=
   sheafTensorTildeIso_chart A B i F G M N eF eG
 
 example {X : Scheme} (i : Spec (CommRingCat.of A) ⟶ X) [IsOpenImmersion i]
-    [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A B)))] (F : X.Modules) (M : ModuleCat A) (q : Nat)
+    [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A B)))] (F : X.Modules)
+    (M : ModuleCat A) (q : Nat)
     (eF : F.restrict i ≅ tilde (R := CommRingCat.of A) M) :
-    (Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap A B))) i).hom.app (sheafExterior F q) ≫
+    (Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap A B))) i).hom.app
+    (sheafExterior F q) ≫
       (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).map
         ((sheafExteriorRestrictIso i F q).hom ≫ sheafExteriorMap eF.hom q ≫
           (sheafExteriorTildeIso M q).hom) ≫
       (sheafTildeRestrictIso A B (M.exteriorPower q)).hom =
     (sheafExteriorRestrictIso ((Spec.map (CommRingCat.ofHom (algebraMap A B))) ≫ i) F q).hom ≫
       sheafExteriorMap
-        ((Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap A B))) i).hom.app F ≫
-          (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).map eF.hom ≫ (sheafTildeRestrictIso A B M).hom) q ≫
+        ((Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap A B)))
+          i).hom.app F ≫
+          (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).map
+          eF.hom ≫ (sheafTildeRestrictIso A B M).hom) q ≫
       (sheafExteriorTildeIso (ModuleCat.of B (B ⊗[A] M)) q).hom ≫
       tilde.map (R := CommRingCat.of B)
         (Projective.ExteriorBaseChange.equiv A B M q).toModuleIso.hom :=
@@ -2612,13 +2668,15 @@ example (q : Nat) :
 example (q : Nat) :
     (omegaAffineBaseChangeIso R S A B q).hom ≫ (omega_affine_iso S B q).hom =
       (omegaAffinePullbackPresentation R A B q).hom ≫
-        tilde.map (R := CommRingCat.of B) (relativeFormsBaseChangeEquiv R S A B q).toModuleIso.hom :=
+        tilde.map (R := CommRingCat.of B)
+          (relativeFormsBaseChangeEquiv R S A B q).toModuleIso.hom :=
   omegaAffineBaseChangeIso_tilde R S A B q
 
 example (q : Nat) :
     (omegaAffineBaseChangeIso R S A B q).inv ≫ (omegaAffinePullbackPresentation R A B q).hom =
       (omega_affine_iso S B q).hom ≫
-        tilde.map (R := CommRingCat.of B) (relativeFormsBaseChangeEquiv R S A B q).toModuleIso.inv :=
+        tilde.map (R := CommRingCat.of B)
+          (relativeFormsBaseChangeEquiv R S A B q).toModuleIso.inv :=
   omegaAffineBaseChangeIso_inv_tilde R S A B q
 
 example (p q : Nat) :
@@ -2808,7 +2866,8 @@ example (p q : Nat) [IsOpenImmersion j] :
         (omegaAffinePullbackPresentation R A B q).hom ≫
       (sheafTensorTildeIso (ModuleCat.of B (B ⊗[A] Forms R A p))
         (ModuleCat.of B (B ⊗[A] Forms R A q))).hom) ≫
-      (sheafTildeRestrictIso B C (ModuleCat.of B ((B ⊗[A] Forms R A p) ⊗[B] (B ⊗[A] Forms R A q)))).hom ≫
+      (sheafTildeRestrictIso B C
+        (ModuleCat.of B ((B ⊗[A] Forms R A p) ⊗[B] (B ⊗[A] Forms R A q)))).hom ≫
       tilde.map (R := CommRingCat.of C) (ModuleCat.ofHom
         (TensorProduct.AlgebraTensorModule.map (LinearMap.id : C →ₗ[C] C)
           ((ModuleCat.ofHom (TensorProduct.map
@@ -2836,7 +2895,8 @@ example (p q : Nat) [IsOpenImmersion j] :
         (omegaAffinePullbackPresentation R A B q).hom ≫
       (sheafTensorTildeIso (ModuleCat.of B (B ⊗[A] Forms R A p))
         (ModuleCat.of B (B ⊗[A] Forms R A q))).hom) ≫
-      (sheafTildeRestrictIso B C (ModuleCat.of B ((B ⊗[A] Forms R A p) ⊗[B] (B ⊗[A] Forms R A q)))).hom =
+      (sheafTildeRestrictIso B C
+        (ModuleCat.of B ((B ⊗[A] Forms R A p) ⊗[B] (B ⊗[A] Forms R A q)))).hom =
     (Scheme.Modules.restrictFunctor j).map (
     sheafTensorMap (omega_affine_iso S B p).hom (omega_affine_iso S B q).hom ≫
       (sheafTensorTildeIso (ModuleCat.of B (Forms S B p)) (ModuleCat.of B (Forms S B q))).hom) ≫
@@ -3015,11 +3075,14 @@ variable (pY : Quiver.Hom Y (Spec (CommRingCat.of R)))
 
 include R K
 
-def localizationFlat [IsDomain R] [IsFractionRing R K] : Module.Flat R K := IsLocalization.flat K (nonZeroDivisors R)
+def localizationFlat [IsDomain R] [IsFractionRing R K] : Module.Flat R K :=
+    IsLocalization.flat K (nonZeroDivisors R)
 
-def fractionComparison [IsDomain R] [IsFractionRing R K] (q : Nat) := omegaFractionFieldBaseChange pX K q
+def fractionComparison [IsDomain R] [IsFractionRing R K] (q : Nat) :=
+    omegaFractionFieldBaseChange pX K q
 
-def canonicalFractionComparison [IsDomain R] [IsFractionRing R K] (q : Nat) := omegaFractionFieldBaseChange pX (FractionRing R) q
+def canonicalFractionComparison [IsDomain R] [IsFractionRing R K] (q : Nat) :=
+    omegaFractionFieldBaseChange pX (FractionRing R) q
 
 theorem fraction_eq_flat [IsDomain R] [IsFractionRing R K] (q : Nat) :
     letI : Module.Flat R K := IsLocalization.flat K (nonZeroDivisors R)
@@ -3084,33 +3147,41 @@ def fraction_adjoint_self [IsDomain R] [IsFractionRing R K] (q : Nat) :=
 
 def fraction_self_inv [IsDomain R] [IsFractionRing R K] (q : Nat) :=
   letI : Module.Flat R K := IsLocalization.flat K (nonZeroDivisors R);
-  omegaFlatBaseChange_inv_self_unit (pullback.snd pX (Spec.map (CommRingCat.ofHom (algebraMap R K)))) q
+  omegaFlatBaseChange_inv_self_unit
+    (pullback.snd pX (Spec.map (CommRingCat.ofHom (algebraMap R K)))) q
 
-def fraction_natural [IsDomain R] [IsFractionRing R K] (g : Quiver.Hom X Y) (h : g >> pY = pX) (q : Nat) :=
+def fraction_natural [IsDomain R] [IsFractionRing R K] (g : Quiver.Hom X Y) (h : g >> pY = pX)
+    (q : Nat) :=
   letI : Module.Flat R K := IsLocalization.flat K (nonZeroDivisors R);
   omegaBaseChangeHom_natural pY pX g h K q
 
-def fraction_natural_inv [IsDomain R] [IsFractionRing R K] (g : Quiver.Hom X Y) (h : g >> pY = pX) (q : Nat) :=
+def fraction_natural_inv [IsDomain R] [IsFractionRing R K] (g : Quiver.Hom X Y) (h : g >> pY = pX)
+    (q : Nat) :=
   letI : Module.Flat R K := IsLocalization.flat K (nonZeroDivisors R);
   omegaFlatBaseChange_inv_natural pY pX g h K q
 
-def fraction_scalar_natural [IsDomain R] [IsFractionRing R K] (g : Quiver.Hom X Y) (h : g >> pY = pX) (q : Nat) :=
+def fraction_scalar_natural [IsDomain R] [IsFractionRing R K] (g : Quiver.Hom X Y)
+    (h : g >> pY = pX) (q : Nat) :=
   letI : Module.Flat R K := IsLocalization.flat K (nonZeroDivisors R);
   omegaBaseChangeScalar_natural pY pX g h K q
 
-def fraction_adjoint_natural [IsDomain R] [IsFractionRing R K] (g : Quiver.Hom X Y) (h : g >> pY = pX) (q : Nat) :=
+def fraction_adjoint_natural [IsDomain R] [IsFractionRing R K] (g : Quiver.Hom X Y)
+    (h : g >> pY = pX) (q : Nat) :=
   letI : Module.Flat R K := IsLocalization.flat K (nonZeroDivisors R);
   omegaBaseChangeAdjoint_natural pY pX g h K q
 
-def fraction_open [IsDomain R] [IsFractionRing R K] (j : Quiver.Hom X Y) [IsOpenImmersion j] (h : j >> pY = pX) (q : Nat) :=
+def fraction_open [IsDomain R] [IsFractionRing R K] (j : Quiver.Hom X Y) [IsOpenImmersion j]
+    (h : j >> pY = pX) (q : Nat) :=
   letI : Module.Flat R K := IsLocalization.flat K (nonZeroDivisors R);
   omegaFlatBaseChange_open pY pX j h K q
 
-def fraction_open_inv [IsDomain R] [IsFractionRing R K] (j : Quiver.Hom X Y) [IsOpenImmersion j] (h : j >> pY = pX) (q : Nat) :=
+def fraction_open_inv [IsDomain R] [IsFractionRing R K] (j : Quiver.Hom X Y) [IsOpenImmersion j]
+    (h : j >> pY = pX) (q : Nat) :=
   letI : Module.Flat R K := IsLocalization.flat K (nonZeroDivisors R);
   omegaFlatBaseChange_inv_open pY pX j h K q
 
-def fraction_scalar_open [IsDomain R] [IsFractionRing R K] (j : Quiver.Hom X Y) [IsOpenImmersion j] (q : Nat) :=
+def fraction_scalar_open [IsDomain R] [IsFractionRing R K] (j : Quiver.Hom X Y) [IsOpenImmersion j]
+    (q : Nat) :=
   letI : Module.Flat R K := IsLocalization.flat K (nonZeroDivisors R);
   omegaBaseChangeScalar_open pY j K q
 
@@ -3144,15 +3215,18 @@ def fraction_affine_inverse [IsDomain R] [IsFractionRing R K] (q : Nat) :=
   letI : Module.Flat R K := IsLocalization.flat K (nonZeroDivisors R);
   omegaFlatBaseChange_affine_inv R K A B q
 
-def fraction_affine_hom_generator [IsDomain R] [IsFractionRing R K] (q : Nat) (b : B) (a : A) (t : Fin q -> A) :=
+def fraction_affine_hom_generator [IsDomain R] [IsFractionRing R K] (q : Nat) (b : B) (a : A)
+    (t : Fin q -> A) :=
   letI : Module.Flat R K := IsLocalization.flat K (nonZeroDivisors R);
   omegaAffineBaseChangeIso_hom_generator R K A B q b a t
 
-def fraction_affine_inv_generator [IsDomain R] [IsFractionRing R K] (q : Nat) (b : B) (a : A) (t : Fin q -> A) :=
+def fraction_affine_inv_generator [IsDomain R] [IsFractionRing R K] (q : Nat) (b : B) (a : A)
+    (t : Fin q -> A) :=
   letI : Module.Flat R K := IsLocalization.flat K (nonZeroDivisors R);
   omegaAffineBaseChangeIso_inv_generator R K A B q b a t
 
-def fraction_affine_adjoint_generator [IsDomain R] [IsFractionRing R K] (q : Nat) (a : A) (t : Fin q -> A) :=
+def fraction_affine_adjoint_generator [IsDomain R] [IsFractionRing R K] (q : Nat) (a : A)
+    (t : Fin q -> A) :=
   letI : Module.Flat R K := IsLocalization.flat K (nonZeroDivisors R);
   omegaAffineBaseChangeIso_adjoint_generator R K A B q a t
 
@@ -3160,15 +3234,18 @@ def fraction_affine_tmul [IsDomain R] [IsFractionRing R K] (q : Nat) (b : B) (w 
   letI : Module.Flat R K := IsLocalization.flat K (nonZeroDivisors R);
   omegaAffineBaseChangeIso_tmul R K A B q b w
 
-def fraction_affine_geometric_tmul [IsDomain R] [IsFractionRing R K] (q : Nat) (b : B) (w : Forms R A q) :=
+def fraction_affine_geometric_tmul [IsDomain R] [IsFractionRing R K] (q : Nat) (b : B)
+    (w : Forms R A q) :=
   letI : Module.Flat R K := IsLocalization.flat K (nonZeroDivisors R);
   omegaBaseChangeHom_affine_tmul R K A B q b w
 
-def fraction_affine_algebraic_generator [IsDomain R] [IsFractionRing R K] (q : Nat) (b : B) (a : A) (t : Fin q -> A) :=
+def fraction_affine_algebraic_generator [IsDomain R] [IsFractionRing R K] (q : Nat) (b : B) (a : A)
+    (t : Fin q -> A) :=
   letI : Module.Flat R K := IsLocalization.flat K (nonZeroDivisors R);
   relativeFormsBaseChangeEquiv_tmul R K A B q b a t
 
-def fraction_affine_hom [IsDomain R] [IsFractionRing R K] (q : Nat) := omegaAffineBaseChangeIso_hom R K A B q
+def fraction_affine_hom [IsDomain R] [IsFractionRing R K] (q : Nat) :=
+    omegaAffineBaseChangeIso_hom R K A B q
 
 def fraction_affine_tilde [IsDomain R] [IsFractionRing R K] (q : Nat) :=
   letI : Module.Flat R K := IsLocalization.flat K (nonZeroDivisors R)
@@ -3287,42 +3364,50 @@ def second_leg_one [IsDomain S] [IsFractionRing S K] [Module.Flat R S]  :=
   letI : Module.Flat R K := Module.Flat.trans R S K;
   omegaBaseChangeHom_one pX K
 
-def second_leg_natural [IsDomain S] [IsFractionRing S K] [Module.Flat R S] (g : Quiver.Hom X Y) (h : g >> pY = pX) (q : Nat) :=
+def second_leg_natural [IsDomain S] [IsFractionRing S K] [Module.Flat R S] (g : Quiver.Hom X Y)
+    (h : g >> pY = pX) (q : Nat) :=
   letI : Module.Flat S K := IsLocalization.flat K (nonZeroDivisors S);
   letI : Module.Flat R K := Module.Flat.trans R S K;
   omegaBaseChangeHom_natural pY pX g h K q
 
-def second_leg_natural_inv [IsDomain S] [IsFractionRing S K] [Module.Flat R S] (g : Quiver.Hom X Y) (h : g >> pY = pX) (q : Nat) :=
+def second_leg_natural_inv [IsDomain S] [IsFractionRing S K] [Module.Flat R S] (g : Quiver.Hom X Y)
+    (h : g >> pY = pX) (q : Nat) :=
   letI : Module.Flat S K := IsLocalization.flat K (nonZeroDivisors S);
   letI : Module.Flat R K := Module.Flat.trans R S K;
   omegaFlatBaseChange_inv_natural pY pX g h K q
 
-def second_leg_scalar_natural [IsDomain S] [IsFractionRing S K] [Module.Flat R S] (g : Quiver.Hom X Y) (h : g >> pY = pX) (q : Nat) :=
+def second_leg_scalar_natural [IsDomain S] [IsFractionRing S K] [Module.Flat R S]
+    (g : Quiver.Hom X Y) (h : g >> pY = pX) (q : Nat) :=
   letI : Module.Flat S K := IsLocalization.flat K (nonZeroDivisors S);
   letI : Module.Flat R K := Module.Flat.trans R S K;
   omegaBaseChangeScalar_natural pY pX g h K q
 
-def second_leg_adjoint_natural [IsDomain S] [IsFractionRing S K] [Module.Flat R S] (g : Quiver.Hom X Y) (h : g >> pY = pX) (q : Nat) :=
+def second_leg_adjoint_natural [IsDomain S] [IsFractionRing S K] [Module.Flat R S]
+    (g : Quiver.Hom X Y) (h : g >> pY = pX) (q : Nat) :=
   letI : Module.Flat S K := IsLocalization.flat K (nonZeroDivisors S);
   letI : Module.Flat R K := Module.Flat.trans R S K;
   omegaBaseChangeAdjoint_natural pY pX g h K q
 
-def second_leg_open [IsDomain S] [IsFractionRing S K] [Module.Flat R S] (j : Quiver.Hom X Y) [IsOpenImmersion j] (h : j >> pY = pX) (q : Nat) :=
+def second_leg_open [IsDomain S] [IsFractionRing S K] [Module.Flat R S] (j : Quiver.Hom X Y)
+    [IsOpenImmersion j] (h : j >> pY = pX) (q : Nat) :=
   letI : Module.Flat S K := IsLocalization.flat K (nonZeroDivisors S);
   letI : Module.Flat R K := Module.Flat.trans R S K;
   omegaFlatBaseChange_open pY pX j h K q
 
-def second_leg_open_inv [IsDomain S] [IsFractionRing S K] [Module.Flat R S] (j : Quiver.Hom X Y) [IsOpenImmersion j] (h : j >> pY = pX) (q : Nat) :=
+def second_leg_open_inv [IsDomain S] [IsFractionRing S K] [Module.Flat R S] (j : Quiver.Hom X Y)
+    [IsOpenImmersion j] (h : j >> pY = pX) (q : Nat) :=
   letI : Module.Flat S K := IsLocalization.flat K (nonZeroDivisors S);
   letI : Module.Flat R K := Module.Flat.trans R S K;
   omegaFlatBaseChange_inv_open pY pX j h K q
 
-def second_leg_scalar_open [IsDomain S] [IsFractionRing S K] [Module.Flat R S] (j : Quiver.Hom X Y) [IsOpenImmersion j] (q : Nat) :=
+def second_leg_scalar_open [IsDomain S] [IsFractionRing S K] [Module.Flat R S] (j : Quiver.Hom X Y)
+    [IsOpenImmersion j] (q : Nat) :=
   letI : Module.Flat S K := IsLocalization.flat K (nonZeroDivisors S);
   letI : Module.Flat R K := Module.Flat.trans R S K;
   omegaBaseChangeScalar_open pY j K q
 
-def second_leg_adjoint_generator [IsDomain S] [IsFractionRing S K] [Module.Flat R S] (q : Nat) (U : X.Opens) (a : X.presheaf.obj (op U)) (t : Fin q -> X.presheaf.obj (op U)) :=
+def second_leg_adjoint_generator [IsDomain S] [IsFractionRing S K] [Module.Flat R S] (q : Nat)
+    (U : X.Opens) (a : X.presheaf.obj (op U)) (t : Fin q -> X.presheaf.obj (op U)) :=
   letI : Module.Flat S K := IsLocalization.flat K (nonZeroDivisors S);
   letI : Module.Flat R K := Module.Flat.trans R S K;
   omegaBaseChangeHom_adjoint_generator pX K q (op U) a t
@@ -3331,13 +3416,17 @@ def secondFractionComparison [IsDomain S] [IsFractionRing S K] [Module.Flat R S]
   omegaFractionFieldBaseChange (pullback.snd pX (Spec.map (CommRingCat.ofHom (algebraMap R S)))) K q
 
 theorem secondFraction_hom [IsDomain S] [IsFractionRing S K] [Module.Flat R S] (q : Nat) :
-    (omegaFractionFieldBaseChange (pullback.snd pX (Spec.map (CommRingCat.ofHom (algebraMap R S)))) K q).hom =
-      omegaBaseChangeHom (pullback.snd pX (Spec.map (CommRingCat.ofHom (algebraMap R S)))) K q := rfl
+    (omegaFractionFieldBaseChange
+      (pullback.snd pX (Spec.map (CommRingCat.ofHom (algebraMap R S)))) K q).hom =
+      omegaBaseChangeHom
+        (pullback.snd pX (Spec.map (CommRingCat.ofHom (algebraMap R S)))) K q := rfl
 
 theorem secondFraction_eq_flat [IsDomain S] [IsFractionRing S K] [Module.Flat R S] (q : Nat) :
     letI : Module.Flat S K := IsLocalization.flat K (nonZeroDivisors S)
-    omegaFractionFieldBaseChange (pullback.snd pX (Spec.map (CommRingCat.ofHom (algebraMap R S)))) K q =
-      omegaFlatBaseChange (pullback.snd pX (Spec.map (CommRingCat.ofHom (algebraMap R S)))) K q := rfl
+    omegaFractionFieldBaseChange
+      (pullback.snd pX (Spec.map (CommRingCat.ofHom (algebraMap R S)))) K q =
+      omegaFlatBaseChange
+        (pullback.snd pX (Spec.map (CommRingCat.ofHom (algebraMap R S)))) K q := rfl
 
 end SecondLeg
 
@@ -3411,7 +3500,8 @@ def first_affine_inv [IsDomain R] [IsFractionRing R K] (q : Nat) :=
 def first_coordinates [IsDomain R] [IsFractionRing R K]  :=
   omegaAffineBaseChangeSpecIso_comp R K T A B C
 
-def first_geometric_tmul [IsDomain R] [IsFractionRing R K] (q : Nat) (c : C) (b : B) (w : Forms R A q) :=
+def first_geometric_tmul [IsDomain R] [IsFractionRing R K] (q : Nat) (c : C) (b : B)
+    (w : Forms R A q) :=
   omegaBaseChangeHom_comp_affine_tmul R K T A B C q c b w
 
 def first_derivedPushout [IsDomain R] [IsFractionRing R K] : Algebra.IsPushout R T A C := by
@@ -3436,7 +3526,8 @@ def first_direct_inverse [IsDomain R] [IsFractionRing R K] (q : Nat) :=
   letI : Module.Flat R T := Module.Flat.trans R K T
   omegaFlatBaseChange_affine_inv R T A C q
 
-def first_direct_generator [IsDomain R] [IsFractionRing R K] (q : Nat) (c : C) (a : A) (t : Fin q -> A) :=
+def first_direct_generator [IsDomain R] [IsFractionRing R K] (q : Nat) (c : C) (a : A)
+    (t : Fin q -> A) :=
   letI : Algebra.IsPushout R T A C := first_derivedPushout R K T A B C
   letI : Module.Free K T := Module.Free.of_divisionRing K T
   letI : Module.Flat K T := Module.Flat.of_free
@@ -3444,7 +3535,8 @@ def first_direct_generator [IsDomain R] [IsFractionRing R K] (q : Nat) (c : C) (
   letI : Module.Flat R T := Module.Flat.trans R K T
   omegaAffineBaseChangeIso_hom_generator R T A C q c a t
 
-def first_direct_inverse_generator [IsDomain R] [IsFractionRing R K] (q : Nat) (c : C) (a : A) (t : Fin q -> A) :=
+def first_direct_inverse_generator [IsDomain R] [IsFractionRing R K] (q : Nat) (c : C) (a : A)
+    (t : Fin q -> A) :=
   letI : Algebra.IsPushout R T A C := first_derivedPushout R K T A B C
   letI : Module.Free K T := Module.Free.of_divisionRing K T
   letI : Module.Flat K T := Module.Flat.of_free
@@ -3452,7 +3544,8 @@ def first_direct_inverse_generator [IsDomain R] [IsFractionRing R K] (q : Nat) (
   letI : Module.Flat R T := Module.Flat.trans R K T
   omegaAffineBaseChangeIso_inv_generator R T A C q c a t
 
-def first_direct_geometric_tmul [IsDomain R] [IsFractionRing R K] (q : Nat) (c : C) (w : Forms R A q) :=
+def first_direct_geometric_tmul [IsDomain R] [IsFractionRing R K] (q : Nat) (c : C)
+    (w : Forms R A q) :=
   letI : Algebra.IsPushout R T A C := first_derivedPushout R K T A B C
   letI : Module.Free K T := Module.Free.of_divisionRing K T
   letI : Module.Flat K T := Module.Flat.of_free
@@ -3473,7 +3566,8 @@ variable (R S K A B C : Type)
   [IsScalarTower R A C] [IsScalarTower R K C] [IsScalarTower A B C]
   [Algebra.IsPushout R S A B] [Algebra.IsPushout S K B C]
 include R S K A B C
-def second_algebraic [IsDomain S] [IsFractionRing S K] [Module.Flat R S] (q : Nat) (c : C) (b : B) (w : Forms R A q) :=
+def second_algebraic [IsDomain S] [IsFractionRing S K] [Module.Flat R S] (q : Nat) (c : C) (b : B)
+    (w : Forms R A q) :=
   relativeFormsBaseChangeEquiv_comp R S K A B C q c b w
 
 def second_algebraic_equiv [IsDomain S] [IsFractionRing S K] [Module.Flat R S] (q : Nat) :=
@@ -3488,10 +3582,12 @@ def second_affine_inv [IsDomain S] [IsFractionRing S K] [Module.Flat R S] (q : N
 def second_coordinates [IsDomain S] [IsFractionRing S K] [Module.Flat R S]  :=
   omegaAffineBaseChangeSpecIso_comp R S K A B C
 
-def second_geometric_tmul [IsDomain S] [IsFractionRing S K] [Module.Flat R S] (q : Nat) (c : C) (b : B) (w : Forms R A q) :=
+def second_geometric_tmul [IsDomain S] [IsFractionRing S K] [Module.Flat R S] (q : Nat) (c : C)
+    (b : B) (w : Forms R A q) :=
   omegaBaseChangeHom_comp_affine_tmul R S K A B C q c b w
 
-def second_derivedPushout [IsDomain S] [IsFractionRing S K] [Module.Flat R S] : Algebra.IsPushout R K A C := by
+def second_derivedPushout [IsDomain S] [IsFractionRing S K] [Module.Flat R S] :
+    Algebra.IsPushout R K A C := by
   letI : IsScalarTower R B C := IsScalarTower.of_algebraMap_eq (fun r => by
     rw [IsScalarTower.algebraMap_apply R A B,
       <- IsScalarTower.algebraMap_apply A B C, <- IsScalarTower.algebraMap_apply R A C])
@@ -3508,19 +3604,22 @@ def second_direct_inverse [IsDomain S] [IsFractionRing S K] [Module.Flat R S] (q
   letI : Module.Flat R K := Module.Flat.trans R S K
   omegaFlatBaseChange_affine_inv R K A C q
 
-def second_direct_generator [IsDomain S] [IsFractionRing S K] [Module.Flat R S] (q : Nat) (c : C) (a : A) (t : Fin q -> A) :=
+def second_direct_generator [IsDomain S] [IsFractionRing S K] [Module.Flat R S] (q : Nat) (c : C)
+    (a : A) (t : Fin q -> A) :=
   letI : Algebra.IsPushout R K A C := second_derivedPushout R S K A B C
   letI : Module.Flat S K := IsLocalization.flat K (nonZeroDivisors S)
   letI : Module.Flat R K := Module.Flat.trans R S K
   omegaAffineBaseChangeIso_hom_generator R K A C q c a t
 
-def second_direct_inverse_generator [IsDomain S] [IsFractionRing S K] [Module.Flat R S] (q : Nat) (c : C) (a : A) (t : Fin q -> A) :=
+def second_direct_inverse_generator [IsDomain S] [IsFractionRing S K] [Module.Flat R S] (q : Nat)
+    (c : C) (a : A) (t : Fin q -> A) :=
   letI : Algebra.IsPushout R K A C := second_derivedPushout R S K A B C
   letI : Module.Flat S K := IsLocalization.flat K (nonZeroDivisors S)
   letI : Module.Flat R K := Module.Flat.trans R S K
   omegaAffineBaseChangeIso_inv_generator R K A C q c a t
 
-def second_direct_geometric_tmul [IsDomain S] [IsFractionRing S K] [Module.Flat R S] (q : Nat) (c : C) (w : Forms R A q) :=
+def second_direct_geometric_tmul [IsDomain S] [IsFractionRing S K] [Module.Flat R S] (q : Nat)
+    (c : C) (w : Forms R A q) :=
   letI : Algebra.IsPushout R K A C := second_derivedPushout R S K A B C
   letI : Module.Flat S K := IsLocalization.flat K (nonZeroDivisors S)
   letI : Module.Flat R K := Module.Flat.trans R S K
@@ -3614,7 +3713,8 @@ open Lean Lean.Elab Lean.Elab.Command in
 run_cmd do
   let env ← getEnv
   let prefixes : Array Name := #[`RelativeFormsFractionEndpoint,
-    `RelativeFormsFractionSuccessiveEndpoint, `RelativeFormsFractionCrossEndpoint, `RelativeFormsRefinementEndpoint]
+    `RelativeFormsFractionSuccessiveEndpoint, `RelativeFormsFractionCrossEndpoint,
+    `RelativeFormsRefinementEndpoint]
   let required : Array Name := #[
     `RelativeFormsRefinementEndpoint.common_refinement_algebras,
     `RelativeFormsRefinementEndpoint.common_refinement_comparisons,

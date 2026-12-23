@@ -202,7 +202,8 @@ example {d : Nat} (f : Coordinates R n) (hf : f.IsHomogeneous d) (hd : 0 < d) (m
   complementDeRhamComparison R n f hf hd m
 
 example (d : Nat) (hd : 0 < d) :
-    integralStandardCechTotalComplex R 0 0 (MvPolynomial.isHomogeneous_zero (σ := Fin 1) (R := R) d) 0 ≅
+    integralStandardCechTotalComplex R 0 0
+      (MvPolynomial.isHomogeneous_zero (σ := Fin 1) (R := R) d) 0 ≅
       cech (complementOrderedCover R 0 0)
         (deRham ((complementOpen R 0 0).ι ≫ toBase R 0)) :=
   complementDeRhamCechIso R 0 0 (MvPolynomial.isHomogeneous_zero (σ := Fin 1) (R := R) d) hd

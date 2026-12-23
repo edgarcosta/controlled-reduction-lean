@@ -139,7 +139,8 @@ local notation "SX" => Spec (CommRingCat.of A)
 local notation "K" => KaehlerDifferential R A
 local instance (U : (SX).Opensᵒᵖ) : Algebra A ((SX).presheaf.obj U) :=
   inferInstanceAs (Algebra (CommRingCat.of A) ((Spec.structureSheaf (CommRingCat.of A)).obj.obj U))
-local instance (f : A) : IsLocalization.Away f ((SX).presheaf.obj (op (PrimeSpectrum.basicOpen f))) :=
+local instance (f : A) :
+    IsLocalization.Away f ((SX).presheaf.obj (op (PrimeSpectrum.basicOpen f))) :=
   inferInstanceAs (IsLocalization.Away f
     ((Spec.structureSheaf (CommRingCat.of A)).obj.obj (op (PrimeSpectrum.basicOpen f))))
 open PrimeSpectrum
@@ -228,7 +229,8 @@ example (U : (SX).Opensᵒᵖ) (a : (SX).presheaf.obj U) :
 example (U : (SX).Opens) (a : A) :
     (cotangentAffineIso R A).hom.val.app (op U)
       ((cotangentDerivation pA).d (algebraMap A ((SX).presheaf.obj (op U)) a)) =
-        tilde.toOpen (R := CommRingCat.of A) (ModuleCat.of A K) U (KaehlerDifferential.D R A a) := by
+        tilde.toOpen (R := CommRingCat.of A) (ModuleCat.of A K) U
+          (KaehlerDifferential.D R A a) := by
   apply cotangentAffineIso_hom_algebraMap
 
 example (U : (SX).Opens) (a : A) :

@@ -300,10 +300,12 @@ private def rayLogReindex (c : F.Cone) :
   apply LinearEquiv.ofLinearMap L K
   · apply LogCotangent.linearMap_ext_d
     · intro a; simp only [LinearMap.comp_apply, LinearMap.id_apply, L, K, LogCotangent.lift_d]
-    · intro r; simp only [LinearMap.comp_apply, LinearMap.id_apply, L, K, LogCotangent.lift_dlog, Equiv.symm_apply_apply]
+    · intro r; simp only [LinearMap.comp_apply, LinearMap.id_apply, L, K, LogCotangent.lift_dlog,
+        Equiv.symm_apply_apply]
   · apply LogCotangent.linearMap_ext_d
     · intro a; simp only [LinearMap.comp_apply, LinearMap.id_apply, L, K, LogCotangent.lift_d]
-    · intro j; simp only [LinearMap.comp_apply, LinearMap.id_apply, L, K, LogCotangent.lift_dlog, Equiv.apply_symm_apply]
+    · intro j; simp only [LinearMap.comp_apply, LinearMap.id_apply, L, K, LogCotangent.lift_dlog,
+        Equiv.apply_symm_apply]
 
 private def chartLogValue (c : F.Cone) (r : F.Ray) :
     LogCotangent R (MvPolynomial s R) (fun i : s => X i) :=
@@ -2778,7 +2780,8 @@ theorem characterChartSection_affine_inv (c : F.Cone) (u : s → ℤ) :
       at hNative ⊢
   set_option backward.isDefEq.respectTransparency true in
     have hRay (r : F.Ray) := by
-      have hTop := Projective.ToricLogModuleIsoTransport.tilde_isoTop_logCotangent_dlog_hom_apply_heq
+      have hTop :=
+        Projective.ToricLogModuleIsoTransport.tilde_isoTop_logCotangent_dlog_hom_apply_heq
         R (MvPolynomial s R)
         (alg := @AddMonoidAlgebra.algebra R R (s →₀ ℕ) CommRing.toCommSemiring
           CommSemiring.toSemiring (Algebra.id R) Finsupp.instAddMonoid)
@@ -3132,7 +3135,8 @@ private theorem characterAffineSections_symm_dlog (i : Fin (Nat.card B.J)) :
 theorem logCotangentAffineSections_symm_unitChange
     (w : Fin (Nat.card B.J) → Aˣ) :
     (logCotangentAffineSections R A B y hy hr).symm.toLinearMap.comp
-        (LogCotangent.unitChangeEquiv (y' := affineUnitEquations A B y w) R A y w (fun _ => rfl)).toLinearMap =
+        (LogCotangent.unitChangeEquiv (y' := affineUnitEquations A B y w) R A y w
+          (fun _ => rfl)).toLinearMap =
       (logCotangentAffineSections R A B (affineUnitEquations A B y w)
         (affineUnitEquations_ideal A B y hy w)
         (affineUnitEquations_regular A B y hr w)).symm.toLinearMap := by
@@ -3175,7 +3179,8 @@ theorem logCotangentAffineSections_symm_unitChange
 theorem logCotangentAffineIso_unitChange_inv
     (w : Fin (Nat.card B.J) → Aˣ) :
     tilde.map (R := CommRingCat.of A)
-        (LogCotangent.unitChangeEquiv (y' := affineUnitEquations A B y w) R A y w (fun _ => rfl)).toModuleIso.hom ≫
+        (LogCotangent.unitChangeEquiv (y' := affineUnitEquations A B y w) R A y w
+          (fun _ => rfl)).toModuleIso.hom ≫
       (logCotangentAffineIso R A B y hy hr).inv =
     (logCotangentAffineIso R A B (affineUnitEquations A B y w)
       (affineUnitEquations_ideal A B y hy w)
@@ -3208,7 +3213,8 @@ theorem logCotangentAffineIso_unitChange
       (affineUnitEquations_ideal A B y hy w)
       (affineUnitEquations_regular A B y hr w)).hom ≫
         tilde.map (R := CommRingCat.of A)
-          (LogCotangent.unitChangeEquiv (y' := affineUnitEquations A B y w) R A y w (fun _ => rfl)).toModuleIso.hom =
+          (LogCotangent.unitChangeEquiv (y' := affineUnitEquations A B y w) R A y w
+            (fun _ => rfl)).toModuleIso.hom =
       (logCotangentAffineIso R A B y hy hr).hom := by
   apply (cancel_mono (logCotangentAffineIso R A B y hy hr).inv).mp
   rw [Category.assoc, logCotangentAffineIso_unitChange_inv,
@@ -5183,7 +5189,8 @@ theorem characterOverlapSection_change (c d : F.Cone)
   let a := logCotangentPushforwardTo F.schemeBase F.toricLogBoundary i pY
     (F.characterOverlap_schemeBase d c) C id (fun _ => rfl)
   let b := logCotangentPushforwardTo pY C g pZ
-    (F.characterOverlapTransition_schemeBase c d) E (id : F.Ray → F.Ray) (F.characterOverlapBoundary_comap c d)
+    (F.characterOverlapTransition_schemeBase c d) E (id : F.Ray → F.Ray)
+    (F.characterOverlapBoundary_comap c d)
   have hab : a ≫ (Scheme.Modules.pushforward i).map b ≫
       (Scheme.Modules.pushforwardComp g i).hom.app P =
         logCotangentPushforwardTo F.schemeBase F.toricLogBoundary (g ≫ i) pZ hp
@@ -5241,7 +5248,8 @@ theorem characterOverlapFormsSection_change (c d : F.Cone) (q : Nat)
   let a := omegaLogPushforwardTo F.schemeBase F.toricLogBoundary i pY
     (F.characterOverlap_schemeBase d c) C id (fun _ => rfl) q
   let b := omegaLogPushforwardTo pY C g pZ
-    (F.characterOverlapTransition_schemeBase c d) E (id : F.Ray → F.Ray) (F.characterOverlapBoundary_comap c d) q
+    (F.characterOverlapTransition_schemeBase c d) E (id : F.Ray → F.Ray)
+    (F.characterOverlapBoundary_comap c d) q
   have hab : a ≫ (Scheme.Modules.pushforward i).map b ≫
       (Scheme.Modules.pushforwardComp g i).hom.app P =
         omegaLogPushforwardTo F.schemeBase F.toricLogBoundary (g ≫ i) pZ hp
@@ -6483,7 +6491,8 @@ theorem characterSectionOnOpen_on_chart (c : F.Cone) (u : s → ℤ)
           (flatPullbackBoundary F.toricLogBoundary j) (op V.1)
           (((F.characterRayFrame c (F.rayOf c i)).restrict
             (F.characterOpen_image_subchart j c V.1 hV)).pullbackAffine
-              F.schemeBase j F.toricLogBoundary (fun a => (effectiveCartierData_flatPullback (F.toricLogBoundary.component a) j).property)
+              F.schemeBase j F.toricLogBoundary (fun a =>
+                (effectiveCartierData_flatPullback (F.toricLogBoundary.component a) j).property)
               V (j.preimage_image_eq V.1).ge) := by
   change (logCotangentRestrictIso F.schemeBase F.toricLogBoundary j).hom.val.app (op V.1)
     (F.characterSection (op (j ''ᵁ V.1)) u) = _
@@ -6514,7 +6523,8 @@ theorem characterWedgeOnOpen_on_chart (c : F.Cone) (q : Nat)
             (flatPullbackBoundary F.toricLogBoundary j) (op V.1)
             (((F.characterRayFrame c (F.rayOf c i)).restrict
               (F.characterOpen_image_subchart j c V.1 hV)).pullbackAffine
-                F.schemeBase j F.toricLogBoundary (fun a => (effectiveCartierData_flatPullback (F.toricLogBoundary.component a) j).property)
+                F.schemeBase j F.toricLogBoundary (fun a =>
+                  (effectiveCartierData_flatPullback (F.toricLogBoundary.component a) j).property)
                 V (j.preimage_image_eq V.1).ge)) := by
   unfold characterWedgeOnOpen
   congr 1
@@ -7205,7 +7215,8 @@ theorem characterOrdinaryUnitDlog_restrict
     M.val.map i ((↑u⁻¹ : X.presheaf.obj U) • d.d (u : X.presheaf.obj U)) =
       (↑(Units.map (X.presheaf.map i).hom.toMonoidHom u)⁻¹ : X.presheaf.obj V) •
         d.d (Units.map (X.presheaf.map i).hom.toMonoidHom u : X.presheaf.obj V) := by
-  -- Unchecked: the accepted ordinaryUnitValue_natural proof uses this same abstract scalar coercion.
+  -- Unchecked: the accepted ordinaryUnitValue_natural proof uses this same abstract scalar
+  -- coercion.
   erw [M.val.map_smul]
   change X.presheaf.map i (↑u⁻¹ : X.presheaf.obj U) •
       M.val.map i (d.d (u : X.presheaf.obj U)) =
@@ -7793,7 +7804,8 @@ theorem characterWedge_torus_ordinary (q : Nat) (U : F.toricTorus.Opens)
             F.toricTorus.presheaf.obj (op U)) •
           (cotangentDerivation F.torusBase).d
             (F.characterTorusUnitOnOpen U (u i) : F.toricTorus.presheaf.obj (op U))) := by
-  -- Unchecked: the generic restriction lemma removes the cast without unfolding the torus comparison.
+  -- Unchecked: the generic restriction lemma removes the cast without unfolding the torus
+  -- comparison.
   exact (characterRestrictHom_apply_of_restriction F.torusImmersion
     (omegaLog F.schemeBase F.toricLogBoundary q) (omega F.torusBase q)
     (F.characterTorusRestrictionIso q).hom U (F.characterGlobalWedge q u)

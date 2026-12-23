@@ -51,7 +51,8 @@ private def restrictBoundedCech :
 
 /-- Restrict a logarithmic Cech cocycle through the bounded complex. -/
 def restrictLogarithmicCech :
-    cechLogarithmic G A ⟶ (CechCoefficients.resComplex (algebraMap R K)).obj (cechComplement G K A) :=
+    cechLogarithmic G A ⟶
+      (CechCoefficients.resComplex (algebraMap R K)).obj (cechComplement G K A) :=
   cechMap (integralCover G A) (logarithmicToBounded G) ≫ restrictBoundedCech G K A
 
 set_option maxHeartbeats 1500000 in

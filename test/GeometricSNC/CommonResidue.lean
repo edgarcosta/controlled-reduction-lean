@@ -71,14 +71,17 @@ example (d : Nat) (G : RelativeStrictSNCPair R (d + 1))
     (hpR : IsLocalRing.maximalIdeal R = Ideal.span ({(p : R)} : Set R))
     (A : FiniteAdaptedAtlas G) (m : Nat) (hm : 1 <= m)
     (omega : PS G Top.top (d + 1) m) :
-    exists rho : LTot G A.toFiniteAffineCover K (d + 1), exists tau : ETot G A.toFiniteAffineCover K d,
+    exists rho : LTot G A.toFiniteAffineCover K (d + 1), exists tau :
+      ETot G A.toFiniteAffineCover K d,
     exists z : DTot G A.toFiniteAffineCover d,
       T_L G A.toFiniteAffineCover K (d + 1) rho = 0 /\
       includeLogTotal G A.toFiniteAffineCover K (d + 1) rho =
-        augmentGenericPole G A.toFiniteAffineCover K m omega - T_E G A.toFiniteAffineCover K d tau /\
+        augmentGenericPole G A.toFiniteAffineCover K m omega -
+          T_E G A.toFiniteAffineCover K d tau /\
       T_D G A.toFiniteAffineCover d z = 0 /\
       genericDivisorTotal G A.toFiniteAffineCover K d z =
-        SMul.smul ((p : K)^(Projective.poleExponent p (d + 1) m)) (S G A.toFiniteAffineCover K d rho) := by
+        SMul.smul ((p : K)^(Projective.poleExponent p (d + 1) m))
+          (S G A.toFiniteAffineCover K d rho) := by
   letI : CharZero K := fractionField_charZero R K
   exact geometric_common_integral_residue_on_atlas
     (K := K) (p := p) (d := d) (G := G) hpR A m hm omega
@@ -88,14 +91,17 @@ example (d : Nat) (G : RelativeStrictSNCPair R (d + 1))
     (m : Nat) (hm : 1 <= m)
     (omega : PS G Top.top (d + 1) m) :
     exists A : FiniteAdaptedAtlas G,
-    exists rho : LTot G A.toFiniteAffineCover K (d + 1), exists tau : ETot G A.toFiniteAffineCover K d,
+    exists rho : LTot G A.toFiniteAffineCover K (d + 1), exists tau :
+      ETot G A.toFiniteAffineCover K d,
     exists z : DTot G A.toFiniteAffineCover d,
       T_L G A.toFiniteAffineCover K (d + 1) rho = 0 /\
       includeLogTotal G A.toFiniteAffineCover K (d + 1) rho =
-        augmentGenericPole G A.toFiniteAffineCover K m omega - T_E G A.toFiniteAffineCover K d tau /\
+        augmentGenericPole G A.toFiniteAffineCover K m omega -
+          T_E G A.toFiniteAffineCover K d tau /\
       T_D G A.toFiniteAffineCover d z = 0 /\
       genericDivisorTotal G A.toFiniteAffineCover K d z =
-        SMul.smul ((p : K)^(Projective.poleExponent p (d + 1) m)) (S G A.toFiniteAffineCover K d rho) := by
+        SMul.smul ((p : K)^(Projective.poleExponent p (d + 1) m))
+          (S G A.toFiniteAffineCover K d rho) := by
   letI : CharZero K := fractionField_charZero R K
   exact geometric_common_integral_residue
     (K := K) (p := p) (d := d) (G := G) hpR m hm omega
@@ -154,10 +160,12 @@ example (G : RelativeStrictSNCPair R 1)
     exists z : DTot G A.toFiniteAffineCover 0,
       T_L G A.toFiniteAffineCover K 1 rho = 0 /\
       includeLogTotal G A.toFiniteAffineCover K 1 rho =
-        augmentGenericPole G A.toFiniteAffineCover K 1 omega - T_E G A.toFiniteAffineCover K 0 tau /\
+        augmentGenericPole G A.toFiniteAffineCover K 1 omega -
+          T_E G A.toFiniteAffineCover K 0 tau /\
       T_D G A.toFiniteAffineCover 0 z = 0 /\
       genericDivisorTotal G A.toFiniteAffineCover K 0 z =
-        SMul.smul ((p : K)^(Projective.poleExponent p 1 1)) (S G A.toFiniteAffineCover K 0 rho) := by
+        SMul.smul ((p : K)^(Projective.poleExponent p 1 1))
+          (S G A.toFiniteAffineCover K 0 rho) := by
   letI : CharZero K := fractionField_charZero R K
   exact geometric_common_integral_residue_on_atlas
     (K := K) (p := p) (d := 0) (G := G) hpR A 1 (Nat.le_refl 1) omega
@@ -170,10 +178,12 @@ example (G : RelativeStrictSNCPair R 1)
     exists z : DTot G A.toFiniteAffineCover 0,
       T_L G A.toFiniteAffineCover K 1 rho = 0 /\
       includeLogTotal G A.toFiniteAffineCover K 1 rho =
-        augmentGenericPole G A.toFiniteAffineCover K 1 omega - T_E G A.toFiniteAffineCover K 0 tau /\
+        augmentGenericPole G A.toFiniteAffineCover K 1 omega -
+          T_E G A.toFiniteAffineCover K 0 tau /\
       T_D G A.toFiniteAffineCover 0 z = 0 /\
       genericDivisorTotal G A.toFiniteAffineCover K 0 z =
-        SMul.smul ((p : K)^(Projective.poleExponent p 1 1)) (S G A.toFiniteAffineCover K 0 rho) := by
+        SMul.smul ((p : K)^(Projective.poleExponent p 1 1))
+          (S G A.toFiniteAffineCover K 0 rho) := by
   letI : CharZero K := fractionField_charZero R K
   exact geometric_common_integral_residue
     (K := K) (p := p) (d := 0) (G := G) hpR 1 (Nat.le_refl 1) omega

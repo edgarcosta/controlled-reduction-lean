@@ -85,7 +85,8 @@ example [QuasiIso f] (r n : Nat) :
 
 example (r : Nat) : QuasiIso
     (((iterate (stalkMonad (ModuleCat R) T) (r + 1) ⋙
-      rSections R T).mapHomologicalComplex _).map (𝟙 (HomologicalComplex.zero : RSheafComplex R T))) :=
+      rSections R T).mapHomologicalComplex _).map
+        (𝟙 (HomologicalComplex.zero : RSheafComplex R T))) :=
   inferInstance
 
 example (M : RSheaf R T) (r : Nat) : QuasiIso

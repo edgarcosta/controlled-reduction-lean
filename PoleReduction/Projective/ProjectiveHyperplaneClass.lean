@@ -701,7 +701,8 @@ theorem lineCotangentDerivation_inverse (V : X.Opens)
       -((↑u⁻¹ : X.presheaf.obj (op V)) * ↑u⁻¹) •
         (cotangentDerivation pX).d (u : X.presheaf.obj (op V)) := by
   have h : (u : X.presheaf.obj (op V)) • (cotangentDerivation pX).d ↑u⁻¹ +
-      (↑u⁻¹ : X.presheaf.obj (op V)) • (cotangentDerivation pX).d (u : X.presheaf.obj (op V)) = 0 := by
+      (↑u⁻¹ : X.presheaf.obj (op V)) •
+      (cotangentDerivation pX).d (u : X.presheaf.obj (op V)) = 0 := by
     rw [← (cotangentDerivation pX).d_mul, Units.mul_inv]
     exact (cotangentDerivation pX).d_one _
   have h' := congrArg (fun x => (↑u⁻¹ : X.presheaf.obj (op V)) • x) h
@@ -2365,7 +2366,8 @@ def hyperplaneUnitCochainCoefficient :
   exact (standardLaurentConstantCoefficient R n).comp
     ((standardIntersectionToLaurent R n I.val.val).toLinearMap.comp
       (((exteriorPower.zeroEquiv (StandardIntersectionRing R n I.val.val)
-        (KaehlerDifferential R (StandardIntersectionRing R n I.val.val))).toLinearMap.restrictScalars R).comp
+        (KaehlerDifferential R
+          (StandardIntersectionRing R n I.val.val))).toLinearMap.restrictScalars R).comp
           (LinearMap.proj I)))
 
 @[simp] theorem hyperplaneUnitCochainCoefficient_unit :

@@ -73,7 +73,8 @@ instance quasicoherentM (q : Nat) : (M G q).IsQuasicoherent := by
     let T := ModuleCat.of (AffineSections G.X c.U) (LocalM (localChart G c.U c.chart) q)
     let P := presentationTilde T Set.univ (by simp) _ (Submodule.span_eq _)
     exact (presentationOverOfFromSpec c.U (M G q)
-      (SheafOfModules.Presentation.ofIsIso (chartMFromSpecIso G c.U c.chart q).inv P)).isQuasicoherent
+      (SheafOfModules.Presentation.ofIsIso (chartMFromSpecIso G c.U c.chart q).inv
+        P)).isQuasicoherent
   exact SheafOfModules.IsQuasicoherent.of_coversTop (M G q)
     (adaptedAffineBasis G) (adaptedAffine_coversTop G)
 
@@ -83,7 +84,8 @@ instance quasicoherentL (q : Nat) : (L G q).IsQuasicoherent := by
     let T := ModuleCat.of (AffineSections G.X c.U) (LocalL (localChart G c.U c.chart) q)
     let P := presentationTilde T Set.univ (by simp) _ (Submodule.span_eq _)
     exact (presentationOverOfFromSpec c.U (L G q)
-      (SheafOfModules.Presentation.ofIsIso (chartLFromSpecIso G c.U c.chart q).inv P)).isQuasicoherent
+      (SheafOfModules.Presentation.ofIsIso (chartLFromSpecIso G c.U c.chart q).inv
+        P)).isQuasicoherent
   exact SheafOfModules.IsQuasicoherent.of_coversTop (L G q)
     (adaptedAffineBasis G) (adaptedAffine_coversTop G)
 
@@ -104,7 +106,8 @@ instance quasicoherentE (q : Nat) : (E G q).IsQuasicoherent := by
     let T := ModuleCat.of (AffineSections G.X c.U) (LocalE (localChart G c.U c.chart) q)
     let P := presentationTilde T Set.univ (by simp) _ (Submodule.span_eq _)
     exact (presentationOverOfFromSpec c.U (E G q)
-      (SheafOfModules.Presentation.ofIsIso (chartEFromSpecIso G c.U c.chart q).inv P)).isQuasicoherent
+      (SheafOfModules.Presentation.ofIsIso (chartEFromSpecIso G c.U c.chart q).inv
+        P)).isQuasicoherent
   exact SheafOfModules.IsQuasicoherent.of_coversTop (E G q)
     (adaptedAffineBasis G) (adaptedAffine_coversTop G)
 

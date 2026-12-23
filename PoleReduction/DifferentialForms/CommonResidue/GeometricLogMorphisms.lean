@@ -1682,22 +1682,32 @@ private theorem intrinsic_wedge_leibniz (p q : Nat)
   simp only [SMul.smul_eq_hSMul]
   induction a using logForms_induction R A y p with
   | hz =>
-      simp only [map_zero, LinearMap.zero_apply, (formDegreeCast_zero (R := R) y (Nat.add_right_comm p 1 q)), (formDegreeCast_zero (R := R) y (Nat.add_assoc p q 1).symm), zero_add, smul_zero]
+      simp only [map_zero, LinearMap.zero_apply,
+        (formDegreeCast_zero (R := R) y (Nat.add_right_comm p 1 q)),
+        (formDegreeCast_zero (R := R) y (Nat.add_assoc p q 1).symm), zero_add, smul_zero]
   | ha a a' ha ha' =>
-      simp only [map_add, LinearMap.add_apply, (formDegreeCast_add (R := R) y (Nat.add_right_comm p 1 q)), (formDegreeCast_add (R := R) y (Nat.add_assoc p q 1).symm), ha, ha', smul_add]
+      simp only [map_add, LinearMap.add_apply, (formDegreeCast_add (R := R) y
+        (Nat.add_right_comm p 1 q)), (formDegreeCast_add (R := R) y (Nat.add_assoc p q 1).symm), ha,
+        ha', smul_add]
       abel
   | hv a v =>
       induction b using logForms_induction R A y q with
       | hz =>
-          simp only [map_zero, LinearMap.zero_apply, (formDegreeCast_zero (R := R) y (Nat.add_right_comm p 1 q)), (formDegreeCast_zero (R := R) y (Nat.add_assoc p q 1).symm), zero_add, smul_zero]
+          simp only [map_zero, LinearMap.zero_apply,
+            (formDegreeCast_zero (R := R) y (Nat.add_right_comm p 1 q)),
+            (formDegreeCast_zero (R := R) y (Nat.add_assoc p q 1).symm), zero_add, smul_zero]
       | ha b b' hb hb' =>
-          simp only [map_add, LinearMap.add_apply, (formDegreeCast_add (R := R) y (Nat.add_right_comm p 1 q)), (formDegreeCast_add (R := R) y (Nat.add_assoc p q 1).symm), hb, hb', smul_add]
+          simp only [map_add, LinearMap.add_apply,
+            (formDegreeCast_add (R := R) y (Nat.add_right_comm p 1 q)),
+            (formDegreeCast_add (R := R) y (Nat.add_assoc p q 1).symm), hb, hb', smul_add]
           abel
       | hv b w =>
           rw [logarithmicProduct_generator, Intrinsic.dP_generator,
             Intrinsic.dP_generator, Intrinsic.dP_generator]
           apply Subtype.ext
-          simp only [Submodule.coe_add, Submodule.coe_smul, Submodule.coe_smul_of_tower, Fin.comp_cons, (formDegreeCast_val (R := R) y (Nat.add_right_comm p 1 q)), (formDegreeCast_val (R := R) y (Nat.add_assoc p q 1).symm),
+          simp only [Submodule.coe_add, Submodule.coe_smul, Submodule.coe_smul_of_tower,
+            Fin.comp_cons, (formDegreeCast_val (R := R) y (Nat.add_right_comm p 1 q)),
+            (formDegreeCast_val (R := R) y (Nat.add_assoc p q 1).symm),
             logarithmicProduct_val, weightedLogWedge, one_smul]
           change totalWedge y (p + q + 1)
               (Fin.cons (LogCotangent.d R A y (a * b))
@@ -2388,14 +2398,16 @@ private def glueAdaptedBilinear (F H J : G.X.Modules)
     intro c hc
     change J.val.map (homOfLE hc).op (B U x (y + z)) =
       J.val.map (homOfLE hc).op (B U x y + B U x z)
-    simp only [SMul.smul_eq_hSMul, B, chartBilinearValue_restrict, (chartBilinearValue_chart G F H J b hb c), map_add]
+    simp only [SMul.smul_eq_hSMul, B, chartBilinearValue_restrict,
+      (chartBilinearValue_chart G F H J b hb c), map_add]
   have haddL (U : G.X.Opens) (x z : F.val.obj (op U)) (y : H.val.obj (op U)) :
       B U (x + z) y = B U x y + B U z y := by
     apply adaptedSections_ext G J U
     intro c hc
     change J.val.map (homOfLE hc).op (B U (x + z) y) =
       J.val.map (homOfLE hc).op (B U x y + B U z y)
-    simp only [SMul.smul_eq_hSMul, B, chartBilinearValue_restrict, (chartBilinearValue_chart G F H J b hb c),
+    simp only [SMul.smul_eq_hSMul, B, chartBilinearValue_restrict,
+      (chartBilinearValue_chart G F H J b hb c),
       map_add, LinearMap.add_apply]
   have hsmulR (U : G.X.Opens) (r : G.X.presheaf.obj (op U))
       (x : F.val.obj (op U)) (y : H.val.obj (op U)) :

@@ -228,7 +228,8 @@ theorem adaptedChartLKEquiv_residue (q : Nat)
             (TensorProduct.tmul R a x)) =
           adaptedChartNKMap G U C K q
             (TensorProduct.tmul R a (localRes (localChart G U C) q x))
-        simp only [SMul.smul_eq_hSMul, adaptedChartLTensorEquiv_tmul, adaptedChartNKMap_tmul, map_smul]
+        simp only
+          [SMul.smul_eq_hSMul, adaptedChartLTensorEquiv_tmul, adaptedChartNKMap_tmul, map_smul]
         exact congrArg (SMul.smul a)
           ((generic_residue G U K q (chartLMap G U C (q + 1) x)).symm.trans
             (congrArg (genericN G U K q) (chart_residue G U C q x)))
@@ -283,7 +284,8 @@ theorem adaptedChartEKEquiv_log (q : Nat)
         change logToEK G U K q
           (adaptedChartLTensorEquiv G U C K q (TensorProduct.tmul R a x)) =
           adaptedChartEKEquiv G U C K q (TensorProduct.tmul R a x.val)
-        simp only [SMul.smul_eq_hSMul, adaptedChartLTensorEquiv_tmul, adaptedChartEKEquiv_tmul, map_smul]
+        simp only
+          [SMul.smul_eq_hSMul, adaptedChartLTensorEquiv_tmul, adaptedChartEKEquiv_tmul, map_smul]
         exact congrArg (SMul.smul a)
           ((generic_logToE G U K q (chartLMap G U C q x)).symm.trans
             (congrArg (genericE G U K q) (chart_logToE G U C q x)))
@@ -640,8 +642,10 @@ theorem geometricAdaptedCover_isAdapted [CharZero K] :
 variable [CharZero K]
 
 local notation "GC" => geometricAdaptedCover G A K
-local notation "GC.MixedDenominatorReduction" => AdaptedCover.MixedDenominatorReduction (geometricAdaptedCover G A K)
-local notation "GC.TerminalRegularity" => AdaptedCover.TerminalRegularity (geometricAdaptedCover G A K)
+local notation "GC.MixedDenominatorReduction" =>
+    AdaptedCover.MixedDenominatorReduction (geometricAdaptedCover G A K)
+local notation "GC.TerminalRegularity" =>
+    AdaptedCover.TerminalRegularity (geometricAdaptedCover G A K)
 local notation "GC.missesDivisor" => AdaptedCover.missesDivisor (geometricAdaptedCover G A K)
 local notation "GC.Int" => AdaptedCover.Int (geometricAdaptedCover G A K)
 local notation "GC.Gen" => AdaptedCover.Gen (geometricAdaptedCover G A K)

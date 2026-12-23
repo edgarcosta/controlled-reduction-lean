@@ -2800,7 +2800,8 @@ private theorem affineBaseChangeAdjoint_forms (q : Nat) (w : Forms R A q) :
       (tilde.isoTop (R := CommRingCat.of A) M).hom w := by
     rw [← affine_inv_top R A q]
     exact congrArg (fun m : tilde (R := CommRingCat.of A) M ⟶ tilde (R := CommRingCat.of A) M =>
-      m.val.app (op ⊤) ((tilde.isoTop (R := CommRingCat.of A) M).hom w)) (omega_affine_iso R A q).inv_hom_id
+      m.val.app (op ⊤) ((tilde.isoTop (R := CommRingCat.of A) M).hom w))
+        (omega_affine_iso R A q).inv_hom_id
   refine (affineBaseChangeAdjoint_apply R S A B q _).trans ?_
   erw [hs]
   rw [hu, hm, affine_inv_top S B q]
@@ -2880,17 +2881,29 @@ theorem omegaBaseChangeHom_comp_affine_tmul (q : Nat) (c : C) (b : B) (w : Forms
     let GBC := (
       (Scheme.Modules.pullbackCongr (omegaAffineBaseChangeSpecIso_fst S T B C)).inv.app
       (omega (Spec.map (CommRingCat.ofHom (algebraMap S B))) q) ≫
-      (Scheme.Modules.pullbackComp (omegaAffineBaseChangeSpecIso S T B C).hom (pullback.fst (Spec.map (CommRingCat.ofHom (algebraMap S B))) (Spec.map (CommRingCat.ofHom (algebraMap S T))))).inv.app (omega (Spec.map (CommRingCat.ofHom (algebraMap S B))) q) ≫
-      (Scheme.Modules.pullback (omegaAffineBaseChangeSpecIso S T B C).hom).map (omegaBaseChangeHom (Spec.map (CommRingCat.ofHom (algebraMap S B))) T q) ≫
-      omegaPullback (pullback.snd (Spec.map (CommRingCat.ofHom (algebraMap S B))) (Spec.map (CommRingCat.ofHom (algebraMap S T)))) (Spec.map (CommRingCat.ofHom (algebraMap T C))) (omegaAffineBaseChangeSpecIso S T B C).hom
+      (Scheme.Modules.pullbackComp (omegaAffineBaseChangeSpecIso S T B C).hom
+        (pullback.fst (Spec.map (CommRingCat.ofHom (algebraMap S B)))
+        (Spec.map (CommRingCat.ofHom (algebraMap S T))))).inv.app
+        (omega (Spec.map (CommRingCat.ofHom (algebraMap S B))) q) ≫
+      (Scheme.Modules.pullback (omegaAffineBaseChangeSpecIso S T B C).hom).map
+      (omegaBaseChangeHom (Spec.map (CommRingCat.ofHom (algebraMap S B))) T q) ≫
+      omegaPullback (pullback.snd (Spec.map (CommRingCat.ofHom (algebraMap S B)))
+        (Spec.map (CommRingCat.ofHom (algebraMap S T))))
+        (Spec.map (CommRingCat.ofHom (algebraMap T C))) (omegaAffineBaseChangeSpecIso S T B C).hom
       (omegaAffineBaseChangeSpecIso_snd S T B C) q
     )
     let GAB := (
       (Scheme.Modules.pullbackCongr (omegaAffineBaseChangeSpecIso_fst R S A B)).inv.app
       (omega (Spec.map (CommRingCat.ofHom (algebraMap R A))) q) ≫
-      (Scheme.Modules.pullbackComp (omegaAffineBaseChangeSpecIso R S A B).hom (pullback.fst (Spec.map (CommRingCat.ofHom (algebraMap R A))) (Spec.map (CommRingCat.ofHom (algebraMap R S))))).inv.app (omega (Spec.map (CommRingCat.ofHom (algebraMap R A))) q) ≫
-      (Scheme.Modules.pullback (omegaAffineBaseChangeSpecIso R S A B).hom).map (omegaBaseChangeHom (Spec.map (CommRingCat.ofHom (algebraMap R A))) S q) ≫
-      omegaPullback (pullback.snd (Spec.map (CommRingCat.ofHom (algebraMap R A))) (Spec.map (CommRingCat.ofHom (algebraMap R S)))) (Spec.map (CommRingCat.ofHom (algebraMap S B))) (omegaAffineBaseChangeSpecIso R S A B).hom
+      (Scheme.Modules.pullbackComp (omegaAffineBaseChangeSpecIso R S A B).hom
+        (pullback.fst (Spec.map (CommRingCat.ofHom (algebraMap R A)))
+        (Spec.map (CommRingCat.ofHom (algebraMap R S))))).inv.app
+        (omega (Spec.map (CommRingCat.ofHom (algebraMap R A))) q) ≫
+      (Scheme.Modules.pullback (omegaAffineBaseChangeSpecIso R S A B).hom).map
+      (omegaBaseChangeHom (Spec.map (CommRingCat.ofHom (algebraMap R A))) S q) ≫
+      omegaPullback (pullback.snd (Spec.map (CommRingCat.ofHom (algebraMap R A)))
+        (Spec.map (CommRingCat.ofHom (algebraMap R S))))
+        (Spec.map (CommRingCat.ofHom (algebraMap S B))) (omegaAffineBaseChangeSpecIso R S A B).hom
       (omegaAffineBaseChangeSpecIso_snd R S A B) q
     )
     GBC.val.app (op ⊤)
@@ -2940,7 +2953,8 @@ theorem omegaFlatBaseChange_open (q : Nat) :
       (Scheme.Modules.pullbackComp jS prY).hom.app (omega pY q) ≫
         (Scheme.Modules.pullbackCongr hp).hom.app (omega pY q) ≫
           (Scheme.Modules.pullbackComp prX j).inv.app (omega pY q) ≫
-            (Scheme.Modules.pullback prX).map (((Scheme.Modules.restrictFunctorIsoPullback j).inv.app (omega pY q) ≫
+            (Scheme.Modules.pullback prX).map
+            (((Scheme.Modules.restrictFunctorIsoPullback j).inv.app (omega pY q) ≫
                 (omegaRestrictIso pY j q).hom ≫ eqToHom (congrArg (fun p => omega p q) h))) ≫
               (omegaFlatBaseChange pX S q).hom := by
   dsimp only
@@ -2977,12 +2991,14 @@ theorem omegaFlatBaseChange_inv_open (q : Nat) :
     let hS : jS ≫ psY = psX := pullback.lift_snd _ _ _
     let hp : jS ≫ prY = prX ≫ j := pullback.lift_fst _ _ _
     ((Scheme.Modules.restrictFunctorIsoPullback jS).inv.app (omega psY q) ≫
-      (omegaRestrictIso psY jS q).hom ≫ eqToHom (congrArg (fun p => omega p q) hS)) ≫ (omegaFlatBaseChange pX S q).inv =
+      (omegaRestrictIso psY jS q).hom ≫ eqToHom (congrArg (fun p => omega p q) hS)) ≫
+        (omegaFlatBaseChange pX S q).inv =
       (Scheme.Modules.pullback jS).map (omegaFlatBaseChange pY S q).inv ≫
         (Scheme.Modules.pullbackComp jS prY).hom.app (omega pY q) ≫
           (Scheme.Modules.pullbackCongr hp).hom.app (omega pY q) ≫
             (Scheme.Modules.pullbackComp prX j).inv.app (omega pY q) ≫
-              (Scheme.Modules.pullback prX).map (((Scheme.Modules.restrictFunctorIsoPullback j).inv.app (omega pY q) ≫
+              (Scheme.Modules.pullback prX).map
+              (((Scheme.Modules.restrictFunctorIsoPullback j).inv.app (omega pY q) ≫
                 (omegaRestrictIso pY j q).hom ≫ eqToHom (congrArg (fun p => omega p q) h))) := by
   dsimp only
   let f := Spec.map (CommRingCat.ofHom (algebraMap R S))
@@ -3615,14 +3631,17 @@ theorem sheafTildeRestrictIso_unit [IsOpenImmersion g] :
     (Scheme.Modules.restrictFunctor g).map (tildeSelf (R := CommRingCat.of A)).hom ≫
       (Scheme.Modules.restrictUnitIso g).hom := by
   symm
-  apply ((Scheme.Modules.restrictAdjunction (Spec.map (CommRingCat.ofHom (algebraMap A B)))).homEquiv _ _).injective
+  apply ((Scheme.Modules.restrictAdjunction
+    (Spec.map (CommRingCat.ofHom (algebraMap A B)))).homEquiv _ _).injective
   rw [Adjunction.homEquiv_naturality_left, Adjunction.homEquiv_naturality_right]
   apply ((tilde.adjunction (R := CommRingCat.of A)).homEquiv _ _).injective
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro a
-  change ((Scheme.Modules.restrictAdjunction (Spec.map (CommRingCat.ofHom (algebraMap A B)))).homEquiv _ _
-      (Scheme.Modules.restrictUnitIso (Spec.map (CommRingCat.ofHom (algebraMap A B)))).hom).val.app (op ⊤)
+  change ((Scheme.Modules.restrictAdjunction
+    (Spec.map (CommRingCat.ofHom (algebraMap A B)))).homEquiv _ _
+      (Scheme.Modules.restrictUnitIso
+        (Spec.map (CommRingCat.ofHom (algebraMap A B)))).hom).val.app (op ⊤)
       ((tildeSelf (R := CommRingCat.of A)).hom.val.app (op ⊤)
         ((tilde.isoTop (R := CommRingCat.of A) (ModuleCat.of A A)).hom a)) =
     (tildeSelf (R := CommRingCat.of B)).hom.val.app (op ⊤)
@@ -3631,10 +3650,16 @@ theorem sheafTildeRestrictIso_unit [IsOpenImmersion g] :
         (((Scheme.Modules.restrictAdjunction g).homEquiv _ _
           (sheafTildeRestrictIso A B (ModuleCat.of A A)).hom).val.app (op ⊤)
           ((tilde.isoTop (R := CommRingCat.of A) (ModuleCat.of A A)).hom a)))
-  have hl := (congrArg (fun z => ((Scheme.Modules.restrictAdjunction (Spec.map (CommRingCat.ofHom (algebraMap A B)))).homEquiv _ _
-    (Scheme.Modules.restrictUnitIso (Spec.map (CommRingCat.ofHom (algebraMap A B)))).hom).val.app (op ⊤) z)
+  have hl :=
+    (congrArg
+    (fun z =>
+    ((Scheme.Modules.restrictAdjunction
+    (Spec.map (CommRingCat.ofHom (algebraMap A B)))).homEquiv _ _
+    (Scheme.Modules.restrictUnitIso
+      (Spec.map (CommRingCat.ofHom (algebraMap A B)))).hom).val.app (op ⊤) z)
       (tildeSelf_top a)).trans
-        (restrictUnitIso_adjoint_app (Spec.map (CommRingCat.ofHom (algebraMap A B))) ⊤ ((Scheme.ΓSpecIso (CommRingCat.of A)).inv a))
+        (restrictUnitIso_adjoint_app (Spec.map (CommRingCat.ofHom (algebraMap A B))) ⊤
+          ((Scheme.ΓSpecIso (CommRingCat.of A)).inv a))
   have hr := (congrArg (fun z => (tilde.map (R := CommRingCat.of B)
     (TensorProduct.AlgebraTensorModule.rid A B B).toModuleIso.hom).val.app (op ⊤) z)
       (tildeRestrictIso_adjoint_top A B (ModuleCat.of A A) a)).trans
@@ -3656,7 +3681,8 @@ theorem sheafTildeRestrictIso_unit [IsOpenImmersion g] :
 theorem sheafTildeRestrictIso_inv_natural {M N : ModuleCat A} (a : M ⟶ N)
     [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A B)))] :
     (sheafTildeRestrictIso A B M).inv ≫
-      (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).map (tilde.map (R := CommRingCat.of A) a) =
+      (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).map
+      (tilde.map (R := CommRingCat.of A) a) =
     tilde.map (R := CommRingCat.of B)
       (ModuleCat.ofHom (TensorProduct.AlgebraTensorModule.map (LinearMap.id : B →ₗ[B] B) a.hom)) ≫
       (sheafTildeRestrictIso A B N).inv := by
@@ -3685,15 +3711,21 @@ theorem sheafTildeRestrictIso_inv_unit
   have h : l = r := Iso.ext (sheafTildeRestrictIso_unit A B)
   exact congrArg Iso.inv h
 
-private theorem tildeRestrict_hom_ext (M : ModuleCat A) [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A B)))]
+private theorem tildeRestrict_hom_ext (M : ModuleCat A)
+    [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A B)))]
     {P : (Spec (CommRingCat.of B)).Modules}
-    (a b : (tilde (R := CommRingCat.of A) M).restrict (Spec.map (CommRingCat.ofHom (algebraMap A B))) ⟶ P)
+    (a b : (tilde (R := CommRingCat.of A) M).restrict
+      (Spec.map (CommRingCat.ofHom (algebraMap A B))) ⟶ P)
     (h : ∀ m, a.val.app (op ⊤)
-        (((tilde (R := CommRingCat.of A) M).restrictAppIso (Spec.map (CommRingCat.ofHom (algebraMap A B))) ⊤).inv
-          (tilde.toOpen (R := CommRingCat.of A) M ((Spec.map (CommRingCat.ofHom (algebraMap A B))) ''ᵁ ⊤) m)) =
+        (((tilde (R := CommRingCat.of A) M).restrictAppIso
+          (Spec.map (CommRingCat.ofHom (algebraMap A B))) ⊤).inv
+          (tilde.toOpen (R := CommRingCat.of A) M
+            ((Spec.map (CommRingCat.ofHom (algebraMap A B))) ''ᵁ ⊤) m)) =
       b.val.app (op ⊤)
-        (((tilde (R := CommRingCat.of A) M).restrictAppIso (Spec.map (CommRingCat.ofHom (algebraMap A B))) ⊤).inv
-          (tilde.toOpen (R := CommRingCat.of A) M ((Spec.map (CommRingCat.ofHom (algebraMap A B))) ''ᵁ ⊤) m))) : a = b := by
+        (((tilde (R := CommRingCat.of A) M).restrictAppIso
+          (Spec.map (CommRingCat.ofHom (algebraMap A B))) ⊤).inv
+          (tilde.toOpen (R := CommRingCat.of A) M
+            ((Spec.map (CommRingCat.ofHom (algebraMap A B))) ''ᵁ ⊤) m))) : a = b := by
   apply (cancel_epi (sheafTildeRestrictIso A B M).inv).mp
   apply tildeBaseChange_hom_ext A B M
   intro m
@@ -3767,23 +3799,31 @@ theorem sheafTildeRestrictIso_inv_id (M : ModuleCat A) :
   exact congrArg Iso.inv h
 variable (C : Type) [CommRing C] [Algebra B C] [Algebra A C] [IsScalarTower A B C]
 
-private theorem tildeRestrict_comp_map : (Spec.map (CommRingCat.ofHom (algebraMap B C))) ≫ (Spec.map (CommRingCat.ofHom (algebraMap A B))) = (Spec.map (CommRingCat.ofHom (algebraMap A C))) := by
+private theorem tildeRestrict_comp_map : (Spec.map (CommRingCat.ofHom (algebraMap B C))) ≫
+    (Spec.map (CommRingCat.ofHom (algebraMap A B))) =
+    (Spec.map (CommRingCat.ofHom (algebraMap A C))) := by
   rw [← Spec.map_comp]
   congr 1
   ext a
   exact (IsScalarTower.algebraMap_apply A B C a).symm
 
-private theorem tildeRestrict_comp_open [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A B)))] [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap B C)))] :
+private theorem tildeRestrict_comp_open [IsOpenImmersion
+    (Spec.map (CommRingCat.ofHom (algebraMap A B)))]
+    [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap B C)))] :
     IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A C))) := by
   rw [← tildeRestrict_comp_map A B C]
   infer_instance
 
-theorem sheafTildeRestrictIso_comp (M : ModuleCat A) [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A B)))] [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap B C)))] :
+theorem sheafTildeRestrictIso_comp (M : ModuleCat A) [IsOpenImmersion
+    (Spec.map (CommRingCat.ofHom (algebraMap A B)))]
+    [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap B C)))] :
     letI := tildeRestrict_comp_open A B C
     ((Scheme.Modules.restrictFunctorCongr (tildeRestrict_comp_map A B C).symm).app
       (tilde (R := CommRingCat.of A) M)).hom ≫
-    (Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap B C))) (Spec.map (CommRingCat.ofHom (algebraMap A B)))).hom.app (tilde (R := CommRingCat.of A) M) ≫
-    (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap B C)))).map (sheafTildeRestrictIso A B M).hom ≫
+    (Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap B C)))
+      (Spec.map (CommRingCat.ofHom (algebraMap A B)))).hom.app (tilde (R := CommRingCat.of A) M) ≫
+    (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap B C)))).map
+    (sheafTildeRestrictIso A B M).hom ≫
     (sheafTildeRestrictIso B C (ModuleCat.of B (B ⊗[A] M))).hom ≫
     tilde.map (R := CommRingCat.of C)
       (TensorProduct.AlgebraTensorModule.cancelBaseChange A B C C M).toModuleIso.hom =
@@ -3797,15 +3837,22 @@ theorem sheafTildeRestrictIso_comp (M : ModuleCat A) [IsOpenImmersion (Spec.map 
   let FC := tilde (R := CommRingCat.of C) (ModuleCat.of C (C ⊗[B] (B ⊗[A] M)))
   let FT := tilde (R := CommRingCat.of C) (ModuleCat.of C (C ⊗[A] M))
   let c0 : (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A C)))).obj F ⟶
-      (Scheme.Modules.restrictFunctor ((Spec.map (CommRingCat.ofHom (algebraMap B C))) ≫ (Spec.map (CommRingCat.ofHom (algebraMap A B))))).obj F :=
+      (Scheme.Modules.restrictFunctor ((Spec.map (CommRingCat.ofHom (algebraMap B C))) ≫
+        (Spec.map (CommRingCat.ofHom (algebraMap A B))))).obj F :=
     ((Scheme.Modules.restrictFunctorCongr (tildeRestrict_comp_map A B C).symm).app F).hom
-  let c1 : (Scheme.Modules.restrictFunctor ((Spec.map (CommRingCat.ofHom (algebraMap B C))) ≫ (Spec.map (CommRingCat.ofHom (algebraMap A B))))).obj F ⟶
-      (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap B C)))).obj ((Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).obj F) :=
-    (Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap B C))) (Spec.map (CommRingCat.ofHom (algebraMap A B)))).hom.app F
-  let c2 : (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap B C)))).obj ((Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).obj F) ⟶
+  let c1 : (Scheme.Modules.restrictFunctor ((Spec.map (CommRingCat.ofHom (algebraMap B C))) ≫
+    (Spec.map (CommRingCat.ofHom (algebraMap A B))))).obj F ⟶
+      (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap B C)))).obj
+      ((Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).obj F) :=
+    (Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap B C)))
+      (Spec.map (CommRingCat.ofHom (algebraMap A B)))).hom.app F
+  let c2 : (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap B C)))).obj
+    ((Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).obj F) ⟶
       (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap B C)))).obj FB :=
-    (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap B C)))).map (sheafTildeRestrictIso A B M).hom
-  let c3 : (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap B C)))).obj FB ⟶ FC :=
+    (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap B C)))).map
+    (sheafTildeRestrictIso A B M).hom
+  let c3 : (Scheme.Modules.restrictFunctor
+    (Spec.map (CommRingCat.ofHom (algebraMap B C)))).obj FB ⟶ FC :=
     (sheafTildeRestrictIso B C (ModuleCat.of B (B ⊗[A] M))).hom
   let c4 : FC ⟶ FT := tilde.map (R := CommRingCat.of C)
     (TensorProduct.AlgebraTensorModule.cancelBaseChange A B C C M).toModuleIso.hom
@@ -3814,28 +3861,50 @@ theorem sheafTildeRestrictIso_comp (M : ModuleCat A) [IsOpenImmersion (Spec.map 
   intro m
   change c4.val.app (op ⊤) (c3.val.app (op ⊤) (c2.val.app (op ⊤)
     (c1.val.app (op ⊤) (c0.val.app (op ⊤)
-      (((tilde (R := CommRingCat.of A) M).restrictAppIso (Spec.map (CommRingCat.ofHom (algebraMap A C))) ⊤).inv
-        (tilde.toOpen (R := CommRingCat.of A) M ((Spec.map (CommRingCat.ofHom (algebraMap A C))) ''ᵁ ⊤) m)))))) =
+      (((tilde (R := CommRingCat.of A) M).restrictAppIso
+        (Spec.map (CommRingCat.ofHom (algebraMap A C))) ⊤).inv
+        (tilde.toOpen (R := CommRingCat.of A) M
+          ((Spec.map (CommRingCat.ofHom (algebraMap A C))) ''ᵁ ⊤) m)))))) =
     (sheafTildeRestrictIso A C M).hom.val.app (op ⊤)
-      (((tilde (R := CommRingCat.of A) M).restrictAppIso (Spec.map (CommRingCat.ofHom (algebraMap A C))) ⊤).inv
-        (tilde.toOpen (R := CommRingCat.of A) M ((Spec.map (CommRingCat.ofHom (algebraMap A C))) ''ᵁ ⊤) m))
-  let h0 : ((Spec.map (CommRingCat.ofHom (algebraMap B C))) ≫ (Spec.map (CommRingCat.ofHom (algebraMap A B)))) ''ᵁ (⊤ : (Spec (CommRingCat.of C)).Opens) = (Spec.map (CommRingCat.ofHom (algebraMap A C))) ''ᵁ ⊤ := by
+      (((tilde (R := CommRingCat.of A) M).restrictAppIso
+        (Spec.map (CommRingCat.ofHom (algebraMap A C))) ⊤).inv
+        (tilde.toOpen (R := CommRingCat.of A) M
+          ((Spec.map (CommRingCat.ofHom (algebraMap A C))) ''ᵁ ⊤) m))
+  let h0 : ((Spec.map (CommRingCat.ofHom (algebraMap B C))) ≫
+    (Spec.map (CommRingCat.ofHom (algebraMap A B)))) ''ᵁ (⊤ : (Spec (CommRingCat.of C)).Opens) =
+    (Spec.map (CommRingCat.ofHom (algebraMap A C))) ''ᵁ ⊤ := by
     simp only [tildeRestrict_comp_map A B C]
-  let h1 : (Spec.map (CommRingCat.ofHom (algebraMap A B))) ''ᵁ (Spec.map (CommRingCat.ofHom (algebraMap B C))) ''ᵁ (⊤ : (Spec (CommRingCat.of C)).Opens) = ((Spec.map (CommRingCat.ofHom (algebraMap B C))) ≫ (Spec.map (CommRingCat.ofHom (algebraMap A B)))) ''ᵁ ⊤ :=
-    (Scheme.Hom.comp_image (Spec.map (CommRingCat.ofHom (algebraMap B C))) (Spec.map (CommRingCat.ofHom (algebraMap A B))) ⊤).symm
+  let h1 : (Spec.map (CommRingCat.ofHom (algebraMap A B))) ''ᵁ
+    (Spec.map (CommRingCat.ofHom (algebraMap B C))) ''ᵁ (⊤ : (Spec (CommRingCat.of C)).Opens) =
+    ((Spec.map (CommRingCat.ofHom (algebraMap B C))) ≫
+    (Spec.map (CommRingCat.ofHom (algebraMap A B)))) ''ᵁ ⊤ :=
+    (Scheme.Hom.comp_image (Spec.map (CommRingCat.ofHom (algebraMap B C)))
+      (Spec.map (CommRingCat.ofHom (algebraMap A B))) ⊤).symm
   have hs : c1.val.app (op ⊤) (c0.val.app (op ⊤)
-    (((tilde (R := CommRingCat.of A) M).restrictAppIso (Spec.map (CommRingCat.ofHom (algebraMap A C))) ⊤).inv
-      (tilde.toOpen (R := CommRingCat.of A) M ((Spec.map (CommRingCat.ofHom (algebraMap A C))) ''ᵁ ⊤) m))) =
-      ((tilde (R := CommRingCat.of A) M).restrictAppIso (Spec.map (CommRingCat.ofHom (algebraMap A B))) ((Spec.map (CommRingCat.ofHom (algebraMap B C))) ''ᵁ ⊤)).inv
-        (tilde.toOpen (R := CommRingCat.of A) M ((Spec.map (CommRingCat.ofHom (algebraMap A B))) ''ᵁ (Spec.map (CommRingCat.ofHom (algebraMap B C))) ''ᵁ ⊤) m) := by
+    (((tilde (R := CommRingCat.of A) M).restrictAppIso
+      (Spec.map (CommRingCat.ofHom (algebraMap A C))) ⊤).inv
+      (tilde.toOpen (R := CommRingCat.of A) M
+        ((Spec.map (CommRingCat.ofHom (algebraMap A C))) ''ᵁ ⊤) m))) =
+      ((tilde (R := CommRingCat.of A) M).restrictAppIso
+        (Spec.map (CommRingCat.ofHom (algebraMap A B)))
+        ((Spec.map (CommRingCat.ofHom (algebraMap B C))) ''ᵁ ⊤)).inv
+        (tilde.toOpen (R := CommRingCat.of A) M ((Spec.map (CommRingCat.ofHom (algebraMap A B))) ''ᵁ
+          (Spec.map (CommRingCat.ofHom (algebraMap B C))) ''ᵁ ⊤) m) := by
     change (tilde (R := CommRingCat.of A) M).val.map (eqToHom h1).op
       ((tilde (R := CommRingCat.of A) M).val.map (eqToHom h0).op
-        (tilde.toOpen (R := CommRingCat.of A) M ((Spec.map (CommRingCat.ofHom (algebraMap A C))) ''ᵁ ⊤) m)) =
-      tilde.toOpen (R := CommRingCat.of A) M ((Spec.map (CommRingCat.ofHom (algebraMap A B))) ''ᵁ (Spec.map (CommRingCat.ofHom (algebraMap B C))) ''ᵁ ⊤) m
+        (tilde.toOpen (R := CommRingCat.of A) M
+          ((Spec.map (CommRingCat.ofHom (algebraMap A C))) ''ᵁ ⊤) m)) =
+      tilde.toOpen (R := CommRingCat.of A) M ((Spec.map (CommRingCat.ofHom (algebraMap A B))) ''ᵁ
+        (Spec.map (CommRingCat.ofHom (algebraMap B C))) ''ᵁ ⊤) m
     have hs0 := congrArg (fun a => a m) (tilde.toOpen_res (R := CommRingCat.of A) M
-      ((Spec.map (CommRingCat.ofHom (algebraMap A C))) ''ᵁ ⊤) (((Spec.map (CommRingCat.ofHom (algebraMap B C))) ≫ (Spec.map (CommRingCat.ofHom (algebraMap A B)))) ''ᵁ ⊤) (eqToHom h0))
+      ((Spec.map (CommRingCat.ofHom (algebraMap A C))) ''ᵁ ⊤)
+      (((Spec.map (CommRingCat.ofHom (algebraMap B C))) ≫
+      (Spec.map (CommRingCat.ofHom (algebraMap A B)))) ''ᵁ ⊤) (eqToHom h0))
     have hs1 := congrArg (fun a => a m) (tilde.toOpen_res (R := CommRingCat.of A) M
-      (((Spec.map (CommRingCat.ofHom (algebraMap B C))) ≫ (Spec.map (CommRingCat.ofHom (algebraMap A B)))) ''ᵁ ⊤) ((Spec.map (CommRingCat.ofHom (algebraMap A B))) ''ᵁ (Spec.map (CommRingCat.ofHom (algebraMap B C))) ''ᵁ ⊤) (eqToHom h1))
+      (((Spec.map (CommRingCat.ofHom (algebraMap B C))) ≫
+        (Spec.map (CommRingCat.ofHom (algebraMap A B)))) ''ᵁ ⊤)
+        ((Spec.map (CommRingCat.ofHom (algebraMap A B))) ''ᵁ
+        (Spec.map (CommRingCat.ofHom (algebraMap B C))) ''ᵁ ⊤) (eqToHom h1))
     exact (congrArg (fun z => (tilde (R := CommRingCat.of A) M).val.map
       (eqToHom h1).op z) hs0).trans hs1
   have hab := (congrArg (fun z => c2.val.app (op ⊤) z) hs).trans
@@ -3858,21 +3927,26 @@ theorem sheafTildeRestrictIso_comp (M : ModuleCat A) [IsOpenImmersion (Spec.map 
 
 
 theorem sheafTildeRestrictIso_inv_comp (M : ModuleCat A)
-    [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A B)))] [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap B C)))] :
+    [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A B)))]
+    [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap B C)))] :
     letI := tildeRestrict_comp_open A B C
     (sheafTildeRestrictIso A C M).inv =
     tilde.map (R := CommRingCat.of C)
       (TensorProduct.AlgebraTensorModule.cancelBaseChange A B C C M).toModuleIso.inv ≫
     (sheafTildeRestrictIso B C (ModuleCat.of B (B ⊗[A] M))).inv ≫
-    (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap B C)))).map (sheafTildeRestrictIso A B M).inv ≫
-    (Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap B C))) (Spec.map (CommRingCat.ofHom (algebraMap A B)))).inv.app (tilde (R := CommRingCat.of A) M) ≫
+    (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap B C)))).map
+    (sheafTildeRestrictIso A B M).inv ≫
+    (Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap B C)))
+      (Spec.map (CommRingCat.ofHom (algebraMap A B)))).inv.app (tilde (R := CommRingCat.of A) M) ≫
     ((Scheme.Modules.restrictFunctorCongr (tildeRestrict_comp_map A B C).symm).app
       (tilde (R := CommRingCat.of A) M)).inv := by
   letI := tildeRestrict_comp_open A B C
   let e := (Scheme.Modules.restrictFunctorCongr (tildeRestrict_comp_map A B C).symm).app
       (tilde (R := CommRingCat.of A) M) ≪≫
-    (Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap B C))) (Spec.map (CommRingCat.ofHom (algebraMap A B)))).app (tilde (R := CommRingCat.of A) M) ≪≫
-    (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap B C)))).mapIso (sheafTildeRestrictIso A B M) ≪≫
+    (Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap B C)))
+      (Spec.map (CommRingCat.ofHom (algebraMap A B)))).app (tilde (R := CommRingCat.of A) M) ≪≫
+    (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap B C)))).mapIso
+    (sheafTildeRestrictIso A B M) ≪≫
     sheafTildeRestrictIso B C (ModuleCat.of B (B ⊗[A] M)) ≪≫
     (tilde.functor (CommRingCat.of C)).mapIso
       (TensorProduct.AlgebraTensorModule.cancelBaseChange A B C C M).toModuleIso
@@ -3890,20 +3964,26 @@ set_option backward.isDefEq.respectTransparency false
 variable (A B : Type) [CommRing A] [CommRing B] [Algebra A B]
 
 theorem sheafTensorTildeIso_chart {X : Scheme} (i : Spec (CommRingCat.of A) ⟶ X) [IsOpenImmersion i]
-    [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A B)))] (F G : X.Modules) (M N : ModuleCat A)
+    [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A B)))] (F G : X.Modules)
+    (M N : ModuleCat A)
     (eF : F.restrict i ≅ tilde (R := CommRingCat.of A) M)
     (eG : G.restrict i ≅ tilde (R := CommRingCat.of A) N) :
-    (Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap A B))) i).hom.app (sheafTensor F G) ≫
+    (Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap A B))) i).hom.app
+    (sheafTensor F G) ≫
       (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).map
         ((sheafTensorRestrictIso i F G).hom ≫ sheafTensorMap eF.hom eG.hom ≫
           (sheafTensorTildeIso M N).hom) ≫
       (sheafTildeRestrictIso A B (ModuleCat.of A (M ⊗[A] N))).hom =
     (sheafTensorRestrictIso ((Spec.map (CommRingCat.ofHom (algebraMap A B))) ≫ i) F G).hom ≫
       sheafTensorMap
-        ((Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap A B))) i).hom.app F ≫
-          (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).map eF.hom ≫ (sheafTildeRestrictIso A B M).hom)
-        ((Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap A B))) i).hom.app G ≫
-          (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).map eG.hom ≫ (sheafTildeRestrictIso A B N).hom) ≫
+        ((Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap A B)))
+          i).hom.app F ≫
+          (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).map
+          eF.hom ≫ (sheafTildeRestrictIso A B M).hom)
+        ((Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap A B)))
+          i).hom.app G ≫
+          (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).map
+          eG.hom ≫ (sheafTildeRestrictIso A B N).hom) ≫
       (sheafTensorTildeIso (ModuleCat.of B (B ⊗[A] M)) (ModuleCat.of B (B ⊗[A] N))).hom ≫
       tilde.map (R := CommRingCat.of B)
         (TensorProduct.AlgebraTensorModule.distribBaseChange A B M N).symm.toModuleIso.hom := by
@@ -3920,18 +4000,23 @@ theorem sheafTensorTildeIso_chart {X : Scheme} (i : Spec (CommRingCat.of A) ⟶ 
   rw [hc]
   simp only [Category.assoc, sheafTensorMap_comp]
 
-theorem sheafExteriorTildeIso_chart {X : Scheme} (i : Spec (CommRingCat.of A) ⟶ X) [IsOpenImmersion i]
-    [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A B)))] (F : X.Modules) (M : ModuleCat A) (q : Nat)
+theorem sheafExteriorTildeIso_chart {X : Scheme} (i : Spec (CommRingCat.of A) ⟶ X)
+    [IsOpenImmersion i]
+    [IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A B)))] (F : X.Modules)
+    (M : ModuleCat A) (q : Nat)
     (eF : F.restrict i ≅ tilde (R := CommRingCat.of A) M) :
-    (Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap A B))) i).hom.app (sheafExterior F q) ≫
+    (Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap A B))) i).hom.app
+    (sheafExterior F q) ≫
       (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).map
         ((sheafExteriorRestrictIso i F q).hom ≫ sheafExteriorMap eF.hom q ≫
           (sheafExteriorTildeIso M q).hom) ≫
       (sheafTildeRestrictIso A B (M.exteriorPower q)).hom =
     (sheafExteriorRestrictIso ((Spec.map (CommRingCat.ofHom (algebraMap A B))) ≫ i) F q).hom ≫
       sheafExteriorMap
-        ((Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap A B))) i).hom.app F ≫
-          (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).map eF.hom ≫ (sheafTildeRestrictIso A B M).hom) q ≫
+        ((Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap A B)))
+          i).hom.app F ≫
+          (Scheme.Modules.restrictFunctor (Spec.map (CommRingCat.ofHom (algebraMap A B)))).map
+          eF.hom ≫ (sheafTildeRestrictIso A B M).hom) q ≫
       (sheafExteriorTildeIso (ModuleCat.of B (B ⊗[A] M)) q).hom ≫
       tilde.map (R := CommRingCat.of B)
         (Projective.ExteriorBaseChange.equiv A B M q).toModuleIso.hom := by
@@ -4255,7 +4340,8 @@ def sheafExteriorTildeWedgeRestrictionIso (M : ModuleCat A) (p q : Nat)
   sheafTensorRestrictIso (Spec.map (CommRingCat.ofHom (algebraMap A B)))
       (sheafExterior (tilde (R := CommRingCat.of A) M) p)
       (sheafExterior (tilde (R := CommRingCat.of A) M) q) ≪≫
-    sheafTensorMapIso (sheafExteriorTildeRestrictionIso A B M p) (sheafExteriorTildeRestrictionIso A B M q) ≪≫
+    sheafTensorMapIso (sheafExteriorTildeRestrictionIso A B M p)
+      (sheafExteriorTildeRestrictionIso A B M q) ≪≫
     sheafTensorTildeIso (ModuleCat.of B (B ⊗[A] M.exteriorPower p))
       (ModuleCat.of B (B ⊗[A] M.exteriorPower q)) ≪≫
     (tilde.functor (CommRingCat.of B)).mapIso
@@ -4283,7 +4369,8 @@ variable {X : Scheme} (i : Spec (CommRingCat.of A) ⟶ X) [IsOpenImmersion i]
 def sheafExteriorTildeWedgeChartIso (F : X.Modules) (M : ModuleCat A) (p q : Nat)
     (eF : F.restrict i ≅ tilde (R := CommRingCat.of A) M) :=
   sheafTensorRestrictIso i (sheafExterior F p) (sheafExterior F q) ≪≫
-    sheafTensorMapIso (sheafExteriorAffineChartIso A i F M p eF) (sheafExteriorAffineChartIso A i F M q eF) ≪≫
+    sheafTensorMapIso (sheafExteriorAffineChartIso A i F M p eF)
+      (sheafExteriorAffineChartIso A i F M q eF) ≪≫
     sheafTensorTildeIso (M.exteriorPower p) (M.exteriorPower q)
 
 theorem sheafExteriorTildeIso_chart_wedge (F : X.Modules) (M : ModuleCat A) (p q : Nat)
@@ -4293,7 +4380,8 @@ theorem sheafExteriorTildeIso_chart_wedge (F : X.Modules) (M : ModuleCat A) (p q
     (sheafExteriorTildeWedgeChartIso A i F M p q eF).hom ≫
       tilde.map (R := CommRingCat.of A) (ModuleCat.ofHom (TensorProduct.lift
         (DirectSum.gMulLHom A (fun n : Nat => ⋀[A]^n M) (i := p) (j := q)))) := by
-  dsimp only [sheafExteriorAffineChartIso, sheafExteriorTildeWedgeChartIso, Iso.trans_hom, sheafTensorMapIso, sheafExteriorMapIso]
+  dsimp only [sheafExteriorAffineChartIso, sheafExteriorTildeWedgeChartIso, Iso.trans_hom,
+    sheafTensorMapIso, sheafExteriorMapIso]
   simp only [Category.assoc]
   rw [← Category.assoc ((Scheme.Modules.restrictFunctor i).map (sheafExteriorWedge F p q)),
     sheafExteriorRestrictIso_wedge]
@@ -4557,7 +4645,8 @@ def omegaAffinePullbackPresentation (q : Nat) :
 theorem omegaAffineBaseChangeIso_tilde (q : Nat) :
     (omegaAffineBaseChangeIso R S A B q).hom ≫ (omega_affine_iso S B q).hom =
       (omegaAffinePullbackPresentation R A B q).hom ≫
-        tilde.map (R := CommRingCat.of B) (relativeFormsBaseChangeEquiv R S A B q).toModuleIso.hom := by
+        tilde.map (R := CommRingCat.of B)
+          (relativeFormsBaseChangeEquiv R S A B q).toModuleIso.hom := by
   let M : ModuleCat A := ModuleCat.of A (Forms R A q)
   let N : ModuleCat B := ModuleCat.of B (Forms S B q)
   let f : ModuleCat.of B (B ⊗[A] Forms R A q) ⟶ N :=
@@ -4574,7 +4663,8 @@ theorem omegaAffineBaseChangeIso_tilde (q : Nat) :
 theorem omegaAffineBaseChangeIso_inv_tilde (q : Nat) :
     (omegaAffineBaseChangeIso R S A B q).inv ≫ (omegaAffinePullbackPresentation R A B q).hom =
       (omega_affine_iso S B q).hom ≫
-        tilde.map (R := CommRingCat.of B) (relativeFormsBaseChangeEquiv R S A B q).toModuleIso.inv := by
+        tilde.map (R := CommRingCat.of B)
+          (relativeFormsBaseChangeEquiv R S A B q).toModuleIso.inv := by
   let e := (tilde.functor (CommRingCat.of B)).mapIso
     (relativeFormsBaseChangeEquiv R S A B q).toModuleIso
   apply (cancel_epi (omegaAffineBaseChangeIso R S A B q).hom).mp
@@ -4825,7 +4915,8 @@ theorem omegaAffineBaseChangeIso_open_tilde (q : Nat) [IsOpenImmersion j] :
   rw [omegaAffineBaseChangeIso_tilde]
   simp only [Functor.map_comp, Category.assoc]
   rw [sheafTildeRestrictIso_natural B C
-    (M := ModuleCat.of B (B ⊗[A] Forms R A q)) (N := ModuleCat.of B (Forms S B q)) ((relativeFormsBaseChangeEquiv R S A B q).toModuleIso.hom)]
+    (M := ModuleCat.of B (B ⊗[A] Forms R A q)) (N := ModuleCat.of B (Forms S B q))
+    ((relativeFormsBaseChangeEquiv R S A B q).toModuleIso.hom)]
 
 theorem omegaAffineBaseChangeIso_open_tensor (p q : Nat) [IsOpenImmersion j] :
     (Scheme.Modules.restrictFunctor j).map (
@@ -4839,7 +4930,8 @@ theorem omegaAffineBaseChangeIso_open_tensor (p q : Nat) [IsOpenImmersion j] :
         (omegaAffinePullbackPresentation R A B q).hom ≫
       (sheafTensorTildeIso (ModuleCat.of B (B ⊗[A] Forms R A p))
         (ModuleCat.of B (B ⊗[A] Forms R A q))).hom) ≫
-      (sheafTildeRestrictIso B C (ModuleCat.of B ((B ⊗[A] Forms R A p) ⊗[B] (B ⊗[A] Forms R A q)))).hom ≫
+      (sheafTildeRestrictIso B C
+        (ModuleCat.of B ((B ⊗[A] Forms R A p) ⊗[B] (B ⊗[A] Forms R A q)))).hom ≫
       tilde.map (R := CommRingCat.of C) (ModuleCat.ofHom
         (TensorProduct.AlgebraTensorModule.map (LinearMap.id : C →ₗ[C] C)
           ((ModuleCat.ofHom (TensorProduct.map
@@ -4848,7 +4940,8 @@ theorem omegaAffineBaseChangeIso_open_tensor (p q : Nat) [IsOpenImmersion j] :
   rw [omegaAffineBaseChangeIso_tensor]
   simp only [Functor.map_comp, Category.assoc]
   rw [sheafTildeRestrictIso_natural B C
-    (M := ModuleCat.of B ((B ⊗[A] Forms R A p) ⊗[B] (B ⊗[A] Forms R A q))) (N := ModuleCat.of B (Forms S B p ⊗[B] Forms S B q)) ((ModuleCat.ofHom (TensorProduct.map
+    (M := ModuleCat.of B ((B ⊗[A] Forms R A p) ⊗[B] (B ⊗[A] Forms R A q)))
+    (N := ModuleCat.of B (Forms S B p ⊗[B] Forms S B q)) ((ModuleCat.ofHom (TensorProduct.map
         (relativeFormsBaseChangeEquiv R S A B p).toModuleIso.hom.hom
         (relativeFormsBaseChangeEquiv R S A B q).toModuleIso.hom.hom)))]
 
@@ -4865,7 +4958,8 @@ theorem omegaAffineBaseChangeIso_inv_open_tilde (q : Nat) [IsOpenImmersion j] :
   rw [omegaAffineBaseChangeIso_inv_tilde]
   simp only [Functor.map_comp, Category.assoc]
   rw [sheafTildeRestrictIso_natural B C
-    (M := ModuleCat.of B (Forms S B q)) (N := ModuleCat.of B (B ⊗[A] Forms R A q)) ((relativeFormsBaseChangeEquiv R S A B q).toModuleIso.inv)]
+    (M := ModuleCat.of B (Forms S B q)) (N := ModuleCat.of B (B ⊗[A] Forms R A q))
+    ((relativeFormsBaseChangeEquiv R S A B q).toModuleIso.inv)]
 
 theorem omegaAffineBaseChangeIso_inv_open_tensor (p q : Nat) [IsOpenImmersion j] :
     (Scheme.Modules.restrictFunctor j).map (
@@ -4875,7 +4969,8 @@ theorem omegaAffineBaseChangeIso_inv_open_tensor (p q : Nat) [IsOpenImmersion j]
         (omegaAffinePullbackPresentation R A B q).hom ≫
       (sheafTensorTildeIso (ModuleCat.of B (B ⊗[A] Forms R A p))
         (ModuleCat.of B (B ⊗[A] Forms R A q))).hom) ≫
-      (sheafTildeRestrictIso B C (ModuleCat.of B ((B ⊗[A] Forms R A p) ⊗[B] (B ⊗[A] Forms R A q)))).hom =
+      (sheafTildeRestrictIso B C
+        (ModuleCat.of B ((B ⊗[A] Forms R A p) ⊗[B] (B ⊗[A] Forms R A q)))).hom =
     (Scheme.Modules.restrictFunctor j).map (
     sheafTensorMap (omega_affine_iso S B p).hom (omega_affine_iso S B q).hom ≫
       (sheafTensorTildeIso (ModuleCat.of B (Forms S B p)) (ModuleCat.of B (Forms S B q))).hom) ≫
@@ -4888,7 +4983,9 @@ theorem omegaAffineBaseChangeIso_inv_open_tensor (p q : Nat) [IsOpenImmersion j]
   rw [omegaAffineBaseChangeIso_inv_tensor]
   simp only [Functor.map_comp, Category.assoc]
   have hn := sheafTildeRestrictIso_natural B C
-    (M := ModuleCat.of B (Forms S B p ⊗[B] Forms S B q)) (N := ModuleCat.of B ((B ⊗[A] Forms R A p) ⊗[B] (B ⊗[A] Forms R A q))) ((ModuleCat.ofHom (TensorProduct.map
+    (M := ModuleCat.of B (Forms S B p ⊗[B] Forms S B q))
+    (N := ModuleCat.of B ((B ⊗[A] Forms R A p) ⊗[B] (B ⊗[A] Forms R A q)))
+    ((ModuleCat.ofHom (TensorProduct.map
         (relativeFormsBaseChangeEquiv R S A B p).toModuleIso.inv.hom
         (relativeFormsBaseChangeEquiv R S A B q).toModuleIso.inv.hom)))
   exact congrArg (fun f =>

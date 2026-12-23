@@ -410,7 +410,8 @@ theorem projectiveRowComponents_delta (q a : Nat) (x : AmbientStandardCechForms 
         simpa only [projectiveOrderedTransport, projectiveChartSections,
           ambientStandardCechRestriction, OrderedSections.restrict, LinearMap.comp_apply,
           LinearEquiv.coe_coe, OrderedSections.coefficients, sections,
-          projectiveOrderedCover, ModuleCat.Hom.hom] using projectiveOrderedSections_inv_restrict R n h q w) a) x
+          projectiveOrderedCover, ModuleCat.Hom.hom] using
+            projectiveOrderedSections_inv_restrict R n h q w) a) x
 
 def projectiveRowOrderedIso (q : Nat) :
     ambientStandardCechComplex R n q ≅
@@ -1160,8 +1161,10 @@ def projectiveTotalCup (a b : Nat) :
     (ambientStandardCechTotalComplex R n 0).homology a →ₗ[R]
       (ambientStandardCechTotalComplex R n 0).homology b →ₗ[R]
         (ambientStandardCechTotalComplex R n 0).homology (a + b) :=
-  ((cechCup (projectiveOrderedCover R n) (deRhamSectionDGA (toBase R n)).toSectionPairing a b).compl₁₂ (HomologicalComplex.homologyMapIso (projectiveDeRhamCechIso R n) a).hom.hom
-      (HomologicalComplex.homologyMapIso (projectiveDeRhamCechIso R n) b).hom.hom).compr₂ (HomologicalComplex.homologyMapIso (projectiveDeRhamCechIso R n) (a + b)).inv.hom
+  ((cechCup (projectiveOrderedCover R n) (deRhamSectionDGA (toBase R n)).toSectionPairing a
+    b).compl₁₂ (HomologicalComplex.homologyMapIso (projectiveDeRhamCechIso R n) a).hom.hom
+      (HomologicalComplex.homologyMapIso (projectiveDeRhamCechIso R n) b).hom.hom).compr₂
+        (HomologicalComplex.homologyMapIso (projectiveDeRhamCechIso R n) (a + b)).inv.hom
 
 def projectiveTotalUnit : (ambientStandardCechTotalComplex R n 0).homology 0 :=
   (HomologicalComplex.homologyMapIso (projectiveDeRhamCechIso R n) 0).inv
@@ -1264,7 +1267,8 @@ def complementIntersectionIso (I : StandardIntersectionIndex n) :
     (complementAffineInclusion R n f hf hd I) (by
       simpa only [Scheme.Opens.range_ι, ← Scheme.Hom.coe_opensRange,
         Scheme.Opens.opensRange_ι] using
-        congrArg (fun U : (complementOpen R n f).toScheme.Opens => (U : Set (complementOpen R n f).toScheme))
+        congrArg (fun U : (complementOpen R n f).toScheme.Opens =>
+          (U : Set (complementOpen R n f).toScheme))
           (complementAffineInclusion_range R n f hf hd I).symm)
 
 private theorem complementIntersectionIso_inv_ι (I : StandardIntersectionIndex n) :
@@ -1289,14 +1293,16 @@ theorem complementIntersection_ext_acyclic (I : StandardIntersectionIndex n)
   let M := omega (complementToBase R n f) q
   let e := complementIntersectionIso R n f hf hd I
   let F := (moduleSheafToAbelian U.toScheme).obj (M.restrict U.ι)
-  let G := (moduleSheafToAbelian (Spec A)).obj (M.restrict (complementAffineInclusion R n f hf hd I))
+  let G :=
+    (moduleSheafToAbelian (Spec A)).obj (M.restrict (complementAffineInclusion R n f hf hd I))
   let e0 : G ≅ (TopCat.Sheaf.pushforward AddCommGrpCat e.hom.base).obj F :=
     (moduleSheafToAbelian (Spec A)).mapIso
       ((Scheme.Modules.restrictFunctorCongr
         (complementIntersectionIso_inv_ι R n f hf hd I).symm).app M ≪≫
           (Scheme.Modules.restrictFunctorComp e.inv U.ι).app M) ≪≫
         moduleSheafIsoRestrictPushforward e (M.restrict U.ι)
-  have hv := affine_tilde_acyclic.{0,0} A (Forms R (StandardComplementIntersectionRing R n f hf I) q) r hr
+  have hv :=
+    affine_tilde_acyclic.{0,0} A (Forms R (StandardComplementIntersectionRing R n f hf I) q) r hr
   let e3 := sheafHCongr.{0,0} (T := TopCat.of (Spec A))
     ((moduleSheafToAbelian (Spec A)).mapIso (complementIntersectionTildeIso R n f hf hd I q)) r
   rcases e3 with ⟨e3, _⟩
@@ -1319,7 +1325,8 @@ theorem complementIntersection_acyclic (I : StandardIntersectionIndex n)
   let U := complementIntersection R n f I
   let M := omega (complementToBase R n f) q
   let e := (godementSheafHComparison (R := R) (T := TopCat.of U)
-    ((U.sheafRestrict (C := ModuleCat R)).obj ((baseLinear (complementToBase R n f)).obj M)) r).trans
+    ((U.sheafRestrict (C := ModuleCat R)).obj
+      ((baseLinear (complementToBase R n f)).obj M)) r).trans
       (sheafHCongr (moduleSheafOpenRestrictIso U M).symm r)
   have hv := complementIntersection_ext_acyclic R n f hf hd I q r hr
   rcases e with ⟨e, _⟩
@@ -1354,7 +1361,8 @@ theorem complementChartSections_inv_differential (I : StandardIntersectionIndex 
           (standardComplementIntersectionPolynomial R n f hf I) q w) := by
   simpa only [complementChartSections, LinearEquiv.toModuleIso_inv, ModuleCat.ofHom,
     ConcreteCategory.hom_ofHom, LinearEquiv.coe_coe,
-    generalExteriorDerivative_eq_exteriorDerivative R (StandardComplementIntersectionRing R n f hf I)
+    generalExteriorDerivative_eq_exteriorDerivative R
+      (StandardComplementIntersectionRing R n f hf I)
       (standardComplementIntersectionPolynomial R n f hf I) q] using
     complementChartSections_inv_generalDifferential R n f hf hd I q w
 
@@ -1413,7 +1421,8 @@ theorem complementRowComponents_delta (q a : Nat) (x : IntegralStandardCechForms
         simpa only [complementOrderedTransport, complementChartSections,
           integralStandardCechRestriction, OrderedSections.restrict, LinearMap.comp_apply,
           LinearEquiv.coe_coe, OrderedSections.coefficients, sections,
-          complementOrderedCover, ModuleCat.Hom.hom] using complementOrderedSections_inv_restrict R n f hf hd h q w) a) x
+          complementOrderedCover, ModuleCat.Hom.hom] using
+            complementOrderedSections_inv_restrict R n f hf hd h q w) a) x
 
 
 include hf hd in
@@ -1535,7 +1544,8 @@ private theorem complementTotalTermMap_backward_apply (s t m : Nat) (h : s + t =
 private theorem complementTotalForward_inject (s t a q m : Nat)
     (h : a + q = s + t) (ha : s ≤ a) (hm : s + t = m)
     (x : IntegralStandardCechForms R n f hf a q) :
-    complementTotalForward R n f hf hd s t m hm (complementAlgebraicInject R n f hf s t a q h ha x) =
+    complementTotalForward R n f hf hd s t m hm
+      (complementAlgebraicInject R n f hf s t a q h ha x) =
       complementTotalTermMap R n f hf hd a q m (by omega) x := by
   induction t generalizing s a q with
   | zero =>
@@ -1556,7 +1566,8 @@ private theorem complementTotalForward_inject (s t a q m : Nat)
 
 private theorem complementTotalForward_zero (a m : Nat) (h : a + 0 = m)
     (x : IntegralStandardCechForms R n f hf a 0) :
-    complementTotalForward R n f hf hd a 0 m h x = complementTotalTermMap R n f hf hd a 0 m h x := rfl
+    complementTotalForward R n f hf hd a 0 m h x =
+      complementTotalTermMap R n f hf hd a 0 m h x := rfl
 
 private theorem complementTotalForward_succ (a q m : Nat) (h : a + (q + 1) = m)
     (x : IntegralStandardCechTotalForms R n f hf a (q + 1)) :
@@ -1582,7 +1593,8 @@ private theorem complementTotalBackwardAt_forward_tail (s t m : Nat)
       rcases x with ⟨x₁, x₂⟩
       rw [complementTotalForward_succ, map_add, map_add,
         complementTotalTermMap_backward_apply R n f hf hd s (t + 1) m h a (q + 1) hq (by omega),
-        complementTotalTermMap_backward_apply R n f hf hd (s + 1) t m (by omega) a (q + 1) hq (by omega),
+        complementTotalTermMap_backward_apply R n f hf hd (s + 1) t m (by omega) a (q + 1)
+          hq (by omega),
         complementAlgebraicInject_tail R n f hf s t a (q + 1) (by omega) (by omega) hs,
         ih (a + 1) (by omega) (by omega) x₂]
       apply Prod.ext
@@ -1591,7 +1603,8 @@ private theorem complementTotalBackwardAt_forward_tail (s t m : Nat)
 
 private theorem complementTotalBackwardAt_forward (s t m : Nat) (h : s + t = m)
     (x : IntegralStandardCechTotalForms R n f hf s t) :
-    complementTotalBackwardAt R n f hf hd s t m h (complementTotalForward R n f hf hd s t m h x) = x := by
+    complementTotalBackwardAt R n f hf hd s t m h
+      (complementTotalForward R n f hf hd s t m h x) = x := by
   induction t generalizing s m with
   | zero =>
       change IntegralStandardCechForms R n f hf s 0 at x
@@ -1603,7 +1616,8 @@ private theorem complementTotalBackwardAt_forward (s t m : Nat) (h : s + t = m)
       rw [complementTotalForward_succ, map_add,
         complementTotalTermMap_backward_apply R n f hf hd s (t + 1) m h s (t + 1) h le_rfl,
         complementAlgebraicInject_head,
-        complementTotalBackwardAt_forward_tail R n f hf hd s t m h (s + 1) t (by omega) (by omega) x₂,
+        complementTotalBackwardAt_forward_tail R n f hf hd s t m h (s + 1) t (by omega)
+          (by omega) x₂,
         ih (s + 1) m (by omega) x₂, integralStandardCechTotalHead_succ]
       apply Prod.ext
       · exact add_zero _
@@ -1682,22 +1696,28 @@ private def complementOrderedSections_inv_differential (I : StandardIntersection
 private theorem complementOrderedSections_inv_apply (I : StandardIntersectionIndex n)
     (q : Nat) (w : Forms R (StandardComplementIntersectionRing R n f hf I) q) :
     (complementOrderedSections R n f hf hd I q).symm w =
-      (complementOrderedTransport R n f hf hd I q).symm ((complementChartSections R n f hf hd I q).symm w) := rfl
+      (complementOrderedTransport R n f hf hd I q).symm
+      ((complementChartSections R n f hf hd I q).symm w) := rfl
 
-private theorem complementRowComponents_apply (q a : Nat) (x : IntegralStandardCechForms R n f hf a q)
+private theorem complementRowComponents_apply (q a : Nat)
+    (x : IntegralStandardCechForms R n f hf a q)
     (J : FiniteOrderedCech.Index (Fin (n + 1)) a) :
-    complementRowComponents R n f hf hd q a x J = (complementOrderedSections R n f hf hd J.val q).symm (x J) := rfl
+    complementRowComponents R n f hf hd q a x J =
+      (complementOrderedSections R n f hf hd J.val q).symm (x J) := rfl
 
 private theorem complementRowComponents_differential (q a : Nat)
     (x : IntegralStandardCechForms R n f hf a q) :
     OrderedSections.map (R := R) (complementOrderedCover R n f)
-        (omegaDifferential (complementToBase R n f) q) a (complementRowComponents R n f hf hd q a x) =
-      complementRowComponents R n f hf hd (q + 1) a (integralStandardCechExteriorDerivative R n f hf a q x) := by
+        (omegaDifferential (complementToBase R n f) q) a
+        (complementRowComponents R n f hf hd q a x) =
+      complementRowComponents R n f hf hd (q + 1) a
+        (integralStandardCechExteriorDerivative R n f hf a q x) := by
   funext J
   let d := (omegaDifferential (complementToBase R n f) q).hom.app
     (op (inter (complementOrderedCover R n f) J))
   exact (OrderedSections.map_apply (complementOrderedCover R n f)
-      (omegaDifferential (complementToBase R n f) q) a (complementRowComponents R n f hf hd q a x) J).trans
+      (omegaDifferential (complementToBase R n f) q) a
+      (complementRowComponents R n f hf hd q a x) J).trans
     ((congrArg d (complementRowComponents_apply R n f hf hd q a x J)).trans
       ((congrArg d (complementOrderedSections_inv_apply R n f hf hd J.val q (x J))).trans
         ((complementOrderedSections_inv_differential R n f hf hd J.val q (x J)).trans
@@ -1718,8 +1738,10 @@ private theorem complementTotalTermMap_apply (a q m : Nat) (h : a + q = m)
 private theorem complementRowComponents_deRhamDifferential (q a : Nat)
     (x : IntegralStandardCechForms R n f hf a q) :
     OrderedSections.map (R := R) (complementOrderedCover R n f)
-        ((deRham (complementToBase R n f)).d q (q + 1)) a (complementRowComponents R n f hf hd q a x) =
-      complementRowComponents R n f hf hd (q + 1) a (integralStandardCechExteriorDerivative R n f hf a q x) := by
+        ((deRham (complementToBase R n f)).d q (q + 1)) a
+        (complementRowComponents R n f hf hd q a x) =
+      complementRowComponents R n f hf hd (q + 1) a
+        (integralStandardCechExteriorDerivative R n f hf a q x) := by
   have hdiff := congrArg
     (fun k : (baseLinear (complementToBase R n f)).obj (omega (complementToBase R n f) q) ⟶
         (baseLinear (complementToBase R n f)).obj (omega (complementToBase R n f) (q + 1)) =>
@@ -1745,7 +1767,8 @@ private theorem complementTotalTermMap_differential (a q m : Nat) (h : a + q = m
   let K := deRham (complementToBase R n f)
   exact (congrArg ((cech U K).d m (m + 1))
       (complementTotalTermMap_apply R n f hf hd a q m h x)).trans
-    ((projectiveCechInjectDifferential R U K a q m h (complementRowComponents R n f hf hd q a x)).trans
+    ((projectiveCechInjectDifferential R U K a q m h
+      (complementRowComponents R n f hf hd q a x)).trans
       (congrArg₂ (fun u v : (cech U K).X (m + 1) => u + v)
         ((congrArg (cechInject U K (a + 1) q (m + 1) (by omega))
             (complementRowComponents_delta R n f hf hd q a x)).trans
@@ -2004,7 +2027,8 @@ namespace Projective.GeometricCohomology
 variable (R K : Type) [CommRing R] [CommRing K] [Algebra R K] (n : Nat)
 attribute [local instance] MvPolynomial.gradedAlgebra Algebra.TensorProduct.rightAlgebra
 attribute [local instance] LocalizedPresentationBaseChange.polynomialAlgebra
-  LocalizedPresentationBaseChange.polynomialScalarTower LocalizedPresentationBaseChange.isLocalization
+  LocalizedPresentationBaseChange.polynomialScalarTower
+    LocalizedPresentationBaseChange.isLocalization
 private theorem intersectionPolynomial_coefficient (I : StandardIntersectionIndex n) :
     MvPolynomial.map (algebraMap R K) (standardIntersectionPolynomial R n I) =
       standardIntersectionPolynomial K n I := by
@@ -2024,7 +2048,8 @@ def projectiveIntersectionTensorIso (I : StandardIntersectionIndex n) :
     (K ⊗[R] StandardIntersectionRing R n I.val) ≃ₐ[K] StandardIntersectionRing K n I.val :=
   (IsLocalization.algEquiv
     (Submonoid.powers (MvPolynomial.map (algebraMap R K) (standardIntersectionPolynomial R n I)))
-      ((K ⊗[R] StandardIntersectionRing R n I.val)) (StandardIntersectionRing K n I.val)).restrictScalars K
+      ((K ⊗[R] StandardIntersectionRing R n I.val))
+      (StandardIntersectionRing K n I.val)).restrictScalars K
 
 theorem projectiveIntersectionTensorIso_polynomial (I : StandardIntersectionIndex n)
     (p : MvPolynomial (Fin n) K) :
@@ -2076,20 +2101,25 @@ private theorem coefficientMap_polynomial (I : StandardIntersectionIndex n)
       algebraMap (MvPolynomial (Fin n) K) (StandardIntersectionRing K n I.val)
         (MvPolynomial.map (algebraMap R K) p) := by
   have hx (k : Fin n) : projectiveIntersectionCoefficientMap R n (algebraMap R K) I
-      (algebraMap (MvPolynomial (Fin n) R) (StandardIntersectionRing R n I.val) (MvPolynomial.X k)) =
-      algebraMap (MvPolynomial (Fin n) K) (StandardIntersectionRing K n I.val) (MvPolynomial.X k) := by
+      (algebraMap (MvPolynomial (Fin n) R) (StandardIntersectionRing R n I.val)
+        (MvPolynomial.X k)) =
+      algebraMap (MvPolynomial (Fin n) K) (StandardIntersectionRing K n I.val)
+        (MvPolynomial.X k) := by
     rw [← intersectionEquation_coordinate R n I k, projectiveIntersectionCoefficientMap_equation]
     simpa only [MvPolynomial.map_X] using intersectionEquation_coordinate K n I k
   have hc (r : R) : projectiveIntersectionCoefficientMap R n (algebraMap R K) I
-      (algebraMap (MvPolynomial (Fin n) R) (StandardIntersectionRing R n I.val) (MvPolynomial.C r)) =
+      (algebraMap (MvPolynomial (Fin n) R) (StandardIntersectionRing R n I.val)
+        (MvPolynomial.C r)) =
       algebraMap (MvPolynomial (Fin n) K) (StandardIntersectionRing K n I.val)
         (MvPolynomial.C (algebraMap R K r)) := by
-    rw [show algebraMap (MvPolynomial (Fin n) R) (StandardIntersectionRing R n I.val) (MvPolynomial.C r) =
+    rw [show algebraMap (MvPolynomial (Fin n) R) (StandardIntersectionRing R n I.val)
+      (MvPolynomial.C r) =
       algebraMap R (StandardIntersectionRing R n I.val) r by
         exact (IsScalarTower.algebraMap_apply R (MvPolynomial (Fin n) R)
           (StandardIntersectionRing R n I.val) r).symm]
     rw [← intersectionEquation_constant R n I r, projectiveIntersectionCoefficientMap_equation]
-    simpa only [MvPolynomial.map_C, MvPolynomial.algebraMap_eq] using (intersectionEquation_constant K n I (algebraMap R K r)).trans
+    simpa only [MvPolynomial.map_C, MvPolynomial.algebraMap_eq] using
+      (intersectionEquation_constant K n I (algebraMap R K r)).trans
       (IsScalarTower.algebraMap_apply K (MvPolynomial (Fin n) K)
         (StandardIntersectionRing K n I.val) (algebraMap R K r))
   induction p using MvPolynomial.induction_on with
@@ -2121,7 +2151,8 @@ variable (R : Type) [CommRing R] (n : Nat)
   {d : Nat} (f : Coordinates R n) (hf : f.IsHomogeneous d)
 def ambientComplementMap : ambientStandardCechTotalComplex R n 0 ⟶
     integralStandardCechTotalComplex R n f hf 0 :=
-  CochainComplex.ofHom (fun m => ModuleCat.ofHom (ambientStandardCechTotalToComplement R n f hf 0 m))
+  CochainComplex.ofHom
+    (fun m => ModuleCat.ofHom (ambientStandardCechTotalToComplement R n f hf 0 m))
     (fun m => by
       rw [ambientStandardCechTotalComplex_d, integralStandardCechTotalComplex_d]
       apply ModuleCat.hom_ext
@@ -5222,7 +5253,8 @@ theorem legacyTensorComplementTotalEquiv_differential (a q : Nat)
     (motive := fun q => ∀ (a : Nat) (x : StandardCechTotalForms R K n f hf a q),
       legacyTensorComplementTotalEquiv R K n f hf a (q + 1)
         (standardCechTotalDifferential R K n f hf a q x) =
-      integralStandardCechTotalDifferential K n (MvPolynomial.map (algebraMap R K) f) (hf.map (algebraMap R K)) a q
+      integralStandardCechTotalDifferential K n (MvPolynomial.map (algebraMap R K) f)
+        (hf.map (algebraMap R K)) a q
         (legacyTensorComplementTotalEquiv R K n f hf a q x))
     (fun a x => by
       have hleft :=
@@ -5233,10 +5265,13 @@ theorem legacyTensorComplementTotalEquiv_differential (a q : Nat)
               ((-1 : K) ^ a • standardCechExteriorDerivative R K n f hf a 0 x,
                 standardCechDelta R K n f hf a 0 x))
       have hright :=
-        (congrArg (fun z : IntegralStandardCechTotalForms K n (MvPolynomial.map (algebraMap R K) f) (hf.map (algebraMap R K)) a 0 =>
-          integralStandardCechTotalDifferential K n (MvPolynomial.map (algebraMap R K) f) (hf.map (algebraMap R K)) a 0 z)
+        (congrArg (fun z : IntegralStandardCechTotalForms K n (MvPolynomial.map (algebraMap R K) f)
+          (hf.map (algebraMap R K)) a 0 =>
+          integralStandardCechTotalDifferential K n (MvPolynomial.map (algebraMap R K) f)
+          (hf.map (algebraMap R K)) a 0 z)
           (legacyTensorComplementTotalEquiv_zero R K n f hf a x)).trans
-            (integralStandardCechTotalDifferential_zero K n (MvPolynomial.map (algebraMap R K) f) (hf.map (algebraMap R K)) a
+            (integralStandardCechTotalDifferential_zero K n (MvPolynomial.map (algebraMap R K) f)
+              (hf.map (algebraMap R K)) a
               (legacyTensorComplementRowEquiv R K n f hf a 0 x))
       have hfst :=
         ((legacyTensorComplementRowEquiv R K n f hf a 1).map_smul ((-1 : K) ^ a)
@@ -5259,10 +5294,13 @@ theorem legacyTensorComplementTotalEquiv_differential (a q : Nat)
                     (standardCechDelta R K n f hf a (q + 1) x.1) +
                   standardCechTotalDifferential R K n f hf (a + 1) q x.2))
       have hright :=
-        (congrArg (fun z : IntegralStandardCechTotalForms K n (MvPolynomial.map (algebraMap R K) f) (hf.map (algebraMap R K)) a (q + 1) =>
-          integralStandardCechTotalDifferential K n (MvPolynomial.map (algebraMap R K) f) (hf.map (algebraMap R K)) a (q + 1) z)
+        (congrArg (fun z : IntegralStandardCechTotalForms K n (MvPolynomial.map (algebraMap R K) f)
+          (hf.map (algebraMap R K)) a (q + 1) =>
+          integralStandardCechTotalDifferential K n (MvPolynomial.map (algebraMap R K) f)
+          (hf.map (algebraMap R K)) a (q + 1) z)
           (legacyTensorComplementTotalEquiv_succ R K n f hf a q x)).trans
-            (integralStandardCechTotalDifferential_succ K n (MvPolynomial.map (algebraMap R K) f) (hf.map (algebraMap R K)) a q
+            (integralStandardCechTotalDifferential_succ K n (MvPolynomial.map (algebraMap R K) f)
+              (hf.map (algebraMap R K)) a q
               (legacyTensorComplementRowEquiv R K n f hf a (q + 1) x.1,
                 legacyTensorComplementTotalEquiv R K n f hf (a + 1) q x.2))
       have hfst :=
@@ -5273,15 +5311,19 @@ theorem legacyTensorComplementTotalEquiv_differential (a q : Nat)
       have hhead :=
         (legacyTensorComplementTotalEquiv_head R K n f hf (a + 1) (q + 1)
           (standardCechDelta R K n f hf a (q + 1) x.1)).trans
-            (congrArg (fun z : IntegralStandardCechForms K n (MvPolynomial.map (algebraMap R K) f) (hf.map (algebraMap R K)) (a + 1) (q + 1) =>
-              integralStandardCechTotalHead K n (MvPolynomial.map (algebraMap R K) f) (hf.map (algebraMap R K)) (a + 1) (q + 1) z)
+            (congrArg (fun z : IntegralStandardCechForms K n (MvPolynomial.map (algebraMap R K) f)
+              (hf.map (algebraMap R K)) (a + 1) (q + 1) =>
+              integralStandardCechTotalHead K n (MvPolynomial.map (algebraMap R K) f)
+              (hf.map (algebraMap R K)) (a + 1) (q + 1) z)
               (legacyTensorComplementRowEquiv_delta R K n f hf a (q + 1) x.1))
       have hsnd :=
         (map_add (legacyTensorComplementTotalEquiv R K n f hf (a + 1) (q + 1))
           (standardCechTotalHead R K n f hf (a + 1) (q + 1)
             (standardCechDelta R K n f hf a (q + 1) x.1))
           (standardCechTotalDifferential R K n f hf (a + 1) q x.2)).trans
-            (congrArg₂ (fun u v : IntegralStandardCechTotalForms K n (MvPolynomial.map (algebraMap R K) f) (hf.map (algebraMap R K)) (a + 1) (q + 1) => u + v)
+            (congrArg₂ (fun u v : IntegralStandardCechTotalForms K n
+              (MvPolynomial.map (algebraMap R K) f) (hf.map (algebraMap R K)) (a + 1)
+              (q + 1) => u + v)
               hhead (ih (a + 1) x.2))
       exact hleft.trans ((Prod.ext hfst hsnd).trans hright.symm)) q a x
 
@@ -6341,7 +6383,8 @@ theorem projectiveChartCoefficientSectionsEquiv_wedge (I : StandardIntersectionI
     (y : Forms R (StandardIntersectionRing R n I.val) r) :
     projectiveChartCoefficientSectionsEquiv R S n I (q + r)
         ((1 : S) ⊗ₜ[R]
-          GradedMonoid.GMul.mul (A := fun j => Forms R (StandardIntersectionRing R n I.val) j) x y) =
+          GradedMonoid.GMul.mul
+          (A := fun j => Forms R (StandardIntersectionRing R n I.val) j) x y) =
       sheafExteriorWedgeBilinear (cotangentSheaf (toBase S n)) q r
         (op (projectiveAffineInclusion S n I).opensRange)
         (projectiveChartCoefficientSectionsEquiv R S n I q ((1 : S) ⊗ₜ[R] x))
@@ -7237,11 +7280,13 @@ theorem betaH_alg_eq_flatIso [Module.Flat R S] (q a : Nat) :
     (ambientStandardCechComplex R n q) (ambientStandardCechComplex S n q)
     (projectiveCechCoefficientIso R S n q) a
 
-private instance betaDR_alg_isIso_of_flat [Module.Flat R S] (m : Nat) : IsIso (betaDR_alg R S n m) := by
+private instance betaDR_alg_isIso_of_flat [Module.Flat R S] (m : Nat) :
+    IsIso (betaDR_alg R S n m) := by
   rw [betaDR_alg_eq_flatIso R S n m]
   infer_instance
 
-private instance betaH_alg_isIso_of_flat [Module.Flat R S] (q a : Nat) : IsIso (betaH_alg R S n q a) := by
+private instance betaH_alg_isIso_of_flat [Module.Flat R S] (q a : Nat) :
+    IsIso (betaH_alg R S n q a) := by
   rw [betaH_alg_eq_flatIso R S n q a]
   infer_instance
 
@@ -8894,7 +8939,8 @@ theorem projectiveHodgeCoefficient_square (q a : Nat) :
   rw [Adjunction.homEquiv_naturality_right, Adjunction.homEquiv_naturality_left, ha, hg]
   simpa only [Category.assoc] using projectiveCoefficientHodge_homology R S n q a
 
-private instance betaDR_geom_isIso_of_flat [Module.Flat R S] (m : Nat) : IsIso (betaDR_geom R S n m) := by
+private instance betaDR_geom_isIso_of_flat [Module.Flat R S] (m : Nat) :
+    IsIso (betaDR_geom R S n m) := by
   let e := (ModuleCat.extendScalars (algebraMap R S)).mapIso
     (projectiveDeRhamComparison R n m)
   have he : betaDR_geom R S n m = e.inv ≫ betaDR_alg R S n m ≫
@@ -8905,7 +8951,8 @@ private instance betaDR_geom_isIso_of_flat [Module.Flat R S] (m : Nat) : IsIso (
   rw [he]
   infer_instance
 
-private instance betaH_geom_isIso_of_flat [Module.Flat R S] (q a : Nat) : IsIso (betaH_geom R S n q a) := by
+private instance betaH_geom_isIso_of_flat [Module.Flat R S] (q a : Nat) :
+    IsIso (betaH_geom R S n q a) := by
   let e := (ModuleCat.extendScalars (algebraMap R S)).mapIso
     (projectiveHodgeComparison R n q a)
   have he : betaH_geom R S n q a = e.inv ≫ betaH_alg R S n q a ≫
@@ -9917,9 +9964,11 @@ theorem betaDR_geom_tmul (m : Nat) (s : S) (x : HdR (toBase R n) m) :
 theorem betaDR_geom_cup (a b : Nat) (s t : S)
     (x : HdR (toBase R n) a) (y : HdR (toBase R n) b) :
     betaDR_geom R S n (a + b)
-      ((s * t) ⊗ₜ[R,algebraMap R S] hyperHCup (deRhamSectionDGA (toBase R n)).toSectionPairing a b x y) =
+      ((s * t) ⊗ₜ[R,algebraMap R S] hyperHCup
+        (deRhamSectionDGA (toBase R n)).toSectionPairing a b x y) =
     hyperHCup (deRhamSectionDGA (toBase S n)).toSectionPairing a b
-      (betaDR_geom R S n a (s ⊗ₜ[R,algebraMap R S] x)) (betaDR_geom R S n b (t ⊗ₜ[R,algebraMap R S] y)) := by
+      (betaDR_geom R S n a (s ⊗ₜ[R,algebraMap R S] x))
+      (betaDR_geom R S n b (t ⊗ₜ[R,algebraMap R S] y)) := by
   exact (betaDR_geom_tmul R S n (a + b) (s * t)
     (hyperHCup (deRhamSectionDGA (toBase R n)).toSectionPairing a b x y)).trans
     ((congrArg (fun z : HdR (toBase S n) (a + b) => (s * t) • z)

@@ -572,7 +572,8 @@ theorem genericCartierTwistSheafHom_succ (s : Nat) :
     CategoryStruct.comp (genericCartierTwistSheafHom G K s)
       ((Scheme.Modules.pushforward (genericProjection G K)).map
         (cartierTwistSucc (pairTwistData (genericPair G K)) s)) := by
-  exact (Scheme.Modules.pullbackPushforwardAdjunction (genericProjection G K)).homEquiv_naturality_left_square
+  exact (Scheme.Modules.pullbackPushforwardAdjunction
+    (genericProjection G K)).homEquiv_naturality_left_square
     (cartierTwistSucc (pairTwistData G) s)
     (cartierTwist_pullback (genericProjection G K) (pairTwistData G)
       (effectiveCartierData_flatPullback (pairTwistData G) (genericProjection G K)).property
@@ -648,7 +649,8 @@ theorem baseChangePole_restrict (V : G.X.affineOpens) (h : V.val <= U.val)
       restrictPSK G K h q s (baseChangePole G U K q s x) := by
   induction x using TensorProduct.inductionOn with
   | tmul lam a =>
-    simp only [SMul.smul_eq_hSMul, LinearMap.baseChange_tmul, baseChangePole_tmul, baseChangePole_tmul,
+    simp only
+      [SMul.smul_eq_hSMul, LinearMap.baseChange_tmul, baseChangePole_tmul, baseChangePole_tmul,
       map_smul, genericPole_restrict]
   | add x y hx hy =>
     simp only [map_add, hx, hy]
@@ -1033,7 +1035,8 @@ private def bcTildePushforwardTopIso (A B : CommRingCat.{0}) (phi : Quiver.Hom A
       (Functor.comp (bcSpecGamma (R := B)) (ModuleCat.restrictScalars phi.hom)) :=
   affineTildePushforwardTopIso A B phi
 
-private def bcTildePullbackIso (A B : CommRingCat.{0}) (phi : Quiver.Hom A B) (F : ModuleCat.{0} A) :
+private def bcTildePullbackIso (A B : CommRingCat.{0}) (phi : Quiver.Hom A B)
+    (F : ModuleCat.{0} A) :
     Iso ((Scheme.Modules.pullback (Spec.map phi)).obj (tilde F))
       (tilde ((ModuleCat.extendScalars phi.hom).obj F)) :=
   affineTildePullbackIso A B phi F
@@ -2706,7 +2709,8 @@ private theorem bcGeneric_regularDivisorCotangent :
   have hcomp2 (j : G.J) :
       ((pairDivisorBoundary (genericPair G K)).component j).val =
         ((pairLogBoundary G).component j).val.comap
-          (CategoryStruct.comp (closedInclusion (genericPair G K).transverse) (genericProjection G K)) := by
+          (CategoryStruct.comp (closedInclusion (genericPair G K).transverse)
+            (genericProjection G K)) := by
     rw [<- genericDivisorProjection_inclusion]
     exact hcomp1 j
   have hleft := logCotangentScalarPushforwardTo_eq_comp
@@ -3893,7 +3897,8 @@ private theorem bcTargetDivide_d
     localED (localChart (genericPair G K) V C') q
       (bcTargetDivide G K U C V C' h q s a) =
       bcTargetDivide G K U C V C' h (q + 1) (s + 1)
-        -- Project dependency: IntrinsicPrincipalPartDifferential.lean (not in the attachment bundle).
+        -- Project dependency: IntrinsicPrincipalPartDifferential.lean (not in the attachment
+        -- bundle).
         (Intrinsic.differentialNumerator K (AffineSections (genericPair G K).X V) C'.y
           ((genericProjection G K).appLE U.val V.val h C.t) q s a) := by
   letI := bcTargetAway G K U C V C' h

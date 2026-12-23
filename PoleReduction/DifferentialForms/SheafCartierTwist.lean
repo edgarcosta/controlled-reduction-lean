@@ -2107,8 +2107,10 @@ private theorem unitPullbackHom_isIso (f : Quiver.Hom X Y) : IsIso (unitPullback
           (CategoryStruct.comp (unitPullbackHom f) g))) := by
       rw [heq]
       exact (unitGlobalEquiv M).bijective
-    exact ((unitGlobalEquiv ((Scheme.Modules.pushforward f).obj M)).bijective.of_comp_iff' _).mp hcomp
-  exact (((Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _).bijective.of_comp_iff' _).mp hbij
+    exact
+      ((unitGlobalEquiv ((Scheme.Modules.pushforward f).obj M)).bijective.of_comp_iff' _).mp hcomp
+  exact (((Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _
+    _).bijective.of_comp_iff' _).mp hbij
 
 private def unitPullbackIso (f : Quiver.Hom X Y) :
     CategoryTheory.Iso ((Scheme.Modules.pullback f).obj (SheafOfModules.unit Y.ringCatSheaf))
@@ -2277,12 +2279,14 @@ private theorem over_restrict_unit {Z : Scheme.{u}} (U : Z.Opens) (M : Z.Modules
       (((Scheme.Modules.overFunctorEquiv U).hom.app M).val.app (op W)
         (M.val.map (U.overEquivalence.inverse.obj W).hom.op s)) =
     ((Scheme.Modules.pullback (inclusion U)).obj M).val.map (homOfLE hWU).op
-      (((Scheme.Modules.pullbackPushforwardAdjunction (inclusion U)).unit.app M).val.app (op U) s) := by
+      (((Scheme.Modules.pullbackPushforwardAdjunction (inclusion U)).unit.app M).val.app
+        (op U) s) := by
   have hru := congrArg (fun k => k.val.app (op U) s) (restriction_unit (inclusion U) M)
   have hru' : ((Scheme.Modules.restrictFunctorIsoPullback (inclusion U)).hom.app M).val.app
       (op ((TopologicalSpace.Opens.map (inclusion U).base).obj U))
       (M.val.map (homOfLE ((inclusion U).image_preimage_le U)).op s) =
-      ((Scheme.Modules.pullbackPushforwardAdjunction (inclusion U)).unit.app M).val.app (op U) s := hru
+      ((Scheme.Modules.pullbackPushforwardAdjunction (inclusion U)).unit.app M).val.app
+      (op U) s := hru
   rw [<- hru']
   have hnat := PresheafOfModules.naturality_apply
     ((Scheme.Modules.restrictFunctorIsoPullback (inclusion U)).hom.app M).val
@@ -2344,7 +2348,8 @@ private theorem pullbackOverIso_comp_compare (f : Quiver.Hom X Y) (M : Y.Modules
       CategoryStruct.id _ := by
     rw [<- CategoryTheory.Functor.map_comp, CategoryTheory.Iso.inv_hom_id_app,
       CategoryTheory.Functor.map_id]
-  rw [<- Category.assoc ((Scheme.Modules.pullback g).map ((Scheme.Modules.overFunctorEquiv U).inv.app M)),
+  rw [<- Category.assoc
+    ((Scheme.Modules.pullback g).map ((Scheme.Modules.overFunctorEquiv U).inv.app M)),
     h1, Category.id_comp,
     <- Category.assoc ((Scheme.Modules.pullback g).map
       ((Scheme.Modules.restrictFunctorIsoPullback (inclusion U)).inv.app M)),
@@ -2356,7 +2361,8 @@ private theorem pulledFrame_lhs (f : Quiver.Hom X Y) (M : Y.Modules) (U : Y.Open
     (V : X.Opens) (h : V <= (TopologicalSpace.Opens.map f.base).obj U)
     (hW_gU : (TopologicalSpace.Opens.map (f.resLE U V h).base).obj Top.top <=
       (TopologicalSpace.Opens.map (CategoryStruct.comp (f.resLE U V h) (inclusion U)).base).obj U) :
-    (pulledCompareHom f M U V h).val.app (op ((TopologicalSpace.Opens.map (f.resLE U V h).base).obj Top.top))
+    (pulledCompareHom f M U V h).val.app
+    (op ((TopologicalSpace.Opens.map (f.resLE U V h).base).obj Top.top))
       (((Scheme.Modules.pullbackPushforwardAdjunction (f.resLE U V h)).unit.app
         ((Scheme.Modules.overEquiv U).functor.obj (M.over U))).val.app (op Top.top)
         (((Scheme.Modules.overEquiv U).functor.map e.hom).val.app (op Top.top)
@@ -2373,7 +2379,8 @@ private theorem pulledFrame_lhs (f : Quiver.Hom X Y) (M : Y.Modules) (U : Y.Open
     e.hom.val.app (op (Over.mk (CategoryStruct.id U))) (1 : Y.presheaf.obj (op U))
   let alpha := CategoryStruct.comp ((Scheme.Modules.overFunctorEquiv U).hom.app M)
     ((Scheme.Modules.restrictFunctorIsoPullback (inclusion U)).hom.app M)
-  have hPhi : pulledCompareHom f M U V h = CategoryStruct.comp ((Scheme.Modules.pullback g).map alpha)
+  have hPhi : pulledCompareHom f M U V h =
+    CategoryStruct.comp ((Scheme.Modules.pullback g).map alpha)
       ((Scheme.Modules.pullbackComp g (inclusion U)).hom.app M) := by
     dsimp [pulledCompareHom, alpha]
     rw [CategoryTheory.Functor.map_comp, Category.assoc]
@@ -2395,7 +2402,8 @@ private theorem pulledFrame_lhs (f : Quiver.Hom X Y) (M : Y.Modules) (U : Y.Open
         (FU.obj (M.over U))).val.app (op Top.top)
         ((FU.map e.hom).val.app (op Top.top) (1 : U.toScheme.presheaf.obj (op Top.top)))) at hnat
   rw [<- hnat]
-  have hTopU : (Top.top : U.toScheme.Opens) <= (TopologicalSpace.Opens.map (inclusion U).base).obj U :=
+  have hTopU : (Top.top : U.toScheme.Opens) <=
+    (TopologicalSpace.Opens.map (inclusion U).base).obj U :=
     fun x _ => x.2
   have heTop : (FU.map e.hom).val.app (op Top.top) (1 : U.toScheme.presheaf.obj (op Top.top)) =
       M.val.map (U.overEquivalence.inverse.obj Top.top).hom.op sU := by
@@ -2403,7 +2411,8 @@ private theorem pulledFrame_lhs (f : Quiver.Hom X Y) (M : Y.Modules) (U : Y.Open
       Over.homMk (U.overEquivalence.inverse.obj Top.top).hom (by simp)
     have hne := PresheafOfModules.naturality_apply e.hom.val jU.op (1 : Y.presheaf.obj (op U))
     change e.hom.val.app (op (U.overEquivalence.inverse.obj Top.top))
-        (Y.presheaf.map (U.overEquivalence.inverse.obj Top.top).hom.op (1 : Y.presheaf.obj (op U))) =
+        (Y.presheaf.map (U.overEquivalence.inverse.obj Top.top).hom.op
+          (1 : Y.presheaf.obj (op U))) =
       M.val.map (U.overEquivalence.inverse.obj Top.top).hom.op sU at hne
     rw [map_one] at hne
     exact hne
@@ -2448,7 +2457,8 @@ private theorem pulledFrame_rhs (f : Quiver.Hom X Y) (M : Y.Modules) (U : Y.Open
         (op ((TopologicalSpace.Opens.map (f.resLE U V h).base).obj Top.top))
         (((Scheme.Modules.overEquiv V).functor.map (pulledFrameHom f M U e V h)).val.app
           (op ((TopologicalSpace.Opens.map (f.resLE U V h).base).obj Top.top))
-          (1 : V.toScheme.presheaf.obj (op ((TopologicalSpace.Opens.map (f.resLE U V h).base).obj Top.top))))) =
+          (1 : V.toScheme.presheaf.obj
+            (op ((TopologicalSpace.Opens.map (f.resLE U V h).base).obj Top.top))))) =
     ((Scheme.Modules.pullback (CategoryStruct.comp (f.resLE U V h) (inclusion U))).obj M).val.map
       (homOfLE hW_gU).op
       (((Scheme.Modules.pullbackPushforwardAdjunction
@@ -2459,7 +2469,8 @@ private theorem pulledFrame_rhs (f : Quiver.Hom X Y) (M : Y.Modules) (U : Y.Open
   let Wtop : V.toScheme.Opens := (TopologicalSpace.Opens.map g.base).obj Top.top
   let sU : M.val.obj (op U) :=
     e.hom.val.app (op (Over.mk (CategoryStruct.id U))) (1 : Y.presheaf.obj (op U))
-  have hW_Vf : Wtop <= (TopologicalSpace.Opens.map (CategoryStruct.comp (inclusion V) f).base).obj U := by
+  have hW_Vf : Wtop <=
+    (TopologicalSpace.Opens.map (CategoryStruct.comp (inclusion V) f).base).obj U := by
     rw [he]; exact hW_gU
   have hW_V : Wtop <= (TopologicalSpace.Opens.map (inclusion V).base).obj V := fun x _ => x.2
   rw [<- ModuleCat.comp_apply, <- PresheafOfModules.comp_app,
@@ -2507,7 +2518,8 @@ private theorem pulledFrame_rhs (f : Quiver.Hom X Y) (M : Y.Modules) (U : Y.Open
           ((Scheme.Modules.pullback f).obj M)).val.app
           (op ((TopologicalSpace.Opens.map f.base).obj U))
           (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app M).val.app (op U) sU))) =
-      ((Scheme.Modules.pullback (CategoryStruct.comp (inclusion V) f)).obj M).val.map (homOfLE hW_Vf).op
+      ((Scheme.Modules.pullback (CategoryStruct.comp (inclusion V) f)).obj M).val.map
+      (homOfLE hW_Vf).op
         (((Scheme.Modules.pullbackPushforwardAdjunction
           (CategoryStruct.comp (inclusion V) f)).unit.app M).val.app (op U) sU) := by
     have hnat_c := PresheafOfModules.naturality_apply
@@ -2518,7 +2530,8 @@ private theorem pulledFrame_rhs (f : Quiver.Hom X Y) (M : Y.Modules) (U : Y.Open
         (op ((TopologicalSpace.Opens.map f.base).obj U))
         (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app M).val.app (op U) sU))
     exact hnat_c.trans (congrArg
-      (((Scheme.Modules.pullback (CategoryStruct.comp (inclusion V) f)).obj M).val.map (homOfLE hW_Vf).op)
+      (((Scheme.Modules.pullback (CategoryStruct.comp (inclusion V) f)).obj M).val.map
+        (homOfLE hW_Vf).op)
       (pullbackComp_hom_unit (inclusion V) f M U sU))
   exact (congrArg (((Scheme.Modules.pullbackCongr he).hom.app M).val.app (op Wtop)) hstep1).trans
     (pullbackCongr_unit he M U Wtop hW_Vf hW_gU sU)
@@ -2555,8 +2568,10 @@ private theorem pulledFrameIso_unit_rhs (f : Quiver.Hom X Y) (M : Y.Modules) (U 
       (pullbackOverIso f M U V h).hom.val.app (op Wtop)
         (((Scheme.Modules.overEquiv V).functor.map (pulledFrameHom f M U e V h)).val.app (op Wtop)
           (1 : V.toScheme.presheaf.obj (op Wtop))) :=
-  congrArg (fun z : V.toScheme.presheaf.obj (op ((TopologicalSpace.Opens.map (f.resLE U V h).base).obj Top.top)) =>
-    (pullbackOverIso f M U V h).hom.val.app (op ((TopologicalSpace.Opens.map (f.resLE U V h).base).obj Top.top))
+  congrArg (fun z : V.toScheme.presheaf.obj
+    (op ((TopologicalSpace.Opens.map (f.resLE U V h).base).obj Top.top)) =>
+    (pullbackOverIso f M U V h).hom.val.app
+    (op ((TopologicalSpace.Opens.map (f.resLE U V h).base).obj Top.top))
       (((Scheme.Modules.overEquiv V).functor.map (pulledFrameHom f M U e V h)).val.app
         (op ((TopologicalSpace.Opens.map (f.resLE U V h).base).obj Top.top)) z))
     ((f.resLE U V h).app Top.top).hom.map_one
@@ -2585,7 +2600,8 @@ private theorem pulledFrameIso_hom_eq (f : Quiver.Hom X Y) (M : Y.Modules)
         ((FU.map e.hom).val.app (op Top.top) (1 : U.toScheme.presheaf.obj (op Top.top))) := by
     rw [Adjunction.homEquiv_unit]
     have hn := (Scheme.Modules.pullbackPushforwardAdjunction g).unit.naturality (FU.map e.hom)
-    exact (congrArg (fun k => k.val.app (op Top.top) (1 : U.toScheme.presheaf.obj (op Top.top))) hn).symm
+    exact (congrArg
+      (fun k => k.val.app (op Top.top) (1 : U.toScheme.presheaf.obj (op Top.top))) hn).symm
   rw [hL, Category.assoc, Adjunction.homEquiv_naturality_right]
   have ha := unitPullbackHom_adjoint g
   change (Scheme.Modules.pullbackPushforwardAdjunction g).homEquiv _ _ (unitPullbackIso g).hom =
@@ -2599,7 +2615,8 @@ private theorem pulledFrameIso_hom_eq (f : Quiver.Hom X Y) (M : Y.Modules)
     fun _ _ hxy => (((SheafOfModules.evaluation V.toScheme.ringCatSheaf (op Wtop)).mapIso
       (asIso (pulledCompareHom f M U V h))).toLinearEquiv).injective hxy
   apply h_inj
-  have hW_gU : Wtop <= (TopologicalSpace.Opens.map (CategoryStruct.comp g (inclusion U)).base).obj U :=
+  have hW_gU : Wtop <=
+    (TopologicalSpace.Opens.map (CategoryStruct.comp g (inclusion U)).base).obj U :=
     fun x _ => (g.base x).2
   exact (pulledFrame_lhs f M U e V h hW_gU).trans (pulledFrame_rhs f M U e V h he hW_gU).symm
 
@@ -2884,7 +2901,8 @@ private theorem reciprocalGenerator_change (D : EffectiveCartierData X)
         (op (Over.mk (CategoryStruct.id d.chartOpen.1)))
         ((cartierTwist D m).val.map (homOfLE h).op
           ((cartierTwist_affine D c.chartOpen c.equation c.principal c.regular m).inv.val.app
-            (op (Over.mk (CategoryStruct.id c.chartOpen.1))) (1 : X.presheaf.obj (op c.chartOpen.1)))) = _
+            (op (Over.mk (CategoryStruct.id c.chartOpen.1)))
+            (1 : X.presheaf.obj (op c.chartOpen.1)))) = _
       simpa only [map_one, mul_one] using hc
     _ = _ := by
       change v.inv ^ m = localCoordinates _ d.chartOpen.1 e.symm d.chartOpen.1 le_rfl
@@ -3313,7 +3331,8 @@ private theorem twistPushforward_succ {Y : Scheme.{u}} (f : Quiver.Hom X Y)
     have hl : e.hom.val.app (op (Over.mk (CategoryStruct.id V.1)))
         ((cartierTwist E (m + 1)).val.map (homOfLE hV).op
           ((twistPushforward f D hD (m + 1)).val.app (op c.chartOpen.1)
-            ((cartierTwist_affine D c.chartOpen c.equation c.principal c.regular (m + 1)).inv.val.app
+            ((cartierTwist_affine D c.chartOpen c.equation c.principal c.regular
+              (m + 1)).inv.val.app
               (op (Over.mk (CategoryStruct.id c.chartOpen.1))) c.equation))) = tm := by
       simpa [tm] using hnext
     exact hl.trans hnum.symm
@@ -3505,7 +3524,8 @@ theorem cartierTwist_pullbackSection_restrict {Y : Scheme.{u}} (f : Quiver.Hom X
     (a : (cartierTwist D m).val.obj (op U)) :
     (cartierTwist (Subtype.mk (D.val.comap f) hD) m).val.map (homOfLE hV).op
       (cartierTwist_pullbackSection f D hD m U V h a) =
-    cartierTwist_pullbackSection f D hD m U' V' h' ((cartierTwist D m).val.map (homOfLE hU).op a) := by
+    cartierTwist_pullbackSection f D hD m U' V' h'
+      ((cartierTwist D m).val.map (homOfLE hU).op a) := by
   have hn := PresheafOfModules.naturality_apply (cartierTwist_pullback f D hD m).hom.val
     (homOfLE hV).op (pullSection f (cartierTwist D m) U V h a)
   exact hn.symm.trans (congrArg ((cartierTwist_pullback f D hD m).hom.val.app (op V'))
@@ -3526,9 +3546,11 @@ theorem cartierTwist_pullbackSection_affine {Y : Scheme.{u}} (f : Quiver.Hom X Y
     (a : (cartierTwist D m).val.obj (op U.1)) :
     (show X.presheaf.obj (op V.1) from
       (cartierTwist_affine (Subtype.mk (D.val.comap f) hD) V s hs hregs m).hom.val.app
-        (op (Over.mk (CategoryStruct.id V.1))) (cartierTwist_pullbackSection f D hD m U.1 V.1 h a)) =
+        (op (Over.mk (CategoryStruct.id V.1)))
+        (cartierTwist_pullbackSection f D hD m U.1 V.1 h a)) =
     v.inv ^ m * (f.appLE U V h).hom
-      ((cartierTwist_affine D U t ht hreg m).hom.val.app (op (Over.mk (CategoryStruct.id U.1))) a) := by
+      ((cartierTwist_affine D U t ht hreg m).hom.val.app
+        (op (Over.mk (CategoryStruct.id U.1))) a) := by
   let e := cartierTwist_affine D U t ht hreg m
   let b : Y.presheaf.obj (op U.1) := e.hom.val.app (op (Over.mk (CategoryStruct.id U.1))) a
   have hb : e.inv.val.app (op (Over.mk (CategoryStruct.id U.1))) b = a :=
@@ -3681,7 +3703,8 @@ theorem cartierTwist_pullback_evaluation {Y : Scheme.{u}} (f : Quiver.Hom X Y)
   have hn := cartierTwist_pullbackSection_affine f D hD U V h t s v ht hs hreg hregs hv m
     (cartierTwistOfFunctional D m U.1 a)
   have he := cartierTwist_affine_evaluation D U t ht hreg m (Over.mk (CategoryStruct.id U.1)) a
-  exact hn.trans (congrArg (fun z : Y.presheaf.obj (op U.1) => v.inv ^ m * (f.appLE U V h).hom z) he)
+  exact hn.trans
+    (congrArg (fun z : Y.presheaf.obj (op U.1) => v.inv ^ m * (f.appLE U V h).hom z) he)
 
 /-- Transport along an equality of Cartier data identifies their reciprocal powers. -/
 def cartierTwist_congr {D E : EffectiveCartierData X} (he : D = E) (m : Nat) :
@@ -3727,7 +3750,8 @@ theorem cartierTwist_idRegular (D : EffectiveCartierData X) :
 
 /-- The comap of Cartier data along the identity is the original data. -/
 theorem cartierTwist_idData (D : EffectiveCartierData X) :
-    (Subtype.mk (D.val.comap (CategoryStruct.id X)) (cartierTwist_idRegular D) : EffectiveCartierData X) = D :=
+    (Subtype.mk (D.val.comap (CategoryStruct.id X)) (cartierTwist_idRegular D) :
+      EffectiveCartierData X) = D :=
   Subtype.ext D.val.comap_id
 
 private theorem cartierTwist_pullbackSection_id_affine_aux (D : EffectiveCartierData X)
@@ -3795,10 +3819,12 @@ private theorem pullbackId_eq_of_basis (M N : X.Modules)
             (op (B i)) x)) = x) :
     CategoryTheory.Iso.trans a e = (Scheme.Modules.pullbackId X).app M := by
   apply CategoryTheory.Iso.ext
-  apply ((Scheme.Modules.pullbackPushforwardAdjunction (CategoryStruct.id X)).homEquiv _ _).injective
+  apply
+    ((Scheme.Modules.pullbackPushforwardAdjunction (CategoryStruct.id X)).homEquiv _ _).injective
   apply (Scheme.Modules.toPresheaf X).map_injective
   apply TopCat.Sheaf.hom_ext M.presheaf
-    ((SheafOfModules.toSheaf X.ringCatSheaf).obj ((Scheme.Modules.pushforward (CategoryStruct.id X)).obj M)) hB
+    ((SheafOfModules.toSheaf X.ringCatSheaf).obj
+      ((Scheme.Modules.pushforward (CategoryStruct.id X)).obj M)) hB
   intro i
   apply AddCommGrpCat.hom_ext
   ext x
@@ -3810,7 +3836,8 @@ private theorem pullbackSection_full_generic {Y : Scheme.{u}} (f : Quiver.Hom X 
     (U : Y.Opens) (x : M.val.obj (op U)) :
     a.val.app _ (((Scheme.Modules.pullback f).obj M).val.map (homOfLE le_rfl).op
       (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app M).val.app (op U) x)) =
-    a.val.app _ (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app M).val.app (op U) x) := by
+    a.val.app _
+      (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app M).val.app (op U) x) := by
   have hi : homOfLE (le_rfl : (TopologicalSpace.Opens.map f.base).obj U <=
       (TopologicalSpace.Opens.map f.base).obj U) =
       CategoryStruct.id ((TopologicalSpace.Opens.map f.base).obj U) := Subsingleton.elim _ _
@@ -3959,7 +3986,8 @@ private def twistTensorPullbackHom {Y : Scheme.{u}} (f : Quiver.Hom X Y) (M N : 
     (twistTensorPushforward f ((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app M)
       ((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app N))
 
-private theorem twistTensorPullbackHom_adjoint {Y : Scheme.{u}} (f : Quiver.Hom X Y) (M N : Y.Modules) :
+private theorem twistTensorPullbackHom_adjoint {Y : Scheme.{u}} (f : Quiver.Hom X Y)
+    (M N : Y.Modules) :
     (Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _ (twistTensorPullbackHom f M N) =
       twistTensorPushforward f ((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app M)
         ((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app N) :=
@@ -3990,7 +4018,8 @@ private theorem tensor_square_of_sections {Y : Scheme.{u}} (f : Quiver.Hom X Y)
       nu.val.app (op ((TopologicalSpace.Opens.map f.base).obj U.unop))
         (twistTensorSection A B (op ((TopologicalSpace.Opens.map f.base).obj U.unop))
           (a.val.app _ (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app M).val.app U x))
-          (b.val.app _ (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app N).val.app U y)))) :
+          (b.val.app _
+            (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app N).val.app U y)))) :
     CategoryStruct.comp ((Scheme.Modules.pullback f).map mu) c =
       CategoryStruct.comp (twistTensorPullbackHom f M N)
         (CategoryStruct.comp (twistTensorMap a b) nu) := by
@@ -4103,8 +4132,10 @@ private theorem cartierTwist_pullbackSection_mappedFrame {Y : Scheme.{u}} (f : Q
     (hregs : Function.Injective (fun a : X.presheaf.obj (op V.1) => (f.appLE U V h).hom t * a))
     (m : Nat) (a : (cartierTwist D m).val.obj (op U.1)) :
     (show X.presheaf.obj (op V.1) from
-      (cartierTwist_affine (Subtype.mk (D.val.comap f) hD) V ((f.appLE U V h).hom t) hs hregs m).hom.val.app
-        (op (Over.mk (CategoryStruct.id V.1))) (cartierTwist_pullbackSection f D hD m U.1 V.1 h a)) =
+      (cartierTwist_affine (Subtype.mk (D.val.comap f) hD) V ((f.appLE U V h).hom t) hs hregs
+        m).hom.val.app
+        (op (Over.mk (CategoryStruct.id V.1)))
+        (cartierTwist_pullbackSection f D hD m U.1 V.1 h a)) =
       (f.appLE U V h).hom ((cartierTwist_affine D U t ht hr m).hom.val.app
         (op (Over.mk (CategoryStruct.id U.1))) a) := by
   have hh := cartierTwist_pullbackSection_affine f D hD U V h t ((f.appLE U V h).hom t)
@@ -4128,7 +4159,8 @@ private theorem normalized_two_pullbacks {Y Z : Scheme.{u}}
     (hrG : Function.Injective (fun a : Z.presheaf.obj (op W.1) =>
       (g.appLE V W hVW).hom ((f.appLE U V hUV).hom t) * a))
     (m : Nat) (a : (cartierTwist D m).val.obj (op U.1)) :
-    (cartierTwist_affine (Subtype.mk ((Subtype.mk (D.val.comap f) hF : EffectiveCartierData X).val.comap g) hG) W
+    (cartierTwist_affine
+      (Subtype.mk ((Subtype.mk (D.val.comap f) hF : EffectiveCartierData X).val.comap g) hG) W
       ((g.appLE V W hVW).hom ((f.appLE U V hUV).hom t)) htG hrG m).hom.val.app
         (op (Over.mk (CategoryStruct.id W.1)))
       (cartierTwist_pullbackSection g (Subtype.mk (D.val.comap f) hF) hG m V.1 W.1 hVW
@@ -4302,7 +4334,8 @@ private theorem cartierTwist_comp_global {Y Z : Scheme.{u}}
         (cartierTwist_pullbackSection f D hF m U V hUV a)) =
     cartierTwist_pullbackSection (CategoryStruct.comp g f) D hC m U W
       (hVW.trans ((TopologicalSpace.Opens.map g.base).map (homOfLE hUV)).le) a := by
-  apply module_section_ext (cartierTwist (Subtype.mk (D.val.comap (CategoryStruct.comp g f)) hC) m) W
+  apply module_section_ext
+    (cartierTwist (Subtype.mk (D.val.comap (CategoryStruct.comp g f)) hC) m) W
   intro p hp
   choose T hmem hpT hTU using TopologicalSpace.Opens.isBasis_iff_nbhd.mp
     (cartierChartBasis_isBasis D) (hUV (hVW hp))
@@ -4354,8 +4387,11 @@ private theorem pullback_comp_square_of_units {Z : Scheme.{u}}
       e.val.app _ (b.val.app _
         (((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app N).val.app
           (op ((TopologicalSpace.Opens.map f.base).obj U))
-          (a.val.app _ (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app M).val.app (op U) x)))) =
-      c.val.app _ (((Scheme.Modules.pullbackPushforwardAdjunction (CategoryStruct.comp g f)).unit.app M).val.app
+          (a.val.app _
+            (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app M).val.app (op U) x)))) =
+      c.val.app _
+        (((Scheme.Modules.pullbackPushforwardAdjunction
+        (CategoryStruct.comp g f)).unit.app M).val.app
         (op U) x)) :
     CategoryStruct.comp ((Scheme.Modules.pullbackComp g f).hom.app M) c =
       CategoryStruct.comp ((Scheme.Modules.pullback g).map a) (CategoryStruct.comp b e) := by
@@ -4399,7 +4435,8 @@ private theorem pullback_comp_square_of_actions {Z : Scheme.{u}}
     (hsC : forall (U : Y.Opens) (x : M.val.obj (op U)),
       sC U ((TopologicalSpace.Opens.map (CategoryStruct.comp g f).base).obj U) le_rfl x =
         c.val.app (op ((TopologicalSpace.Opens.map (CategoryStruct.comp g f).base).obj U))
-          (((Scheme.Modules.pullbackPushforwardAdjunction (CategoryStruct.comp g f)).unit.app M).val.app
+          (((Scheme.Modules.pullbackPushforwardAdjunction
+            (CategoryStruct.comp g f)).unit.app M).val.app
             (op U) x))
     (H : forall (U : Y.Opens) (x : M.val.obj (op U)),
       e.val.app (op ((TopologicalSpace.Opens.map (CategoryStruct.comp g f).base).obj U))
@@ -4435,7 +4472,8 @@ private theorem cartierTwist_pullback_comp_aux {Y Z : Scheme.{u}}
         (cartierTwist_congr heq m).hom) :=
   pullback_comp_square_of_actions f g (cartierTwist D m)
     (cartierTwist (Subtype.mk (D.val.comap f) hF) m)
-    (cartierTwist (Subtype.mk ((Subtype.mk (D.val.comap f) hF : EffectiveCartierData X).val.comap g) hG) m)
+    (cartierTwist
+      (Subtype.mk ((Subtype.mk (D.val.comap f) hF : EffectiveCartierData X).val.comap g) hG) m)
     (cartierTwist (Subtype.mk (D.val.comap (CategoryStruct.comp g f)) hC) m)
     (cartierTwist_pullback f D hF m).hom
     (cartierTwist_pullback g (Subtype.mk (D.val.comap f) hF) hG m).hom

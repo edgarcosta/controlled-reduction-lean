@@ -1,7 +1,8 @@
 import PoleReduction.Projective.ProjectiveHyperplaneClass
 import Mathlib.Data.ZMod.Basic
 
-/-! Checks for the O(1) transition maps, the dlog class, the signed cup powers, and the de Rham generator. -/
+/-! Checks for the O(1) transition maps, the dlog class, the signed cup powers, and the de Rham
+generator. -/
 
 open CategoryTheory Opposite TopologicalSpace AlgebraicGeometry
 open Projective.GeometricCohomology

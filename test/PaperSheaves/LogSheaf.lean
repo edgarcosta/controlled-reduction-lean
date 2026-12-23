@@ -660,7 +660,8 @@ example (q : Nat) :
         F.characterLogMapOnTorus q :=
   F.characterLogMapOnTorus_square q
 
--- Unchecked: this statement should now synthesize the source theorem's exact section-module instance.
+-- Unchecked: this statement should now synthesize the source theorem's exact section-module
+-- instance.
 example (q : Nat) (U : F.toricTorus.Opens)
     (b : F.toricTorus.presheaf.obj (op U)) (u : Fin q → s → ℤ) :
     (F.characterLogMapOnTorus q).val.app (op U)
@@ -948,7 +949,8 @@ end Projective.ToricChart.SmoothFan.GlobalCharacterFollowupTest
 
 /- Axiom audit for character families in the common exterior presentation. -/
 #print axioms Projective.ToricLogCharacterWedgeTransport.wedge_family
-#print axioms Projective.ToricLogCharacterWedgeTransport.tilde_isoTop_logForms_generator_hom_apply_heq
+#print axioms
+    Projective.ToricLogCharacterWedgeTransport.tilde_isoTop_logForms_generator_hom_apply_heq
 
 #print axioms Projective.ToricLogOverlapGlobalTransport.coordinates_of_factorization
 
@@ -963,4 +965,5 @@ end Projective.ToricChart.SmoothFan.GlobalCharacterFollowupTest
 /- Axiom audit for the actual chart and overlap square specializations. -/
 #print axioms Projective.ToricLogModuleEvaluationTransport.hom_apply_heq
 #print axioms Projective.ToricLogSourceInverseTransport.iso_inv_app_apply_heq_scheme
-#print axioms Projective.ToricLogSourceInverseTransport.tilde_isoTop_character_generator_hom_apply_heq
+#print axioms
+    Projective.ToricLogSourceInverseTransport.tilde_isoTop_character_generator_hom_apply_heq

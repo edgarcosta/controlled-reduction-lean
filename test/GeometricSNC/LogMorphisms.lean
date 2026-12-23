@@ -491,7 +491,8 @@ example := @_root_.Projective.CommonResidue.GeometricSNC.SmoothLogChart.ambientR
 example := @_root_.Projective.CommonResidue.GeometricSNC.SmoothLogChart.logCotangent_projective
 example := @_root_.Projective.CommonResidue.GeometricSNC.SmoothLogChart.logCotangent_flat
 example := @_root_.Projective.CommonResidue.GeometricSNC.SmoothLogChart.divisorRing_flat
-example := @_root_.Projective.CommonResidue.GeometricSNC.SmoothLogChart.divisorLogCotangent_projective
+example :=
+    @_root_.Projective.CommonResidue.GeometricSNC.SmoothLogChart.divisorLogCotangent_projective
 example := @_root_.Projective.CommonResidue.GeometricSNC.SmoothLogChart.divisorLogCotangent_flat
 example := @_root_.Projective.CommonResidue.GeometricSNC.SmoothLogChart.localM_projective
 example := @_root_.Projective.CommonResidue.GeometricSNC.SmoothLogChart.localM_flat
@@ -673,10 +674,12 @@ example := @_root_.Projective.CommonResidue.GeometricSNC.divisorGeneric_injectiv
 example := @_root_.Projective.CommonResidue.GeometricSNC.inter_antitone
 example := @_root_.Projective.CommonResidue.GeometricSNC.sheafCoverMissesDivisor_iff_isEmpty
 example := @_root_.Projective.CommonResidue.GeometricSNC.sheafCoverMissesDivisor_mono
-example := @_root_.Projective.CommonResidue.GeometricSNC.divisorSections_subsingleton_of_missesDivisor
+example :=
+    @_root_.Projective.CommonResidue.GeometricSNC.divisorSections_subsingleton_of_missesDivisor
 example := @_root_.Projective.CommonResidue.GeometricSNC.genericOpen_missesDivisor
 example := @_root_.Projective.CommonResidue.GeometricSNC.logToEK_surjective_of_missesDivisor
-example := @_root_.Projective.CommonResidue.GeometricSNC.divisorGenericSections_subsingleton_of_missesDivisor
+example :=
+  @_root_.Projective.CommonResidue.GeometricSNC.divisorGenericSections_subsingleton_of_missesDivisor
 example := @_root_.Projective.CommonResidue.GeometricSNC.residueK_eq_zero_of_missesDivisor
 example := @_root_.Projective.CommonResidue.GeometricSNC.geometricPullbackESemilinear_apply
 example := @_root_.Projective.CommonResidue.GeometricSNC.geometricPullbackNSemilinear_apply
@@ -747,13 +750,15 @@ example := @_root_.Projective.CommonResidue.GeometricSNC.affineSections_isLocali
 #print axioms _root_.Projective.CommonResidue.GeometricSNC.SmoothLogChart.logCotangent_projective
 #print axioms _root_.Projective.CommonResidue.GeometricSNC.SmoothLogChart.logCotangent_flat
 #print axioms _root_.Projective.CommonResidue.GeometricSNC.SmoothLogChart.divisorRing_flat
-#print axioms _root_.Projective.CommonResidue.GeometricSNC.SmoothLogChart.divisorLogCotangent_projective
+#print axioms
+    _root_.Projective.CommonResidue.GeometricSNC.SmoothLogChart.divisorLogCotangent_projective
 #print axioms _root_.Projective.CommonResidue.GeometricSNC.SmoothLogChart.divisorLogCotangent_flat
 #print axioms _root_.Projective.CommonResidue.GeometricSNC.SmoothLogChart.localM_projective
 #print axioms _root_.Projective.CommonResidue.GeometricSNC.SmoothLogChart.localM_flat
 #print axioms _root_.Projective.CommonResidue.GeometricSNC.SmoothLogChart.localN_flat
 #print axioms _root_.Projective.CommonResidue.GeometricSNC.SmoothLogChart.localM_transverse_regular
-#print axioms _root_.Projective.CommonResidue.GeometricSNC.SmoothLogChart.localM_transversePow_regular
+#print axioms
+    _root_.Projective.CommonResidue.GeometricSNC.SmoothLogChart.localM_transversePow_regular
 #print axioms _root_.Projective.CommonResidue.GeometricSNC.localReg_injective
 #print axioms _root_.Projective.CommonResidue.GeometricSNC.localRegularToLog_injective
 #print axioms _root_.Projective.CommonResidue.GeometricSNC.localResidueLinear_shortExact
@@ -929,10 +934,12 @@ example := @_root_.Projective.CommonResidue.GeometricSNC.affineSections_isLocali
 #print axioms _root_.Projective.CommonResidue.GeometricSNC.inter_antitone
 #print axioms _root_.Projective.CommonResidue.GeometricSNC.sheafCoverMissesDivisor_iff_isEmpty
 #print axioms _root_.Projective.CommonResidue.GeometricSNC.sheafCoverMissesDivisor_mono
-#print axioms _root_.Projective.CommonResidue.GeometricSNC.divisorSections_subsingleton_of_missesDivisor
+#print axioms
+    _root_.Projective.CommonResidue.GeometricSNC.divisorSections_subsingleton_of_missesDivisor
 #print axioms _root_.Projective.CommonResidue.GeometricSNC.genericOpen_missesDivisor
 #print axioms _root_.Projective.CommonResidue.GeometricSNC.logToEK_surjective_of_missesDivisor
-#print axioms _root_.Projective.CommonResidue.GeometricSNC.divisorGenericSections_subsingleton_of_missesDivisor
+#print axioms
+  _root_.Projective.CommonResidue.GeometricSNC.divisorGenericSections_subsingleton_of_missesDivisor
 #print axioms _root_.Projective.CommonResidue.GeometricSNC.residueK_eq_zero_of_missesDivisor
 #print axioms _root_.Projective.CommonResidue.GeometricSNC.geometricPullbackESemilinear_apply
 #print axioms _root_.Projective.CommonResidue.GeometricSNC.geometricPullbackNSemilinear_apply
@@ -985,7 +992,8 @@ example := @_root_.Projective.CommonResidue.GeometricSNC.affineSections_isLocali
 #print axioms _root_.Projective.CommonResidue.GeometricSNC.restrictLSK
 #print axioms _root_.Projective.CommonResidue.GeometricSNC.restrictNSK
 #print axioms _root_.Projective.CommonResidue.GeometricSNC.restrictPSK
-#print axioms _root_.Projective.CommonResidue.GeometricSNC.logCotangentKaehlerEquiv_of_formallySmooth
+#print axioms
+    _root_.Projective.CommonResidue.GeometricSNC.logCotangentKaehlerEquiv_of_formallySmooth
 #print axioms _root_.Projective.CommonResidue.GeometricSNC.SmoothLogChart.logCotangentKaehlerEquiv
 #print axioms _root_.Projective.CommonResidue.GeometricSNC.AdaptedAffineChart
 #print axioms _root_.Projective.CommonResidue.GeometricSNC.adaptedSectionTransformation
@@ -1072,7 +1080,8 @@ example := @_root_.Projective.CommonResidue.GeometricSNC.affineSections_isLocali
 
 #print axioms _root_.Projective.CommonResidue.GeometricSNC.affinePullbackRestrictionIso_unit
 
-#print axioms _root_.Projective.CommonResidue.GeometricSNC.affinePullbackRestrictionIso_unit_sections
+#print axioms
+    _root_.Projective.CommonResidue.GeometricSNC.affinePullbackRestrictionIso_unit_sections
 
 /- Named local instances remain public constants. -/
 #print axioms _root_.Projective.CommonResidue.GeometricSNC.sectionModule
@@ -1290,7 +1299,8 @@ example := @_root_.Projective.CommonResidue.GeometricSNC.affineSections_isLocali
 #check @_root_.Projective.CommonResidue.GeometricSNC.divisorSections_subsingleton_of_missesDivisor
 #check @_root_.Projective.CommonResidue.GeometricSNC.genericOpen_missesDivisor
 #check @_root_.Projective.CommonResidue.GeometricSNC.logToEK_surjective_of_missesDivisor
-#check @_root_.Projective.CommonResidue.GeometricSNC.divisorGenericSections_subsingleton_of_missesDivisor
+#check
+  @_root_.Projective.CommonResidue.GeometricSNC.divisorGenericSections_subsingleton_of_missesDivisor
 #check @_root_.Projective.CommonResidue.GeometricSNC.residueK_eq_zero_of_missesDivisor
 #check @_root_.Projective.CommonResidue.GeometricSNC.geometricPullbackESemilinear_apply
 #check @_root_.Projective.CommonResidue.GeometricSNC.geometricPullbackNSemilinear_apply
@@ -1478,7 +1488,8 @@ example := @_root_.Projective.CommonResidue.GeometricSNC.affineSections_isLocali
 #print axioms _root_.Projective.CommonResidue.GeometricSNC.omegaLogMixedPullback_open_transport
 
 #check @_root_.Projective.CommonResidue.GeometricSNC.omegaLogScalarPushforwardTo_boundaryTransport
-#print axioms _root_.Projective.CommonResidue.GeometricSNC.omegaLogScalarPushforwardTo_boundaryTransport
+#print axioms
+    _root_.Projective.CommonResidue.GeometricSNC.omegaLogScalarPushforwardTo_boundaryTransport
 
 #check @_root_.Projective.CommonResidue.GeometricSNC.nativeFlatBoundary_adjoin
 #print axioms _root_.Projective.CommonResidue.GeometricSNC.nativeFlatBoundary_adjoin
@@ -1495,7 +1506,8 @@ example := @_root_.Projective.CommonResidue.GeometricSNC.affineSections_isLocali
 #check @_root_.Projective.CommonResidue.GeometricSNC.sectionNativeHAdd
 #print axioms _root_.Projective.CommonResidue.GeometricSNC.sectionNativeHAdd
 #check @_root_.Projective.CommonResidue.GeometricSNC.omegaLogScalarBaseChange_targetBoundary_isIso
-#print axioms _root_.Projective.CommonResidue.GeometricSNC.omegaLogScalarBaseChange_targetBoundary_isIso
+#print axioms
+    _root_.Projective.CommonResidue.GeometricSNC.omegaLogScalarBaseChange_targetBoundary_isIso
 #check @_root_.Projective.CommonResidue.GeometricSNC.omegaLogOpenPullbackIso
 #print axioms _root_.Projective.CommonResidue.GeometricSNC.omegaLogOpenPullbackIso
 #check @_root_.Projective.CommonResidue.GeometricSNC.omegaLogOpenPullbackIso_adjoint
@@ -1505,7 +1517,8 @@ example := @_root_.Projective.CommonResidue.GeometricSNC.affineSections_isLocali
 #check @_root_.Projective.CommonResidue.GeometricSNC.pushforwardUnitSectionsMap_adjunction
 #print axioms _root_.Projective.CommonResidue.GeometricSNC.pushforwardUnitSectionsMap_adjunction
 #check @_root_.Projective.CommonResidue.GeometricSNC.nativeLogCotangentScalarPushforward_eqToHom
-#print axioms _root_.Projective.CommonResidue.GeometricSNC.nativeLogCotangentScalarPushforward_eqToHom
+#print axioms
+    _root_.Projective.CommonResidue.GeometricSNC.nativeLogCotangentScalarPushforward_eqToHom
 #check @_root_.Projective.CommonResidue.GeometricSNC.nativeExteriorPushforward_eqToHom
 #print axioms _root_.Projective.CommonResidue.GeometricSNC.nativeExteriorPushforward_eqToHom
 #check @_root_.Projective.CommonResidue.GeometricSNC.nativeExteriorPushforward_square

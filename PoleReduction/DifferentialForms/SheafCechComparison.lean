@@ -13,7 +13,8 @@ import Mathlib.RingTheory.Flat.Basic
 
 Front and back subintervals of each increasing index determine the section restrictions.
 The signed section products extend bilinearly over the existing finite total diagonals.
-Scalar restriction identifies native Godement and ordered totals through stalk and product comparisons.
+Scalar restriction identifies native Godement and ordered totals through stalk and product
+comparisons.
 The sheafified tensor-extension unit then gives the coefficient comparison square.
 -/
 
@@ -498,7 +499,8 @@ lemma face_vertex {n : Nat} (J : FiniteOrderedCech.Index I (n + 1))
 
 lemma vertex_sign (R : Type) [CommRing R] {n : Nat} (J : FiniteOrderedCech.Index I n)
     (i : Fin (n + 1)) :
-    FiniteOrderedCech.sign R J.val.val (J.val.val.orderEmbOfFin J.property i) = (-1 : R) ^ i.val := by
+    FiniteOrderedCech.sign R J.val.val (J.val.val.orderEmbOfFin J.property i) =
+      (-1 : R) ^ i.val := by
   unfold FiniteOrderedCech.sign
   congr 1
   let v := J.val.val.orderEmbOfFin J.property
@@ -937,7 +939,8 @@ namespace Projective.GeometricCohomology
 variable {R : Type} [CommRing R] {T : TopCat.{0}}
 variable {I : Type} [Fintype I] [LinearOrder I]
 
-theorem cechPairing_ιTotal {K L P : RSheafComplex R T} (U : FinOpenCover T I) (mu : SectionPairing K L P)
+theorem cechPairing_ιTotal {K L P : RSheafComplex R T} (U : FinOpenCover T I)
+    (mu : SectionPairing K L P)
     (a b r q s t : Nat) (hrq : r + q = a) (hst : s + t = b)
     (x : ((cechBicomplex U K).X r).X q) (y : ((cechBicomplex U L).X s).X t) :
     cechPairing U mu a b
@@ -998,7 +1001,8 @@ private lemma cech_total_ι_cast_left (U : FinOpenCover T I) (K : RSheafComplex 
   subst r'
   rfl
 
-private lemma cech_total_ι_cast_right (U : FinOpenCover T I) (K : RSheafComplex R T) (r q q' n : Nat)
+private lemma cech_total_ι_cast_right (U : FinOpenCover T I) (K : RSheafComplex R T)
+    (r q q' n : Nat)
     (e : q = q') (h : r + q' = n) (x : ((cechBicomplex U K).X r).X q) :
     (cechBicomplex U K).ιTotal (ComplexShape.up Nat) r q' n h
       (eqToHom (congrArg (fun m => ((cechBicomplex U K).X r).X m) e) x) =
@@ -1016,7 +1020,8 @@ private lemma cech_total_ι_cast (U : FinOpenCover T I) (K : RSheafComplex R T) 
   rfl
 
 lemma cechPairing_d_left_summands {K L P : RSheafComplex R T}
-    (U : FinOpenCover T I) (mu : SectionPairing K L P) (a b r q s t : Nat) (hrq : r + q = a) (hst : s + t = b)
+    (U : FinOpenCover T I) (mu : SectionPairing K L P) (a b r q s t : Nat) (hrq : r + q = a)
+    (hst : s + t = b)
     (x : ((cechBicomplex U K).X r).X q) (y : ((cechBicomplex U L).X s).X t) :
     cechPairing U mu (a + 1) b
       ((cech U K).d a (a + 1)
@@ -1036,7 +1041,8 @@ lemma cechPairing_d_left_summands {K L P : RSheafComplex R T}
   rw [cechPairing_ιTotal U, cechPairing_ιTotal U]
 
 lemma cechPairing_d_right_summands {K L P : RSheafComplex R T}
-    (U : FinOpenCover T I) (mu : SectionPairing K L P) (a b r q s t : Nat) (hrq : r + q = a) (hst : s + t = b)
+    (U : FinOpenCover T I) (mu : SectionPairing K L P) (a b r q s t : Nat) (hrq : r + q = a)
+    (hst : s + t = b)
     (x : ((cechBicomplex U K).X r).X q) (y : ((cechBicomplex U L).X s).X t) :
     cechPairing U mu a (b + 1)
       ((cechBicomplex U K).ιTotal (ComplexShape.up Nat) r q a hrq x)
@@ -1055,7 +1061,8 @@ lemma cechPairing_d_right_summands {K L P : RSheafComplex R T}
     cechPairing_ιTotal U, cechPairing_ιTotal U]
 
 lemma cechPairing_d_summands {K L P : RSheafComplex R T}
-    (U : FinOpenCover T I) (mu : SectionPairing K L P) (a b r q s t : Nat) (hrq : r + q = a) (hst : s + t = b)
+    (U : FinOpenCover T I) (mu : SectionPairing K L P) (a b r q s t : Nat) (hrq : r + q = a)
+    (hst : s + t = b)
     (x : ((cechBicomplex U K).X r).X q) (y : ((cechBicomplex U L).X s).X t) :
     (cech U P).d (a + b) (a + b + 1)
       (cechPairing U mu a b
@@ -1084,7 +1091,8 @@ lemma cechPairing_d_summands {K L P : RSheafComplex R T}
   rw [cechPairing_ιTotal U, cechTotal_d_ι,
     cechBidegreePairing_horizontal_leibniz U, cechBidegreePairing_internal_leibniz U]
   simp only [map_add, map_smul]
-  rw [cech_total_ι_cast_left, cech_total_ι_cast_left, cech_total_ι_cast_right, cech_total_ι_cast_right U] <;> omega
+  rw [cech_total_ι_cast_left, cech_total_ι_cast_left, cech_total_ι_cast_right,
+    cech_total_ι_cast_right U] <;> omega
 
 private lemma cech_total_leibniz_algebra {A : Type*} [AddCommGroup A] [Module R A]
     (u v w z : A) (r q s : Nat) :
@@ -1099,7 +1107,8 @@ private lemma cech_total_leibniz_algebra {A : Type*} [AddCommGroup A] [Module R 
   module
 
 lemma cechPairing_leibniz_summands {K L P : RSheafComplex R T}
-    (U : FinOpenCover T I) (mu : SectionPairing K L P) (a b r q s t : Nat) (hrq : r + q = a) (hst : s + t = b)
+    (U : FinOpenCover T I) (mu : SectionPairing K L P) (a b r q s t : Nat) (hrq : r + q = a)
+    (hst : s + t = b)
     (x : ((cechBicomplex U K).X r).X q) (y : ((cechBicomplex U L).X s).X t) :
     (cech U P).d (a + b) (a + b + 1)
       (cechPairing U mu a b
@@ -1327,13 +1336,15 @@ private def quotientCyclePairing {K L P : CochainComplex (ModuleCat.{0} R) Nat}
     exact (Submodule.Quotient.mk_eq_zero _).mpr
       (productCyclePairing_boundary_right mu a b x w)
 
-def gradedCup {K L P : CochainComplex (ModuleCat.{0} R) Nat} (mu : GradedPairing K L P) (a b : Nat) :
+def gradedCup {K L P : CochainComplex (ModuleCat.{0} R) Nat} (mu : GradedPairing K L P)
+    (a b : Nat) :
     K.homology a →ₗ[R] L.homology b →ₗ[R] P.homology (a + b) :=
   ((quotientCyclePairing mu a b).compl₁₂
     (productHomologyIso K a).hom.hom (productHomologyIso L b).hom.hom).compr₂
       (productHomologyIso P (a + b)).inv.hom
 
-private def productClass (K : CochainComplex (ModuleCat.{0} R) Nat) (a : Nat) (x : productCycles K a) :
+private def productClass (K : CochainComplex (ModuleCat.{0} R) Nat) (a : Nat)
+    (x : productCycles K a) :
     K.homology a := (productHomologyIso K a).inv (Submodule.Quotient.mk x)
 
 private lemma gradedCup_class {K L P : CochainComplex (ModuleCat.{0} R) Nat}
@@ -1613,7 +1624,8 @@ def resolvedSectionPairing {M N P : RSheaf R T} (mu : SectionBilinear M N P) :
     exact h
 
 abbrev iteratedComplex (K : RSheafComplex R T) (r : Nat) : RSheafComplex R T :=
-  ((Godement.MonadResolution.iterate (Godement.stalkMonad (ModuleCat R) T) (r + 1)).mapHomologicalComplex
+  ((Godement.MonadResolution.iterate (Godement.stalkMonad (ModuleCat R) T)
+    (r + 1)).mapHomologicalComplex
     (ComplexShape.up Nat)).obj K
 
 def fixedResolutionPairing {K L P : RSheafComplex R T} (mu : SectionPairing K L P)
@@ -2003,9 +2015,12 @@ private lemma triplePairing_d_left_cast (U : FinOpenCover T I)
           (OrderedSections.map U ((CechProducts.iteratedComplex K r).d q (q + 1)) a x) y) := by
   rw [triplePairing_d_left_summands]
   simp only [map_add, map_smul]
-  erw [triple_ι_cast_total U P (a + 1 + b) (r + s) (q + t) (n + 1 + m) (n + m + 1) (by omega : n + 1 + m = n + m + 1),
-    triple_ι_cast_total U P (a + b) (r + 1 + s) (q + t) (n + 1 + m) (n + m + 1) (by omega : n + 1 + m = n + m + 1),
-    triple_ι_cast_total U P (a + b) (r + s) (q + 1 + t) (n + 1 + m) (n + m + 1) (by omega : n + 1 + m = n + m + 1)]
+  erw [triple_ι_cast_total U P (a + 1 + b) (r + s) (q + t) (n + 1 + m) (n + m + 1)
+    (by omega : n + 1 + m = n + m + 1),
+    triple_ι_cast_total U P (a + b) (r + 1 + s) (q + t) (n + 1 + m) (n + m + 1)
+      (by omega : n + 1 + m = n + m + 1),
+    triple_ι_cast_total U P (a + b) (r + s) (q + 1 + t) (n + 1 + m) (n + m + 1)
+    (by omega : n + 1 + m = n + m + 1)]
 
 private lemma triplePairing_d_right_cast (U : FinOpenCover T I)
     (mu : SectionPairing K L P) (n m a r q b s t : Nat)
@@ -2026,9 +2041,12 @@ private lemma triplePairing_d_right_cast (U : FinOpenCover T I)
           (OrderedSections.map U ((CechProducts.iteratedComplex L s).d t (t + 1)) b y)) := by
   rw [triplePairing_d_right_summands]
   simp only [map_add, map_smul]
-  erw [triple_ι_cast_total U P (a + (b + 1)) (r + s) (q + t) (n + (m + 1)) (n + m + 1) (by omega : n + (m + 1) = n + m + 1),
-    triple_ι_cast_total U P (a + b) (r + (s + 1)) (q + t) (n + (m + 1)) (n + m + 1) (by omega : n + (m + 1) = n + m + 1),
-    triple_ι_cast_total U P (a + b) (r + s) (q + (t + 1)) (n + (m + 1)) (n + m + 1) (by omega : n + (m + 1) = n + m + 1)]
+  erw [triple_ι_cast_total U P (a + (b + 1)) (r + s) (q + t) (n + (m + 1)) (n + m + 1)
+    (by omega : n + (m + 1) = n + m + 1),
+    triple_ι_cast_total U P (a + b) (r + (s + 1)) (q + t) (n + (m + 1)) (n + m + 1)
+      (by omega : n + (m + 1) = n + m + 1),
+    triple_ι_cast_total U P (a + b) (r + s) (q + (t + 1)) (n + (m + 1)) (n + m + 1)
+    (by omega : n + (m + 1) = n + m + 1)]
 
 private lemma triplePairing_leibniz_summands (U : FinOpenCover T I)
     (mu : SectionPairing K L P) (n m a r q b s t : Nat)
@@ -2109,7 +2127,8 @@ theorem cechComparison_cup (U : FinOpenCover T I) (mu : SectionPairing K L P)
     (a b : Nat) (x : (cech U K).homology a) (y : (cech U L).homology b) :
     (cechComparison U P hP (a + b)).hom (cechCup U mu a b x y) =
       hyperHCup mu a b ((cechComparison U K hK a).hom x) ((cechComparison U L hL b).hom y) := by
-  apply (asIso (HomologicalComplex.homologyMap (godementRestriction U P) (a + b))).toLinearEquiv.injective
+  apply (asIso
+    (HomologicalComplex.homologyMap (godementRestriction U P) (a + b))).toLinearEquiv.injective
   change HomologicalComplex.homologyMap (godementRestriction U P) (a + b)
     ((cechComparison U P hP (a + b)).hom (cechCup U mu a b x y)) =
       HomologicalComplex.homologyMap (godementRestriction U P) (a + b)
@@ -2294,7 +2313,8 @@ variable {K : RSheafComplex R T}
 private lemma cech_assoc_total_cast (U : FinOpenCover T I) (K : RSheafComplex R T)
     {r s q t a b : Nat} (er : r = s) (eq : q = t) (e : a = b)
     (hrq : r + q = a) (hst : s + t = b) (x : ((cechBicomplex U K).X r).X q) :
-    eqToHom (congrArg (cech U K).X e) ((cechBicomplex U K).ιTotal (ComplexShape.up Nat) r q a hrq x) =
+    eqToHom (congrArg (cech U K).X e)
+      ((cechBicomplex U K).ιTotal (ComplexShape.up Nat) r q a hrq x) =
       (cechBicomplex U K).ιTotal (ComplexShape.up Nat) s t b hst
         (CechProducts.internalTransport U K s eq
           (eqToHom (congrArg (fun r => ModuleCat.of R (doubleTerm U K r q)) er) x)) := by
@@ -2357,10 +2377,12 @@ theorem cechPairing_assoc (U : FinOpenCover T I) (A : SectionDGA K) (a b c : Nat
     cechPairing U A.toSectionPairing a (b + c) x
       (cechPairing U A.toSectionPairing b c y z) := by
   have h : cechPairing_assoc_left U A a b c = cechPairing_assoc_right U A a b c := by
-    apply CechProducts.total_linear_ext (cechBicomplex U K) a (A := ModuleCat.of R ((cech U K).X b →ₗ[R]
+    apply CechProducts.total_linear_ext (cechBicomplex U K) a
+      (A := ModuleCat.of R ((cech U K).X b →ₗ[R]
       (cech U K).X c →ₗ[R] (cech U K).X (a + (b + c))))
     intro r q hrq x'
-    apply CechProducts.total_linear_ext (cechBicomplex U K) b (A := ModuleCat.of R ((cech U K).X c →ₗ[R]
+    apply CechProducts.total_linear_ext (cechBicomplex U K) b
+      (A := ModuleCat.of R ((cech U K).X c →ₗ[R]
       (cech U K).X (a + (b + c))))
     intro s t hst y'
     apply CechProducts.total_linear_ext (cechBicomplex U K) c
@@ -2441,7 +2463,8 @@ theorem cechComparison_cupPower (U : FinOpenCover T I) (A : SectionDGA K)
     (cechComparison U K hK (j * d)).hom (cechCupPower U A d x j) =
       cupPower A d ((cechComparison U K hK d).hom x) j := by
   induction j with
-  | zero => rw [cechCupPower_zero, cupPower_zero, cechComparison_degreeTransport, cechComparison_unit]
+  | zero =>
+      rw [cechCupPower_zero, cupPower_zero, cechComparison_degreeTransport, cechComparison_unit]
   | succ j ih =>
     rw [cechCupPower_succ, cupPower_succ, cechComparison_degreeTransport,
       cechComparison_cup U A.toSectionPairing hK hK hK, ih]
@@ -2570,7 +2593,8 @@ lemma gradedCup_assoc (mu : GradedPairing C C C)
   obtain ⟨x, rfl⟩ := cochainClass_surjective C a x
   obtain ⟨y, rfl⟩ := cochainClass_surjective C b y
   obtain ⟨z, rfl⟩ := cochainClass_surjective C c z
-  rw [gradedCup_cochainClass, gradedCup_cochainClass, cochainClass_transport (C := C) (Nat.add_assoc a b c),
+  rw [gradedCup_cochainClass, gradedCup_cochainClass,
+    cochainClass_transport (C := C) (Nat.add_assoc a b c),
     gradedCup_cochainClass, gradedCup_cochainClass]
   apply congrArg (cochainClass C (a + (b + c)))
   apply Subtype.ext
@@ -2613,7 +2637,8 @@ variable {K : RSheafComplex R T}
 
 private lemma cechHtransport_eq (U : FinOpenCover T I) (K : RSheafComplex R T)
     {a b : Nat} (e : a = b) (x : (cech U K).homology a) :
-    cechHDegreeTransport U K e x = eqToHom (congrArg (fun n => (cech U K).homology n) e) x := by subst b; rfl
+    cechHDegreeTransport U K e x = eqToHom (congrArg (fun n => (cech U K).homology n) e) x := by
+      subst b; rfl
 
 theorem cechCup_assoc (U : FinOpenCover T I) (A : SectionDGA K) (a b c : Nat)
     (x : (cech U K).homology a) (y : (cech U K).homology b) (z : (cech U K).homology c) :
@@ -2677,7 +2702,8 @@ lemma awAt_assoc_into (V : Opens T) (mu : SectionBilinear A B D) (nu : SectionBi
     (x : ((godement A).obj ⦋r⦌).obj.obj (op V))
     (y : ((godement B).obj ⦋s⦌).obj.obj (op V))
     (z : ((godement C).obj ⦋t⦌).obj.obj (op V)) :
-    (((Godement.MonadResolution.iterate (Godement.stalkMonad (ModuleCat R) T)) (n + 1)).map h).hom.app (op V)
+    (((Godement.MonadResolution.iterate (Godement.stalkMonad (ModuleCat R) T)) (n + 1)).map
+      h).hom.app (op V)
       (((godement F).map (SimplexCategory.subinterval 0 ((r + s) + t) (by omega))).hom.app
         (op V) (awAt V nu (r + s) t (awAt V mu r s x y) z)) =
     ((godement G).map (SimplexCategory.subinterval 0 (r + (s + t)) (by omega))).hom.app
@@ -2709,13 +2735,17 @@ theorem awAt_unit_left (V : Opens T) (mu : SectionBilinear M N P)
     (hc : ∀ (V : Opens T) (b : N.obj.obj (op V)), h.hom.app (op V) (mu.app V (u V) b) = b)
     (r : Nat) (x : ((godement N).obj ⦋r⦌).obj.obj (op V)) :
     sectionDegreeTransport (Godement.resolution N) (Nat.zero_add r) V
-      ((((Godement.MonadResolution.iterate (Godement.stalkMonad (ModuleCat R) T)) (0 + r + 1)).map h).hom.app (op V)
+      ((((Godement.MonadResolution.iterate (Godement.stalkMonad (ModuleCat R) T)) (0 + r + 1)).map
+        h).hom.app (op V)
         (awAt V mu 0 r (SectionBilinear.unitSection u 1 V) x)) = x := by
-  have hraw : (((Godement.MonadResolution.iterate (Godement.stalkMonad (ModuleCat R) T)) (0 + r + 1)).map h).hom.app (op V)
+  have hraw :
+    (((Godement.MonadResolution.iterate (Godement.stalkMonad (ModuleCat R) T)) (0 + r + 1)).map
+    h).hom.app (op V)
       (awAt V mu 0 r (SectionBilinear.unitSection u 1 V) x) =
       ((godement N).map (SimplexCategory.subinterval 0 r (le_refl (0 + r)))).hom.app
         (op V) x := by
-    change (((Godement.MonadResolution.iterate (Godement.stalkMonad (ModuleCat R) T)) (0 + r + 1)).map h).hom.app (op V)
+    change (((Godement.MonadResolution.iterate (Godement.stalkMonad (ModuleCat R) T))
+      (0 + r + 1)).map h).hom.app (op V)
       ((mu.iterate (0 + r + 1)).app V
         (((godement M).map (SimplexCategory.subinterval 0 0 (by omega))).hom.app (op V)
           (SectionBilinear.unitSection u 1 V))
@@ -2733,13 +2763,17 @@ theorem awAt_unit_right (V : Opens T) (mu : SectionBilinear M N P)
     (hc : ∀ (V : Opens T) (a : M.obj.obj (op V)), h.hom.app (op V) (mu.app V a (u V)) = a)
     (r : Nat) (x : ((godement M).obj ⦋r⦌).obj.obj (op V)) :
     sectionDegreeTransport (Godement.resolution M) (Nat.add_zero r) V
-      ((((Godement.MonadResolution.iterate (Godement.stalkMonad (ModuleCat R) T)) (r + 0 + 1)).map h).hom.app (op V)
+      ((((Godement.MonadResolution.iterate (Godement.stalkMonad (ModuleCat R) T)) (r + 0 + 1)).map
+        h).hom.app (op V)
         (awAt V mu r 0 x (SectionBilinear.unitSection u 1 V))) = x := by
-  have hraw : (((Godement.MonadResolution.iterate (Godement.stalkMonad (ModuleCat R) T)) (r + 0 + 1)).map h).hom.app (op V)
+  have hraw :
+    (((Godement.MonadResolution.iterate (Godement.stalkMonad (ModuleCat R) T)) (r + 0 + 1)).map
+    h).hom.app (op V)
       (awAt V mu r 0 x (SectionBilinear.unitSection u 1 V)) =
       ((godement M).map (SimplexCategory.subinterval 0 r (by omega : 0 + r ≤ r + 0))).hom.app
         (op V) x := by
-    change (((Godement.MonadResolution.iterate (Godement.stalkMonad (ModuleCat R) T)) (r + 0 + 1)).map h).hom.app (op V)
+    change (((Godement.MonadResolution.iterate (Godement.stalkMonad (ModuleCat R) T))
+      (r + 0 + 1)).map h).hom.app (op V)
       ((mu.iterate (r + 0 + 1)).app V
         (((godement M).map (SimplexCategory.subinterval 0 r (by omega))).hom.app (op V) x)
         (((godement N).map (SimplexCategory.subinterval r 0 (le_refl (r + 0)))).hom.app
@@ -2758,7 +2792,8 @@ private lemma iterate_transport (K : RSheafComplex R T) (n : Nat) {a b : Nat}
     ((((Godement.MonadResolution.iterate (Godement.stalkMonad (ModuleCat R) T)) n).map
       (eqToHom (congrArg K.X e))).hom.app (op V)) =
     ModuleCat.ofHom (sectionDegreeTransport
-      ((((Godement.MonadResolution.iterate (Godement.stalkMonad (ModuleCat R) T)) n).mapHomologicalComplex
+      ((((Godement.MonadResolution.iterate (Godement.stalkMonad (ModuleCat R) T))
+        n).mapHomologicalComplex
          (ComplexShape.up Nat)).obj K) e V) := by
   subst b
   change ((((Godement.MonadResolution.iterate (Godement.stalkMonad (ModuleCat R) T)) n).map
@@ -2767,11 +2802,13 @@ private lemma iterate_transport (K : RSheafComplex R T) (n : Nat) {a b : Nat}
   rfl
 
 theorem dga_awAt_assoc (V : Opens T) (A : SectionDGA K) (r q s t v u : Nat)
-    (x : ((Godement.resolution (K.X q)).X r).obj.obj (op V)) (y : ((Godement.resolution (K.X t)).X s).obj.obj (op V))
+    (x : ((Godement.resolution (K.X q)).X r).obj.obj (op V))
+    (y : ((Godement.resolution (K.X t)).X s).obj.obj (op V))
     (z : ((Godement.resolution (K.X u)).X v).obj.obj (op V)) :
     sectionDegreeTransport (Godement.resolution (K.X (q + (t + u)))) (Nat.add_assoc r s v) V
       (sectionDegreeTransport
-        ((((Godement.MonadResolution.iterate (Godement.stalkMonad (ModuleCat R) T)) ((r + s) + v + 1)).mapHomologicalComplex (ComplexShape.up Nat)).obj K)
+        ((((Godement.MonadResolution.iterate (Godement.stalkMonad (ModuleCat R) T))
+          ((r + s) + v + 1)).mapHomologicalComplex (ComplexShape.up Nat)).obj K)
         (Nat.add_assoc q t u) V
         (awAt V (A.pairing (q + t) u) (r + s) v
           (awAt V (A.pairing q t) r s x y) z)) =
@@ -2810,7 +2847,8 @@ variable {K : RSheafComplex R T}
 private def tripleAssocHom (K : RSheafComplex R T) (r s v q t u : Nat) :
     (Godement.resolution (K.X ((q + t) + u))).X ((r + s) + v) ⟶
       (Godement.resolution (K.X (q + (t + u)))).X (r + (s + v)) :=
-  ((Godement.MonadResolution.iterate (Godement.stalkMonad (ModuleCat R) T)) ((r + s) + v + 1)).map (eqToHom (congrArg K.X (Nat.add_assoc q t u))) ≫
+  ((Godement.MonadResolution.iterate (Godement.stalkMonad (ModuleCat R) T)) ((r + s) + v + 1)).map
+  (eqToHom (congrArg K.X (Nat.add_assoc q t u))) ≫
     eqToHom (congrArg (fun n => (Godement.resolution (K.X (q + (t + u)))).X n)
       (Nat.add_assoc r s v))
 
@@ -2822,7 +2860,8 @@ private lemma tripleAssocHom_apply (K : RSheafComplex R T) (r s v q t u : Nat)
           (Nat.add_assoc q t u) V x) := by
   change (eqToHom (congrArg (fun n => (Godement.resolution (K.X (q + (t + u)))).X n)
     (Nat.add_assoc r s v))).hom.app (op V)
-      ((((Godement.MonadResolution.iterate (Godement.stalkMonad (ModuleCat R) T)) ((r + s) + v + 1)).map (eqToHom (congrArg K.X (Nat.add_assoc q t u)))).hom.app
+      ((((Godement.MonadResolution.iterate (Godement.stalkMonad (ModuleCat R) T))
+        ((r + s) + v + 1)).map (eqToHom (congrArg K.X (Nat.add_assoc q t u)))).hom.app
         (op V) x) = _
   rw [sectionTransport_map (Godement.resolution (K.X (q + (t + u)))) (Nat.add_assoc r s v) V,
     CechProducts.Resolved.iterate_transport K ((r + s) + v + 1) (Nat.add_assoc q t u) V]
@@ -2867,7 +2906,8 @@ theorem cechGodementBidegreePairing_assoc (U : FinOpenCover T I) (A : SectionDGA
       (CechProducts.resolvedPairing (A.pairing (q + t) u) (r + s) v)
       (CechProducts.resolvedPairing (A.pairing t u) s v)
       (CechProducts.resolvedPairing (A.pairing q (t + u)) r (s + v))
-      (tripleAssocHom K r s v q t u) (fun V x y z => triplePairing_assoc_sections A r q s t v u V x y z)
+      (tripleAssocHom K r s v q t u)
+      (fun V x y z => triplePairing_assoc_sections A r q s t v u V x y z)
       a b c (a + (b + c)) (Nat.add_assoc a b c) J x y z
     rw [tripleAssocHom_apply] at h
     exact h
@@ -2935,7 +2975,8 @@ private def cechGodementPairing_assoc_left (U : FinOpenCover T I) (A : SectionDG
       ext z
       simp only [LinearMap.comp_apply, _root_.map_smul, LinearMap.smul_apply])
 
-private def cechGodementPairing_assoc_right (U : FinOpenCover T I) (A : SectionDGA K) (a b c : Nat) :
+private def cechGodementPairing_assoc_right (U : FinOpenCover T I) (A : SectionDGA K)
+    (a b c : Nat) :
     (cechGodement U K).X a →ₗ[R] (cechGodement U K).X b →ₗ[R]
       (cechGodement U K).X c →ₗ[R] (cechGodement U K).X (a + (b + c)) :=
   LinearMap.mk₂ R (fun x y => (cechGodementPairing U A.toSectionPairing a (b + c) x).comp
@@ -2963,7 +3004,8 @@ theorem cechGodementPairing_assoc (U : FinOpenCover T I) (A : SectionDGA K) (a b
         (cechGodementPairing U A.toSectionPairing a b x y) z) =
       cechGodementPairing U A.toSectionPairing a (b + c) x
         (cechGodementPairing U A.toSectionPairing b c y z) := by
-  have h : cechGodementPairing_assoc_left U A a b c = cechGodementPairing_assoc_right U A a b c := by
+  have h : cechGodementPairing_assoc_left U A a b c =
+    cechGodementPairing_assoc_right U A a b c := by
     apply triple_linear_ext U K a
       (A := ModuleCat.of R ((cechGodement U K).X b →ₗ[R]
         (cechGodement U K).X c →ₗ[R] (cechGodement U K).X (a + (b + c))))
@@ -3459,7 +3501,8 @@ theorem cechMap_cupPower (U : FinOpenCover T I) (A : SectionDGA K) (B : SectionD
     HomologicalComplex.homologyMap (cechMap U alpha) (j * d) (cechCupPower U A d x j) =
       cechCupPower U B d (HomologicalComplex.homologyMap (cechMap U alpha) d x) j := by
   induction j with
-  | zero => rw [cechCupPower_zero, cechCupPower_zero, cechMap_degreeTransport, cechMap_unit U A B alpha hu]
+  | zero => rw
+      [cechCupPower_zero, cechCupPower_zero, cechMap_degreeTransport, cechMap_unit U A B alpha hu]
   | succ j ih =>
     rw [cechCupPower_succ, cechCupPower_succ, cechMap_degreeTransport,
       cechCup_naturality U A.toSectionPairing B.toSectionPairing alpha alpha alpha hc, ih]
@@ -3794,7 +3837,8 @@ lemma enum_reindex (e : I ≃o J) {n : Nat} (s : FiniteOrderedCech.Index I n) :
 omit [Fintype I] [Fintype J] in
 lemma subinterval_reindex (e : I ≃o J) {n : Nat} (s : FiniteOrderedCech.Index I n)
     (start len : Nat) (h : start + len ≤ n) :
-    subinterval (indexReindex e n s) start len h = indexReindex e len (subinterval s start len h) := by
+    subinterval (indexReindex e n s) start len h =
+      indexReindex e len (subinterval s start len h) := by
   apply Subtype.ext
   apply Subtype.ext
   change Finset.univ.map _ = (Finset.univ.map _).map e.toEquiv.toEmbedding
@@ -3998,7 +4042,8 @@ open CategoryTheory CategoryTheory.Functor CategoryTheory.Limits Opposite Topolo
 namespace Projective.GeometricCohomology.CechCoefficients
 variable {R B : Type} [CommRing R] [CommRing B] (rho : R →+* B) (T : TopCat.{0})
 abbrev res := ModuleCat.restrictScalars rho
-abbrev forgetSheaf : RSheaf B T ⥤ RSheaf R T := sheafCompose (Opens.grothendieckTopology T) (res rho)
+abbrev forgetSheaf : RSheaf B T ⥤ RSheaf R T :=
+    sheafCompose (Opens.grothendieckTopology T) (res rho)
 instance : (forgetSheaf rho T).Additive where
   map_add := by intros; rfl
 abbrev forgetComplex := (forgetSheaf rho T).mapHomologicalComplex (ComplexShape.up Nat)
@@ -4047,7 +4092,8 @@ def skyscraperIso (x : T) (A : ModuleCat B) :
     dsimp [skyscraperSectionIso, forgetSheaf, sheafCompose, skyscraperSheaf,
       skyscraperPresheaf]
     simp only [h, hV, dite_true, Iso.trans_hom, Iso.symm_hom, eqToIso.hom,
-      Functor.mapIso_inv, eqToIso.inv, eqToHom_map, eqToHom_trans, Category.assoc, eqToHom_trans_assoc]
+      Functor.mapIso_inv, eqToIso.inv, eqToHom_map, eqToHom_trans, Category.assoc,
+      eqToHom_trans_assoc]
   · have hz : IsZero ((res rho).obj (⊤_ (ModuleCat B))) :=
       (res rho).map_isZero (show IsTerminal (⊤_ (ModuleCat B)) from terminalIsTerminal).isZero
     have hz' : IsZero ((res rho).obj (if x ∈ W.unop then A else ⊤_ (ModuleCat B))) := by
@@ -4105,7 +4151,8 @@ open Classical in
   change _ ≫ ((forgetSheaf rho T).map
     (Pi.π (fun y : T => skyscraperSheaf y ((stalkFunctor (ModuleCat B) y).obj M.obj)) x)).hom.app
       (op V) ≫ (res rho).map (eqToHom (ite_eq_left hx)) = _
-  erw [← Category.assoc, hp, Category.assoc, Category.assoc, skyscraperIso_evaluation rho T x _ V hx]
+  erw [← Category.assoc, hp, Category.assoc, Category.assoc,
+    skyscraperIso_evaluation rho T x _ V hx]
   simp [skyscraperSheafFunctor, SkyscraperPresheafFunctor.map', hx, Category.assoc]
 
 theorem forgetProduct_hom_ext {A : RSheaf R T} {M : RSheaf B T}
@@ -4293,7 +4340,8 @@ abbrev res := ModuleCat.restrictScalars rho
 abbrev resComplex := (res rho).mapHomologicalComplex (ComplexShape.up Nat)
 abbrev mapBi (C : HomologicalComplex₂ (ModuleCat B) (ComplexShape.up Nat)
     (ComplexShape.up Nat)) : HomologicalComplex₂ (ModuleCat R)
-    (ComplexShape.up Nat) (ComplexShape.up Nat) := ((resComplex rho).mapHomologicalComplex (ComplexShape.up Nat)).obj C
+    (ComplexShape.up Nat) (ComplexShape.up Nat) :=
+    ((resComplex rho).mapHomologicalComplex (ComplexShape.up Nat)).obj C
 
 def totalDegreeIso (C : HomologicalComplex₂ (ModuleCat B) (ComplexShape.up Nat)
     (ComplexShape.up Nat)) (n : Nat) :
@@ -4385,7 +4433,8 @@ def homologyRestrictionIso (C : CochainComplex (ModuleCat B) Nat) (n : Nat) :
 
 def hyperHRestrictionIso (K : RSheafComplex B T) (n : Nat) :
     HyperH ((forgetComplex rho T).obj K) n ≅ (res rho).obj (HyperH K n) :=
-  (HomologicalComplex.homologyFunctor (ModuleCat R) (ComplexShape.up Nat) n).mapIso (rGammaIso rho T K) ≪≫
+  (HomologicalComplex.homologyFunctor (ModuleCat R) (ComplexShape.up Nat) n).mapIso
+  (rGammaIso rho T K) ≪≫
     homologyRestrictionIso rho (RGamma K) n
 
 def resolution : forgetSheaf rho T ⋙
@@ -4512,7 +4561,8 @@ def resolvedColumnIso (K : RSheafComplex B T) (a : Nat) :
 @[reassoc] theorem resolvedColumn_delta (K : RSheafComplex B T) (a : Nat) :
     (resolvedColumnIso rho U K a).hom ≫
         ((resComplex rho).mapHomologicalComplex (ComplexShape.up Nat)).map (resolvedDelta U K a) =
-      resolvedDelta U ((forgetComplex rho T).obj K) a ≫ (resolvedColumnIso rho U K (a + 1)).hom := by
+      resolvedDelta U ((forgetComplex rho T).obj K) a ≫
+        (resolvedColumnIso rho U K (a + 1)).hom := by
   ext r q : 2
   change (OrderedSections.map U ((iterateIso rho T (r + 1)).hom.app (K.X q)) a ≫
       (orderedTermIso rho U
@@ -5257,7 +5307,8 @@ theorem coefficient_tensor_comparison (K : RSheafComplex R T) (n : Nat) :
 theorem coefficient_tensor_comparison_isos (K : RSheafComplex R T) (hK : AcyclicOn U K)
     (hB : AcyclicOn U ((extendComplex rho T).obj K)) (n : Nat) :
     coefficientCechB rho T U K n ≫ (cechComparison U ((extendComplex rho T).obj K) hB n).hom =
-      (ModuleCat.extendScalars rho).map (cechComparison U K hK n).hom ≫ coefficientHyperHB rho T K n :=
+      (ModuleCat.extendScalars rho).map (cechComparison U K hK n).hom ≫
+      coefficientHyperHB rho T K n :=
   coefficient_tensor_comparison rho T U K n
 
 theorem coefficient_tensor_flatBaseChange [Algebra R B] [Module.Flat R B]

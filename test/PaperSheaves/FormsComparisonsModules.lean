@@ -23,10 +23,12 @@ example {P : Y.Modules} (a : M ⟶ (Scheme.Modules.pushforward g).obj P) :
       sheafExteriorSection P q (op (g ⁻¹ᵁ U)) (fun i => a.val.app (op U) (v i)) :=
   sheafExteriorPushforward_section g a q (op U) v
 
-example : (Scheme.Modules.pullback g).obj (sheafTensor M N) ⟶ sheafTensor ((Scheme.Modules.pullback g).obj M) ((Scheme.Modules.pullback g).obj N) :=
+example : (Scheme.Modules.pullback g).obj (sheafTensor M N) ⟶
+    sheafTensor ((Scheme.Modules.pullback g).obj M) ((Scheme.Modules.pullback g).obj N) :=
   sheafTensorPullbackHom g M N
 
-example : (Scheme.Modules.pullback g).obj (sheafExterior M q) ⟶ sheafExterior ((Scheme.Modules.pullback g).obj M) q :=
+example : (Scheme.Modules.pullback g).obj (sheafExterior M q) ⟶
+    sheafExterior ((Scheme.Modules.pullback g).obj M) q :=
   sheafExteriorPullbackHom g M q
 
 example :
@@ -127,7 +129,8 @@ example : (asIso (sheafExteriorPullbackHom g M 1)).inv ≫
 
 example : IsIso (SheafOfModules.pullbackObjUnitToUnit.{0} g.toRingCatSheafHom) := inferInstance
 
-example : (Scheme.Modules.pullback g).obj (SheafOfModules.unit X.ringCatSheaf) ≅ SheafOfModules.unit Y.ringCatSheaf :=
+example : (Scheme.Modules.pullback g).obj (SheafOfModules.unit X.ringCatSheaf) ≅
+    SheafOfModules.unit Y.ringCatSheaf :=
   sheafUnitPullbackIso g
 
 example (a : X.presheaf.obj (op U)) :
