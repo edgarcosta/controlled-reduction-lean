@@ -1031,7 +1031,9 @@ integral and homogeneous of degree $td-n-1$.
 \label{def:griffiths-phi}
 \lean{Projective.DifferentialForms.GriffithsLiftingFamily.phi,
   Projective.DifferentialForms.GriffithsLiftingFamily.phi_le_iff_exact_pole,
-  Projective.DifferentialForms.GriffithsLiftingFamily.phi_monotone}
+  Projective.DifferentialForms.GriffithsLiftingFamily.phi_monotone,
+  Projective.DifferentialForms.griffithsPhi,
+  Projective.DifferentialForms.griffithsPhi_eq_leastClearingExponent}
 \leanok
 \uses{cor:projective-coordinates}
 For $t\geq1$, $\varphi(t)$ is the least $e\geq0$ with
@@ -1040,7 +1042,9 @@ $\mathcal P_t$ has all its coordinates in $B$ in $R$. This is
 \cite[Definition~1.6]{CostaThesis}, with ``positive'' read as
 ``nonnegative''.
 \leanstatus{Lean takes the least exponent clearing the numerator filtration into the span of the chosen monomials.
-It proves that $\varphi(t)\leq e$ exactly when $p^e$ makes the coordinates of every class with displayed denominator $f^t$ integral.}
+It proves that $\varphi(t)\leq e$ exactly when $p^e$ makes the coordinates of every class with displayed denominator $f^t$ integral.
+The thesis lemmas below, the factorial bound and the Dwork cutoff, are proved for \texttt{griffithsPhi}, the same least exponent for the monomials the library selects.
+For $p\geq n$ every lifting family spans the same lattice as the selected monomials.}
 \end{definition}
 
 \begin{proposition}[The precision function]
