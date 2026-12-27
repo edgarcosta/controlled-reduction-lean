@@ -1168,9 +1168,6 @@ theorem lineLogarithmicWedge_orderedPairing
   refine (congrArg₂
     (fun x y => sheafExteriorWedgeBilinear (cotangentSheaf pX) a b (op V) x y)
     hfront hback).trans ?_
-  change sheafExteriorWedgeBilinear (cotangentSheaf pX) a b (op V)
-    (sheafExteriorSection (cotangentSheaf pX) a (op V) left)
-    (sheafExteriorSection (cotangentSheaf pX) b (op V) (fun k => right k - left p)) = _
   rw [← sheafExteriorWedge_tmul, sheafExteriorWedge_section]
   have halt := alternating_append_sub a b
     ((sheafExteriorAlternatingEquiv (cotangentSheaf pX)
