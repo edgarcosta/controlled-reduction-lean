@@ -231,7 +231,7 @@ private local instance rankAffineBaseAlgebra (U : G.X.affineOpens) :
 /-- Retaining the chart while shrinking to a free ordinary cotangent module. -/
 theorem exists_adapted_standardSmooth_le (W : G.X.Opens) (x : G.X)
     (hx : Membership.mem W x) :
-    exists U : G.X.affineOpens, exists C : AdaptedChartOn G U,
+    exists U : G.X.affineOpens, exists _ : AdaptedChartOn G U,
       And (Membership.mem U.val x)
         (And (U.val <= W)
           (Algebra.IsStandardSmoothOfRelativeDimension n R (AffineSections G.X U))) := by
@@ -386,7 +386,7 @@ private def divisorCotangentOrdinaryEquiv (U : G.X.affineOpens)
 set_option backward.isDefEq.respectTransparency false in
 /-- Standard-smooth divisor neighbourhoods obtained by lifting a divisor function. -/
 theorem exists_adapted_divisor_standardSmooth (x : G.transverse.subscheme) :
-    exists U : G.X.affineOpens, exists C : AdaptedChartOn G U,
+    exists U : G.X.affineOpens, exists _ : AdaptedChartOn G U,
       And (Membership.mem (adaptedDivisorAffineOpen G U).val x)
         (Algebra.IsStandardSmoothOfRelativeDimension (n - 1) R (AffineDivisorSections G U)) := by
   classical

@@ -4827,7 +4827,7 @@ private theorem adapted_nbhd (W : G.X.Opens) (x : G.X)
 
 private theorem adapted_sections_ext (F : G.X.Modules) (W : G.X.Opens)
     (x y : F.val.obj (op W))
-    (hxy : forall (V : G.X.affineOpens) (C : AdaptedChartOn G V)
+    (hxy : forall (V : G.X.affineOpens) (_ : AdaptedChartOn G V)
       (h : V.val <= W),
       F.val.map (homOfLE h).op x = F.val.map (homOfLE h).op y) : x = y := by
   apply (Scheme.Modules.isSheaf F).section_ext

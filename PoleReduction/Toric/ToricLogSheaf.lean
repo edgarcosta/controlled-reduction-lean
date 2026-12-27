@@ -4876,7 +4876,7 @@ theorem characterOtherChartWedge_overlap_coordinates (c d : F.Cone) (q : Nat)
 algebraic basis vector, has the prescribed local exterior expression. -/
 theorem characterGlobalWedge_overlap_coordinates (c d : F.Cone) (q : Nat)
     (u : Fin q → s → ℤ) :
-    F.characterOverlapFormsCoordinates c d q ⊤ (by intro x hx; trivial)
+    F.characterOverlapFormsCoordinates c d q ⊤ (by intro x _; trivial)
       (F.characterGlobalWedge q u) =
       exteriorPower.ιMulti (Localization.Away (F.overlapElement c d)) q
         (fun i => Projective.ToricChart.characterLog
@@ -4895,7 +4895,7 @@ theorem characterGlobalWedge_overlap_basis_vector (c d : F.Cone) (q : Nat)
     Projective.ToricChart.characterFormsEquiv
       (F.commonRays c d) (F.overlapElement c d)
       (F.isUnit_overlapPoint c d) (F.basis c) q
-      (F.characterOverlapFormsCoordinates c d q ⊤ (by intro x hx; trivial)
+      (F.characterOverlapFormsCoordinates c d q ⊤ (by intro x _; trivial)
         (F.characterGlobalWedge q
           (fun i => Pi.single (Set.powersetCard.ofFinEmbEquiv.symm S i) 1))) =
       Finsupp.single S 1 := by
@@ -4927,14 +4927,14 @@ theorem characterGlobalWedge_overlap_basis_vectors (c d : F.Cone) (q : Nat)
     (Projective.ToricChart.characterFormsEquiv
       (F.commonRays c d) (F.overlapElement c d)
       (F.isUnit_overlapPoint c d) (F.basis c) q
-      (F.characterOverlapFormsCoordinates c d q ⊤ (by intro x hx; trivial)
+      (F.characterOverlapFormsCoordinates c d q ⊤ (by intro x _; trivial)
         (F.characterGlobalWedge q
           (fun i => Pi.single (Set.powersetCard.ofFinEmbEquiv.symm S i) 1))) =
       Finsupp.single S 1) ∧
     (Projective.ToricChart.characterFormsEquiv
       (F.commonRays d c) (F.overlapElement d c)
       (F.isUnit_overlapPoint d c) (F.basis d) q
-      (F.characterOverlapFormsCoordinates d c q ⊤ (by intro x hx; trivial)
+      (F.characterOverlapFormsCoordinates d c q ⊤ (by intro x _; trivial)
         (F.characterGlobalWedge q
           (fun i => Pi.single (Set.powersetCard.ofFinEmbEquiv.symm S i) 1))) =
       Finsupp.single S 1) :=
@@ -4946,10 +4946,10 @@ presentation. This uses the proved intrinsic logPullback comparison first. -/
 theorem characterGlobalWedge_overlap_basis_transport (c d : F.Cone) (q : Nat)
     (S : Set.powersetCard s q) :
     F.characterOverlapFormsTransport c d q
-      (F.characterOverlapFormsCoordinates d c q ⊤ (by intro x hx; trivial)
+      (F.characterOverlapFormsCoordinates d c q ⊤ (by intro x _; trivial)
         (F.characterGlobalWedge q
           (fun i => Pi.single (Set.powersetCard.ofFinEmbEquiv.symm S i) 1))) =
-      F.characterOverlapFormsCoordinates c d q ⊤ (by intro x hx; trivial)
+      F.characterOverlapFormsCoordinates c d q ⊤ (by intro x _; trivial)
         (F.characterGlobalWedge q
           (fun i => Pi.single (Set.powersetCard.ofFinEmbEquiv.symm S i) 1)) := by
   apply (Projective.ToricChart.characterFormsEquiv
@@ -7496,7 +7496,7 @@ theorem characterTorusSection_restrict
 
 theorem characterTorusSection_top
     (m : (logCotangentSheaf F.schemeBase F.toricLogBoundary).val.obj (op ⊤)) :
-    F.characterTorusSection ⊤ (by intro x hx; trivial) m =
+    F.characterTorusSection ⊤ (by intro x _; trivial) m =
       F.characterTorusIntrinsicPushforward.val.app (op ⊤) m := by
   change (logCotangentSheaf F.torusBase F.characterTorusBoundary).val.map
     (𝟙 (op ⊤)) _ = _
@@ -8087,7 +8087,7 @@ theorem characterExteriorSourceOnOverlapIso_inv_generator
 
 theorem characterOverlapFormsSection_top (c d : F.Cone) (q : Nat)
     (m : (omegaLog F.schemeBase F.toricLogBoundary q).val.obj (op ⊤)) :
-    F.characterOverlapFormsSection c d q ⊤ (by intro x hx; trivial) m =
+    F.characterOverlapFormsSection c d q ⊤ (by intro x _; trivial) m =
       (omegaLogPushforwardTo F.schemeBase F.toricLogBoundary
         (F.characterOverlapInclusion c d)
         (Spec.map (CommRingCat.ofHom
@@ -8116,7 +8116,7 @@ private theorem characterOverlapAffineIso_hom (c d : F.Cone) (q : Nat) :
 
 private theorem characterOverlapFormsCoordinates_top (c d : F.Cone) (q : Nat)
     (m : (omegaLog F.schemeBase F.toricLogBoundary q).val.obj (op ⊤)) :
-    F.characterOverlapFormsCoordinates c d q ⊤ (by intro x hx; trivial) m =
+    F.characterOverlapFormsCoordinates c d q ⊤ (by intro x _; trivial) m =
       (exteriorEquiv (Localization.Away (F.overlapElement c d))
         (F.characterOverlapLogEquiv c d) q).toModuleIso.hom
         (omegaLogAffineSections R (Localization.Away (F.overlapElement c d))
@@ -8152,7 +8152,7 @@ theorem characterOverlapAffineIso_global (c d : F.Cone) (q : Nat)
           (LogForms R (Localization.Away (F.overlapElement c d))
             (Projective.ToricChart.chartBoundary
               (F.commonRays c d) (F.overlapElement c d)) q))).hom
-        (F.characterOverlapFormsCoordinates c d q ⊤ (by intro x hx; trivial) m) := by
+        (F.characterOverlapFormsCoordinates c d q ⊤ (by intro x _; trivial) m) := by
   let P := (omegaLog F.schemeBase F.toricLogBoundary q).restrict
     (F.characterOverlapInclusion c d)
   let M := (fun (K : Type) [CommRing K] [Algebra R K]
