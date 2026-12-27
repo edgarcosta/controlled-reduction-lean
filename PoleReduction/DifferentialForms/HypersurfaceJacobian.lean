@@ -90,3 +90,7 @@ theorem eq_zero_of_formallySmooth_of_singular [IsDomain R] (g : MvPolynomial σ 
   · exact hg
   · have := congrArg (eval₂ c x) hu
     simp [eval₂_add, eval₂_mul, eval₂_sub, eval₂_sum, h₀, h] at this
+
+end Hypersurface
+
+end Projective
