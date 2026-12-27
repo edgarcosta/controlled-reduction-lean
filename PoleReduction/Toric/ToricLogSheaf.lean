@@ -1383,7 +1383,7 @@ theorem characterExteriorSourceAffineChartIso_generator
       (Scheme.Modules.restrictFunctorIsoPullback j).hom.app
         ((Scheme.Modules.pullback F.schemeBase).obj P) ≫ n := by
     simp only [characterExteriorSourceAffineChartIso,
-      characterExteriorSourceRestrictIso, Iso.trans_hom, Category.assoc] <;> rfl
+      characterExteriorSourceRestrictIso, Iso.trans_hom, Category.assoc]; rfl
   change ((Scheme.Modules.restrictAdjunction j).homEquiv
     ((Scheme.Modules.pullback F.schemeBase).obj P) Q
     (characterExteriorSourceAffineChartIso F A j hp q).hom).val.app (op ⊤)
@@ -6001,7 +6001,7 @@ theorem characterExteriorSourceExterior_generator
   change (1 : R) •
     exteriorPower.alternatingMapLinearEquiv
       (F.characterSourceExteriorAlternating q) (exteriorPower.ιMulti ℤ q u) = _
-  simp only [one_smul, exteriorPower.alternatingMapLinearEquiv_apply_ιMulti] <;> rfl
+  simp only [one_smul, exteriorPower.alternatingMapLinearEquiv_apply_ιMulti]; rfl
 
 theorem characterExteriorSourceExterior_one :
     F.characterExteriorSourceExterior 1 ≫

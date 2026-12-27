@@ -605,7 +605,7 @@ theorem literalCochainCyclesLift_naturality {C D : CochainComplex (ModuleCat k) 
     literalCochainCyclesLift C m ≫ HomologicalComplex.cyclesMap F m =
       ModuleCat.ofHom (literalCochainCyclesMap F m) ≫ literalCochainCyclesLift D m := by
   apply (cancel_mono (D.iCycles m)).1
-  simp [Category.assoc, literalCochainCyclesMap] <;> rfl
+  simp [Category.assoc, literalCochainCyclesMap]; rfl
 
 
 theorem literalCochainClass_naturality {C D : CochainComplex (ModuleCat k) Nat}

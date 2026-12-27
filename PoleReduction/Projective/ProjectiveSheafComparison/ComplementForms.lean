@@ -331,7 +331,7 @@ private theorem complementAlgebraicInject_tail (s t a q : Nat)
     (x : IntegralStandardCechForms R n f hf a q) :
     complementAlgebraicInject R n f hf s (t + 1) a q h ha x =
       (0, complementAlgebraicInject R n f hf (s + 1) t a q (by omega) (by omega) x) := by
-  simp [complementAlgebraicInject, show a ≠ s by omega] <;> rfl
+  simp [complementAlgebraicInject, show a ≠ s by omega]; rfl
 
 private theorem complementTotalForward_head (a q m : Nat) (h : a + q = m)
     (x : IntegralStandardCechForms R n f hf a q) :

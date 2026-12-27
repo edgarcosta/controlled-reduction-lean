@@ -3939,7 +3939,7 @@ private def bRestrictionAlg {U V : G.X.affineOpens} (h : V.val <= U.val)
         baseOn (beta G) V := by
       dsimp [baseOn]
       rw [<- RingHom.comp_assoc, <- CommRingCat.hom_comp,
-        <- CategoryTheory.Functor.map_comp] <;> rfl
+        <- CategoryTheory.Functor.map_comp]; rfl
     exact congrArg (fun f : RingHom R (AffineSections G.X V) => f r) hrho
 
 private def bBoundaryTarget {U V : G.X.affineOpens}
@@ -4092,7 +4092,7 @@ private theorem bAdaptedFrame_value (U : G.X.affineOpens)
     (C : AdaptedChartOn G U) (i : Fin C.r) :
     (adaptedLogFrame G U C i).value = C.y i := by
   change G.X.presheaf.map (CategoryStruct.id (op U.val)) (C.y i) = C.y i
-  rw [CategoryTheory.Functor.map_id] <;> rfl
+  rw [CategoryTheory.Functor.map_id]; rfl
 
 private def bChartCotangent (U : G.X.affineOpens) (C : AdaptedChartOn G U) :
     LinearMap (RingHom.id (AffineSections G.X U))
@@ -4302,7 +4302,7 @@ private theorem bTensor_smul_left_right {X : Scheme} (F H : X.Modules) (W : X.Op
     (CategoryStruct.id _)).val (op W) x) (HSMul.hSMul a y) =
     ((sheafTensorBilinearEquiv F H (sheafTensor F H)
       (CategoryStruct.id _)).val (op W) (HSMul.hSMul a x)) y
-  rw [map_smul, map_smul] <;> rfl
+  rw [map_smul, map_smul]; rfl
 
 theorem chartPoleMap_restrict {U V : G.X.affineOpens} (h : V.val <= U.val)
     (C : AdaptedChartOn G U) (C' : AdaptedChartOn G V) (q s : Nat)

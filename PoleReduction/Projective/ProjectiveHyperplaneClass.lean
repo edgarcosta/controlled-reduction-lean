@@ -1248,7 +1248,7 @@ theorem hyperplaneTotalInject_tail (s t a q : Nat)
     (x : AmbientStandardCechForms R n a q) :
     hyperplaneTotalInject R n s (t + 1) a q h ha x =
       (0, hyperplaneTotalInject R n (s + 1) t a q (by omega) (by omega) x) := by
-  simp [hyperplaneTotalInject, show a ≠ s by omega] <;> rfl
+  simp [hyperplaneTotalInject, show a ≠ s by omega]; rfl
 
 /-- A form closed in both directions remains closed after its actual total insertion. -/
 theorem hyperplaneTotalInject_closed (s t a q : Nat)
@@ -1765,7 +1765,7 @@ theorem rawHyperplaneClass_cup (a b : Nat) (ha : 0 < a) (hb : 0 < b) :
       (cechCup U A.toSectionPairing (2 * a) (2 * b)
         (cochainClass C (2 * a) x) (cochainClass C (2 * b) y))) = _
   rw [← cechComparison_degreeTransport U K (projectiveDeRham_acyclic R n) e,
-    hc, map_smul] <;> rfl
+    hc, map_smul]; rfl
 
 end RawCupClasses
 
@@ -1921,7 +1921,7 @@ def hyperplaneHomologyDesc
   change ((LinearMap.range S.moduleCatToCycles).liftQ f' hker)
     ((cochainHomologyQuotientIso C m).hom
       ((cochainHomologyQuotientIso C m).inv (Submodule.Quotient.mk z))) = f z.val
-  rw [ModuleCat.hom_inv_apply] <;> rfl
+  rw [ModuleCat.hom_inv_apply]; rfl
 
 /-- Project one row out of a finite horizontal diagonal. This is a morphism of
 short complexes, so the assertion about boundaries is part of the constructed
@@ -2349,7 +2349,7 @@ def hyperplaneUnitTotalCycle :
       (hyperplaneAmbientUnitRow R n) = 0
     rw [ambientStandardCechTotalDifferential_zero,
       hyperplaneAmbientUnitRow_delta, hyperplaneAmbientUnitRow_derivative]
-    simp only [smul_zero] <;> rfl⟩
+    simp only [smul_zero]; rfl⟩
 
 def hyperplaneUnitTotalClass :
     (ambientStandardCechTotalComplex R n 0).homology 0 :=
@@ -2372,7 +2372,7 @@ def hyperplaneUnitCochainCoefficient :
   change (standardIntersectionToLaurent R n
     (FiniteOrderedCech.Index.singleton (0 : Fin (n + 1))).val.val
       (exteriorPower.zeroEquiv _ _ (exteriorPower.ιMulti _ 0 _))).coeff 0 = 1
-  rw [exteriorPower.zeroEquiv_ιMulti, map_one] <;> simp
+  rw [exteriorPower.zeroEquiv_ιMulti, map_one]; simp
 
 /-- The degree-zero total coefficient descends because the degree-zero incoming
 map of a natural-number-indexed cochain complex is zero. -/
@@ -2381,7 +2381,7 @@ def hyperplaneUnitTotalCoefficient :
   hyperplaneHomologyDesc R (ambientStandardCechTotalComplex R n 0) 0
     (hyperplaneUnitCochainCoefficient R n) (by
       intro y
-      rw [(ambientStandardCechTotalComplex R n 0).shape 0 0 (by simp)] <;> simp)
+      rw [(ambientStandardCechTotalComplex R n 0).shape 0 0 (by simp)]; simp)
 
 @[simp] theorem hyperplaneUnitTotalCoefficient_unit :
     hyperplaneUnitTotalCoefficient R n (hyperplaneUnitTotalClass R n) = 1 := by

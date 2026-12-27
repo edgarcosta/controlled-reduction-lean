@@ -788,7 +788,7 @@ private theorem projectiveAlgebraicInject_tail (s t a q : Nat)
     (x : AmbientStandardCechForms R n a q) :
     projectiveAlgebraicInject R n s (t + 1) a q h ha x =
       (0, projectiveAlgebraicInject R n (s + 1) t a q (by omega) (by omega) x) := by
-  simp [projectiveAlgebraicInject, show a ≠ s by omega] <;> rfl
+  simp [projectiveAlgebraicInject, show a ≠ s by omega]; rfl
 
 private theorem projectiveTotalForward_head (a q m : Nat) (h : a + q = m)
     (x : AmbientStandardCechForms R n a q) :

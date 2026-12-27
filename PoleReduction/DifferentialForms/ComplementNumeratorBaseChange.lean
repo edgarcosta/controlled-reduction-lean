@@ -76,7 +76,7 @@ def complementNumeratorRaise (k : ℕ) :
     change (f * b.val).IsWeightedHomogeneous (1 : Fin (n + 2) → ℤ)
       (((k + 1 : ℕ) : ℤ) * (d : ℤ) - (n + 2 : ℕ))
     have h := (Koszul.homogeneous_int_of_nat hf).mul b.property
-    convert h using 1 <;> push_cast <;> ring⟩
+    convert h using 1; push_cast; ring⟩
   map_add' b c := Subtype.ext (mul_add f b.val c.val)
   map_smul' r b := Subtype.ext (mul_smul_comm r f b.val)
 
