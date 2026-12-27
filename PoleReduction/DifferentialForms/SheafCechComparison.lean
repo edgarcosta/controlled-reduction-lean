@@ -2245,7 +2245,7 @@ def cechHUnit (U : FinOpenCover T I) (A : SectionDGA K) : (cech U K).homology 0 
 
 theorem cechComparison_unit (U : FinOpenCover T I) (A : SectionDGA K) (hK : AcyclicOn U K) :
     (cechComparison U K hK 0).hom (cechHUnit U A) = hyperHUnit A := by
-  letI := godementRestriction_isQIso U K
+  let := godementRestriction_isQIso U K
   apply (asIso (HomologicalComplex.homologyMap (godementRestriction U K) 0)).toLinearEquiv.injective
   change HomologicalComplex.homologyMap (godementRestriction U K) 0
     ((cechComparison U K hK 0).hom (cechHUnit U A)) =

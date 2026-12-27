@@ -66,12 +66,12 @@ theorem formallySmooth_quotient_of_isUnit (J : Finset σ) (g s : MvPolynomial σ
     Algebra.FormallySmooth (MvPolynomial J R)
       (Localization.Away g ⧸
         Ideal.span {algebraMap (MvPolynomial σ R) (Localization.Away g) s}) := by
-  letI := boundaryAlgebra J g
+  let := boundaryAlgebra J g
   let Q := Localization.Away g ⧸
     Ideal.span {algebraMap (MvPolynomial σ R) (Localization.Away g) s}
-  letI : Subsingleton Q :=
+  let : Subsingleton Q :=
     Ideal.Quotient.subsingleton_iff.mpr (Ideal.span_singleton_eq_top.mpr hunit)
-  letI : Subsingleton (KaehlerDifferential (MvPolynomial J R) Q) :=
+  let : Subsingleton (KaehlerDifferential (MvPolynomial J R) Q) :=
     Module.subsingleton Q _
   change Algebra.FormallySmooth (MvPolynomial J R) Q
   exact
@@ -320,7 +320,7 @@ theorem formallySmooth_inter (V : NonemptySet F.Piece) :
       (Localization.Away (F.interElement V) ⧸ Ideal.span
         {algebraMap (MvPolynomial σ R) (Localization.Away (F.interElement V))
           (F.equation (F.rep V).cone)}) := by
-  letI := boundaryAlgebra (F.rep V).J (F.interElement V)
+  let := boundaryAlgebra (F.rep V).J (F.interElement V)
   have hu : IsUnit (aeval (F.interPoint V) (F.rep V).element) :=
     F.isUnit_inter_rep_element V
   cases hd : (F.rep V).dir with

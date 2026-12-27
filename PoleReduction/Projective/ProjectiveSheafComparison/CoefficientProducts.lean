@@ -1225,7 +1225,6 @@ theorem betaDR_alg_composition (m : Nat) (s : S) (t : T)
     betaDR_alg S T n m
         (t ⊗ₜ[S, algebraMap S T] (betaDR_alg R S n m (s ⊗ₜ[R, algebraMap R S] x))) =
       betaDR_alg R T n m ((t * algebraMap S T s) ⊗ₜ[R, algebraMap R T] x) := by
-  letI : Module.Flat R T := projectiveFlatComposite R S T
   rw [betaDR_alg_tmul, betaDR_alg_tmul, betaDR_alg_tmul,
     coefficientHomologyMap_smul, projectiveTotalCoefficientHomology_composition,
     mul_smul]
@@ -1236,7 +1235,6 @@ theorem betaH_alg_composition (q a : Nat) (s : S) (t : T)
     betaH_alg S T n q a
         (t ⊗ₜ[S, algebraMap S T] (betaH_alg R S n q a (s ⊗ₜ[R, algebraMap R S] x))) =
       betaH_alg R T n q a ((t * algebraMap S T s) ⊗ₜ[R, algebraMap R T] x) := by
-  letI : Module.Flat R T := projectiveFlatComposite R S T
   rw [betaH_alg_tmul, betaH_alg_tmul, betaH_alg_tmul,
     coefficientHomologyMap_smul, projectiveCechCoefficientHomology_composition,
     mul_smul]
@@ -1246,7 +1244,7 @@ theorem betaDR_geom_composition (m : Nat) (s : S) (t : T) (x : HdR (toBase R n) 
     betaDR_geom S T n m
         (t ⊗ₜ[S, algebraMap S T] (betaDR_geom R S n m (s ⊗ₜ[R, algebraMap R S] x))) =
       betaDR_geom R T n m ((t * algebraMap S T s) ⊗ₜ[R, algebraMap R T] x) := by
-  letI : Module.Flat R T := projectiveFlatComposite R S T
+  let : Module.Flat R T := projectiveFlatComposite R S T
   obtain ⟨z, rfl⟩ := coefficientIso_hom_surjective (projectiveDeRhamComparison R n m) x
   rw [betaDR_geom_comparison_tmul, betaDR_geom_comparison_tmul,
     betaDR_geom_comparison_tmul, betaDR_alg_composition]
@@ -1257,7 +1255,7 @@ theorem betaH_geom_composition (q a : Nat) (s : S) (t : T)
     betaH_geom S T n q a
         (t ⊗ₜ[S, algebraMap S T] (betaH_geom R S n q a (s ⊗ₜ[R, algebraMap R S] x))) =
       betaH_geom R T n q a ((t * algebraMap S T s) ⊗ₜ[R, algebraMap R T] x) := by
-  letI : Module.Flat R T := projectiveFlatComposite R S T
+  let : Module.Flat R T := projectiveFlatComposite R S T
   obtain ⟨z, rfl⟩ := coefficientIso_hom_surjective (projectiveHodgeComparison R n q a) x
   rw [betaH_geom_comparison_tmul, betaH_geom_comparison_tmul,
     betaH_geom_comparison_tmul, betaH_alg_composition]
@@ -1350,7 +1348,7 @@ theorem degreeZeroSection_subsingleton (M : RSheaf R T) (q : Nat) (hq : q ≠ 0)
   apply ModuleCat.subsingleton_of_isZero
   let F := TopCat.Sheaf.forget (ModuleCat R) T ⋙
     (evaluation _ (ModuleCat R)).obj (op V)
-  letI : F.PreservesZeroMorphisms := ⟨by intro M N; rfl⟩
+  let : F.PreservesZeroMorphisms := ⟨by intro M N; rfl⟩
   exact F.map_isZero (HomologicalComplex.isZero_single_obj_X _ _ _ q hq)
 
 def degreeZeroSectionDGA {K : RSheafComplex R T} (A : SectionDGA K) :
@@ -1366,20 +1364,20 @@ def degreeZeroSectionDGA {K : RSheafComplex R T} (A : SectionDGA K) :
     cases q with
     | zero => exact A.unit_left 0 V x
     | succ q =>
-      letI := degreeZeroSection_subsingleton (K.X 0) (q + 1) (by omega) V
+      let := degreeZeroSection_subsingleton (K.X 0) (q + 1) (by omega) V
       exact Subsingleton.elim _ _
   unit_right q V x := by
     cases q with
     | zero => exact A.unit_right 0 V x
     | succ q =>
-      letI := degreeZeroSection_subsingleton (K.X 0) (q + 1) (by omega) V
+      let := degreeZeroSection_subsingleton (K.X 0) (q + 1) (by omega) V
       exact Subsingleton.elim _ _
   assoc q t u V x y z := by
     by_cases h : q + (t + u) = 0
     · obtain ⟨rfl, ht⟩ := Nat.add_eq_zero_iff.mp h
       obtain ⟨rfl, rfl⟩ := Nat.add_eq_zero_iff.mp ht
       exact A.assoc 0 0 0 V x y z
-    · letI := degreeZeroSection_subsingleton (K.X 0) (q + (t + u)) h V
+    · let := degreeZeroSection_subsingleton (K.X 0) (q + (t + u)) h V
       exact Subsingleton.elim _ _
 
 end ConcentratedSectionProducts

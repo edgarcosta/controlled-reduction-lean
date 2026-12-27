@@ -346,7 +346,7 @@ variable {R : Type} [CommRing R] {n : Nat}
 theorem divisorSections_flat_of_chart
     (U : G.X.affineOpens) (C : AdaptedChartOn G U) (q : Nat) :
     Module.Flat R (NS G U.val q) := by
-  letI : Module.Flat R (LocalN (localChart G U C) q) :=
+  let : Module.Flat R (LocalN (localChart G U C) q) :=
     (localChart G U C).localN_flat q
   exact Module.Flat.of_linearEquiv
     (LinearEquiv.ofBijective (chartNMap G U C q)
@@ -1458,10 +1458,10 @@ private theorem transverse_isUnit_of_missesDivisor (U : G.X.affineOpens)
       intro x hx
       exact False.elim (hD x hx)
     next => exact bot_le
-  letI : Subsingleton (AffineDivisorSections G U) :=
+  let : Subsingleton (AffineDivisorSections G U) :=
     CommRingCat.subsingleton_of_isTerminal
       (G.transverse.subscheme.sheaf.isTerminalOfEqEmpty hW)
-  letI : Subsingleton (LocalDivRing (localChart G U C)) :=
+  let : Subsingleton (LocalDivRing (localChart G U C)) :=
     ⟨fun a b => (divisorRingMap_bijective G U C).1 (Subsingleton.elim _ _)⟩
   apply Ideal.span_singleton_eq_top.mp
   exact Ideal.Quotient.subsingleton_iff.mp inferInstance
@@ -1469,7 +1469,7 @@ private theorem transverse_isUnit_of_missesDivisor (U : G.X.affineOpens)
 private theorem localReg_surjective_of_isUnit (C : SmoothLogChart R)
     (ht : IsUnit C.t) (q : Nat) :
     Function.Surjective (reg R C.P (Localization.Away C.t) C.y q) := by
-  letI := reg_isLocalizedModule R C.P (Localization.Away C.t) C.y C.t q
+  let := reg_isLocalizedModule R C.P (Localization.Away C.t) C.y C.t q
   intro x
   obtain ⟨ws, hws⟩ := IsLocalizedModule.surj (Submonoid.powers C.t)
     (reg R C.P (Localization.Away C.t) C.y q) x
@@ -2922,7 +2922,7 @@ private theorem localMeromorphic_fraction (C : SmoothLogChart R) (q : Nat)
     (b : LocalE C q) :
     exists s : Nat, exists a : LocalM C q,
       b = divide R C.P (Localization.Away C.t) C.y C.t q s a := by
-  letI := reg_isLocalizedModule R C.P (Localization.Away C.t) C.y C.t q
+  let := reg_isLocalizedModule R C.P (Localization.Away C.t) C.y C.t q
   obtain ⟨pair, hpair⟩ :=
     IsLocalizedModule.surj (Submonoid.powers C.t)
       (reg R C.P (Localization.Away C.t) C.y q) b

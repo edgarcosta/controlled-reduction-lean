@@ -24,7 +24,7 @@ namespace Projective.GeometricCohomology
 
 private theorem projectiveIntegralDeRhamCoefficient_isIso
     (S : Type) [CommRing S] (n m : Nat) : IsIso (betaDR_alg ℤ S n m) := by
-  letI := ProjectiveIntegralHomologyBaseChange.preservesLeftHomology S
+  let := ProjectiveIntegralHomologyBaseChange.preservesLeftHomology S
     (ambientStandardCechTotalComplex ℤ n 0)
     (projectiveIntegralCechTotal_term_torsionFree n 0)
     (projectiveIntegralCechTotal_homology_torsionFree n) m
@@ -34,7 +34,7 @@ private theorem projectiveIntegralDeRhamCoefficient_isIso
 
 private theorem projectiveIntegralHodgeCoefficient_isIso
     (S : Type) [CommRing S] (n q a : Nat) : IsIso (betaH_alg ℤ S n q a) := by
-  letI := ProjectiveIntegralHomologyBaseChange.preservesLeftHomology S
+  let := ProjectiveIntegralHomologyBaseChange.preservesLeftHomology S
     (ambientStandardCechComplex ℤ n q)
     (projectiveIntegralCech_term_torsionFree n q)
     (projectiveIntegralCech_homology_torsionFree n q) a
@@ -45,8 +45,8 @@ private theorem projectiveIntegralHodgeCoefficient_isIso
 variable (R S : Type) [CommRing R] [CommRing S] [Algebra R S] (n : Nat)
 
 instance betaDR_alg_isIso (m : Nat) : IsIso (betaDR_alg R S n m) := by
-  letI := projectiveIntegralDeRhamCoefficient_isIso R n m
-  letI := projectiveIntegralDeRhamCoefficient_isIso S n m
+  let := projectiveIntegralDeRhamCoefficient_isIso R n m
+  let := projectiveIntegralDeRhamCoefficient_isIso S n m
   apply ProjectiveCoefficientTransitivity.isIso_of_composite
     (algebraMap ℤ R) (algebraMap R S) (algebraMap ℤ S)
     (RingHom.ext_int _ _) ((ambientStandardCechTotalComplex ℤ n 0).homology m)
@@ -58,8 +58,8 @@ instance betaDR_alg_isIso (m : Nat) : IsIso (betaDR_alg R S n m) := by
   exact projectiveTotalCoefficientHomology_composition ℤ R S n m x
 
 instance betaH_alg_isIso (q a : Nat) : IsIso (betaH_alg R S n q a) := by
-  letI := projectiveIntegralHodgeCoefficient_isIso R n q a
-  letI := projectiveIntegralHodgeCoefficient_isIso S n q a
+  let := projectiveIntegralHodgeCoefficient_isIso R n q a
+  let := projectiveIntegralHodgeCoefficient_isIso S n q a
   apply ProjectiveCoefficientTransitivity.isIso_of_composite
     (algebraMap ℤ R) (algebraMap R S) (algebraMap ℤ S)
     (RingHom.ext_int _ _) ((ambientStandardCechComplex ℤ n q).homology a)

@@ -2227,7 +2227,7 @@ theorem omegaAffineBaseChangeIso_comp (q : Nat) :
         rw [← Spec.map_comp, ← CommRingCat.ofHom_comp,
           ← IsScalarTower.algebraMap_eq] : k ≫ g = j)).hom.app (omega pA q) ≫
         (omegaAffineBaseChangeIso R T A C q).hom := by
-  letI : Algebra.IsPushout R T A C := formsCompositePushout R S T A B C
+  let : Algebra.IsPushout R T A C := formsCompositePushout R S T A B C
   rw [omegaAffineBaseChangeIso_comp_expand R S T A B C q]
   rw [omegaAffineBaseChangeIso_comp_transport (R := R) (T := T) (A := A) (B := B) (C := C) q]
 
@@ -2240,7 +2240,7 @@ theorem omegaAffineBaseChangeIso_inv_comp (q : Nat) :
         rw [← Spec.map_comp, ← CommRingCat.ofHom_comp,
           ← IsScalarTower.algebraMap_eq] : k ≫ g = j)).inv.app (omega pA q) ≫
         (Scheme.Modules.pullbackComp k g).inv.app (omega pA q) := by
-  letI : Algebra.IsPushout R T A C := formsCompositePushout R S T A B C
+  let : Algebra.IsPushout R T A C := formsCompositePushout R S T A B C
   apply (cancel_mono ((Scheme.Modules.pullback k).map
     (omegaAffineBaseChangeIso R S A B q).hom ≫
       (omegaAffineBaseChangeIso S T B C q).hom)).mp
@@ -2277,7 +2277,7 @@ theorem omegaAffineBaseChangeSpecIso_comp :
       pullback.lift (pullback.fst pB fST ≫ eAB.hom) (pullback.snd pB fST)
         (by rw [Category.assoc, omegaAffineBaseChangeSpecIso_snd, pullback.condition])
     eBC.hom ≫ u ≫ (omegaBaseChangeCompSpecIso S T pA).hom = eAC.hom := by
-  letI : Algebra.IsPushout R T A C := formsCompositePushout R S T A B C
+  let : Algebra.IsPushout R T A C := formsCompositePushout R S T A B C
   dsimp only
   apply pullback.hom_ext
   · simp only [Category.assoc, omegaBaseChangeCompSpecIso_fst,
@@ -2753,7 +2753,7 @@ theorem omegaBaseChangeScalar_open
       (s := ?_) (pullback.lift_fst _ _ _)
     rw [pullback.lift_snd]
     exact (IsPullback.of_hasPullback (j ≫ pX) f).flip
-  haveI : IsOpenImmersion jS := MorphismProperty.of_isPullback sq.flip inferInstance
+  have : IsOpenImmersion jS := MorphismProperty.of_isPullback sq.flip inferInstance
   have hs : jS ≫ psX = psY := pullback.lift_snd _ _ _
   have hr := (omegaPullback_adjoint pX (j ≫ pX) j rfl q).symm.trans
     (congrArg ((Scheme.Modules.pullbackPushforwardAdjunction j).homEquiv _ _)
@@ -2968,7 +2968,7 @@ theorem omegaFlatBaseChange_open (q : Nat) :
       (s := ?_) (pullback.lift_fst _ _ _)
     rw [pullback.lift_snd]
     simpa only [h] using (IsPullback.of_hasPullback pX f).flip
-  letI : IsOpenImmersion jS := MorphismProperty.of_isPullback sq.flip inferInstance
+  let : IsOpenImmersion jS := MorphismProperty.of_isPullback sq.flip inferInstance
   have hn := omegaBaseChangeHom_natural pY pX j h S q
   dsimp only at hn
   rw [omegaPullback_open_transport pY pX j h q,
@@ -3011,7 +3011,7 @@ theorem omegaFlatBaseChange_inv_open (q : Nat) :
       (s := ?_) (pullback.lift_fst _ _ _)
     rw [pullback.lift_snd]
     simpa only [h] using (IsPullback.of_hasPullback pX f).flip
-  letI : IsOpenImmersion jS := MorphismProperty.of_isPullback sq.flip inferInstance
+  let : IsOpenImmersion jS := MorphismProperty.of_isPullback sq.flip inferInstance
   have hn := omegaFlatBaseChange_inv_natural pY pX j h S q
   dsimp only at hn
   rw [omegaPullback_open_transport pY pX j h q,
@@ -3468,9 +3468,9 @@ private theorem exteriorRestrictTilde_conjugate (M : ModuleCat A) [IsOpenImmersi
     tilde.map (R := CommRingCat.of B)
       (ExteriorBaseChange.equiv A B M q).symm.toModuleIso.hom := by
   let P := tilde (R := CommRingCat.of B) ((ModuleCat.of B (B ⊗[A] M)).exteriorPower q)
-  letI : Module A (moduleSpecΓFunctor.obj P) :=
+  let : Module A (moduleSpecΓFunctor.obj P) :=
     Module.compHom (moduleSpecΓFunctor.obj P) (algebraMap A B)
-  letI : IsScalarTower A B (moduleSpecΓFunctor.obj P) :=
+  let : IsScalarTower A B (moduleSpecΓFunctor.obj P) :=
     IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
   let l := ((tilde.adjunction (R := CommRingCat.of B)).homEquiv _ P
     (exteriorRestrictTildeLeft A B M q)).hom
@@ -3827,10 +3827,7 @@ theorem sheafTildeRestrictIso_comp (M : ModuleCat A) [IsOpenImmersion
     tilde.map (R := CommRingCat.of C)
       (TensorProduct.AlgebraTensorModule.cancelBaseChange A B C C M).toModuleIso.hom =
     (sheafTildeRestrictIso A C M).hom := by
-
-
-
-  letI := tildeRestrict_comp_open A B C
+  let := tildeRestrict_comp_open A B C
   let F := tilde (R := CommRingCat.of A) M
   let FB := tilde (R := CommRingCat.of B) (ModuleCat.of B (B ⊗[A] M))
   let FC := tilde (R := CommRingCat.of C) (ModuleCat.of C (C ⊗[B] (B ⊗[A] M)))
@@ -3939,7 +3936,7 @@ theorem sheafTildeRestrictIso_inv_comp (M : ModuleCat A)
       (Spec.map (CommRingCat.ofHom (algebraMap A B)))).inv.app (tilde (R := CommRingCat.of A) M) ≫
     ((Scheme.Modules.restrictFunctorCongr (tildeRestrict_comp_map A B C).symm).app
       (tilde (R := CommRingCat.of A) M)).inv := by
-  letI := tildeRestrict_comp_open A B C
+  let := tildeRestrict_comp_open A B C
   let e := (Scheme.Modules.restrictFunctorCongr (tildeRestrict_comp_map A B C).symm).app
       (tilde (R := CommRingCat.of A) M) ≪≫
     (Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap B C)))
@@ -4261,15 +4258,15 @@ theorem exists_affine_common_refinement {X Y Z : Scheme} (i : Y ⟶ X) (j : Z �
       IsOpenImmersion w ∧ IsOpenImmersion k ∧ IsOpenImmersion l ∧
       x ∈ Set.range w ∧ k ≫ i = w ∧ l ≫ j = w := by
   obtain ⟨C, w, hw, hxw, hsub⟩ := Scheme.exists_affine_mem_range_and_range_subset hx
-  letI := hw
+  let := hw
   have hi : Set.range w ⊆ Set.range i := fun _ hz => (hsub hz).1
   have hj : Set.range w ⊆ Set.range j := fun _ hz => (hsub hz).2
   let k := IsOpenImmersion.lift i w hi
   let l := IsOpenImmersion.lift j w hj
   have hk : k ≫ i = w := IsOpenImmersion.lift_fac i w hi
   have hl : l ≫ j = w := IsOpenImmersion.lift_fac j w hj
-  haveI : IsOpenImmersion (k ≫ i) := hk.symm ▸ hw
-  haveI : IsOpenImmersion (l ≫ j) := hl.symm ▸ hw
+  have : IsOpenImmersion (k ≫ i) := hk.symm ▸ hw
+  have : IsOpenImmersion (l ≫ j) := hl.symm ▸ hw
   exact ⟨C, w, k, l, hw, IsOpenImmersion.of_comp k i,
     IsOpenImmersion.of_comp l j, hxw, hk, hl⟩
 end Projective.GeometricCohomology

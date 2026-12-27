@@ -248,8 +248,8 @@ variable (U : G.X.affineOpens) (C : AdaptedChartOn G U)
 private theorem adapted_boundary_regular (i : Fin C.r) :
     Function.Injective (fun a : AffineSections G.X U => C.y i * a) := by
   let phi := evalTwoHom (baseOn (beta G) U) C.y
-  letI := phi.toAlgebra
-  haveI : Algebra.Smooth (MvPolynomial (Fin C.r) R) (AffineSections G.X U) :=
+  let := phi.toAlgebra
+  have : Algebra.Smooth (MvPolynomial (Fin C.r) R) (AffineSections G.X U) :=
     C.ambientSmooth
   have hx : IsSMulRegular (MvPolynomial (Fin C.r) R)
       (MvPolynomial.X i : MvPolynomial (Fin C.r) R) :=
@@ -711,7 +711,7 @@ private def affineSectionMap :
   toFun := affineSectionFunction U F V e
   map_add' := affineSectionFunction_add U F V e
   map_smul' r x := by
-    letI : Algebra R (AffineSections X U) := (baseOn (baseScalarMap pX) U).toAlgebra
+    let : Algebra R (AffineSections X U) := (baseOn (baseScalarMap pX) U).toAlgebra
     change affineModelRawMap U F V e (HSMul.hSMul r x) =
       HSMul.hSMul ((baseOn (baseScalarMap pX) U) r) (affineModelRawMap U F V e x)
     rw [<- IsScalarTower.algebraMap_smul (AffineSections X U) r x]
@@ -2168,7 +2168,7 @@ private theorem logCotangent_adjoin_projective
     [Algebra.FormallySmooth (MvPolynomial I R) (HasQuotient.Quotient P (Ideal.span {t}))] :
     Module.Projective P (LogCotangent R P (LogResidueOne.boundary P y t)) := by
   let S := MvPolynomial I R
-  letI : Module.Projective P (LogCotangent R P y) := by
+  let : Module.Projective P (LogCotangent R P y) := by
     have h : Module.Projective P
         (LogCotangent R P (fun i : I => algebraMap S P (MvPolynomial.X i))) :=
       logCotangent_projective_of_formallySmooth
@@ -2675,9 +2675,9 @@ private theorem augmentedFormsMap_injective (q : Nat)
     (ht : Function.Injective (fun a : P => t * a))
     [Module.Projective P (LogCotangent R P (LogResidueOne.boundary P y t))] :
     Function.Injective (augmentedFormsMap R P A y t q) := by
-  letI : Module.Projective P (LogForms R P (LogResidueOne.boundary P y t) q) :=
+  let : Module.Projective P (LogForms R P (LogResidueOne.boundary P y t) q) :=
     exteriorPower_projective P _ q
-  letI := reg_isLocalizedModule R P A (LogResidueOne.boundary P y t) t q
+  let := reg_isLocalizedModule R P A (LogResidueOne.boundary P y t) t q
   have hreg : IsSMulRegular (LogForms R P (LogResidueOne.boundary P y t) q) t :=
     Module.Flat.isSMulRegular_of_isRegular
       { left := ht
@@ -2929,7 +2929,7 @@ private def rawSectionBaseLinear : LinearMap (RingHom.id R) V (SecR pX F U.val) 
   toFun := f
   map_add' := f.map_add
   map_smul' r x := by
-    letI : Algebra R (AffineSections X U) := (baseOn (baseScalarMap pX) U).toAlgebra
+    let : Algebra R (AffineSections X U) := (baseOn (baseScalarMap pX) U).toAlgebra
     change f (HSMul.hSMul r x) =
       HSMul.hSMul ((baseOn (baseScalarMap pX) U) r) (f x)
     rw [<- IsScalarTower.algebraMap_smul (AffineSections X U) r x]
@@ -3079,8 +3079,8 @@ private instance adaptedAugmentedCotangentProjective :
       (LogCotangent R (AffineSections G.X U)
         (LogResidueOne.boundary (AffineSections G.X U) C.y C.t)) := by
   let C0 := localChart G U C
-  letI : Algebra.Smooth (MvPolynomial C0.I R) C0.P := C0.ambientSmooth
-  letI : Algebra.Smooth (MvPolynomial C0.I R)
+  let : Algebra.Smooth (MvPolynomial C0.I R) C0.P := C0.ambientSmooth
+  let : Algebra.Smooth (MvPolynomial C0.I R)
       (HasQuotient.Quotient C0.P (Ideal.span {C0.t})) := C0.transverseSmooth
   -- Smooth boundary coordinates give projectivity of the augmented logarithmic cotangent.
   exact logCotangent_adjoin_projective R C0.P C0.y C0.hy C0.t C0.transverseRegular
@@ -3281,10 +3281,10 @@ private theorem adaptedAugmentedCotangentRaw_inclusion
       (LogResidueOne.inclusion R (AffineSections G.X U) C.y C.t w) =
       (logCotangentMapLabels G.toBase (pairLogBoundary G) (pairAugmentedBoundary G)
         Option.some (fun _ => rfl)).val.app (op U.val) (adaptedMCotangentRaw G U C w) := by
-  letI : Module R
+  let : Module R
       ((logCotangentSheaf G.toBase (pairAugmentedBoundary G)).val.obj (op U.val)) :=
     Module.compHom _ (algebraMap R (AffineSections G.X U))
-  letI : IsScalarTower R (AffineSections G.X U)
+  let : IsScalarTower R (AffineSections G.X U)
       ((logCotangentSheaf G.toBase (pairAugmentedBoundary G)).val.obj (op U.val)) :=
     IsScalarTower.of_compHom R (AffineSections G.X U) _
   have h : (adaptedAugmentedCotangentRaw G U C).comp
@@ -3645,8 +3645,8 @@ private def logFormsRingEquiv (q : Nat) :
 private theorem logFormsRingEquiv_smul (q : Nat) (a : A) (x : LogForms R A y q) :
     logFormsRingEquiv R A B e y q (SMul.smul a x) =
       SMul.smul (e a) (logFormsRingEquiv R A B e y q x) := by
-  letI : Algebra A B := e.toRingHom.toAlgebra
-  letI : IsScalarTower R A B := IsScalarTower.of_algebraMap_eq' (by
+  let : Algebra A B := e.toRingHom.toAlgebra
+  let : IsScalarTower R A B := IsScalarTower.of_algebraMap_eq' (by
     ext r
     exact (e.commutes r).symm)
   change logFormMap R A y B q (HSMul.hSMul a x) =
@@ -3816,7 +3816,7 @@ private theorem chartNFunction_smul (q : Nat) (a : AffineSections G.X U)
     (x : LocalN (localChart G U C) q) :
     chartNFunction G U C q (SMul.smul a x) =
       functionSMul G (N G q) U a (chartNFunction G U C q x) := by
-  letI : Module (AffineDivisorSections G U)
+  let : Module (AffineDivisorSections G U)
       ((divisorLogSheaf G q).val.obj (op (divisorAffineOpen G U).val)) :=
     ((divisorLogSheaf G q).val.obj (op (divisorAffineOpen G U).val)).isModule
   let aD := divisorAlgEquiv G U C (Ideal.Quotient.mk (Ideal.span {C.t}) a)
@@ -4369,7 +4369,7 @@ private theorem localE_exists_divide (C : SmoothLogChart R) (q : Nat)
     exists s : Nat, exists a : LocalM C q,
       Projective.CommonResidue.divide R C.P (Localization.Away C.t)
         C.y C.t q s a = x := by
-  letI := Projective.CommonResidue.reg_isLocalizedModule R C.P
+  let := Projective.CommonResidue.reg_isLocalizedModule R C.P
     (Localization.Away C.t) C.y C.t q
   have hh := IsLocalizedModule.surj (Submonoid.powers C.t)
     (Projective.CommonResidue.reg R C.P (Localization.Away C.t) C.y q) x
@@ -4998,12 +4998,12 @@ variable {R : Type} [CommRing R] {n : Nat} (G : RelativeStrictSNCPair R n)
 /-- Projectivity is proved from the smooth boundary coordinates, including over the zero ring. -/
 private theorem partB_localM_projective (C : SmoothLogChart R) (q : Nat) :
     Module.Projective C.P (LocalM C q) := by
-  letI : Algebra.Smooth (MvPolynomial C.I R) C.P := C.ambientSmooth
-  letI : Module.Projective C.P
+  let : Algebra.Smooth (MvPolynomial C.I R) C.P := C.ambientSmooth
+  let : Module.Projective C.P
       (LogCotangent R C.P
         (fun i : C.I => algebraMap (MvPolynomial C.I R) C.P (MvPolynomial.X i))) :=
     Projective.CommonResidue.logCotangent_projective_of_formallySmooth
-  letI : Module.Projective C.P (LogCotangent R C.P C.y) :=
+  let : Module.Projective C.P (LogCotangent R C.P C.y) :=
     Module.Projective.of_equiv
       (LogCotangent.boundaryEquiv R C.P
         (fun i : C.I => algebraMap (MvPolynomial C.I R) C.P (MvPolynomial.X i))
@@ -5014,8 +5014,8 @@ private theorem partB_localM_projective (C : SmoothLogChart R) (q : Nat) :
 private theorem partB_reg_injective (C : SmoothLogChart R) (q : Nat) :
     Function.Injective
       (Projective.CommonResidue.reg R C.P (Localization.Away C.t) C.y q) := by
-  letI : Module.Projective C.P (LocalM C q) := partB_localM_projective C q
-  letI := Projective.CommonResidue.reg_isLocalizedModule
+  let : Module.Projective C.P (LocalM C q) := partB_localM_projective C q
+  let := Projective.CommonResidue.reg_isLocalizedModule
     R C.P (Localization.Away C.t) C.y C.t q
   have ht : IsRegular C.t :=
     { left := C.transverseRegular
@@ -5238,9 +5238,9 @@ private theorem divisorFormTransport_generator (q : Nat)
         (divisorRingMap G U C a)
         (fun j => (v j).map (divisorRingMap G U C) id) := by
   let e := divisorAlgEquiv G U C
-  letI : Algebra (LocalDivRing (localChart G U C)) (AffineDivisorSections G U) :=
+  let : Algebra (LocalDivRing (localChart G U C)) (AffineDivisorSections G U) :=
     e.toRingHom.toAlgebra
-  letI : IsScalarTower R (LocalDivRing (localChart G U C))
+  let : IsScalarTower R (LocalDivRing (localChart G U C))
       (AffineDivisorSections G U) :=
     IsScalarTower.of_algebraMap_eq' (by
       ext r

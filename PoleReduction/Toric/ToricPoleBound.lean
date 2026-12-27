@@ -153,7 +153,7 @@ theorem fixedComplementEvaluation_algebraMap (c : F.Cone)
         (F.effectiveData (Index.singleton (F.effectiveFixedPiece c)).val).A a) =
       F.fixedRegularEvaluation (K := K) c a := by
   let D := F.effectiveData (Index.singleton (F.effectiveFixedPiece c)).val
-  letI : IsScalarTower R D.P D.A := D.towerPA
+  let : IsScalarTower R D.P D.A := D.towerPA
   let φ : D.P →ₐ[R] LaurentComplementPresentation R K f :=
     F.fixedRegularEvaluation (K := K) c
   exact IsLocalization.Away.lift_eq D.t
@@ -703,8 +703,8 @@ theorem fixedGenericRestriction_differential (c : F.Cone) (q : ℕ)
   let D := F.effectiveData (Index.singleton (F.effectiveFixedPiece c)).val
   let φ : D.A →ₐ[R] LaurentComplementPresentation R K f :=
     F.fixedComplementEvaluation (K := K) c
-  letI : Algebra D.A (LaurentComplementPresentation R K f) := φ.toRingHom.toAlgebra
-  letI : IsScalarTower R D.A (LaurentComplementPresentation R K f) :=
+  let : Algebra D.A (LaurentComplementPresentation R K f) := φ.toRingHom.toAlgebra
+  let : IsScalarTower R D.A (LaurentComplementPresentation R K f) :=
     IsScalarTower.of_algebraMap_eq (fun r => (φ.commutes r).symm)
   let z : D.I → (LaurentComplementPresentation R K f)ˣ := fun i =>
     F.fixedCharacterUnit (K := K) c (show Fin (n + 1) from D.e i)
@@ -865,8 +865,8 @@ theorem fixed_characterBasis_map (c : F.Cone)
   let v : Fin (n + 1) → Ω[U⁄K] := fun j => (↑(x j)⁻¹ : U) • KaehlerDifferential.D K U (x j : U)
   let t := F.fixedCharacterUnit (K := K) c
   let φ : D.P →ₐ[R] U := F.fixedRegularEvaluation (K := K) c
-  letI : Algebra D.P U := φ.toRingHom.toAlgebra
-  letI : IsScalarTower R D.P U := IsScalarTower.of_algebraMap_eq (fun r => (φ.commutes r).symm)
+  let : Algebra D.P U := φ.toRingHom.toAlgebra
+  let : IsScalarTower R D.P U := IsScalarTower.of_algebraMap_eq (fun r => (φ.commutes r).symm)
   have hcone : (F.rep (F.effectiveInter V)).cone = c :=
     congrArg Piece.cone (F.rep_effectiveFixedPiece c)
   have ht (j : Fin (n + 1)) :
@@ -1022,8 +1022,8 @@ theorem fixedRegularRestriction_top_frame (c : F.Cone) :
   let D := F.effectiveData V
   let U := LaurentComplementPresentation R K f
   let φ : D.P →ₐ[R] U := F.fixedRegularEvaluation (K := K) c
-  letI : Algebra D.P U := φ.toRingHom.toAlgebra
-  letI : IsScalarTower R D.P U := IsScalarTower.of_algebraMap_eq (fun r => (φ.commutes r).symm)
+  let : Algebra D.P U := φ.toRingHom.toAlgebra
+  let : IsScalarTower R D.P U := IsScalarTower.of_algebraMap_eq (fun r => (φ.commutes r).symm)
   let z : D.I → Uˣ := fun i => F.fixedCharacterUnit (K := K) c (show Fin (n + 1) from D.e i)
   have hz : ∀ i, algebraMap D.P U (D.y i) = (z i : U) :=
     fun i => F.fixedRegularEvaluation_y (K := K) c i
@@ -1188,8 +1188,8 @@ theorem fixedGenericRestriction_toGen (c : F.Cone) (q : ℕ)
   let D := F.effectiveData (Index.singleton (F.effectiveFixedPiece c)).val
   let U := LaurentComplementPresentation R K f
   let φ : D.A →ₐ[R] U := F.fixedComplementEvaluation (K := K) c
-  letI : Algebra D.A U := φ.toRingHom.toAlgebra
-  letI : IsScalarTower R D.A U := IsScalarTower.of_algebraMap_eq (fun r => (φ.commutes r).symm)
+  let : Algebra D.A U := φ.toRingHom.toAlgebra
+  let : IsScalarTower R D.A U := IsScalarTower.of_algebraMap_eq (fun r => (φ.commutes r).symm)
   let z : D.I → Uˣ := fun i => F.fixedCharacterUnit (K := K) c (show Fin (n + 1) from D.e i)
   have hz : ∀ i, algebraMap D.A U (algebraMap D.P D.A (D.y i)) = (z i : U) :=
     fun i => F.fixedComplementEvaluation_y (K := K) c i
@@ -1205,8 +1205,8 @@ theorem fixedIntegralRestriction_smul (c : F.Cone) (q : ℕ)
   let D := F.effectiveData (Index.singleton (F.effectiveFixedPiece c)).val
   let U := LaurentComplementPresentation R K f
   let φ : D.A →ₐ[R] U := F.fixedComplementEvaluation (K := K) c
-  letI : Algebra D.A U := φ.toRingHom.toAlgebra
-  letI : IsScalarTower R D.A U := IsScalarTower.of_algebraMap_eq (fun r => (φ.commutes r).symm)
+  let : Algebra D.A U := φ.toRingHom.toAlgebra
+  let : IsScalarTower R D.A U := IsScalarTower.of_algebraMap_eq (fun r => (φ.commutes r).symm)
   let z : D.I → Uˣ := fun i => F.fixedCharacterUnit (K := K) c (show Fin (n + 1) from D.e i)
   have hz : ∀ i, algebraMap D.A U (algebraMap D.P D.A (D.y i)) = (z i : U) :=
     fun i => F.fixedComplementEvaluation_y (K := K) c i
@@ -1222,8 +1222,8 @@ theorem fixedRegularRestriction_smul (c : F.Cone) (q : ℕ)
   let D := F.effectiveData (Index.singleton (F.effectiveFixedPiece c)).val
   let U := LaurentComplementPresentation R K f
   let φ : D.P →ₐ[R] U := F.fixedRegularEvaluation (K := K) c
-  letI : Algebra D.P U := φ.toRingHom.toAlgebra
-  letI : IsScalarTower R D.P U := IsScalarTower.of_algebraMap_eq (fun r => (φ.commutes r).symm)
+  let : Algebra D.P U := φ.toRingHom.toAlgebra
+  let : IsScalarTower R D.P U := IsScalarTower.of_algebraMap_eq (fun r => (φ.commutes r).symm)
   let z : D.I → Uˣ := fun i => F.fixedCharacterUnit (K := K) c (show Fin (n + 1) from D.e i)
   have hz : ∀ i, algebraMap D.P U (D.y i) = (z i : U) :=
     fun i => F.fixedRegularEvaluation_y (K := K) c i
@@ -1241,15 +1241,15 @@ theorem fixedIntegralRestriction_reg (c : F.Cone) (q : ℕ)
   let D := F.effectiveData (Index.singleton (F.effectiveFixedPiece c)).val
   let U := LaurentComplementPresentation R K f
   let φ : D.P →ₐ[R] U := F.fixedRegularEvaluation (K := K) c
-  letI : Algebra D.P U := φ.toRingHom.toAlgebra
-  letI : IsScalarTower R D.P U := IsScalarTower.of_algebraMap_eq (fun r => (φ.commutes r).symm)
+  let : Algebra D.P U := φ.toRingHom.toAlgebra
+  let : IsScalarTower R D.P U := IsScalarTower.of_algebraMap_eq (fun r => (φ.commutes r).symm)
   let z : D.I → Uˣ := fun i => F.fixedCharacterUnit (K := K) c (show Fin (n + 1) from D.e i)
   have hz : ∀ i, algebraMap D.P U (D.y i) = (z i : U) :=
     fun i => F.fixedRegularEvaluation_y (K := K) c i
   let ψ : D.A →ₐ[R] U := F.fixedComplementEvaluation (K := K) c
-  letI : Algebra D.A U := ψ.toRingHom.toAlgebra
-  letI : IsScalarTower R D.A U := IsScalarTower.of_algebraMap_eq (fun r => (ψ.commutes r).symm)
-  letI : IsScalarTower D.P D.A U := IsScalarTower.of_algebraMap_eq
+  let : Algebra D.A U := ψ.toRingHom.toAlgebra
+  let : IsScalarTower R D.A U := IsScalarTower.of_algebraMap_eq (fun r => (ψ.commutes r).symm)
+  let : IsScalarTower D.P D.A U := IsScalarTower.of_algebraMap_eq
     (fun a => (F.fixedComplementEvaluation_algebraMap (K := K) c a).symm)
   have hzA : ∀ i, algebraMap D.A U (algebraMap D.P D.A (D.y i)) = (z i : U) :=
     fun i => F.fixedComplementEvaluation_y (K := K) c i

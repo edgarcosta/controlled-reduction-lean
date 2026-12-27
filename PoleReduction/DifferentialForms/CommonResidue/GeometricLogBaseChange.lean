@@ -1330,7 +1330,7 @@ private def genericLPullbackIso (q : Nat) :
 private theorem genericMPullbackIso_adjoint (q : Nat) :
     (Scheme.Modules.pullbackPushforwardAdjunction (genericProjection G K)).homEquiv _ _
       (genericMPullbackIso G K q).hom = genericMSheafHom G K q := by
-  letI : Module.Flat R K := IsLocalization.flat K (nonZeroDivisors R)
+  let : Module.Flat R K := IsLocalization.flat K (nonZeroDivisors R)
   exact omegaLogBaseChangeHom_adjoint_scalar G.toBase (pairLogBoundary G) K q
 
 private theorem genericLPullbackIso_adjoint (q : Nat) :
@@ -1589,8 +1589,8 @@ private theorem bcBoundaryEquation_regular {U : G.X.affineOpens}
     (C : AdaptedChartOn G U) (i : Fin C.r) :
     Function.Injective (fun a : AffineSections G.X U => C.y i * a) := by
   let phi := evalTwoHom (baseOn (beta G) U) C.y
-  letI := phi.toAlgebra
-  haveI : Algebra.Smooth (MvPolynomial (Fin C.r) R) (AffineSections G.X U) :=
+  let := phi.toAlgebra
+  have : Algebra.Smooth (MvPolynomial (Fin C.r) R) (AffineSections G.X U) :=
     C.ambientSmooth
   have hx : IsSMulRegular (MvPolynomial (Fin C.r) R)
       (MvPolynomial.X i : MvPolynomial (Fin C.r) R) :=
@@ -3364,7 +3364,7 @@ private theorem divisorPullbackSectionEquiv_tmul (F : G.transverse.subscheme.Mod
   let H := (Scheme.Modules.pullback (genericDivisorProjection G K)).obj F
   let W := divisorGenericOpen G U K
   let z : H.val.obj (op W.val) := divisorRawSection G U K F a
-  letI : Module (AffineDivisorSections (genericPair G K) (genericOpen G K U))
+  let : Module (AffineDivisorSections (genericPair G K) (genericOpen G K U))
       (H.val.obj (op W.val)) := (H.val.obj (op W.val)).isModule
   change SMul.smul (algebraMap K
       (AffineDivisorSections (genericPair G K) (genericOpen G K U)) k) z =
@@ -3847,7 +3847,7 @@ private theorem bcTargetDivide_change
     bcTargetDivide G K U C V C' h q s a =
       divide K (AffineSections (genericPair G K).X V) (Localization.Away C'.t) C'.y C'.t q s
         (SMul.smul ((Inv.inv (bcGenericTransverseUnit G K U C V C' h)).val ^ s) a) := by
-  letI := bcTargetAway G K U C V C' h
+  let := bcTargetAway G K U C V C' h
   let v := bcGenericTransverseUnit G K U C V C' h
   have hv : v.val ^ s * (Inv.inv v).val ^ s = 1 := by
     rw [<- mul_pow, Units.mul_inv, one_pow]
@@ -3900,7 +3900,7 @@ private theorem bcTargetDivide_d
         -- bundle).
         (Intrinsic.differentialNumerator K (AffineSections (genericPair G K).X V) C'.y
           ((genericProjection G K).appLE U.val V.val h C.t) q s a) := by
-  letI := bcTargetAway G K U C V C' h
+  let := bcTargetAway G K U C V C' h
   -- Project dependency: IntrinsicPrincipalPartDifferential.lean (not in the attachment bundle).
   exact Intrinsic.dE_divide K (AffineSections (genericPair G K).X V)
     (Localization.Away C'.t) C'.y
@@ -3936,7 +3936,7 @@ private theorem bcGenericE_divide
 private theorem bcLocalFraction (C : SmoothLogChart R) (q : Nat) (x : LocalE C q) :
     exists s : Nat, exists a : LocalM C q,
       x = divide R C.P (Localization.Away C.t) C.y C.t q s a := by
-  letI := reg_isLocalizedModule R C.P (Localization.Away C.t) C.y C.t q
+  let := reg_isLocalizedModule R C.P (Localization.Away C.t) C.y C.t q
   obtain ⟨pair, hpair⟩ := IsLocalizedModule.surj (Submonoid.powers C.t)
     (reg R C.P (Localization.Away C.t) C.y q) x
   obtain ⟨s, hs⟩ :=
@@ -4224,7 +4224,7 @@ private theorem bcTargetDivide_normal
             (logWedgeLeft K (AffineSections (genericPair G K).X V) C'.y q
               (LogCotangent.d K (AffineSections (genericPair G K).X V) C'.y
                 (bcGenericTransverseUnit G K U C V C' h).val) a)) := by
-  letI := bcTargetAway G K U C V C' h
+  let := bcTargetAway G K U C V C' h
   let v := bcGenericTransverseUnit G K U C V C' h
   let p : AffineSections (genericPair G K).X V :=
     (genericProjection G K).appLE U.val V.val h C.t
@@ -4554,7 +4554,7 @@ theorem baseChangeE_restrict (V : G.X.affineOpens) (h : V.val <= U.val)
 /-- Flat integral divisor sections embed in their actual fraction-field sections. -/
 theorem divisorGeneric_injective (q : Nat) : Function.Injective (genericN G U K q) := by
   let V := NS G U.val q
-  letI : Module.Flat R V := divisorSections_flat G U q
+  let : Module.Flat R V := divisorSections_flat G U q
   let j : LinearMap (RingHom.id R) R K := Algebra.linearMap R K
   have hj : Function.Injective j := IsFractionRing.injective R K
   have ht : Function.Injective (LinearMap.rTensor V j) :=

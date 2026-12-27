@@ -2068,7 +2068,7 @@ theorem hyperplaneTotalProjection_boundary (r : Nat)
 commutative ring. -/
 theorem hyperplaneDiagonalRow_f_zero (q : Nat) :
     (horizontalRowShortComplex R n (q + 1) (q + 1)).f = 0 := by
-  letI hs : Subsingleton (horizontalRowShortComplex R n (q + 1) (q + 1)).X₁ :=
+  let hs : Subsingleton (horizontalRowShortComplex R n (q + 1) (q + 1)).X₁ :=
     ⟨fun x y => (horizontal_below_diagonal R (n + 1) q x).trans
       (horizontal_below_diagonal R (n + 1) q y).symm⟩
   exact (ModuleCat.isZero_of_subsingleton _).eq_of_src _ _
@@ -2306,7 +2306,7 @@ def hyperplaneAmbientUnitRow : AmbientStandardCechForms R n 0 0 :=
   have hp (i j : Fin (n + 1)) (hij : i < j) :
       ambientStandardCechDelta R n 0 0 (hyperplaneAmbientUnitRow R n)
         (FiniteOrderedCech.Index.pair i j hij) = 0 := by
-    letI : ∀ J : StandardIntersectionIndex n,
+    let : ∀ J : StandardIntersectionIndex n,
         Module R (Forms R (StandardIntersectionRing R n J.val) 0) :=
       fun J => coefficientModule R (StandardIntersectionRing R n J.val) 0
     have hpair := FiniteOrderedCech.delta_zero_pair R

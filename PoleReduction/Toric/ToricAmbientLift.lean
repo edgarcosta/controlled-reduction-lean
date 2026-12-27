@@ -1356,7 +1356,7 @@ private theorem effectiveAmbient_acyclic (hf : FaceNondegenerate f) (q : ℕ)
     ∃ beta : F.EffectiveTotal 0 q, F.effectiveBounded (fun _ => 0) 0 q beta ∧
       F.effectiveDifferential 0 q beta = x := by
   classical
-  letI : IsEmpty (Set.powersetCard σ (q + 1)) := ⟨fun s => by
+  let : IsEmpty (Set.powersetCard σ (q + 1)) := ⟨fun s => by
     have hs : s.val.card ≤ Fintype.card σ := Finset.card_le_univ s.val
     have he : s.val.card = q + 1 := s.property
     omega⟩

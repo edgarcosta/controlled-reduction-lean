@@ -1273,7 +1273,7 @@ private theorem characterTildeAlgebraPullbackIso_unit_top
         (ModuleCat.of B (B ⊗[A] M))).hom ((1 : B) ⊗ₜ[A] m) := by
   let phi := CommRingCat.ofHom (algebraMap A B)
   let OB := (ModuleCat.restrictScalars (algebraMap A B)).obj (ModuleCat.of B B)
-  letI : IsScalarTower A B OB :=
+  let : IsScalarTower A B OB :=
     IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
   let e : OB ≃ₗ[B] B := LinearEquiv.refl B B
   let f : (ModuleCat.extendScalars phi.hom).obj M ⟶
@@ -1981,8 +1981,8 @@ private theorem logCotangent_semilinear_ext_d
     (hd : ∀ a, L (LogCotangent.d R A y a) = K (LogCotangent.d R A y a))
     (hl : ∀ a, L (LogCotangent.dlog R A y a) = K (LogCotangent.dlog R A y a)) :
     L = K := by
-  letI : Module A (LogCotangent R V z) := Module.compHom _ ψ.toRingHom
-  letI : IsScalarTower R A (LogCotangent R V z) :=
+  let : Module A (LogCotangent R V z) := Module.compHom _ ψ.toRingHom
+  let : IsScalarTower R A (LogCotangent R V z) :=
     IsScalarTower.of_algebraMap_smul (fun r m => by
       change ψ (algebraMap R A r) • m = r • m
       rw [ψ.commutes, algebraMap_smul])
@@ -2161,7 +2161,7 @@ theorem intrinsicAffineFormsTransport_eq_logPullback
     (q : Nat) (m : LogForms R A y q) :
     intrinsicAffineFormsTransport R A V B C ψ k hC y z hy hr hz hs q m =
       logPullback y z ψ hb q m := by
-  letI : Module A (LogForms R V z q) := Module.compHom _ ψ.toRingHom
+  let : Module A (LogForms R V z q) := Module.compHom _ ψ.toRingHom
   let L : LogForms R A y q →ₗ[A] LogForms R V z q :=
     { toFun := intrinsicAffineFormsTransport R A V B C ψ k hC y z hy hr hz hs q
       map_add' := (intrinsicAffineFormsTransport R A V B C ψ k hC y z hy hr hz hs q).map_add
@@ -2940,7 +2940,7 @@ theorem characterToricLogAffineIso_hom (c : F.Cone) (q : Nat) :
         (chartRayEquations_ideal F c) (chartRayEquations_regular F c) q).hom ≫
           tilde.map (R := CommRingCat.of (MvPolynomial s R))
             (exteriorEquiv (MvPolynomial s R) (chartLogEquiv F c) q).toModuleIso.hom := by
-  letI : @IsOpenImmersion (Spec (CommRingCat.of (MvPolynomial s R)))
+  let : @IsOpenImmersion (Spec (CommRingCat.of (MvPolynomial s R)))
       F.schemeGlueData.glued (F.schemeGlueData.ι c) := by infer_instance
   set_option backward.isDefEq.respectTransparency true in
     have hEE := Projective.ToricLogIsoProjections.hom_of_eq_trans_mapIso
@@ -2953,8 +2953,6 @@ theorem characterToricLogAffineIso_hom (c : F.Cone) (q : Nat) :
       (tilde.map (R := CommRingCat.of (MvPolynomial s R))
         (exteriorEquiv (MvPolynomial s R) (chartLogEquiv F c) q).toModuleIso.hom)
       (tilde.functor_map _ _)
-
-
   apply eq_of_heq
   refine HEq.trans ?_ (HEq.trans (heq_of_eq hEE) ?_)
   · set_option backward.isDefEq.respectTransparency true in
@@ -3144,8 +3142,8 @@ theorem logCotangentAffineSections_symm_unitChange
   -- Unchecked: these are the scalar actions used by the accepted affine section functor.
   let M := (moduleSpecΓFunctor (R := CommRingCat.of A)).obj
     (logCotangentSheaf (Spec.map (CommRingCat.ofHom (algebraMap R A))) B)
-  letI : Module R M := Module.compHom _ (algebraMap R A)
-  letI : IsScalarTower R A M := IsScalarTower.of_compHom R A M
+  let : Module R M := Module.compHom _ (algebraMap R A)
+  let : IsScalarTower R A M := IsScalarTower.of_compHom R A M
   apply LogCotangent.linearMap_ext_d
   · intro a
     simp only [LinearMap.comp_apply, LinearEquiv.coe_coe,
@@ -4028,10 +4026,10 @@ theorem logCotangentOpen_eq_of_pullback
   let phi := logCotangentPushforwardTo pX B j pY hp C e hC
   let a : (Scheme.Modules.pullback j).obj M ⟶ N :=
     ((Scheme.Modules.pullbackPushforwardAdjunction j).homEquiv _ _).symm phi
-  haveI : IsIso a := logCotangentPullbackTo_isIso pX B j pY hp C e hC
+  have : IsIso a := logCotangentPullbackTo_isIso pX B j pY hp C e hC
   let b : M.restrict j ⟶ N :=
     (Scheme.Modules.restrictFunctorIsoPullback j).hom.app M ≫ a
-  haveI : IsIso b := by dsimp [b]; infer_instance
+  have : IsIso b := by dsimp [b]; infer_instance
   have hb : (Scheme.Modules.restrictAdjunction j).homEquiv _ _ b = phi := by
     change (Scheme.Modules.restrictAdjunction j).homEquiv _ _
       ((Scheme.Modules.restrictFunctorIsoPullback j).hom.app M ≫ a) = phi
@@ -4082,7 +4080,7 @@ theorem characterChartSection_overlap (c d : F.Cone) (u : s → ℤ) :
         (F.characterChartSection d u) := by
   classical
   let o : LinearOrder s := linearOrderOfSTO WellOrderingRel
-  letI : LinearOrder s :=
+  let : LinearOrder s :=
     { o with
       toDecidableEq := ds
       compare := fun a b => compareOfLessAndEq a b
@@ -4153,7 +4151,7 @@ private theorem characterExteriorSemilinear_ext
     (L K : (⋀[A]^q M) →ₛₗ[ψ] N)
     (h : ∀ v : Fin q → M,
       L (exteriorPower.ιMulti A q v) = K (exteriorPower.ιMulti A q v)) : L = K := by
-  letI : Module A N := Module.compHom N ψ
+  let : Module A N := Module.compHom N ψ
   let L' : (⋀[A]^q M) →ₗ[A] N :=
     { toFun := L, map_add' := L.map_add, map_smul' := L.map_smulₛₗ }
   let K' : (⋀[A]^q M) →ₗ[A] N :=
@@ -5817,7 +5815,7 @@ theorem characterLogMap_onChart_isIso (c : F.Cone) (q : Nat) :
       (F.characterLogMap q)) := by
   -- Unchecked: `tilde.map` is exposed as the hom of a functorial image isomorphism.
   let a := (characterPolynomialCoefficientEquiv (R := R) (F.basis c) q).toModuleIso
-  haveI : IsIso (tilde.map (R := CommRingCat.of (MvPolynomial s R)) a.hom) := by
+  have : IsIso (tilde.map (R := CommRingCat.of (MvPolynomial s R)) a.hom) := by
     change IsIso (((tilde.functor (CommRingCat.of (MvPolynomial s R))).mapIso a).hom)
     infer_instance
   have h : IsIso
@@ -5833,7 +5831,7 @@ theorem characterLogMap_isIso (q : Nat) : IsIso (F.characterLogMap q) := by
   classical
   -- Unchecked: the comparison law is rebuilt with the retained decidable equality.
   let o : LinearOrder s := linearOrderOfSTO WellOrderingRel
-  letI : LinearOrder s :=
+  let : LinearOrder s :=
     { o with
       toDecidableEq := ds
       compare := fun a b => compareOfLessAndEq a b
@@ -6067,18 +6065,18 @@ theorem characterLogMap_exterior (q : Nat) :
 
 theorem characterExteriorSourceExterior_isIso (q : Nat) :
     IsIso (F.characterExteriorSourceExterior q) := by
-  haveI := F.characterLogMap_isIso 1
+  have := F.characterLogMap_isIso 1
   let e := asIso (F.characterLogMap 1)
-  haveI : IsIso (sheafExteriorMap (F.characterLogMap 1) q) := by
+  have : IsIso (sheafExteriorMap (F.characterLogMap 1) q) := by
     refine ⟨⟨sheafExteriorMap e.inv q, ?_, ?_⟩⟩
     · change sheafExteriorMap e.hom q ≫ sheafExteriorMap e.inv q = 𝟙 _
       rw [← sheafExteriorMap_comp, e.hom_inv_id, sheafExteriorMap_id]
     · change sheafExteriorMap e.inv q ≫ sheafExteriorMap e.hom q = 𝟙 _
       rw [← sheafExteriorMap_comp, e.inv_hom_id, sheafExteriorMap_id]
-  haveI : IsIso (F.characterExteriorSourceExterior q ≫
+  have : IsIso (F.characterExteriorSourceExterior q ≫
       sheafExteriorMap (F.characterLogMap 1) q) := by
     rw [← F.characterLogMap_exterior]
-    haveI := F.characterLogMap_isIso q
+    have := F.characterLogMap_isIso q
     infer_instance
   exact IsIso.of_isIso_comp_right _ (sheafExteriorMap (F.characterLogMap 1) q)
 
@@ -6343,7 +6341,7 @@ theorem characterLogMapOnOpen_decomposable (q : Nat) (U : Y.Opens)
     (fun k => F.characterSection (op (j ''ᵁ U)) (u k))
 
 theorem characterLogMapOnOpen_isIso (q : Nat) : IsIso (F.characterLogMapOnOpen j q) := by
-  haveI := F.characterLogMap_isIso q
+  have := F.characterLogMap_isIso q
   change IsIso ((F.characterExteriorSourceRestrictIso j q).inv ≫
     (Scheme.Modules.restrictFunctor j).map (F.characterLogMap q) ≫
       (omegaLogRestrictIso F.schemeBase F.toricLogBoundary j q).hom)
@@ -6611,8 +6609,8 @@ theorem characterLogBaseChangeMap_square (q : Nat) :
 
 theorem characterLogBaseChangeMap_isIso (q : Nat) :
     IsIso (F.characterLogBaseChangeMap S q) := by
-  haveI := F.characterLogMap_isIso q
-  haveI := omegaLogBaseChangeHom_isIso F.schemeBase F.toricLogBoundary S q
+  have := F.characterLogMap_isIso q
+  have := omegaLogBaseChangeHom_isIso F.schemeBase F.toricLogBoundary S q
   dsimp [characterLogBaseChangeMap]
   infer_instance
 
@@ -6720,7 +6718,7 @@ theorem characterLogFractionFieldMap_square (q : Nat) :
 
 theorem characterLogFractionFieldMap_isIso (q : Nat) :
     IsIso (F.characterLogFractionFieldMap K q) := by
-  letI : Module.Flat R K := IsLocalization.flat K (nonZeroDivisors R)
+  let : Module.Flat R K := IsLocalization.flat K (nonZeroDivisors R)
   exact F.characterLogBaseChangeMap_isIso K q
 
 /-- The actual generator formula on the generic fibre is the accepted flat
@@ -6741,7 +6739,7 @@ theorem characterLogFractionFieldMap_decomposable (q : Nat)
       prK.app U.unop b •
         sheafExteriorSection (logCotangentSheaf psK BK) q (op (prK ⁻¹ᵁ U.unop))
           (fun k => F.characterBaseChangeSection K U (u k)) := by
-  letI : Module.Flat R K := IsLocalization.flat K (nonZeroDivisors R)
+  let : Module.Flat R K := IsLocalization.flat K (nonZeroDivisors R)
   exact F.characterLogBaseChangeMap_decomposable K q U b u
 
 end FractionField
@@ -7771,7 +7769,7 @@ theorem characterLogMapOnTorus_square (q : Nat) :
     Iso.hom_inv_id, Category.id_comp]
 
 theorem characterLogMapOnTorus_isIso (q : Nat) : IsIso (F.characterLogMapOnTorus q) := by
-  haveI := F.characterLogMap_isIso q
+  have := F.characterLogMap_isIso q
   change IsIso ((F.characterExteriorSourceRestrictIso F.torusImmersion q).inv ≫
     (Scheme.Modules.restrictFunctor F.torusImmersion).map (F.characterLogMap q) ≫
       (F.characterTorusRestrictionIso q).hom)

@@ -145,22 +145,22 @@ theorem projective_exteriorPower (P : Type) [CommRing P]
         (exteriorPower P q (Finsupp M P)) := exteriorPower.map q sectionMap
     let pi : LinearMap (RingHom.id P) (exteriorPower P q (Finsupp M P))
         (exteriorPower P q M) := exteriorPower.map q epsilon
-    letI : Module.Free P (exteriorPower P q (Finsupp M P)) := inferInstance
-    letI : Module.Projective P (exteriorPower P q (Finsupp M P)) := inferInstance
+    let : Module.Free P (exteriorPower P q (Finsupp M P)) := inferInstance
+    let : Module.Projective P (exteriorPower P q (Finsupp M P)) := inferInstance
     apply Module.Projective.of_split iota pi
     dsimp only [iota, pi]
     rw [<- exteriorPower.map_comp, hsplit, exteriorPower.map_id]
 
 theorem SmoothLogChart.ambientRing_flat (C : SmoothLogChart R) :
     Module.Flat R C.P := by
-  letI : Algebra.Smooth (MvPolynomial C.I R) C.P := C.ambientSmooth
-  letI : Module.Flat (MvPolynomial C.I R) C.P :=
+  let : Algebra.Smooth (MvPolynomial C.I R) C.P := C.ambientSmooth
+  let : Module.Flat (MvPolynomial C.I R) C.P :=
     Algebra.Smooth.flat (MvPolynomial C.I R) C.P
   exact Module.Flat.trans R (MvPolynomial C.I R) C.P
 
 theorem SmoothLogChart.logCotangent_projective (C : SmoothLogChart R) :
     Module.Projective C.P (LogCotangent R C.P C.y) := by
-  letI : Algebra.Smooth (MvPolynomial C.I R) C.P := C.ambientSmooth
+  let : Algebra.Smooth (MvPolynomial C.I R) C.P := C.ambientSmooth
   have hy : (fun i : C.I =>
       algebraMap (MvPolynomial C.I R) C.P (MvPolynomial.X i)) = C.y :=
     funext C.hy
@@ -169,17 +169,17 @@ theorem SmoothLogChart.logCotangent_projective (C : SmoothLogChart R) :
 
 theorem SmoothLogChart.logCotangent_flat (C : SmoothLogChart R) :
     Module.Flat R (LogCotangent R C.P C.y) := by
-  letI : Module.Flat R C.P := C.ambientRing_flat
-  letI : Module.Projective C.P (LogCotangent R C.P C.y) :=
+  let : Module.Flat R C.P := C.ambientRing_flat
+  let : Module.Projective C.P (LogCotangent R C.P C.y) :=
     C.logCotangent_projective
-  letI : Module.Flat C.P (LogCotangent R C.P C.y) := Module.Flat.of_projective
+  let : Module.Flat C.P (LogCotangent R C.P C.y) := Module.Flat.of_projective
   exact Module.Flat.trans R C.P (LogCotangent R C.P C.y)
 
 theorem SmoothLogChart.divisorRing_flat (C : SmoothLogChart R) :
     Module.Flat R (LocalDivRing C) := by
-  letI : Algebra.Smooth (MvPolynomial C.I R) (LocalDivRing C) :=
+  let : Algebra.Smooth (MvPolynomial C.I R) (LocalDivRing C) :=
     C.transverseSmooth
-  letI : Module.Flat (MvPolynomial C.I R) (LocalDivRing C) :=
+  let : Module.Flat (MvPolynomial C.I R) (LocalDivRing C) :=
     Algebra.Smooth.flat (MvPolynomial C.I R) (LocalDivRing C)
   exact Module.Flat.trans R (MvPolynomial C.I R) (LocalDivRing C)
 
@@ -187,7 +187,7 @@ theorem SmoothLogChart.divisorLogCotangent_projective (C : SmoothLogChart R) :
     Module.Projective (LocalDivRing C)
       (LogCotangent R (LocalDivRing C)
         (fun i => algebraMap C.P (LocalDivRing C) (C.y i))) := by
-  letI : Algebra.Smooth (MvPolynomial C.I R) (LocalDivRing C) :=
+  let : Algebra.Smooth (MvPolynomial C.I R) (LocalDivRing C) :=
     C.transverseSmooth
   have hy : (fun i : C.I =>
       algebraMap (MvPolynomial C.I R) (LocalDivRing C) (MvPolynomial.X i)) =
@@ -208,12 +208,12 @@ theorem SmoothLogChart.divisorLogCotangent_flat (C : SmoothLogChart R) :
     Module.Flat R
       (LogCotangent R (LocalDivRing C)
         (fun i => algebraMap C.P (LocalDivRing C) (C.y i))) := by
-  letI : Module.Flat R (LocalDivRing C) := C.divisorRing_flat
-  letI : Module.Projective (LocalDivRing C)
+  let : Module.Flat R (LocalDivRing C) := C.divisorRing_flat
+  let : Module.Projective (LocalDivRing C)
       (LogCotangent R (LocalDivRing C)
         (fun i => algebraMap C.P (LocalDivRing C) (C.y i))) :=
     C.divisorLogCotangent_projective
-  letI : Module.Flat (LocalDivRing C)
+  let : Module.Flat (LocalDivRing C)
       (LogCotangent R (LocalDivRing C)
         (fun i => algebraMap C.P (LocalDivRing C) (C.y i))) :=
     Module.Flat.of_projective
@@ -223,29 +223,29 @@ theorem SmoothLogChart.divisorLogCotangent_flat (C : SmoothLogChart R) :
 
 theorem SmoothLogChart.localM_projective (C : SmoothLogChart R) (q : Nat) :
     Module.Projective C.P (LocalM C q) := by
-  letI : Module.Projective C.P (LogCotangent R C.P C.y) :=
+  let : Module.Projective C.P (LogCotangent R C.P C.y) :=
     C.logCotangent_projective
   exact projective_exteriorPower C.P (LogCotangent R C.P C.y) q
 
 theorem SmoothLogChart.localM_flat (C : SmoothLogChart R) (q : Nat) :
     Module.Flat R (LocalM C q) := by
-  letI : Module.Flat R C.P := C.ambientRing_flat
-  letI : Module.Projective C.P (LocalM C q) := C.localM_projective q
-  letI : Module.Flat C.P (LocalM C q) := Module.Flat.of_projective
+  let : Module.Flat R C.P := C.ambientRing_flat
+  let : Module.Projective C.P (LocalM C q) := C.localM_projective q
+  let : Module.Flat C.P (LocalM C q) := Module.Flat.of_projective
   exact Module.Flat.trans R C.P (LocalM C q)
 
 theorem SmoothLogChart.localN_flat (C : SmoothLogChart R) (q : Nat) :
     Module.Flat R (LocalN C q) := by
-  letI : Module.Flat R (LocalDivRing C) := C.divisorRing_flat
-  letI : Module.Projective (LocalDivRing C)
+  let : Module.Flat R (LocalDivRing C) := C.divisorRing_flat
+  let : Module.Projective (LocalDivRing C)
       (LogCotangent R (LocalDivRing C)
         (fun i => algebraMap C.P (LocalDivRing C) (C.y i))) :=
     C.divisorLogCotangent_projective
-  letI : Module.Projective (LocalDivRing C) (LocalN C q) :=
+  let : Module.Projective (LocalDivRing C) (LocalN C q) :=
     projective_exteriorPower (LocalDivRing C)
       (LogCotangent R (LocalDivRing C)
         (fun i => algebraMap C.P (LocalDivRing C) (C.y i))) q
-  letI : Module.Flat (LocalDivRing C) (LocalN C q) := Module.Flat.of_projective
+  let : Module.Flat (LocalDivRing C) (LocalN C q) := Module.Flat.of_projective
   exact Module.Flat.trans R (LocalDivRing C) (LocalN C q)
 
 end Projective.CommonResidue.GeometricSNC
@@ -256,8 +256,8 @@ variable {R : Type} [CommRing R] (C : SmoothLogChart R)
 
 theorem SmoothLogChart.localM_transverse_regular (q : Nat) :
     IsSMulRegular (LocalM C q) C.t := by
-  letI : Module.Projective C.P (LocalM C q) := C.localM_projective q
-  letI : Module.Flat C.P (LocalM C q) := Module.Flat.of_projective
+  let : Module.Projective C.P (LocalM C q) := C.localM_projective q
+  let : Module.Flat C.P (LocalM C q) := Module.Flat.of_projective
   have ht : IsRegular C.t := by
     constructor
     next => exact C.transverseRegular
@@ -281,7 +281,7 @@ theorem SmoothLogChart.localM_transversePow_regular (q s : Nat) :
 
 theorem localReg_injective (q : Nat) :
     Function.Injective (reg R C.P (Localization.Away C.t) C.y q) := by
-  letI := reg_isLocalizedModule R C.P (Localization.Away C.t) C.y C.t q
+  let := reg_isLocalizedModule R C.P (Localization.Away C.t) C.y C.t q
   intro a b hab
   have hz : reg R C.P (Localization.Away C.t) C.y q (a - b) = 0 := by
     rw [map_sub, hab, sub_self]

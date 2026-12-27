@@ -1300,8 +1300,8 @@ private theorem projectiveExtendScalars_exact
   have hm : Module.compHom S (algebraMap R S) = (inferInstance : Module R S) := by
     ext r x
     exact (Algebra.smul_def r x).symm
-  letI : Module R S := Module.compHom S (algebraMap R S)
-  haveI : Module.Flat R S := by
+  let : Module R S := Module.compHom S (algebraMap R S)
+  have : Module.Flat R S := by
     change @Module.Flat R S _ _ (Module.compHom S (algebraMap R S))
     rw [hm]
     exact hflat

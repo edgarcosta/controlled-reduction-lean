@@ -68,7 +68,7 @@ private theorem adaptedAffine_coversTop
 variable {R : Type} [CommRing R] {n : Nat} (G : RelativeStrictSNCPair R n)
 
 instance quasicoherentM (q : Nat) : (M G q).IsQuasicoherent := by
-  letI (c : AdaptedAffineChart G) :
+  let (c : AdaptedAffineChart G) :
       ((M G q).over (adaptedAffineBasis G c)).IsQuasicoherent := by
     let T := ModuleCat.of (AffineSections G.X c.U) (LocalM (localChart G c.U c.chart) q)
     let P := presentationTilde T Set.univ (by simp) _ (Submodule.span_eq _)
@@ -79,7 +79,7 @@ instance quasicoherentM (q : Nat) : (M G q).IsQuasicoherent := by
     (adaptedAffineBasis G) (adaptedAffine_coversTop G)
 
 instance quasicoherentL (q : Nat) : (L G q).IsQuasicoherent := by
-  letI (c : AdaptedAffineChart G) :
+  let (c : AdaptedAffineChart G) :
       ((L G q).over (adaptedAffineBasis G c)).IsQuasicoherent := by
     let T := ModuleCat.of (AffineSections G.X c.U) (LocalL (localChart G c.U c.chart) q)
     let P := presentationTilde T Set.univ (by simp) _ (Submodule.span_eq _)
@@ -90,7 +90,7 @@ instance quasicoherentL (q : Nat) : (L G q).IsQuasicoherent := by
     (adaptedAffineBasis G) (adaptedAffine_coversTop G)
 
 instance quasicoherentPole (q s : Nat) : (PoleSheaf G q s).IsQuasicoherent := by
-  letI (c : AdaptedAffineChart G) :
+  let (c : AdaptedAffineChart G) :
       ((PoleSheaf G q s).over (adaptedAffineBasis G c)).IsQuasicoherent := by
     let T := ModuleCat.of (AffineSections G.X c.U) (LocalM (localChart G c.U c.chart) q)
     let P := presentationTilde T Set.univ (by simp) _ (Submodule.span_eq _)
@@ -101,7 +101,7 @@ instance quasicoherentPole (q s : Nat) : (PoleSheaf G q s).IsQuasicoherent := by
     (adaptedAffineBasis G) (adaptedAffine_coversTop G)
 
 instance quasicoherentE (q : Nat) : (E G q).IsQuasicoherent := by
-  letI (c : AdaptedAffineChart G) :
+  let (c : AdaptedAffineChart G) :
       ((E G q).over (adaptedAffineBasis G c)).IsQuasicoherent := by
     let T := ModuleCat.of (AffineSections G.X c.U) (LocalE (localChart G c.U c.chart) q)
     let P := presentationTilde T Set.univ (by simp) _ (Submodule.span_eq _)
@@ -114,7 +114,7 @@ instance quasicoherentE (q : Nat) : (E G q).IsQuasicoherent := by
 instance quasicoherentDivisorLog (q : Nat) : (divisorLogSheaf G q).IsQuasicoherent := by
   let U : AdaptedAffineChart G -> G.transverse.subscheme.Opens :=
     fun c => (adaptedDivisorAffineOpen G c.U).val
-  letI (c : AdaptedAffineChart G) : ((divisorLogSheaf G q).over (U c)).IsQuasicoherent := by
+  let (c : AdaptedAffineChart G) : ((divisorLogSheaf G q).over (U c)).IsQuasicoherent := by
     let T := divisorFromSpecModel G c.U c.chart q
     let P := presentationTilde T Set.univ (by simp) _ (Submodule.span_eq _)
     exact (presentationOverOfFromSpec (adaptedDivisorAffineOpen G c.U) (divisorLogSheaf G q)
@@ -156,7 +156,7 @@ private theorem snc_locally_standardSmooth_baseOn
   have hrho : Function.Bijective rho := by
     dsimp [rho, baseScalarMap]
     exact ConcreteCategory.bijective_of_isIso _
-  letI : Algebra R ((Spec (CommRingCat.of R)).presheaf.obj (op Top.top)) :=
+  let : Algebra R ((Spec (CommRingCat.of R)).presheaf.obj (op Top.top)) :=
     rho.toAlgebra
   let e : AlgEquiv R R ((Spec (CommRingCat.of R)).presheaf.obj (op Top.top)) :=
     { __ := RingEquiv.ofBijective rho hrho
@@ -195,17 +195,17 @@ private theorem snc_standardSmooth_basicOpen
   next =>
     let V : X.affineOpens := Subtype.mk (X.basicOpen f) (U.property.basicOpen f)
     let phi := (X.presheaf.map (homOfLE (X.basicOpen_le f)).op).hom
-    letI : Algebra R (AffineSections X U) := (baseOn (baseScalarMap p) U).toAlgebra
-    letI : Algebra R (AffineSections X V) := (baseOn (baseScalarMap p) V).toAlgebra
-    letI : Algebra (AffineSections X U) (AffineSections X V) := phi.toAlgebra
+    let : Algebra R (AffineSections X U) := (baseOn (baseScalarMap p) U).toAlgebra
+    let : Algebra R (AffineSections X V) := (baseOn (baseScalarMap p) V).toAlgebra
+    let : Algebra (AffineSections X U) (AffineSections X V) := phi.toAlgebra
     have hphi : phi.comp (baseOn (baseScalarMap p) U) =
         baseOn (baseScalarMap p) V := by
       dsimp [phi, baseOn]
       rw [<- RingHom.comp_assoc, <- CommRingCat.hom_comp, <- Functor.map_comp]
       rfl
-    letI : IsScalarTower R (AffineSections X U) (AffineSections X V) :=
+    let : IsScalarTower R (AffineSections X U) (AffineSections X V) :=
       IsScalarTower.of_algebraMap_eq' hphi.symm
-    letI : IsLocalization.Away f (AffineSections X V) := U.property.isLocalization_basicOpen f
+    let : IsLocalization.Away f (AffineSections X V) := U.property.isLocalization_basicOpen f
     let e : AlgEquiv R (Localization.Away f) (AffineSections X V) :=
       (IsLocalization.algEquiv (Submonoid.powers f)
         (Localization.Away f) (AffineSections X V)).restrictScalars R
@@ -238,14 +238,14 @@ theorem exists_adapted_standardSmooth_le (W : G.X.Opens) (x : G.X)
   classical
   obtain ⟨V, ⟨hxV, ⟨hVW, hC⟩⟩⟩ :=
     exists_adaptedAffine_le G W x hx
-  letI : SmoothOfRelativeDimension n G.toBase := G.dimension
+  let : SmoothOfRelativeDimension n G.toBase := G.dimension
   obtain ⟨f, ⟨hxf, hstd⟩⟩ :=
     snc_standardSmooth_basicOpen G.toBase n V x hxV
   let U : G.X.affineOpens := Subtype.mk (G.X.basicOpen f) (V.property.basicOpen f)
   have hUV : U.val <= V.val := G.X.basicOpen_le f
   obtain ⟨C⟩ := good_restrict (beta G) G.boundary G.transverse hUV hC
   refine Exists.intro U (Exists.intro C (And.intro hxf (And.intro (hUV.trans hVW) ?_)))
-  letI : Algebra R (AffineSections G.X U) := (baseOn (beta G) U).toAlgebra
+  let : Algebra R (AffineSections G.X U) := (baseOn (beta G) U).toAlgebra
   exact (RingHom.isStandardSmoothOfRelativeDimension_algebraMap n).mp hstd
 
 private def chartMStructureEquiv (U : G.X.affineOpens) (C : AdaptedChartOn G U)
@@ -277,10 +277,10 @@ theorem logCotangent_locallyFree : forall x : G.X,
   intro x
   obtain ⟨U, ⟨C, ⟨hxU, ⟨_, hstd⟩⟩⟩⟩ :=
     exists_adapted_standardSmooth_le G Top.top x (show Membership.mem Top.top x from trivial)
-  letI : Nontrivial (AffineSections G.X U) :=
+  let : Nontrivial (AffineSections G.X U) :=
     (U.property.primeIdealOf (Subtype.mk x hxU)).nontrivial
-  letI : Algebra.IsStandardSmoothOfRelativeDimension n R (AffineSections G.X U) := hstd
-  letI : Algebra.IsStandardSmooth R (AffineSections G.X U) :=
+  let : Algebra.IsStandardSmoothOfRelativeDimension n R (AffineSections G.X U) := hstd
+  let : Algebra.IsStandardSmooth R (AffineSections G.X U) :=
     Algebra.IsStandardSmoothOfRelativeDimension.isStandardSmooth n
   let e := (chartCotangentOrdinaryEquiv G U C).symm.trans (chartMStructureEquiv G U C 1)
   refine Exists.intro U (And.intro hxU (And.intro (Module.Free.of_equiv e) ?_))
@@ -297,15 +297,15 @@ private theorem localE_above_dimension_of_standardSmooth
   let Q := LogCotangent R P C.y
   let e : LinearEquiv (RingHom.id P) Q (KaehlerDifferential R P) :=
     (localChart G U C).logCotangentKaehlerEquiv
-  letI : Algebra.IsStandardSmooth R P :=
+  let : Algebra.IsStandardSmooth R P :=
     Algebra.IsStandardSmoothOfRelativeDimension.isStandardSmooth n
-  letI : Module.Free P Q := Module.Free.of_equiv e.symm
-  letI : Module.Finite P Q := Module.Finite.of_surjective e.symm.toLinearMap e.symm.surjective
+  let : Module.Free P Q := Module.Free.of_equiv e.symm
+  let : Module.Finite P Q := Module.Finite.of_surjective e.symm.toLinearMap e.symm.surjective
   have hrank : Module.finrank P Q = n := e.finrank_eq.trans
     (Module.finrank_eq_of_rank_eq
       (Algebra.IsStandardSmoothOfRelativeDimension.rank_kaehlerDifferential n))
   let b := Module.finBasisOfFinrankEq P Q hrank
-  letI : Subsingleton (LocalM (localChart G U C) (n + 1)) :=
+  let : Subsingleton (LocalM (localChart G U C) (n + 1)) :=
     exteriorPower.subsingleton_of_span_eq_top_of_card_lt (R := P) b b.span_eq (n + 1)
       (by simp only [Nat.card_fin]; exact Nat.lt_succ_self n)
   let eA := logLocalizationEquiv R P (Localization.Away C.t) C.y C.t (n + 1)
@@ -331,11 +331,11 @@ theorem meromorphic_sections_above_dimension (U : G.X.affineOpens) :
     exact Opens.mem_iSup.mpr (Exists.intro (Subtype.mk x hxU) (hx (Subtype.mk x hxU)))
   next =>
     intro x
-    letI : Nontrivial (AffineSections G.X (V x)) :=
+    let : Nontrivial (AffineSections G.X (V x)) :=
       ((V x).property.primeIdealOf (Subtype.mk x.val (hx x))).nontrivial
-    letI : Algebra.IsStandardSmoothOfRelativeDimension n R (AffineSections G.X (V x)) :=
+    let : Algebra.IsStandardSmoothOfRelativeDimension n R (AffineSections G.X (V x)) :=
       hstd x
-    letI : Subsingleton (LocalE (localChart G (V x) (C x)) (n + 1)) :=
+    let : Subsingleton (LocalE (localChart G (V x) (C x)) (n + 1)) :=
       localE_above_dimension_of_standardSmooth G (V x) (C x)
     obtain ⟨z, hz⟩ := (chartEMap_bijective G (V x) (C x) (n + 1)).2
       (sectionRestrict G (E G (n + 1)) (hVU x) a)
@@ -399,7 +399,7 @@ theorem exists_adapted_divisor_standardSmooth (x : G.transverse.subscheme) :
     rcases h with h | he
     next => exact h.2
     next => exact (he.false x).elim
-  letI : SmoothOfRelativeDimension (n - 1) pD := hdim
+  let : SmoothOfRelativeDimension (n - 1) pD := hdim
   obtain ⟨U, ⟨hxU, ⟨_, hC⟩⟩⟩ :=
     exists_adaptedAffine_le G Top.top (i.base x) (by trivial)
   let C := Classical.choice hC
@@ -426,7 +426,7 @@ theorem exists_adapted_divisor_standardSmooth (x : G.transverse.subscheme) :
   next =>
     -- Transport the affine ring and its base algebra along the equality of opens.
     rw [<- hW] at hstd
-    letI : Algebra R (AffineDivisorSections G V) := affineDivisorSectionsAlgebra G V
+    let : Algebra R (AffineDivisorSections G V) := affineDivisorSectionsAlgebra G V
     exact (RingHom.isStandardSmoothOfRelativeDimension_algebraMap (n - 1)).mp hstd
 
 /-- The actual divisor logarithmic cotangent has rank n-1, including the empty case. -/
@@ -440,10 +440,10 @@ theorem divisorLogCotangent_locallyFree : forall x : G.transverse.subscheme,
   obtain ⟨U, ⟨C, ⟨hx, hstd⟩⟩⟩ :=
     exists_adapted_divisor_standardSmooth G x
   let W := adaptedDivisorAffineOpen G U
-  letI : Nontrivial (AffineDivisorSections G U) :=
+  let : Nontrivial (AffineDivisorSections G U) :=
     (W.property.primeIdealOf (Subtype.mk x hx)).nontrivial
-  letI : Algebra.IsStandardSmoothOfRelativeDimension (n - 1) R (AffineDivisorSections G U) := hstd
-  letI : Algebra.IsStandardSmooth R (AffineDivisorSections G U) :=
+  let : Algebra.IsStandardSmoothOfRelativeDimension (n - 1) R (AffineDivisorSections G U) := hstd
+  let : Algebra.IsStandardSmooth R (AffineDivisorSections G U) :=
     Algebra.IsStandardSmoothOfRelativeDimension.isStandardSmooth (n - 1)
   let e0 := (exteriorPower.oneEquiv (AffineDivisorSections G U)
     (LogCotangent R (AffineDivisorSections G U) (adaptedDivisorEquation G U C))).trans
@@ -517,15 +517,15 @@ private theorem divisorLogSections_flat_of_chart
   let A := AffineDivisorSections G U
   let Q := LogCotangent R A (adaptedDivisorEquation G U C)
   let pD := CategoryStruct.comp (closedInclusion G.transverse) G.toBase
-  letI : SmoothOfRelativeDimension (n - 1) pD := snc_divisor_dimension G
-  letI : Smooth pD := SmoothOfRelativeDimension.smooth (n - 1) pD
-  letI : Algebra.Smooth R A :=
+  let : SmoothOfRelativeDimension (n - 1) pD := snc_divisor_dimension G
+  let : Smooth pD := SmoothOfRelativeDimension.smooth (n - 1) pD
+  let : Algebra.Smooth R A :=
     (RingHom.smooth_algebraMap).mp (snc_smooth_baseOn pD (adaptedDivisorAffineOpen G U))
   let e := divisorCotangentOrdinaryEquiv G U C
-  letI : Module.Projective A Q := Module.Projective.of_equiv e.symm
-  letI : Module.Projective A (LogForms R A (adaptedDivisorEquation G U C) q) :=
+  let : Module.Projective A Q := Module.Projective.of_equiv e.symm
+  let : Module.Projective A (LogForms R A (adaptedDivisorEquation G U C) q) :=
     projective_exteriorPower A Q q
-  letI : Module.Flat A (LogForms R A (adaptedDivisorEquation G U C) q) :=
+  let : Module.Flat A (LogForms R A (adaptedDivisorEquation G U C) q) :=
     Module.Flat.of_projective
   exact Module.Flat.of_linearEquiv (divisorLogSectionEquiv G U C q).symm
 
@@ -594,7 +594,7 @@ theorem divisorSections_flat (U : G.X.affineOpens) (q : Nat) :
     Good (beta G) G.boundary G.transverse
       (Subtype.mk (G.X.basicOpen f) (U.property.basicOpen f))}
   let s : Set S := Set.image phi goodFunctions
-  letI (f : S) : Module S (affineBasicSections W F f) :=
+  let (f : S) : Module S (affineBasicSections W F f) :=
     (affineBasicSections W F f).isModule
   have hspan : Ideal.span s = Top.top := by
     change Ideal.span (Set.image phi goodFunctions) = Top.top
@@ -609,22 +609,22 @@ theorem divisorSections_flat (U : G.X.affineOpens) (q : Nat) :
       rw [Scheme.Hom.preimage_basicOpen]
       exact congrArg D.basicOpen haz
     let B := D.presheaf.obj (op (D.basicOpen z.val))
-    letI : Algebra S B :=
+    let : Algebra S B :=
       (D.presheaf.map (homOfLE (D.basicOpen_le z.val)).op).hom.toAlgebra
-    letI : IsLocalization.Away z.val B := W.property.isLocalization_basicOpen z.val
-    letI : Module B (affineBasicSections W F z.val) :=
+    let : IsLocalization.Away z.val B := W.property.isLocalization_basicOpen z.val
+    let : Module B (affineBasicSections W F z.val) :=
       (F.val.obj (op (D.basicOpen z.val))).isModule
-    letI : IsScalarTower S B (affineBasicSections W F z.val) :=
+    let : IsScalarTower S B (affineBasicSections W F z.val) :=
       IsScalarTower.of_compHom S B (F.val.obj (op (D.basicOpen z.val)))
-    letI : Module.Flat S B := IsLocalization.flat B (Submonoid.powers z.val)
-    letI : Module.Flat B (affineBasicSections W F z.val) := by
+    let : Module.Flat S B := IsLocalization.flat B (Submonoid.powers z.val)
+    let : Module.Flat B (affineBasicSections W F z.val) := by
       -- Transport the function-ring action along the equality of opens.
       change Module.Flat (D.presheaf.obj (op (D.basicOpen z.val)))
         (F.val.obj (op (D.basicOpen z.val)))
       rw [<- hopen]
       exact divisorLogSections_flat_of_chart G V C q
     exact Module.Flat.trans S B (affineBasicSections W F z.val)
-  letI (z : s) : IsLocalizedModule (Submonoid.powers z.val)
+  let (z : s) : IsLocalizedModule (Submonoid.powers z.val)
       (affineBasicRestriction W F z.val) :=
     affineSections_isLocalizedModule W F z.val
   have hflatS : Module.Flat S (F.val.obj (op W.val)) :=
@@ -632,14 +632,14 @@ theorem divisorSections_flat (U : G.X.affineOpens) (q : Nat) :
       (fun z => affineBasicSections W F z.val)
       (fun z => affineBasicRestriction W F z.val) hflat
   let pD := CategoryStruct.comp (closedInclusion G.transverse) G.toBase
-  letI : SmoothOfRelativeDimension (n - 1) pD := snc_divisor_dimension G
-  letI : Smooth pD := SmoothOfRelativeDimension.smooth (n - 1) pD
-  letI : Algebra.Smooth R S :=
+  let : SmoothOfRelativeDimension (n - 1) pD := snc_divisor_dimension G
+  let : Smooth pD := SmoothOfRelativeDimension.smooth (n - 1) pD
+  let : Algebra.Smooth R S :=
     (RingHom.smooth_algebraMap).mp (snc_smooth_baseOn pD W)
-  letI : Module.Flat R S := Algebra.Smooth.flat R S
-  letI : Module S (NS G U.val q) := (F.val.obj (op W.val)).isModule
-  letI : IsScalarTower R S (NS G U.val q) := divisorSectionsStructureTower G U q
-  letI : Module.Flat S (NS G U.val q) := hflatS
+  let : Module.Flat R S := Algebra.Smooth.flat R S
+  let : Module S (NS G U.val q) := (F.val.obj (op W.val)).isModule
+  let : IsScalarTower R S (NS G U.val q) := divisorSectionsStructureTower G U q
+  let : Module.Flat S (NS G U.val q) := hflatS
   exact Module.Flat.trans R S (NS G U.val q)
 
 end Projective.CommonResidue.GeometricSNC

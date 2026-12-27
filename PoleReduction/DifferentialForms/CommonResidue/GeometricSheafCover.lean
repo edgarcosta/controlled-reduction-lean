@@ -80,11 +80,11 @@ theorem divisorSections_subsingleton_of_missesDivisor
       intro x hx
       exact False.elim (hD x hx)
     next => exact bot_le
-  letI : Subsingleton (G.transverse.subscheme.presheaf.obj (op W)) :=
+  let : Subsingleton (G.transverse.subscheme.presheaf.obj (op W)) :=
     CommRingCat.subsingleton_of_isTerminal
       (G.transverse.subscheme.sheaf.isTerminalOfEqEmpty hW)
   change Subsingleton ((divisorLogSheaf G q).val.obj (op W))
-  letI : Module (G.transverse.subscheme.presheaf.obj (op W))
+  let : Module (G.transverse.subscheme.presheaf.obj (op W))
       ((divisorLogSheaf G q).val.obj (op W)) :=
     ((divisorLogSheaf G q).val.obj (op W)).isModule
   have hone : (1 : G.transverse.subscheme.presheaf.obj (op W)) = 0 :=
@@ -138,7 +138,7 @@ theorem residueK_eq_zero_of_missesDivisor
       Not (Membership.mem U.val ((closedInclusion G.transverse).base x)))
     (q : Nat) (x : LSK G K U (q + 1)) :
     resK G U K q x = 0 := by
-  letI := divisorGenericSections_subsingleton_of_missesDivisor G U K hD q
+  let := divisorGenericSections_subsingleton_of_missesDivisor G U K hD q
   exact Subsingleton.elim _ _
 
 end EmptyDivisor
