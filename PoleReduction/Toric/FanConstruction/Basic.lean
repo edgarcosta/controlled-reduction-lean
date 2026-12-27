@@ -126,17 +126,17 @@ def orthantFan (I : Type u) [Fintype I] [DecidableEq I] : Fan I := by
     inter := ?_
     complete := ?_
   }
-  . intro b hb c hc
+  · intro b hb c hc
     cases Finset.mem_image.mp hb with
     | intro s hs =>
       cases Finset.mem_image.mp hc with
       | intro t ht =>
         rw [<- hs.2, <- ht.2]
         exact orthantBasis_compatible s t
-  . intro w
+  · intro w
     refine Exists.intro (orthantBasis (fun i => decide (0 <= w i))) (And.intro ?_ ?_)
-    . exact Finset.mem_image.mpr (Exists.intro _ (And.intro (Finset.mem_univ _) rfl))
-    . intro i
+    · exact Finset.mem_image.mpr (Exists.intro _ (And.intro (Finset.mem_univ _) rfl))
+    · intro i
       rw [orthantBasis_repr]
       by_cases hi : 0 <= w i <;> simp [hi]
       omega
@@ -168,11 +168,11 @@ theorem coherent_of_cone_subset (b c : LatticeBasis I)
     (hbc : forall w, InCone b w -> InCone c w) (u : Lattice I)
     (hu : Coherent c u) : Coherent b u := by
   rcases hu with hu | hu
-  . left
+  · left
     intro i
     rw [dotProduct_eq_sum_repr c u (b i)]
     exact Finset.sum_nonneg fun j _ => mul_nonneg (hbc _ (inCone_basis b i) j) (hu j)
-  . right
+  · right
     intro i
     rw [dotProduct_eq_sum_repr c u (b i)]
     exact Finset.sum_nonpos fun j _ =>
