@@ -753,7 +753,7 @@ local instance genericRegularModule (q : ℕ) (V : NonemptySet F.EffectivePiece)
 
 local instance regularCochainAdd (a q : ℕ) :
     AddCommGroup ((I : Index F.EffectivePiece a) → F.effectivePole 0 q I.val) :=
-  @Pi.addCommGroup _ _ (fun I => Submodule.addCommGroup _)
+  @Pi.addCommGroup _ _ (fun _ => Submodule.addCommGroup _)
 
 local instance regularCochainModule (a q : ℕ) :
     Module R ((I : Index F.EffectivePiece a) → F.effectivePole 0 q I.val) :=
