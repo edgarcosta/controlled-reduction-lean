@@ -454,13 +454,13 @@ theorem projectiveIntersectionRingMap_restrict {I J : StandardIntersectionIndex 
 
 /-- `X_k/X_i` as an actual unit of the projective structure sheaf. -/
 def projectiveIntersectionRatioUnit (J : StandardIntersectionIndex n)
-    (i k : Fin (n+1)) (hi : i ∈ J.val) (hk : k ∈ J.val) :
+    (i k : Fin (n + 1)) (hi : i ∈ J.val) (hk : k ∈ J.val) :
     ((space R n).presheaf.obj (op (projectiveIntersection R n J)))ˣ :=
   Units.map (projectiveIntersectionRingMap R n J).toMonoidHom
     (standardIntersectionCoordinateUnit R n J i k hi hk)
 
 theorem projectiveIntersectionRatioUnit_cocycle (J : StandardIntersectionIndex n)
-    (i k l : Fin (n+1)) (hi : i ∈ J.val) (hk : k ∈ J.val) (hl : l ∈ J.val) :
+    (i k l : Fin (n + 1)) (hi : i ∈ J.val) (hk : k ∈ J.val) (hl : l ∈ J.val) :
     projectiveIntersectionRatioUnit R n J i k hi hk *
       projectiveIntersectionRatioUnit R n J k l hk hl =
     projectiveIntersectionRatioUnit R n J i l hi hl := by
@@ -468,7 +468,7 @@ theorem projectiveIntersectionRatioUnit_cocycle (J : StandardIntersectionIndex n
   rw [← map_mul, standardIntersectionCoordinateUnit_cocycle]
 
 theorem projectiveIntersectionRatioUnit_restrict {I J : StandardIntersectionIndex n}
-    (h : I.val ⊆ J.val) (i k : Fin (n+1)) (hi : i ∈ I.val) (hk : k ∈ I.val) :
+    (h : I.val ⊆ J.val) (i k : Fin (n + 1)) (hi : i ∈ I.val) (hk : k ∈ I.val) :
     Units.map (lineRestrict (projectiveIntersection_antitone R n h)).toMonoidHom
       (projectiveIntersectionRatioUnit R n I i k hi hk) =
     projectiveIntersectionRatioUnit R n J i k (h hi) (h hk) := by
@@ -478,10 +478,10 @@ theorem projectiveIntersectionRatioUnit_restrict {I J : StandardIntersectionInde
     projectiveIntersectionRingMap R n J (intersectionRatio R n J.val i (h hi) k)
   rw [projectiveIntersectionRingMap_restrict, standardIntersectionMap_ratio]
 
-def projectivePairIndex (i k : Fin (n+1)) : StandardIntersectionIndex n :=
+def projectivePairIndex (i k : Fin (n + 1)) : StandardIntersectionIndex n :=
   ⟨{i,k}, by simp⟩
 
-@[simp] theorem projectivePairIntersection (i k : Fin (n+1)) :
+@[simp] theorem projectivePairIntersection (i k : Fin (n + 1)) :
     projectiveIntersection R n (projectivePairIndex n i k) =
       projectiveCover R n i ⊓ projectiveCover R n k := by
   apply le_antisymm
@@ -497,7 +497,7 @@ def projectivePairIndex (i k : Fin (n+1)) : StandardIntersectionIndex n :=
     · exact inf_le_right
 
 /-- The frame transition on every actual subopen of a pair of charts. -/
-def projectiveRatioUnit (V : (space R n).Opens) (i k : Fin (n+1))
+def projectiveRatioUnit (V : (space R n).Opens) (i k : Fin (n + 1))
     (hi : V ≤ projectiveCover R n i) (hk : V ≤ projectiveCover R n k) :
     ((space R n).presheaf.obj (op V))ˣ :=
   Units.map (lineRestrict (by rw [projectivePairIntersection]; exact le_inf hi hk)).toMonoidHom
@@ -507,7 +507,7 @@ def projectiveRatioUnit (V : (space R n).Opens) (i k : Fin (n+1))
 /-- Restriction from any finite intersection gives the same ratio unit. -/
 theorem projectiveRatioUnit_from_intersection (J : StandardIntersectionIndex n)
     (V : (space R n).Opens) (hV : V ≤ projectiveIntersection R n J)
-    (i k : Fin (n+1)) (hi : i ∈ J.val) (hk : k ∈ J.val) :
+    (i k : Fin (n + 1)) (hi : i ∈ J.val) (hk : k ∈ J.val) :
     projectiveRatioUnit R n V i k
       (hV.trans (projectiveIntersection_le_chart R n J i hi))
       (hV.trans (projectiveIntersection_le_chart R n J k hk)) =
@@ -584,32 +584,32 @@ instance projectiveO1_presentation :
   realize := Iso.refl _
 
 /-- The literal frame `X_i`, expressed in every chart using `X_i/X_c`. -/
-def projectiveO1Frame (V : (space R n).Opens) (i : Fin (n+1))
+def projectiveO1Frame (V : (space R n).Opens) (i : Fin (n + 1))
     (hi : V ≤ projectiveCover R n i) : (projectiveO1 R n).val.obj (op V) :=
   transitionLineFrame (projectiveO1Transitions R n) V i hi
 
-def projectiveO1FrameEquiv (V : (space R n).Opens) (i : Fin (n+1))
+def projectiveO1FrameEquiv (V : (space R n).Opens) (i : Fin (n + 1))
     (hi : V ≤ projectiveCover R n i) :
     (space R n).presheaf.obj (op V) ≃ₗ[(space R n).presheaf.obj (op V)]
       (projectiveO1 R n).val.obj (op V) :=
   transitionLineFrameEquiv (projectiveO1Transitions R n) V i hi
 
 /-- A sheaf isomorphism `O(1)|U_i ≅ O_{U_i}` supplied by the actual frame. -/
-def projectiveO1ChartIso (i : Fin (n+1)) :
+def projectiveO1ChartIso (i : Fin (n + 1)) :
     (projectiveO1 R n).restrict (projectiveCover R n i).ι ≅
       SheafOfModules.unit (projectiveCover R n i).toScheme.ringCatSheaf :=
   transitionLineChartIso (projectiveO1Transitions R n) i
 
-@[simp] theorem projectiveO1FrameEquiv_one (V : (space R n).Opens) (i : Fin (n+1))
+@[simp] theorem projectiveO1FrameEquiv_one (V : (space R n).Opens) (i : Fin (n + 1))
     (hi : V ≤ projectiveCover R n i) :
     projectiveO1FrameEquiv R n V i hi 1 = projectiveO1Frame R n V i hi := rfl
 
-theorem projectiveO1FrameEquiv_apply (V : (space R n).Opens) (i : Fin (n+1))
+theorem projectiveO1FrameEquiv_apply (V : (space R n).Opens) (i : Fin (n + 1))
     (hi : V ≤ projectiveCover R n i) (a : (space R n).presheaf.obj (op V)) :
     projectiveO1FrameEquiv R n V i hi a = a • projectiveO1Frame R n V i hi :=
   transitionLineFrameEquiv_apply (projectiveO1Transitions R n) V i hi a
 
-theorem projectiveO1Frame_transition (V : (space R n).Opens) (i k : Fin (n+1))
+theorem projectiveO1Frame_transition (V : (space R n).Opens) (i k : Fin (n + 1))
     (hi : V ≤ projectiveCover R n i) (hk : V ≤ projectiveCover R n k) :
     projectiveO1Frame R n V k hk =
       (projectiveRatioUnit R n V i k hi hk : (space R n).presheaf.obj (op V)) •
@@ -619,7 +619,7 @@ theorem projectiveO1Frame_transition (V : (space R n).Opens) (i k : Fin (n+1))
 /-- On an actual standard intersection the frame equation is normalized by the
 literal unit `standardIntersectionCoordinateUnit`, transported by the affine chart map. -/
 theorem projectiveO1Frame_intersection_transition (J : StandardIntersectionIndex n)
-    (i k : Fin (n+1)) (hi : i ∈ J.val) (hk : k ∈ J.val) :
+    (i k : Fin (n + 1)) (hi : i ∈ J.val) (hk : k ∈ J.val) :
     projectiveO1Frame R n (projectiveIntersection R n J) k
         (projectiveIntersection_le_chart R n J k hk) =
       (projectiveIntersectionRatioUnit R n J i k hi hk :
@@ -646,7 +646,7 @@ theorem projectiveO1Frame_intersection_transition (J : StandardIntersectionIndex
         (huv.trans (lineRestrict_refl _ _)))
 
 theorem projectiveO1Frame_restrict {V W : (space R n).Opens} (h : V ≤ W)
-    (i : Fin (n+1)) (hi : W ≤ projectiveCover R n i) :
+    (i : Fin (n + 1)) (hi : W ≤ projectiveCover R n i) :
     (projectiveO1 R n).val.map (homOfLE h).op (projectiveO1Frame R n W i hi) =
       projectiveO1Frame R n V i (h.trans hi) := by
   change (transitionLineSheaf (projectiveO1Transitions R n)).val.map (homOfLE h).op
@@ -804,8 +804,8 @@ def lineDlogCochain : doubleTerm U (deRham pX) 1 1 := fun J =>
     (D.unit (inter U J) (e 0).val (e 1).val
       (Finset.inf_le (e 0).property) (Finset.inf_le (e 1).property))
 
-private theorem lineCechFaceOrder (a : Nat) (J : FiniteOrderedCech.Index I (a+1))
-    (k : Fin (a+2)) :
+private theorem lineCechFaceOrder (a : Nat) (J : FiniteOrderedCech.Index I (a + 1))
+    (k : Fin (a + 2)) :
     ((J.face (J.val.val.orderIsoOfFin J.property k)).val.val.orderEmbOfFin
       (J.face (J.val.val.orderIsoOfFin J.property k)).property : Fin (a+1) → I) =
     fun l => J.val.val.orderEmbOfFin J.property (k.succAbove l) := by
@@ -818,7 +818,7 @@ private theorem lineCechFaceOrder (a : Nat) (J : FiniteOrderedCech.Index I (a+1)
   · exact (J.val.val.orderEmbOfFin J.property).strictMono.comp (Fin.strictMono_succAbove k)
 
 private theorem lineCechSignOrder (a : Nat) (J : FiniteOrderedCech.Index I a)
-    (k : Fin (a+1)) :
+    (k : Fin (a + 1)) :
     FiniteOrderedCech.sign R J.val.val (J.val.val.orderEmbOfFin J.property k) =
       (-1 : R)^k.val := by
   classical

@@ -21,7 +21,7 @@ under the stated unit hypothesis and n + 1 <= p.
 
 noncomputable section
 
- theorem localization_relation_transfer
+theorem localization_relation_transfer
     {C L H U : Type*} [CommRing C] [CommRing L] [CommRing H] [CommRing U]
     (g : C) (e : C →+* L) (j : L →+* H) (hj : Function.Injective j)
     (v : L →+* U)
@@ -67,14 +67,14 @@ def chartEvaluation (c : F.Cone) :
     MvPolynomial (Fin (n + 1)) R →ₐ[R] LaurentComplementPresentation R K f :=
   (integralLaurentEvaluation R K f).comp (F.chartToLaurent c)
 
- theorem chartEvaluation_X_isUnit (c : F.Cone) (i : Fin (n + 1)) :
+theorem chartEvaluation_X_isUnit (c : F.Cone) (i : Fin (n + 1)) :
     IsUnit (F.chartEvaluation (K := K) c (X i)) := by
   change IsUnit (integralLaurentEvaluation R K f (F.chartToLaurent c (X i)))
   rw [F.chartToLaurent_X]
   exact (CHK.latticeUnit R (F.dualCharacter c i)).isUnit.map
     (integralLaurentEvaluation R K f).toMonoidHom
 
- theorem chartEvaluation_equation_isUnit (c : F.Cone) :
+theorem chartEvaluation_equation_isUnit (c : F.Cone) :
     IsUnit (F.chartEvaluation (K := K) c (F.equation c)) := by
   change IsUnit (integralLaurentEvaluation R K f (F.chartToLaurent c (F.equation c)))
   rw [F.chartToLaurent_equation, map_mul]
@@ -83,12 +83,12 @@ def chartEvaluation (c : F.Cone) :
       (integralLaurentEvaluation R K f).toMonoidHom
   · exact IsUnit.of_mul_eq_one_right _ (laurentEquationInverse_spec R K f)
 
- theorem rep_effectiveFixedPiece (c : F.Cone) :
+theorem rep_effectiveFixedPiece (c : F.Cone) :
     F.rep (F.effectiveInter (Index.singleton (F.effectiveFixedPiece c)).val) =
       F.fixedPiece c := by
   simp [rep, effectiveInter, Index.singleton, effectiveFixedPiece]
 
- theorem chartEvaluation_fixedInter_isUnit (c : F.Cone) :
+theorem chartEvaluation_fixedInter_isUnit (c : F.Cone) :
     IsUnit (F.chartEvaluation (K := K) c
       (F.interElement (F.effectiveInter (Index.singleton (F.effectiveFixedPiece c)).val))) := by
   let x : Fin (n + 1) → LaurentComplementPresentation R K f :=
@@ -117,7 +117,7 @@ def fixedRegularEvaluation (c : F.Cone) :
   IsLocalization.Away.liftAlgHom (F.fixedInterPolynomial c)
     (F.chartEvaluation_fixedInter_isUnit (K := K) c)
 
- theorem fixedRegularEvaluation_algebraMap (c : F.Cone)
+theorem fixedRegularEvaluation_algebraMap (c : F.Cone)
     (a : MvPolynomial (Fin (n + 1)) R) :
     F.fixedRegularEvaluation (K := K) c
       (algebraMap (MvPolynomial (Fin (n + 1)) R) (Localization.Away (F.fixedInterPolynomial c)) a) =
@@ -125,7 +125,7 @@ def fixedRegularEvaluation (c : F.Cone) :
   exact IsLocalization.Away.lift_eq (F.fixedInterPolynomial c)
     (F.chartEvaluation_fixedInter_isUnit (K := K) c) a
 
- theorem fixedRegularEvaluation_t_isUnit (c : F.Cone) :
+theorem fixedRegularEvaluation_t_isUnit (c : F.Cone) :
     IsUnit (F.fixedRegularEvaluation (K := K) c
       (F.effectiveData (Index.singleton (F.effectiveFixedPiece c)).val).t) := by
   change IsUnit (F.fixedRegularEvaluation (K := K) c
@@ -215,7 +215,7 @@ variable {R : Type u} [CommRing R] [IsDomain R]
   {σ : Type u} [Fintype σ] [LinearOrder σ]
   {f : AddMonoidAlgebra R (σ → ℤ)} (F : SmoothFan f)
 
- theorem effectiveLogarithmic_bounded (a q : ℕ) (x : F.EffectiveTotal a q)
+theorem effectiveLogarithmic_bounded (a q : ℕ) (x : F.EffectiveTotal a q)
     (hx : F.effectiveLogarithmic a q x) :
     F.effectiveBounded id a q x := by
   induction q generalizing a with
@@ -725,7 +725,7 @@ open scoped BigOperators
 open KaehlerDifferential MvPolynomial
 open Projective Projective.CommonResidue Projective.DifferentialForms Projective.ToricChart
 
- theorem laurentMonomial_units
+theorem laurentMonomial_units
     {σ U : Type*} [Fintype σ] [CommRing U] (x : σ → Uˣ) (u : σ → ℤ) :
     laurentMonomial (fun i => (x i : U)) u = CHK.monomial U x u := by
   rw [laurentMonomial, CHK.monomial_eq_prod]
@@ -738,7 +738,7 @@ open Projective Projective.CommonResidue Projective.DifferentialForms Projective
       change (↑(x i)⁻¹ : U) ^ (k + 1) = ↑(x i ^ (-((k + 1 : ℕ) : ℤ)))
       rw [zpow_neg, zpow_natCast, ← inv_pow, Units.val_pow_eq_pow_val]
 
- theorem D_monomial
+theorem D_monomial
     {σ K U : Type*} [Fintype σ] [CommRing K] [CommRing U] [Algebra K U]
     (x : σ → Uˣ) (u : σ → ℤ) :
     D K U (CHK.monomial U x u) =
@@ -755,7 +755,7 @@ variable {R K P U I : Type*} [CommRing R] [CommRing K] [CommRing P] [CommRing U]
   [Algebra P U] [IsScalarTower R P U]
   (y : I → P)
 
- theorem map_log_relation
+theorem map_log_relation
     (L : LogCotangent R P y →ₛₗ[algebraMap P U] Ω[U⁄K])
     (hL : ∀ a, L (LogCotangent.d R P y a) = D K U (algebraMap P U a))
     (a : P) (w : LogCotangent R P y) (hw : a • w = LogCotangent.d R P y a)

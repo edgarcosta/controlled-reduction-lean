@@ -83,12 +83,12 @@ variable (S U : Type*) [CommRing S] [CommRing U] [Algebra S U]
   [Algebra (MvPolynomial τ S) U] [IsScalarTower S (MvPolynomial τ S) U]
   (f : MvPolynomial τ S) [IsLocalization.Away f U]
 
- def ClosedOneForm (v : Ω[U⁄S]) : Prop :=
+def ClosedOneForm (v : Ω[U⁄S]) : Prop :=
   ∀ q (w : Forms S U q),
     exteriorDerivative S U f (q + 1) (wedgeLeft S U q v w) =
       -(wedgeLeft S U (q + 1) v (exteriorDerivative S U f q w))
 
- theorem D_unit_inv (v : Uˣ) :
+theorem D_unit_inv (v : Uˣ) :
     D S U (↑v⁻¹ : U) = -(((↑v⁻¹ : U) * (↑v⁻¹ : U)) • D S U (v : U)) := by
   have hp : (v : U) • D S U (↑v⁻¹ : U) +
       (↑v⁻¹ : U) • D S U (v : U) = 0 := by
@@ -97,10 +97,10 @@ variable (S U : Type*) [CommRing S] [CommRing U] [Algebra S U]
   have hi := congrArg (fun x : Ω[U⁄S] => (↑v⁻¹ : U) • x) hd
   simpa only [smul_neg, smul_smul, Units.inv_mul, one_smul] using hi
 
- theorem closedOneForm_D (a : U) : ClosedOneForm S U f (D S U a) :=
+theorem closedOneForm_D (a : U) : ClosedOneForm S U f (D S U a) :=
   fun q w => exteriorDerivative_wedge_D S U f q a w
 
- theorem closedOneForm_unit (v : Uˣ) :
+theorem closedOneForm_unit (v : Uˣ) :
     ClosedOneForm S U f ((↑v⁻¹ : U) • D S U (v : U)) := by
   intro q w
   have hd := exteriorDerivative_wedge_D S U f q (v : U) w
@@ -111,7 +111,7 @@ variable (S U : Type*) [CommRing S] [CommRing U] [Algebra S U]
   simp only [map_neg, map_smul, LinearMap.neg_apply, LinearMap.smul_apply,
     wedgeLeft_self, smul_zero, neg_zero, zero_add, smul_neg]
 
- theorem exteriorDerivative_iotaMulti_closed (q : ℕ) (v : Fin q → Ω[U⁄S])
+theorem exteriorDerivative_iotaMulti_closed (q : ℕ) (v : Fin q → Ω[U⁄S])
     (hv : ∀ i, ClosedOneForm S U f (v i)) :
     exteriorDerivative S U f q (exteriorPower.ιMulti U q v) = 0 := by
   induction q with
@@ -122,7 +122,7 @@ variable (S U : Type*) [CommRing S] [CommRing U] [Algebra S U]
       rw [← Fin.cons_self_tail v, ← wedgeLeft_ιMulti, hv 0,
         ih (Fin.tail v) (fun i => hv i.succ), map_zero, neg_zero]
 
- theorem exteriorDerivative_smul_iotaMulti_closed (q : ℕ) (a : U)
+theorem exteriorDerivative_smul_iotaMulti_closed (q : ℕ) (a : U)
     (v : Fin q → Ω[U⁄S]) (hv : ∀ i, ClosedOneForm S U f (v i)) :
     exteriorDerivative S U f q (a • exteriorPower.ιMulti U q v) =
       exteriorPower.ιMulti U (q + 1) (Fin.cons (D S U a) v) := by
@@ -147,14 +147,14 @@ variable (R S A U : Type*) [CommRing R] [CommRing S] [CommRing A] [CommRing U]
 attribute [local instance 100] Projective.DifferentialForms.formsScalarModule
   Projective.DifferentialForms.formsScalarTower Projective.DifferentialForms.formsTower
 
- theorem unitLogFormsMap_weighted (q : ℕ) (a : A) (v : Fin q → Sum A I) :
+theorem unitLogFormsMap_weighted (q : ℕ) (a : A) (v : Fin q → Sum A I) :
     unitLogFormsMap R S A U y z hz q (weightedLogWedge R A y q a v) =
       algebraMap A U a • exteriorPower.ιMulti U q
         (fun i => unitLogMap R S A U y z hz (logDifferentialGenerator R A y (v i))) := by
   rw [weightedLogWedge, unitLogFormsMap_smul, unitLogFormsMap_iota]
   rfl
 
- theorem unitLogFormsMap_differential (q : ℕ) (w : LogForms R A y q) :
+theorem unitLogFormsMap_differential (q : ℕ) (w : LogForms R A y q) :
     unitLogFormsMap R S A U y z hz (q + 1) (logExteriorDerivative R A y f e hy q w) =
       exteriorDerivative S U g q (unitLogFormsMap R S A U y z hz q w) := by
   induction w using logForms_induction R A y q with
@@ -198,7 +198,7 @@ def unitLogGenericMap (q : ℕ) :
     (formsScalarModule S U R q) (formsScalarModule S U S q)
     (unitFormsTower R S U q) (unitLogFormsMap R S A U y z hz q)
 
- theorem unitLogGenericMap_differential (q : ℕ) (w : S ⊗[R] LogForms R A y q) :
+theorem unitLogGenericMap_differential (q : ℕ) (w : S ⊗[R] LogForms R A y q) :
     unitLogGenericMap R S A U y z hz (q + 1)
       ((logExteriorDerivative R A y f e hy q).baseChange S w) =
       exteriorDerivative S U g q (unitLogGenericMap R S A U y z hz q w) := by

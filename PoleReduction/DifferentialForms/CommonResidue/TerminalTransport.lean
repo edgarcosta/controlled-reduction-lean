@@ -20,7 +20,7 @@ variable {R K : Type} [CommRing R] [Field K] [Algebra R K]
 transport terminal regularity. -/
 theorem terminalRegularity_of_equiv (C C' : AdaptedCover R K ι)
     (e : ∀ V q, C.Gen V q ≃ₗ[K] C'.Gen V q)
-    (hd : ∀ V q x, e V (q+1) (C.d V q x) = C'.d V q (e V q x))
+    (hd : ∀ V q x, e V (q + 1) (C.d V q x) = C'.d V q (e V q x))
     (hl : ∀ V q x, x ∈ C.log V q <-> e V q x ∈ C'.log V q)
     (h : C'.TerminalRegularity) : C.TerminalRegularity := by
   intro V x hx
