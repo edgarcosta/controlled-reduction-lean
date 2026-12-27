@@ -6384,7 +6384,6 @@ theorem characterSection_on_subchart (c : F.Cone) (u : s → ℤ)
     unfold characterSection
     rw [← PresheafOfModules.map_comp_apply]
     congr 1
-
   exact h.trans (F.characterChartSection_restrict c u hV)
 
 /-- The signed correction for the constructed global character section,
