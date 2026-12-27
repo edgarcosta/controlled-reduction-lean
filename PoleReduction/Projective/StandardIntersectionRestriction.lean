@@ -112,8 +112,6 @@ def standardIntersectionPrincipalPartRestriction (hIJ : I.val ⊆ J.val) (q : Na
     (standardIntersectionMap R n hIJ) (standardComplementIntersectionMap R n f hf hIJ)
     (standardComplementIntersectionMap_map R n f hf hIJ) q
 
-set_option maxHeartbeats 1000000 in
--- Retain the original ambient and quotient coefficient actions through the unit comparison.
 /-- Actual logarithmic generators restrict after the actual unit change of equation. -/
 theorem standardIntersectionPrincipalPartRestriction_generator (hIJ : I.val ⊆ J.val)
     (q : Nat) (w : Forms R (StandardIntersectionRing R n I.val) q) :

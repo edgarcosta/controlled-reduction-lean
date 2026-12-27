@@ -95,7 +95,6 @@ theorem projectiveComplementOverlapToLaurent_base (i j : Fin (n + 2))
     IsLocalization.Away.lift_eq]
   rfl
 
-set_option maxHeartbeats 800000 in
 /-- The map from the actual overlap agrees with the left chart map. -/
 theorem projectiveComplementOverlapToLaurent_left (i j : Fin (n + 2))
     (b : ComplementChartRing R (n + 1) f hf i) :
@@ -116,7 +115,6 @@ theorem projectiveComplementOverlapToLaurent_left (i j : Fin (n + 2))
       projectiveOverlapToLaurent_left, projectiveComplementChartToLaurent_base]
   exact AlgHom.congr_fun h b
 
-set_option maxHeartbeats 800000 in
 /-- The map from the actual overlap agrees with the right chart map. -/
 theorem projectiveComplementOverlapToLaurent_right (i j : Fin (n + 2))
     (b : ComplementChartRing R (n + 1) f hf j) :
@@ -166,7 +164,6 @@ theorem laurentComplement_algebraMap_injective :
   exact IsLocalization.injective (CHK.LaurentComplementRing R f)
     (powers_le_nonZeroDivisors_of_noZeroDivisors hne)
 
-set_option maxHeartbeats 1600000 in
 /-- Actual compatible polynomial numerators satisfy their twisted law before localizing at f. -/
 theorem compatible_chartPolynomialNumerators_laurent_transition (m : ℕ)
     (w : complementCompatibleForms R f hf (n + 1))

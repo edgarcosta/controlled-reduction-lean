@@ -67,8 +67,6 @@ private theorem resL_eq_intrinsic_residue (q : ℕ)
     exact h
 
 variable (K : Type*) [CommRing K] [Algebra R K] [Module.Flat R K]
-set_option maxHeartbeats 800000 in
--- The tensor image is identified with the extended logarithmic submodule.
 set_option maxRecDepth 2048 in
 -- The scalar-extended residue comparison exceeds the default recursion depth.
 /-- The scalar residue extends the residue supplied by the intrinsic sequence. -/

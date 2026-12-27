@@ -27,8 +27,6 @@ attribute [local instance] complementCoefficientAlgebra complementCoefficientTow
   baseChangeModuleCatModule baseChangeModuleCatTower
 variable (f : Coordinates R (n + 1)) (hf : f.IsHomogeneous d) (hd : 0 < d)
 
-set_option maxHeartbeats 800000 in
--- Compare the original form and homology coefficient actions through the class map.
 /-- An actual global generic primitive transports the integral form bound to
 the independently defined geometric cohomological filtration. -/
 theorem complementGeometricPoleSubmodule_clears_of_globalPrimitives (p m b e : Nat)

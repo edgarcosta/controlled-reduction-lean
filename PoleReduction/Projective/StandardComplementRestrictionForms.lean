@@ -69,8 +69,6 @@ theorem standardComplementIntersectionMap_injective (hIJ : I.val ⊆ J.val) :
   exact IsLocalization.Away.mapₐ_injective_of_injective t
     (standardIntersectionMap_injective R n hIJ)
 
-set_option maxHeartbeats 1000000 in
--- Resolve the two coefficient module structures on the actual localization of forms.
 /-- Restriction of actual forms is localization at the explicit added-coordinate ratio. -/
 theorem standardComplementIntersectionFormMap_isLocalizedModule
     (hIJ : I.val ⊆ J.val) (q : Nat) :

@@ -88,8 +88,6 @@ theorem standardIntersectionTensorIntrinsicResidue_generator
     (standardIntersectionTensorRegularFormMap_injective R K n f hf I hf0) q w
 
 set_option backward.isDefEq.respectTransparency true in
-set_option maxHeartbeats 1000000 in
--- The actual tensor quotient and exterior-form actions are retained through both restrictions.
 /-- Intrinsic residue commutes with every actual tensor coface restriction. -/
 theorem standardIntersectionTensorIntrinsicResidue_restriction (hIJ : I.val ⊆ J.val)
     (q : Nat) (x : logarithmicPrincipalParts K PiK AiK tiK (q + 1)) :
@@ -181,8 +179,6 @@ theorem standardIntersectionTensorIntrinsicResidue_differential (I : StandardInt
     (MvPolynomial.map (algebraMap R K) (standardComplementIntersectionPolynomial R n f hf I)) q x
 
 set_option backward.isDefEq.respectTransparency true in
-set_option maxHeartbeats 1000000 in
--- The residue equivalence compares the actual logarithmic quotient modules on both intersections.
 include hf0 in
 /-- Tensor logarithmic restrictions commute with the actual quotient differential. -/
 theorem tensorStandardIntersectionLogarithmicRestriction_differential (hIJ : I.val ⊆ J.val)

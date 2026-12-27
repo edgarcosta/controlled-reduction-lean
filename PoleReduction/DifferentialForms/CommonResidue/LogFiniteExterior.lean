@@ -137,8 +137,6 @@ def transitionForms (q r : ℕ) :
       (LogFiniteJet.Thickening A t r)) q).restrictScalars A
 
 set_option backward.isDefEq.respectTransparency false in
-set_option maxHeartbeats 800000 in
--- The boundary equations agree after unfolding the quotient algebra maps.
 private theorem transitionForms_comp (q r : ℕ) :
     (transitionForms R A y t q r).comp
       (DifferentialForms.localizedExteriorMap A (LogFiniteJet.Thickening A t (r + 1))

@@ -69,8 +69,6 @@ theorem complementGlobalDerivative_top (w : Forms R (ComplementRing R (n + 1) f)
     ((complementCompatibleDerivative_top R f hf _).trans
       ((complementGlobalFormsEquiv R f hf hd (n + 1 + 1)).map_zero).symm)
 
-set_option maxHeartbeats 800000 in
--- Compare the actual homology construction with the proved range of the global differential.
 /-- Top cohomology of the global ring is its actual top forms modulo exact wedges. -/
 def complementGlobalTopIso :
     (complementGlobalDeRhamComplex R f hf hd).homology (n + 1) ≅

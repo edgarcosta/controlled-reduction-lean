@@ -71,8 +71,6 @@ local instance (priority := 2500) wittCechLiftIntegralFormsModule
   formsScalarModule W (StandardComplementIntersectionRing W n f hf I)
     (StandardIntersectionRing W n I.val) q
 
-set_option maxHeartbeats 1000000 in
--- Keep the actual logarithmic quotient actions when scaling the prescribed residue.
 /-- Integral residue preimages give independently chosen integral logarithmic cochains. -/
 theorem wittStandardCechIntegralResidueLift (e a q : Nat)
     (rho : StandardCechForms W F n f hf a (q + 1))
@@ -131,8 +129,6 @@ def IntegralStandardCechTerminalZero (a q : Nat) :
   | q + 1 => fun x : IntegralStandardCechTotalForms W n f hf a (q + 1) =>
       IntegralStandardCechTerminalZero (a + 1) q x.2
 
-set_option maxHeartbeats 1000000 in
--- Retain the actual integral and generic actions along the recursive total diagonal.
 /-- The finite diagonal of local lifts has a regular generic difference.
 The function case is the zero integral cochain. -/
 theorem wittStandardCechIntegralResiduesLift (e a q : Nat)
@@ -158,8 +154,6 @@ theorem wittStandardCechIntegralResiduesLift (e a q : Nat)
       exact ⟨(head, tail), ⟨hhead, htail⟩, hzero, ⟨hreghead, hregtail⟩⟩
 
 include hf0
-set_option maxHeartbeats 1000000 in
--- Match the componentwise integral and generic logarithmic quotient actions.
 /-- Smooth divisor-form injectivity detects regularity of an integral logarithmic diagonal. -/
 theorem wittStandardCechLogarithmic_regular_of_generic_regular (a q : Nat)
     (x : IntegralStandardCechTotalForms W n f hf a q)

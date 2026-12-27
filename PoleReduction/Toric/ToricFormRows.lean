@@ -292,8 +292,6 @@ private theorem effectiveFraction_restriction {V W : NonemptySet F.EffectivePiec
   exact F.comparison_chartToFraction_transition (F.rep U).cone (F.rep T).cone
     (F.interElement T) (F.effectiveInterElement_ne_zero W) hx p
 
-set_option maxHeartbeats 400000 in
--- Reserve a larger budget for scalar-tower comparisons in localized logarithmic forms.
 omit [IsDomain R] in
 private theorem logDivide_pullback (D D' : LogChartData R) (φ : LogChartHom D D')
     (c : D'.P) (hc : IsUnit c) (ht : φ.toAlgHom D.t = c * D'.t)
@@ -446,8 +444,6 @@ private theorem effectivePole_delta_val (m a q : ℕ)
   simp only [delta_apply, Submodule.coe_sum, Submodule.coe_smul]
   rfl
 
-set_option maxHeartbeats 400000 in
--- Reserve a larger budget for comparing maps on dependent cochains.
 private theorem effectiveCoefficient_delta (m a q : ℕ)
     (x : Cochains (fun V => F.effectivePole m q V) a) (s : Set.powersetCard σ q) :
     commonDelta R (RationalFunctions (R := R) (σ := σ)) a
@@ -472,8 +468,6 @@ private theorem effectivePole_closed (m a q : ℕ)
 
 variable [LinearOrder F.Cone] [Nonempty F.Cone] [Nonempty F.EffectivePiece]
 
-set_option maxHeartbeats 400000 in
--- Reserve a larger budget for reassembling the exterior coordinates of a cochain.
 private theorem effectivePole_rows_exact (hf : FaceNondegenerate f) (m a q : ℕ)
     (xp : Cochains (fun V => F.effectivePole m q V) (a + 1))
     (hxp : delta R (fun V => F.effectivePole m q V)

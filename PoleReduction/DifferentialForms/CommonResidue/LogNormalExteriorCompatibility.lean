@@ -21,8 +21,6 @@ local notation "C" => P ⧸ Ideal.span (Singleton.singleton t)
 local notation "yC" => fun i => algebraMap P C (y i)
 local notation "yPoly" => fun i => Polynomial.C (yC i)
 
-set_option maxHeartbeats 800000 in
--- The finite quotient actions require additional normalization.
 /-- Polynomial representatives with the same function-jet images give the same mixed wedge. -/
 theorem logNormalExteriorEquiv_weightedLogWedge_of_images (q r : ℕ)
     (a : P) (v : Fin q → Sum P I) (u : Polynomial C) (w : Fin q → Sum (Polynomial C) I)
@@ -119,8 +117,6 @@ theorem logNormalExteriorEquiv_normal_dlog_wedge (q r : ℕ) (v : Fin q → I) :
       (NormalJetDifferentials.normalCoordinateEquiv_symm_parameter
         (MvPolynomial I R) P t ht r)).symm
 
-set_option maxHeartbeats 800000 in
--- The finite quotient actions require additional normalization.
 /-- Truncation commutes with boundary-fixed logarithmic normal coordinates. -/
 theorem logNormalExteriorEquiv_truncate (q : ℕ) {m n : ℕ} (h : m ≤ n)
     (x : QuotSMulTop (t ^ n) (LogForms R P y q)) :
@@ -148,8 +144,6 @@ theorem logNormalExteriorEquiv_truncate (q : ℕ) {m n : ℕ} (h : m ≤ n)
         hl.symm
   exact Quotient.inductionOn' (p := fun z => F z = G z) x hw
 
-set_option maxHeartbeats 800000 in
--- The finite quotient actions require additional normalization.
 /-- Multiplication by the normal equation becomes multiplication by the polynomial variable. -/
 theorem logNormalExteriorEquiv_parameter_smul (q r : ℕ)
     (x : QuotSMulTop (t ^ r) (LogForms R P y q)) :

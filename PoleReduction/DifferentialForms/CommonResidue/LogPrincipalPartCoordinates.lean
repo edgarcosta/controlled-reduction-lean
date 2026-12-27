@@ -43,8 +43,6 @@ def logZeroNumeratorCoordinates (s : ℕ) :
   (logNormalExteriorEquiv R P y hyS t ht 0 s).trans
     ((LogPolynomialCoordinates.finiteZero R C yC s).restrictScalars R)
 
-set_option maxHeartbeats 1000000 in
--- The finite quotient actions require additional normalization.
 /-- Raising the numerator pole bound prepends zero to both polynomial arrays. -/
 theorem logNumeratorCoordinates_succ (q s : ℕ) (w : LogForms R P y (q + 1)) :
     logNumeratorCoordinates R P y hyS t ht q (s + 1) (Submodule.Quotient.mk (t • w)) =
@@ -74,8 +72,6 @@ theorem logNumeratorCoordinates_succ (q s : ℕ) (w : LogForms R P y (q + 1)) :
           (Fin.cons (0 : G q) z.2 : Fin (s + 1) → G q)))
         (congrArg (LogPolynomialCoordinates.finite R C yC q s) hl))
 
-set_option maxHeartbeats 1000000 in
--- The finite quotient actions require additional normalization.
 /-- The numerator shift in degree zero prepends one zero coefficient. -/
 theorem logZeroNumeratorCoordinates_succ (s : ℕ) (w : LogForms R P y 0) :
     logZeroNumeratorCoordinates R P y hyS t ht (s + 1) (Submodule.Quotient.mk (t • w)) =
@@ -122,8 +118,6 @@ def coordZero (s : ℕ) : PP R P A y t 0 s ≃ₗ[R] (Fin s → G 0) :=
     ((logZeroNumeratorCoordinates R P y hyS t ht s).trans
       (NormalPolarPrincipalPartCoordinates.reverseArray R (G 0) s))
 
-set_option maxHeartbeats 1000000 in
--- The finite quotient actions require additional normalization.
 @[simp] theorem coord_numerator (q s : ℕ) (w : LogForms R P y (q + 1)) :
     coord R P y hyS t ht A f e hy q s (numerator R P A y t (q + 1) s w) =
       ((fun i => (logNumeratorCoordinates R P y hyS t ht q s (Submodule.Quotient.mk w)).1 i.rev),
@@ -136,8 +130,6 @@ set_option maxHeartbeats 1000000 in
     ((logNumeratorEquiv R P A y t f e hy ht (q + 1) s).symm_apply_apply
       (Submodule.Quotient.mk w))
 
-set_option maxHeartbeats 1000000 in
--- The finite quotient actions require additional normalization.
 @[simp] theorem coordZero_numerator (s : ℕ) (w : LogForms R P y 0) :
     coordZero R P y hyS t ht A f e hy s (numerator R P A y t 0 s w) =
       fun i => logZeroNumeratorCoordinates R P y hyS t ht s (Submodule.Quotient.mk w) i.rev := by

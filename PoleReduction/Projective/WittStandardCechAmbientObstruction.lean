@@ -38,8 +38,6 @@ attribute [local instance 100] formsScalarModule formsScalarTower formsTower
 variable {d : Nat} (f : Coordinates (WittVector p k) n) (hf : f.IsHomogeneous d)
   (hf0 : f ≠ 0) [Smooth (divisorToBase (WittVector p k) n f hf)] [PerfectRing k p]
 
-set_option maxHeartbeats 1000000 in
--- Retain the original Witt and generic total-diagonal modules in the commuting squares.
 /-- Componentwise integral residues construct an actual integral ambient cocycle
 with an explicit primitive in the actual generic ambient complex. -/
 theorem wittStandardCechIntegralAmbientObstruction (e a q : Nat)

@@ -74,8 +74,6 @@ theorem standardIntersectionTwistedFormToLaurent_reanchor
     map_pow, hu, smul_smul, hm]
   rfl
 
-set_option maxHeartbeats 400000 in
--- Use a common anchor so removing another coordinate does not alter its exponent.
 /-- Positive logarithmic coefficients extend through removal of a chart in actual O(t) forms. -/
 theorem standardIntersectionTwistedFormToLaurent_extend_across_coordinate
     (t q : Nat) (I : StandardIntersectionIndex n) (j : Fin (n + 1)) (hj : j ∉ I.val)

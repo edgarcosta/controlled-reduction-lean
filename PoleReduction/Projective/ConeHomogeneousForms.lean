@@ -150,8 +150,6 @@ theorem complementConeForm_homogeneous (q : ℕ)
 
 include hf in
 set_option backward.isDefEq.respectTransparency true in
-set_option maxHeartbeats 250000 in
--- Homogeneous cone coefficients use nested scalar towers on actual exterior powers.
 /-- The explicit Euler lift retains the required homogeneous coefficient weights. -/
 theorem complementConeEulerLift_homogeneous (c : R) (q : ℕ)
     (w : Forms R (ComplementRing R n f) q) :

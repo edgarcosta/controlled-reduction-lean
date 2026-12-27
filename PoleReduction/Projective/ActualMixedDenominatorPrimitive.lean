@@ -176,8 +176,6 @@ theorem mixedCorrection_positive_coordinates (q : ℕ) (m : J → ℕ) (M : ℕ)
   rw [correctionPositive_coordinates, PolarStageInclusions.includePositiveLE_apply, map_zero]
   rfl
 
-set_option maxHeartbeats 1000000 in
--- The actual function primitive is recognized through its transported finite equivalence.
 /-- The actual function primitive has exactly the original scalar and integer denominators. -/
 theorem primitiveDegreeOne_mixedTotal (m : J → ℕ) (M : ℕ) (h : ∀ j, m j ≤ M)
     (c : J → R) (x : ∀ j, polePrincipalParts R P A t 1 (m j + 1)) :
@@ -190,8 +188,6 @@ theorem primitiveDegreeOne_mixedTotal (m : J → ℕ) (M : ℕ) (h : ∀ j, m j 
     FinitePolarMixedDenominators.primitiveDegreeOne_mixedTotal,
     mixedCorrection_degreeZero_coordinates]
 
-set_option maxHeartbeats 1000000 in
--- Higher actual primitive coordinates retain the same integral source arrays and pole stages.
 /-- Higher actual primitives retain every integral correction and its individual strict bound. -/
 theorem primitivePositive_mixedTotal (q : ℕ) (m : J → ℕ) (M : ℕ)
     (h : ∀ j, m j ≤ M) (c : J → R)
@@ -255,8 +251,6 @@ theorem mixedForm_mem_pole (q : ℕ) (m : J → ℕ) (M : ℕ) (h : ∀ j, m j �
   exact localizedPoleForms_mono K PK AK (algebraMap P PK t) q
     ((Nat.succ_le_of_lt i.isLt).trans (h j)) ⟨relativeFormMap R K P PK q w, rfl⟩
 
-set_option maxHeartbeats 1000000 in
--- The literal form quotient and the included finite principal-part quotient retain their actions.
 /-- Any chosen integral representatives reconstruct the actual mixed principal-part correction. -/
 theorem mixedForm_mk (q : ℕ) (m : J → ℕ) (M : ℕ) (h : ∀ j, m j ≤ M)
     (c : J → R) (x : ∀ j, polePrincipalParts R P A t (q + 1) (m j + 1))

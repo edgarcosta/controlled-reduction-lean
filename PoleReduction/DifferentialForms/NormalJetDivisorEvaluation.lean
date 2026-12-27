@@ -167,8 +167,6 @@ theorem normalExterior_evaluation (q : ℕ) (w : Forms R P q) :
     rfl
   exact LinearMap.congr_fun hF w
 
-set_option maxHeartbeats 1000000 in
--- The comparison crosses the original numerator and standard adic quotient conventions.
 /-- The selected tangential order-zero coefficient is the actual relative form restriction. -/
 theorem coefficientAtDivisor_eq_formMap (q : ℕ) (w : Forms R P q) :
     LogarithmicPrincipalParts.coefficientAtDivisor R P t ht q w = formMap R P B q w := by

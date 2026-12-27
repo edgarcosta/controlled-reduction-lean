@@ -70,8 +70,6 @@ attribute [local instance] standardIntersectionTensorDivisor_formallySmooth
 
 variable [CharZero K] {J : Type*} [Fintype J]
 
-set_option maxHeartbeats 1000000 in
--- Resolve the original and tensor polynomial presentations in one uniform specialization.
 include hf0 in
 /-- On every nonempty ordered intersection, actual mixed reduction appends
 one strict denominator index. The intrinsic residue of its logarithmic

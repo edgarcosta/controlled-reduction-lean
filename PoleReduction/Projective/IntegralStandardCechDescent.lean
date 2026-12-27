@@ -69,8 +69,6 @@ theorem integralStandardCechChartValue_restrict (q : Nat)
     integralStandardCechRestriction, StandardCechIndex.singleton,
     FiniteOrderedCech.Index.singleton, standardSingletonIndex] using h.symm
 
-set_option maxHeartbeats 1600000 in
--- Compare the coefficient actions through the actual localization presentations.
 /-- The first alternating restriction is the original right-minus-left convention. -/
 theorem integralStandardCechDelta_zero_pair (q : Nat)
     (x : IntegralStandardCechForms R n f hf 0 q)
@@ -118,8 +116,6 @@ theorem integralStandardCechChartValue_compatible_on_intersection (q : Nat)
   · rfl
   · exact (hordered j i hj hi hji).symm
 
-set_option maxHeartbeats 1600000 in
--- Compare the coefficient actions through the actual localization presentations.
 /-- The actual Cech zero-cocycle satisfies every original pair compatibility equation. -/
 theorem integralStandardCechChartValue_compatible (q : Nat)
     (x : IntegralStandardCechForms R n f hf 0 q)

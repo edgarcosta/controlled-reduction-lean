@@ -1411,7 +1411,6 @@ private theorem localL_mem_pole (C : SmoothLogChart R) (q : Nat) (a : LocalL C q
         (Nat.succ_le_succ (Nat.zero_le q))
       exact ⟨logWedgeLeft R C.P C.y q (LogCotangent.d R C.P C.y C.t) w, rfl⟩
 
-set_option maxHeartbeats 1000000 in
 /-- Logarithmic sections along the enlarged boundary have pole order at most their degree. -/
 theorem logToE_mem_bounded (U : G.X.Opens) (q : Nat) (a : LS G U q) :
     logToE G U q a ∈ LinearMap.range (poleToE G U q q) := by

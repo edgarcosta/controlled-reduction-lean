@@ -98,8 +98,6 @@ theorem complementGlobalJacobianPrimitive_restrict (hd : 0 < d) (m : ℕ)
   congrArg (fun z : complementCompatibleForms R f hf n => z.val i)
     ((complementGlobalFormsEquiv R f hf hd n).apply_symm_apply _)
 
-set_option maxHeartbeats 1000000 in
--- Descend the literal cone representation through the original normalized chart maps.
 /-- Every actual global primitive has the established homogeneous Jacobian presentation. -/
 theorem exists_complementGlobalJacobianPrimitive (hd : 0 < d)
     (c : R) (hc : c * (d : R) = 1)

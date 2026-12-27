@@ -68,8 +68,6 @@ theorem integralStandardCechToGeneric_smul (a q : Nat) (r : R)
     (StandardComplementIntersectionRing R n f hf I.val)
     (TensorStandardComplementIntersectionRing R K n f hf I.val) q r (x I)
 
-set_option maxHeartbeats 1000000 in
--- Normalize the actual coefficient actions and dependent restriction maps on every face.
 /-- Alternating restriction commutes with actual coefficient extension. -/
 theorem integralStandardCechToGeneric_delta (a q : Nat)
     (x : IntegralStandardCechForms R n f hf a q) :

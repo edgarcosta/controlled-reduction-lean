@@ -89,7 +89,6 @@ theorem projectiveOverlapToLaurent_right_coordinate (i j l : Fin (n + 2)) :
       abel
 
 set_option backward.isDefEq.respectTransparency false in
-set_option maxHeartbeats 800000 in
 /-- Every right-chart function agrees under the same actual overlap evaluation. -/
 theorem projectiveOverlapToLaurent_right (i j : Fin (n + 2))
     (b : ChartRing R (n + 1) j) :

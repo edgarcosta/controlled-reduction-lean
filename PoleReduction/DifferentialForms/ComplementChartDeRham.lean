@@ -189,8 +189,6 @@ theorem complementChart_reduction_has_primitive {m : ℕ}
 
 variable {p : ℕ} [Fact p.Prime] {K : Type*} [Field K] [CharP K p] [PerfectRing K p]
 
-set_option maxHeartbeats 1600000 in
--- Original homogeneous chart rings add several coefficient-ring scalar towers.
 /-- Smoothness supplies one integral splitting on all original complement chart cohomologies. -/
 theorem witt_splitting_reduces_original_charts {m : ℕ}
     (f : Coordinates (WittVector p K) (n + 1))

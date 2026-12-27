@@ -3838,7 +3838,6 @@ private def bcTargetDivide
   exact divide K (AffineSections (genericPair G K).X V) (Localization.Away C'.t) C'.y
     ((genericProjection G K).appLE U.val V.val h C.t) q s a
 
-set_option maxHeartbeats 600000 in
 private theorem bcTargetDivide_change
     (U : G.X.affineOpens) (C : AdaptedChartOn G U)
     (V : (genericPair G K).X.affineOpens) (C' : AdaptedChartOn (genericPair G K) V)
@@ -4208,7 +4207,6 @@ private theorem bcPulledNormalFrame_unit (U : G.X.affineOpens) (C : AdaptedChart
         ((bcPulledNormalFrame_value G K U C V h).trans
           ((bcGenericTransverseUnit_equation G K U C V C' h).trans (mul_comm _ _))))
 
-set_option maxHeartbeats 600000 in
 private theorem bcTargetDivide_normal
     (U : G.X.affineOpens) (C : AdaptedChartOn G U)
     (V : (genericPair G K).X.affineOpens) (C' : AdaptedChartOn (genericPair G K) V)

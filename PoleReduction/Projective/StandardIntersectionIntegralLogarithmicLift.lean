@@ -150,8 +150,6 @@ theorem standardIntersectionLogarithmicPrincipalPart_scalarExtension_injective
   exact hx.symm.trans
     ((congrArg (standardIntersectionTensorIntrinsicResidue R K n f hf I hf0 q) hxy).trans hy)
 
-set_option maxHeartbeats 1000000 in
--- Normalize the actual source and generic quotient modules in each exterior degree.
 /-- Generic regularity of an integral logarithmic form is already integral regularity. -/
 theorem standardIntersectionLogarithmic_regular_of_scalarExtension_regular
     [IsFractionRing R K] (q : Nat) (x : Forms R A q)

@@ -52,8 +52,6 @@ theorem normalNumeratorD_coordinate (q s : ℕ)
   exact congrArg (fun z => N (q + 1) (s + 1) (numeratorJetD R P y f e hy t q s z))
     ((N q s).symm_apply_apply x)
 
-set_option maxHeartbeats 1000000 in
--- Parameter multiplication and the shifted derivative cross different finite orders.
 /-- An original numerator computes its corrected differential using two extra normal orders. -/
 theorem normalNumeratorD_original (q s : ℕ) (w : LogForms R P y q) :
     normalNumeratorD R P y f e hy t hyS ht q s (N q s (Submodule.Quotient.mk w)) =
@@ -75,8 +73,6 @@ theorem normalNumeratorD_original (q s : ℕ) (w : LogForms R P y q) :
     (hs.trans (congrArg ((Polynomial.X : Polynomial C) • ·) hd.symm)) rfl)
 
 
-set_option maxHeartbeats 1000000 in
--- Lifts at two higher orders control both the derivative and its correction term.
 /-- The corrected numerator rule on a mixed polynomial generator. -/
 theorem normalNumeratorD_generator (q s : ℕ) (a : Polynomial C)
     (v : Fin q → Sum (Polynomial C) I) :

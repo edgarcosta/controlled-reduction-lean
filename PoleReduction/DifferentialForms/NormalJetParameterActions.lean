@@ -123,8 +123,6 @@ theorem formAdicQuotientEquiv_symm_smul (t : A) (q m : Nat) (a : A)
 variable (t : A) [Algebra.FormallySmooth R (A ⧸ Ideal.span {t})]
   (ht : Function.Injective (t * ·))
 
-set_option maxHeartbeats 1000000 in
--- The actual comparison composes three exterior quotient equivalences.
 /-- Lifted coefficients act through the selected normal function coordinates. -/
 theorem normalExteriorEquiv_smul_of_lift (q m : Nat) (a : A)
     (u : Polynomial (A ⧸ Ideal.span {t}))
@@ -147,8 +145,6 @@ theorem normalExteriorEquiv_parameter_smul (q m : Nat) (x : RegularJet R A t q m
   rw [NormalJets.normalCoordinateEquiv_mk, NormalCoordinates.evaluation_X]
   rfl
 
-set_option maxHeartbeats 1000000 in
--- Conversion between principal and ideal-power quotients retains the original modules.
 /-- Parameter multiplication in the standard finite adic form quotients. -/
 theorem adicNormalExteriorEquiv_parameter_smul (q m : Nat)
     (x : Forms R A q ⧸ ((Ideal.span {t}) ^ m • (⊤ : Submodule A (Forms R A q)))) :

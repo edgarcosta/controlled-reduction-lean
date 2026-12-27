@@ -34,8 +34,6 @@ private def omegaImageSections (q : Nat) : Forms R A q ≃ₗ[R] SecR pY (omega 
     ((((baseLinear pY).obj (omega pY q)).obj.mapIso
       (eqToIso i.image_top_eq_opensRange).op).toLinearEquiv)
 
-set_option maxHeartbeats 1600000 in
--- Transporting the affine section generator involves both top-section ring identifications.
 private theorem omegaImageSections_generator (q : Nat) (a : A) (t : Fin q → A) :
     let z := exteriorPower.ιMulti A q (fun l => KaehlerDifferential.D R A (t l))
     omegaImageSections pY i hi q (a • z) = specImageRingEquiv i a •
@@ -66,8 +64,6 @@ private theorem omegaImageSections_generator (q : Nat) (a : A) (t : Fin q → A)
   simp only [one_smul, map_one] at h1
   exact (h a).trans (congrArg (fun x => specImageRingEquiv i a • x) h1.symm)
 
-set_option maxHeartbeats 1600000 in
--- Keep the two scalar actions distinct while inducting on the span of exact wedges.
 private theorem omegaImageSections_smul (q : Nat) (a : A) (w : Forms R A q) :
     omegaImageSections pY i hi q (a • w) = specImageRingEquiv i a •
       (show (omega pY q).val.obj (op (i ''ᵁ ⊤)) from omegaImageSections pY i hi q w) := by

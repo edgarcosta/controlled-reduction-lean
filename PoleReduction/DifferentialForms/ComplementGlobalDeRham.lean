@@ -87,8 +87,6 @@ theorem complementGlobalDerivative_unique (q : ℕ)
   intro a t
   exact (h a t).trans (complementGlobalDerivative_smul_exact_wedge R f hf hd q a t).symm
 
-set_option maxHeartbeats 800000 in
--- Transport the square-zero identity across the proved degreewise equivalences.
 theorem complementGlobalDerivative_sq (q : ℕ)
     (w : Forms R (ComplementRing R (n + 1) f) q) :
     complementGlobalDerivative R f hf hd (q + 1)
@@ -116,8 +114,6 @@ theorem complementGlobalDeRhamComplex_d (q : ℕ) :
       ModuleCat.ofHom (complementGlobalDerivative R f hf hd q) := by
   exact linearCochainComplex_d R _ _ _ q
 
-set_option maxHeartbeats 800000 in
--- Assemble the degreewise descent equivalences with the proved differential compatibility.
 /-- Restriction is an isomorphism from the actual affine de Rham complex to compatible families. -/
 def complementGlobalDeRhamIso :
     complementGlobalDeRhamComplex R f hf hd ≅ complementCompatibleDeRhamComplex R f hf :=

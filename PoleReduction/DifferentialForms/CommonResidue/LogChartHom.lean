@@ -910,8 +910,6 @@ theorem dP_regMap (q : ℕ) (w : D.RegForms q) :
     D.f D'.f D.e D'.e D.hy D'.hy φ.toAlgHom φ.map_y
     D'.isSMulRegular_regular_boundary q w
 
-set_option maxHeartbeats 400000 in
--- Elaborating chart maps and their scalar actions exceeds the default budget.
 private theorem dDiv_divMap (q : ℕ) :
     (D'.dDiv q).comp (φ.divMap q) = (φ.divMap (q + 1)).comp (D.dDiv q) := by
   apply LinearMap.ext

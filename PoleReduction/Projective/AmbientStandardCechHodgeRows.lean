@@ -317,8 +317,6 @@ def zeroHomologyIso (C : CochainComplex (ModuleCat R) Nat) :
       exact C.shape _ _ (by simp))).symm ≪≫
     (C.sc' 0 0 1).moduleCatCyclesIso
 
-set_option maxHeartbeats 800000 in
--- Transport through categorical homology exceeds the default elaboration budget.
 def horizontalZeroWeightHomology_zero_zero_equiv :
     R ≃ₗ[R] (horizontalZeroWeightComplex R n 0).homology 0 := by
   let e := LinearEquiv.ofBijective (constantCycles R n) (constantCycles_bijective R n)

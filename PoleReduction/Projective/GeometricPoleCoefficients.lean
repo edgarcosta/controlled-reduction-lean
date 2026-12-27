@@ -123,7 +123,6 @@ theorem complementOverlap_orientedVolume_injective (i j : Fin (n + 2)) :
   simpa only [map_zsmul, complementOverlapLeft_volumeForm,
     ← Int.cast_smul_eq_zsmul O, smul_smul] using h
 
-set_option maxHeartbeats 1600000 in
 /-- Compatibility of actual top forms forces the scalar Jacobian transition. -/
 theorem complementCompatibleVolumeCoefficients_transition
     (w : complementCompatibleForms R f hf (n + 1))

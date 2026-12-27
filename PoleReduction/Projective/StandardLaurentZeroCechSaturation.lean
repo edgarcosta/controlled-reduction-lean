@@ -175,8 +175,6 @@ theorem standardLaurentFormWeight_zero_smul_eq_zero
     map_zero, map_zero, Finsupp.zero_apply]
 
 
-set_option maxHeartbeats 1000000 in
--- The induction retains literal cochains and dependent supported submodules.
 /-- The alternating image on actual zero-weight horizontal rows is saturated over a domain. -/
 theorem standardLaurentZeroHorizontalCommon_delta_saturated
     (q : Nat) (hq : q ≤ n) (a : Nat)

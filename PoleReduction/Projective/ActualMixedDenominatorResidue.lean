@@ -62,8 +62,6 @@ local notation "L" => ScalarExtendedPrincipalPartCoordinates.logarithmicPart
   R K P A PK AK hcomm t ht hinj
 local notation "Total" => mixedTotal R K P A PK AK hcomm t
 
-set_option maxHeartbeats 1000000 in
--- The finite tensor, pole-stage, and actual logarithmic quotient maps retain their scalar towers.
 /-- The transported logarithmic projection of a mixed total has integral
 regular numerators and only the incoming scalar denominators. -/
 theorem exists_logarithmicPart_numerators (q : ℕ) (m : J → ℕ) (M : ℕ)

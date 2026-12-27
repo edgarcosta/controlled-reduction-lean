@@ -58,8 +58,6 @@ variable (hpowers : ∀ i, ∃ e : ℕ,
 
 include hpowers
 
-set_option maxHeartbeats 1600000 in
--- Elaboration crosses the actual global localization and descent maps.
 /-- One actual primitive pole is removed when its leading gradient pairing is
 divisible by f and both required integers are units in the base. -/
 theorem complementGlobalJacobianPrimitive_lower_divisible (k : ℕ)
@@ -83,8 +81,6 @@ theorem complementGlobalJacobianPrimitive_lower_divisible (k : ℕ)
     hpowers k h hh hcycle v hv
   exact ⟨c, hc, hz, he.trans hlow⟩
 
-set_option maxHeartbeats 1600000 in
--- Elaboration crosses the actual global localization and descent maps.
 /-- At pole one, the same divisibility makes the actual global derivative zero. -/
 theorem complementGlobalJacobianPrimitive_one_divisible_derivative
     (a : Fin (n + 2) → Coordinates R (n + 1))

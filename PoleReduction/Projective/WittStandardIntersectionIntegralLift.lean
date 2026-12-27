@@ -70,8 +70,6 @@ local instance (priority := 2500) wittIntegralLiftGenericFormsModule (q : Nat) :
 local instance (priority := 2500) wittIntegralLiftIntegralFormsModule (q : Nat) :
     Module P (Forms W A q) := formsScalarModule W A P q
 
-set_option maxHeartbeats 1000000 in
--- Retain the original and generic coefficient actions in the actual residue comparison.
 /-- An actual generic logarithmic form whose residue has an integral divisor-form
 preimage has an integral logarithmic lift, with regular generic difference. -/
 theorem standardIntersectionIntegralLogarithmicLift [PerfectRing k p]

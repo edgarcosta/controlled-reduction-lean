@@ -27,8 +27,6 @@ local notation "C" => P ⧸ Ideal.span (Singleton.singleton t)
 local notation "yC" => fun i => algebraMap P C (y i)
 local notation "yPoly" => fun i => Polynomial.C (yC i)
 
-set_option maxHeartbeats 1000000 in
--- The finite quotient actions require additional normalization.
 /-- Finite normal coordinates preserve multiplication by the original parameter differential. -/
 theorem logNormalExteriorEquiv_wedge (q r : ℕ) (w : LogForms R P y q) :
     logNormalExteriorEquiv R P y hyS t ht (q + 1) r
@@ -83,8 +81,6 @@ theorem logNormalExteriorEquiv_wedge (q r : ℕ) (w : LogForms R P y q) :
     funext i
     exact Fin.cases rfl (fun _ => rfl) i
 
-set_option maxHeartbeats 4000000 in
--- The function and exterior quotients retain several scalar towers.
 /-- Evaluation of the polynomial normal coordinates is actual divisor restriction. -/
 theorem logNormalExterior_evaluation (q : ℕ) (w : LogForms R P y q)
     (p : LogForms R (Polynomial C) yPoly q)
@@ -133,8 +129,6 @@ theorem logNormalExterior_evaluation (q : ℕ) (w : LogForms R P y q)
       cases v i <;> simp [he]
   exact (congrArg evJet hp).symm.trans (hall w)
 
-set_option maxHeartbeats 4000000 in
--- The numerator coordinates pass through both finite quotients.
 /-- At pole one, the normal-wedge numerator has only its divisor restriction as coordinate. -/
 theorem logNumeratorCoordinates_wedge_one (q : ℕ) (w : LogForms R P y q) :
     logNumeratorCoordinates R P y hyS t ht q 1

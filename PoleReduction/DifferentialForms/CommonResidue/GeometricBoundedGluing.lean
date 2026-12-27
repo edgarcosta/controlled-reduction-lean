@@ -55,8 +55,6 @@ def restrictLogarithmicCech :
       (CechCoefficients.resComplex (algebraMap R K)).obj (cechComplement G K A) :=
   cechMap (integralCover G A) (logarithmicToBounded G) ≫ restrictBoundedCech G K A
 
-set_option maxHeartbeats 1500000 in
--- The restriction and scalar-change isomorphisms have different bundled carriers.
 private theorem restrictBoundedCech_head (q : Nat) (eta : PS G ⊤ q q) :
     (restrictBoundedCech G K A).f q
       (cechInject (integralCover G A) (boundedDeRham G) 0 q q (by simp)

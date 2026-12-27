@@ -91,8 +91,6 @@ theorem twistedStandardCechWeightSupport_exists_pos (t a q : Nat) (ht : 0 < t)
     (standardIntersectionTwistedFormToLaurent R n t q I.val (x I))
     (standardIntersectionTwistedFormToLaurent_homogeneous R n t q I.val (x I)) alpha hI
 
-set_option maxHeartbeats 800000 in
--- Assemble the finite family of actual projected insertion primitives.
 /-- Positive Cech cocycles of the actual integral sheaf Omega^q(t) are exact for t > 0. -/
 theorem twistedStandardCech_positive_exact (t a q : Nat) (ht : 0 < t)
     (x : AmbientStandardCechForms R (n + 1) (a + 1) q)

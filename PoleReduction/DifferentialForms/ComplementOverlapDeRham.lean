@@ -53,8 +53,6 @@ theorem complementChart_coordinateEulerForm (f : Coordinates R (n + 1))
   simp only [Fin.removeNth, complementChartSpecialization_X, complementChartVolume]
 
 set_option backward.isDefEq.respectTransparency true in
-set_option maxHeartbeats 800000 in
--- The two original homogeneous localizations add several scalar towers.
 /-- The oriented top-volume transition, including its full Jacobian weight. -/
 theorem complementOverlap_volume (f : Coordinates R (n + 1))
     (hf : f.IsHomogeneous d) (i j : Fin (n + 2)) :
@@ -97,8 +95,6 @@ theorem complementOverlap_volume (f : Coordinates R (n + 1))
     _ = _ := congrArg (fun α => s ^ (n + 2) • α) (hM.symm.trans hj)
 
 set_option backward.isDefEq.respectTransparency true in
-set_option maxHeartbeats 1600000 in
--- This compares forms over three original double-localized chart rings.
 /-- Homogeneous rational top forms agree on the overlap with their projective orientations. -/
 theorem complementOverlap_poleForm {m : ℕ} (f b : Coordinates R (n + 1))
     (hf : f.IsHomogeneous d) (hb : b.IsHomogeneous m)
@@ -137,8 +133,6 @@ theorem complementOverlap_poleForm {m : ℕ} (f b : Coordinates R (n + 1))
     (complementOverlap_volume R f hf i j) (by simpa only [map_mul, map_pow] using hc)
 
 set_option backward.isDefEq.respectTransparency true in
-set_option maxHeartbeats 800000 in
--- Integer degrees include zero numerators in negative homogeneous pieces.
 /-- Pole-form compatibility also handles integer numerator degrees without truncation. -/
 theorem complementOverlap_poleForm_int {m : ℤ} (f b : Coordinates R (n + 1))
     (hf : f.IsHomogeneous d) (hb : b.IsWeightedHomogeneous (1 : Fin (n + 2) → ℤ) m)

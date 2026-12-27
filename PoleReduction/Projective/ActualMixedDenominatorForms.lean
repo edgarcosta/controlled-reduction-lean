@@ -80,8 +80,6 @@ variable [Algebra.IsPushout R K P PK] [Algebra.IsPushout R K A AK]
 
 local notation "E" => finitePrincipalPartsBaseChangeEquiv R K P A PK AK hcomm t
 
-set_option maxHeartbeats 1000000 in
--- The actual quotient comparison retains the specified source form in every tensor summand.
 /-- The literal mixed form represents the actual mixed principal-part total. -/
 theorem mixedInputForm_mk (q : ℕ) (m : J → ℕ) (M : ℕ) (h : ∀ j, m j ≤ M)
     (c : J → R) (eta : J → Forms R A (q + 1))

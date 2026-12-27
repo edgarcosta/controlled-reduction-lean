@@ -44,8 +44,6 @@ def complementGlobalJacobianPrimitive (k : ℕ)
   (complementGlobalFormsEquiv R f hf hd n).symm
     (complementCompatiblePrimitive R f hf a ha k (sub_add_cancel _ _))
 
-set_option maxHeartbeats 800000 in
--- Compare the descended forms through the scalar-compatible equalizer equivalence.
 /-- The generic displayed Jacobian primitive has the required derivative globally. -/
 theorem complementGlobalJacobianPrimitive_derivative (k : ℕ)
     (b : complementNumeratorSpace R n d (k + 1))

@@ -65,7 +65,6 @@ theorem exists_complementCompatibleNumerator_of_geometricPole (m : ℕ)
   rw [complementChartPoleForm_eq_chartPolynomial, hB.2 i]
   exact (hb i).symm
 
-set_option maxHeartbeats 1600000 in
 /-- Every actual global bounded-pole top form has the required homogeneous numerator. -/
 theorem exists_complementGlobalNumerator_of_geometricPole (hd : 0 < d) (m : ℕ)
     (w : Forms R (ComplementRing R (n + 1) f) (n + 1))

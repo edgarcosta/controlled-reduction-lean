@@ -109,7 +109,6 @@ theorem complementChartBaseChangeForm_poleForm (i : Fin (n + 2))
 
 variable (hd : 0 < d)
 
-set_option maxHeartbeats 800000 in
 /-- The actual global form of a numerator commutes with coefficient extension. -/
 theorem complementBaseChangeForm_numerator (m : ℕ)
     (b : complementNumeratorSpace R n d m) :

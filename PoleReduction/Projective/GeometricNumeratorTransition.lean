@@ -69,7 +69,6 @@ theorem exists_compatible_chartPolynomialNumerators (m : ℕ)
   choose b hb using fun i => exists_oriented_chartPolynomialPoleForm R f hf i m (w.val i) (hw i)
   exact ⟨b, hb⟩
 
-set_option maxHeartbeats 1600000 in
 /-- Actual form compatibility forces the regular numerator transition of degree m*d-(n+2). -/
 theorem compatible_chartPolynomialNumerators_transition (m : ℕ)
     (w : complementCompatibleForms R f hf (n + 1))

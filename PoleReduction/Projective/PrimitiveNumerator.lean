@@ -53,8 +53,6 @@ theorem complementPrimitiveNumerator_val (s : ℕ)
     (complementPrimitiveNumerator R f hf hd s a ha).val =
       s • (∑ i, a i * pderiv i f) - f * numeratorDivergence R a := rfl
 
-set_option maxHeartbeats 1600000 in
--- Elaboration crosses the actual global localization and descent maps.
 /-- The explicit polynomial is the numerator of the actual global derivative. -/
 theorem complementGlobalJacobianPrimitive_derivative_numerator (s : ℕ)
     (a : Fin (n + 2) → Coordinates R (n + 1))
@@ -90,8 +88,6 @@ theorem complementPrimitiveNumerator_smul (s : ℕ)
     Derivation.map_smul, ← Finset.smul_sum, smul_sub, mul_smul_comm]
   rw [smul_comm s r]
 
-set_option maxHeartbeats 1600000 in
--- Elaboration crosses the actual global localization and descent maps.
 /-- Scaling coefficient vectors scales the actual derivative, with no coefficient choices. -/
 theorem complementGlobalJacobianPrimitive_derivative_smul (s : ℕ)
     (a : Fin (n + 2) → Coordinates R (n + 1))
