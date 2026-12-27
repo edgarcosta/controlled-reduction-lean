@@ -496,9 +496,9 @@ theorem logPullback_comp (ψ : A →ₐ[R] B) (χ : B →ₐ[R] C) (θ : A →�
     apply congrArg (exteriorPower.ιMulti C q)
     funext j
     rcases hv : v j with b | i
-    · simp only [hv, Sum.elim_inl, logCotangentPullback_d]
+    · simp only [Sum.elim_inl, logCotangentPullback_d]
       exact congrArg (LogCotangent.d R C y'') (AlgHom.congr_fun hcomp b).symm
-    · simp only [hv, Sum.elim_inr]
+    · simp only [Sum.elim_inr]
       have heq : χ (ψ (y i)) = θ (y i) := (AlgHom.congr_fun hcomp (y i)).symm
       have hzi : IsBoundaryMultiple y'' (χ (ψ (y i))) := by
         rw [heq]

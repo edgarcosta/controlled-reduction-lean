@@ -1095,7 +1095,7 @@ private def genericRingReorderEquiv :
         (genericOpenTensorAlgEquiv G K U (genericOpenFunctionMap G K U a * x)) = _
     rw [map_mul, genericOpenTensorAlgEquiv_function, map_mul]
     simp only [Algebra.TensorProduct.comm_tmul, Algebra.smul_def,
-      Algebra.TensorProduct.algebraMap_apply, one_mul]
+      Algebra.TensorProduct.algebraMap_apply]
     rfl
 
 private theorem genericRingReorderEquiv_scalar (k : K) :
@@ -2255,7 +2255,7 @@ private theorem bcGeneric_regularCotangent :
     refine Eq.trans ?_ (h4.symm.trans (h3.symm.trans hn))
     apply logCotangentDlog_congr
     next => simp only [LogFrame.pullbackTo_label, LogFrame.mapLabels,
-      Equiv.apply_symm_apply, Equiv.symm_apply_apply, Function.id_def]
+      Equiv.symm_apply_apply, Function.id_def]
     next => rfl
 
 private theorem bcGeneric_regularSheaf (q : Nat) :
@@ -3491,8 +3491,7 @@ theorem baseChangeN_bijective (q : Nat) : Function.Bijective (baseChangeN G U K 
           (Scheme.Modules.pushforwardComp j f).inv.app H) ha
     have hs := congrArg (fun m => m.val.app (op U.val) a) (hu.trans hv)
     have hsec : genericN G U K q a = eSec (divisorRawSection G U K F a) := hs.symm
-    simp only [LinearMap.comp_apply, LinearMap.liftBaseChange_tmul, baseChangeN_tmul,
-      SMul.smul_eq_hSMul]
+    simp only [baseChangeN_tmul, SMul.smul_eq_hSMul]
     exact (congrArg (fun z : NSK G K U q => k • z) hsec).trans
       (eSec.map_smul k (divisorRawSection G U K F a)).symm
   rw [h]
@@ -4134,7 +4133,7 @@ private theorem bcLogToE_normal_frame (U : G.X.affineOpens) (C : AdaptedChartOn 
     let B := sheafExteriorWedgeBilinear (logCotangentSheaf G.toBase (pairAugmentedBoundary G))
       1 q (op U.val)
     let z := regularToLog G U.val q (chartMMap G U C q a)
-    simp only [leftWedgeL, L, omegaLog, omegaLogWedge, sheafExteriorWedge_tmul]
+    simp only [leftWedgeL, omegaLog, omegaLogWedge, sheafExteriorWedge_tmul]
     exact (congrArg (fun w => cast w)
       (congrArg (fun h => h z) (B.map_add (transverseLogSection G U C)
         (regularToLog G U.val 1 b)))).trans

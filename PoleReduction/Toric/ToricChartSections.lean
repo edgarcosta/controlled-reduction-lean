@@ -24,7 +24,7 @@ def dualBasis (b : Module.Basis σ ℤ (σ → ℤ)) : Module.Basis σ ℤ (σ �
 
 @[simp] theorem dualBasis_apply (b : Module.Basis σ ℤ (σ → ℤ)) (i j : σ) :
     dualBasis b i j = b.repr (Pi.single j 1) i := by
-  simp [dualBasis, dotProductEquiv, Module.Basis.dualBasis_apply, LinearMap.single_apply]
+  simp [dualBasis, dotProductEquiv, LinearMap.single_apply]
 
 @[simp] theorem dotProduct_dualBasis (b : Module.Basis σ ℤ (σ → ℤ)) (i j : σ) :
     dotProduct (dualBasis b i) (b j) = if i = j then 1 else 0 := by
@@ -38,7 +38,7 @@ def dualBasis (b : Module.Basis σ ℤ (σ → ℤ)) : Module.Basis σ ℤ (σ �
     (dualBasis b).repr w i = dotProduct w (b i) := by
   conv_rhs => rw [← (dualBasis b).sum_repr w]
   simp only [sum_dotProduct, smul_dotProduct, dotProduct_dualBasis]
-  simp [smul_eq_mul]
+  simp
 
 def weight (b : Module.Basis σ ℤ (σ → ℤ)) : (σ →₀ ℕ) →+ (σ → ℤ) :=
   (dualBasis b).repr.symm.toAddMonoidHom.comp
@@ -111,13 +111,13 @@ lemma laurentMonomial_single (d : σ → σ → ℤ) (e : σ → ℤ) :
     · simp only [AddMonoidAlgebra.single_pow, one_pow]
       congr 1
       ext j
-      simp [Pi.smul_apply, smul_eq_mul, Int.toNat_of_nonneg h]
+      simp [Pi.smul_apply, Int.toNat_of_nonneg h]
     · simp only [character_inverse, AddMonoidAlgebra.single_pow, one_pow]
       congr 1
       ext j
       have hi : ((e i).natAbs : ℤ) = -e i := by
         rw [Int.natCast_natAbs, abs_of_nonpos (le_of_not_ge h)]
-      simp [Pi.smul_apply, smul_eq_mul, hi]
+      simp [Pi.smul_apply, hi]
   simp_rw [he]
   rw [AddMonoidAlgebra.prod_single]
   simp

@@ -1315,7 +1315,7 @@ theorem poleCharacter_cancel {R σ : Type*} [CommRing R]
       AddMonoidAlgebra.single (fun i => (m : ℤ) * v i) 1 = 1 := by
   have he : m • (-v) + (fun i => (m : ℤ) * v i) = 0 := by
     ext i
-    simp [Pi.smul_apply, smul_eq_mul]
+    simp
   calc
     _ = AddMonoidAlgebra.single (m • (-v) + (fun i => (m : ℤ) * v i)) (1 : R) := by
       simp only [AddMonoidAlgebra.single_pow, one_pow, AddMonoidAlgebra.single_mul_single, one_mul]

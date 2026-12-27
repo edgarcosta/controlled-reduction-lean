@@ -2245,10 +2245,9 @@ theorem omegaAffineBaseChangeIso_inv_comp (q : Nat) :
     (omegaAffineBaseChangeIso R S A B q).hom ≫
       (omegaAffineBaseChangeIso S T B C q).hom)).mp
   simp only [Category.assoc, ← Functor.map_comp_assoc, Iso.inv_hom_id,
-    CategoryTheory.Functor.map_id, Category.id_comp, Category.comp_id]
+    CategoryTheory.Functor.map_id, Category.id_comp]
   rw [omegaAffineBaseChangeIso_comp R S T A B C q]
-  simp only [← Category.assoc, Iso.inv_hom_id_app, Category.id_comp,
-    Category.comp_id, Iso.inv_hom_id]
+  simp only [← Category.assoc, Iso.inv_hom_id_app, Category.id_comp, Iso.inv_hom_id]
 
 end Projective.GeometricCohomology
 
@@ -4119,7 +4118,7 @@ theorem sheafTensorTildeIso_common_chart {X : Scheme} (u v : Spec (CommRingCat.o
   subst v
   apply Iso.ext
   simp only [sheafTensorAffineChartIso, Iso.trans_hom, Iso.symm_hom, sheafTensorMapIso,
-    Iso.app_hom, restrictFunctorCongr_refl_hom, Category.comp_id, Category.id_comp,
+    Iso.app_hom, restrictFunctorCongr_refl_hom, Category.id_comp,
     Category.assoc, Iso.hom_inv_id_assoc]
   rw [← Category.assoc (sheafTensorMap aF.hom aG.hom), ← sheafTensorMap_comp]
   simp only [Iso.hom_inv_id_assoc]
@@ -4137,7 +4136,7 @@ theorem sheafExteriorTildeIso_common_chart {X : Scheme} (u v : Spec (CommRingCat
   subst v
   apply Iso.ext
   simp only [sheafExteriorAffineChartIso, Iso.trans_hom, Iso.symm_hom, sheafExteriorMapIso,
-    Iso.app_hom, restrictFunctorCongr_refl_hom, Category.comp_id, Category.id_comp,
+    Iso.app_hom, restrictFunctorCongr_refl_hom, Category.id_comp,
     Category.assoc, Iso.hom_inv_id_assoc]
   rw [← Category.assoc (sheafExteriorMap aF.hom q), ← sheafExteriorMap_comp]
   simp only [Iso.hom_inv_id_assoc]
@@ -4431,7 +4430,7 @@ theorem sheafExteriorTildeIso_open_zero (M : ModuleCat A)
   have hn := sheafTildeRestrictIso_natural A B
     (M := M.exteriorPower 0) (N := ModuleCat.of A A)
     (exteriorPower.zeroEquiv A M).toModuleIso.hom
-  simp only [Category.assoc]
+  simp only
   rw [← Category.assoc (sheafTildeRestrictIso A B (M.exteriorPower 0)).hom, ← hn]
   simp only [Category.assoc]
   rw [sheafTildeRestrictIso_unit A B]

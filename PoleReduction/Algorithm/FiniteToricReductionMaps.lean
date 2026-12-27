@@ -277,7 +277,7 @@ theorem toricStoredNumerator_supported (k : Nat) (w v : Fin I.N -> Int)
   have hz : CHK.numerator (k : WittVector C.p C.k) w v
       (normalMonomialDecomposition_fits I hv) (exactToricSplittingComponent I none)
       (fun a => exactToricSplittingComponent I (some a)) g u = 0 := by
-    simp [CHK.numerator, CHKToricRow.weighted, CHK.laurent, ToricWindow, hn]
+    simp [CHK.numerator, CHKToricRow.weighted, CHK.laurent, hn]
   exact (Finsupp.mem_support_iff.mp hu) hz
 
 /-- Synthesis of the exact matrix output recovers the whole stored Laurent numerator. -/

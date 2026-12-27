@@ -254,7 +254,7 @@ def transitionLineCoefficient (V : X.Opens) (i : I) (hi : V ≤ U.opens i)
 @[simp] theorem transitionLineCoefficient_frameMap (V : X.Opens) (i : I)
     (hi : V ≤ U.opens i) (a : X.presheaf.obj (op V)) :
     transitionLineCoefficient D V i hi (transitionLineFrameMap D V i hi a) = a := by
-  simp only [transitionLineCoefficient, transitionLineFrameMap, map_mul, D.restrict_coe,
+  simp only [transitionLineCoefficient, transitionLineFrameMap,
     D.unit_self, Units.val_one, one_mul, lineRestrict_comp, lineRestrict_refl]
 
 @[simp] theorem transitionLineFrameMap_coefficient (V : X.Opens) (i : I)
@@ -1021,7 +1021,7 @@ theorem alternating_sub_repeated {A M N ι : Type*} [CommRing A]
         rw [← show w k = v k by simp [w, hk], Function.update_eq_self]
       have hz : F (Function.update w k (v p)) = 0 := by
         apply F.map_eq_zero_of_eq _ (i := k) (j := p)
-        · simp [w, hpS, hkp, hkp.symm]
+        · simp [w, hpS, hkp.symm]
         · exact hkp
       rw [hw, hz, sub_zero]
       exact ih hpS

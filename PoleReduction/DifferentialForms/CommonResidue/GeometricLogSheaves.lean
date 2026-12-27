@@ -846,9 +846,7 @@ private def relabelCotangentEquiv :
           relabelCotangentForward, relabelCotangentBackward, LogCotangent.lift_dlog,
           relabelCotangentBackSymbol_image R P y k hk]
       next =>
-        simp only [LinearMap.comp_apply, LinearMap.id_apply, f, g,
-          relabelCotangentBackward, LogCotangent.lift_dlog,
-          relabelCotangentBackSymbol_omitted R P y k j hj, map_zero,
+        simp only [f, g, relabelCotangentBackward, map_zero,
           relabel_dlog_omitted R P z k hz j hj]
   next =>
     apply LogCotangent.linearMap_ext_d
@@ -907,8 +905,7 @@ private theorem affineFromSpec_algebraMap_scalar {X : Scheme} (U : X.affineOpens
       ((U.property.fromSpec.appIso Top.top).inv
         (algebraMap (AffineSections X U)
           ((Spec (CommRingCat.of (AffineSections X U))).presheaf.obj (op Top.top)) a)) = a := by
-  simp only [IsAffineOpen.algebraMap_Spec_obj, homOfLE_refl, op_id,
-    CategoryTheory.Functor.map_id, Category.comp_id]
+  simp only
   exact affineFromSpec_scalar U a
 
 /- Construct the affine comparison after eliminating an equality of variable base
@@ -4561,7 +4558,7 @@ private theorem bSquare_left_add (W : G.X.Opens) (q : Nat)
   let cast := (eqToHom (congrArg (L G) (Nat.add_comm 1 q))).val.app (op W)
   let B := sheafExteriorWedgeBilinear (logCotangentSheaf G.toBase (pairAugmentedBoundary G))
     1 q (op W)
-  simp only [leftWedgeL, L, omegaLog, omegaLogWedge, sheafExteriorWedge_tmul]
+  simp only [leftWedgeL, omegaLog, omegaLogWedge, sheafExteriorWedge_tmul]
   exact (congrArg (fun z => cast z)
     (congrArg (fun f => f x) (B.map_add a b))).trans
       (cast.hom.map_add (B a x) (B b x))
@@ -4574,7 +4571,7 @@ private theorem bSquare_left_smul (W : G.X.Opens) (q : Nat)
   let cast := (eqToHom (congrArg (L G) (Nat.add_comm 1 q))).val.app (op W)
   let B := sheafExteriorWedgeBilinear (logCotangentSheaf G.toBase (pairAugmentedBoundary G))
     1 q (op W)
-  simp only [leftWedgeL, L, omegaLog, omegaLogWedge, sheafExteriorWedge_tmul]
+  simp only [leftWedgeL, omegaLog, omegaLogWedge, sheafExteriorWedge_tmul]
   exact (congrArg (fun z => cast z)
     (congrArg (fun f => f x) (B.map_smul c a))).trans
       (cast.hom.map_smul c (B a x))

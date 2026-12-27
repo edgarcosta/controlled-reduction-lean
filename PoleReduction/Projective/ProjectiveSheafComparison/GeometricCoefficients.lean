@@ -290,8 +290,7 @@ def coefficientDegreeZeroComplex :
           ((CechCoefficients.forgetSheaf rho U).map
             ((degreeZero N).d i (i + 1))) =
         (degreeZero M).d i (i + 1) ≫ _
-      simp only [degreeZero, HomologicalComplex.single_obj_d,
-        Functor.map_zero, comp_zero, zero_comp]
+      simp only [degreeZero, HomologicalComplex.single_obj_d, Functor.map_zero]
       exact comp_zero.trans zero_comp.symm)
 
 @[simp]

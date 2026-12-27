@@ -997,7 +997,7 @@ theorem coefficientTermTo_apply {M : RSheaf R T} {N : RSheaf B W}
       N.obj.map (homOfLE (inter_to U g V hV J.val).le).op
         (alpha.hom.app (op (inter U J)) (x J)) := by
   cases hV
-  simp only [coefficientTermTo, eqToHom_refl, Functor.map_id, Category.comp_id]
+  simp only [coefficientTermTo, eqToHom_refl]
   rfl
 
 def coefficientComplexTo {K : RSheafComplex R T} {L : RSheafComplex B W}

@@ -320,7 +320,7 @@ private theorem fixedEvalK_invariant (c : F.Cone) (hc : IsUnit (f.coeff (F.verte
     F.fixedEvalK K c hc q s (F.effectiveGenericInvariant K q v (F.fixedIndex c)) = v s := by
   classical
   simp [effectiveGenericInvariant, Finsupp.sum, map_sum, map_smul,
-    fixedEvalK_toGen, fixedEval_frame, Finset.sum_ite_eq', Finsupp.mem_support_iff]
+    fixedEvalK_toGen, fixedEval_frame, Finsupp.mem_support_iff]
   exact fun h => h.symm
 
 end Projective.ToricChart.SmoothFan

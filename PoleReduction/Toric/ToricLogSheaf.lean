@@ -375,7 +375,7 @@ private def chartLogCoordinatesEquiv (c : F.Cone) :
       by_cases h : ∃ i, F.rayOf c i = r
       · obtain ⟨i, rfl⟩ := h
         simp [chartLogToCoordinates, chartLogFromCoordinates, chartLogValue_present]
-      · simp [chartLogToCoordinates, chartLogFromCoordinates, chartLogValue, h,
+      · simp [chartLogToCoordinates, chartLogFromCoordinates,
           chartLog_dlog_absent F c r h]
 
 private def chartLogBasis (c : F.Cone) :
@@ -1042,7 +1042,7 @@ private theorem unit_signed_power {A : Type*} [CommRing A]
       ((v ^ m : Aˣ) : A) := by
   cases m with
   | ofNat n => simp
-  | negSucc n => simp [inverse_coe_unit]
+  | negSucc n => simp
 
 theorem laurentMonomial_units {A ι : Type*} [CommRing A] [Fintype ι]
     (v : ι → Aˣ) (e : ι → ℤ) :
@@ -1486,7 +1486,7 @@ theorem characterSourceCoordinates_basis
   by_cases h : S = T
   · subst T
     simp
-  · simp [Finsupp.single_apply, h, Ne.symm h]
+  · simp [Ne.symm h]
 
 variable {R A}
 
