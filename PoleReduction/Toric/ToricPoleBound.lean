@@ -800,9 +800,9 @@ open Projective Projective.CommonResidue Projective.DifferentialForms Projective
 theorem topExteriorIndex_eq (N : ℕ) (s : Set.powersetCard (Fin N) N) :
     s = topExteriorIndex N := by
   apply Subtype.ext
-  have hs : s.val = Finset.univ := s.val.eq_univ_of_card (by simpa using s.property)
+  have hs : s.val = Finset.univ := s.val.eq_univ_of_card (by simp)
   have ht : (topExteriorIndex N).val = Finset.univ :=
-    (topExteriorIndex N).val.eq_univ_of_card (by simpa using (topExteriorIndex N).property)
+    (topExteriorIndex N).val.eq_univ_of_card (by simp)
   exact hs.trans ht.symm
 
 theorem topExterior_sum_repr {A M : Type*} [CommRing A] [AddCommGroup M] [Module A M]

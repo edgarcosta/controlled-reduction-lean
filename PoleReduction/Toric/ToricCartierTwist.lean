@@ -525,7 +525,7 @@ theorem newtonOverlapCharacter_mul_pow (m : Nat) (c d : F.Cone) :
     · intro i hi
       apply hx i
       intro hi0
-      simpa only [Pi.neg_apply, hi0, neg_zero, lt_self_iff_false, or_self] using hi
+      simp only [Pi.neg_apply, hi0, neg_zero, lt_self_iff_false, or_self] at hi
   change laurentMonomial x
       (fun i => dotProduct
         ((F.newtonSupportData m).q d - (F.newtonSupportData m).q c) (F.basis c i)) *

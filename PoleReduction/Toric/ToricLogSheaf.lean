@@ -2240,7 +2240,7 @@ private theorem characterAppLE_image_top
     j.appLE (j ''ᵁ (⊤ : Y.Opens)) ⊤ h = (j.appIso ⊤).hom := by
   apply (cancel_mono (j.appIso ⊤).inv).1
   rw [Iso.hom_inv_id]
-  simpa using j.appLE_appIso_inv h
+  simp
 
 private theorem characterAppLE_comp_frame
     {X Y Z : Scheme} (i : Y ⟶ X) [IsOpenImmersion i] (k : Z ⟶ Y)

@@ -756,7 +756,7 @@ private theorem affineSectionMap_natural
       ((Scheme.Modules.restrictFunctor U.property.fromSpec).map f) =
       CategoryStruct.comp (tilde.map l) e'.inv := by
     apply (cancel_mono e'.hom).mp
-    simpa only [Category.assoc, Iso.inv_hom_id, Category.comp_id,
+    simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id,
       <- h, Iso.inv_hom_id_assoc]
   have he' := ConcreteCategory.congr_hom
     (congrArg (fun k => k.val.app (op Top.top)) he)
