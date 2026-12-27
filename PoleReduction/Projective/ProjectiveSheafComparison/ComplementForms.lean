@@ -168,21 +168,44 @@ theorem complementIntersection_acyclic (I : StandardIntersectionIndex n)
 
 
 set_option backward.isDefEq.respectTransparency true in
-def complementChartSections_inv_restrict {I J : StandardIntersectionIndex n}
+theorem complementChartSections_inv_restrict {I J : StandardIntersectionIndex n}
     (h : I.val ⊆ J.val) (q : Nat)
-    (w : Forms R (StandardComplementIntersectionRing R n f hf I) q) :=
-  affineChartInverseRestriction R _ _ (complementToBase R n f)
-    (complementAffineInclusion R n f hf hd I) (complementAffineInclusion R n f hf hd J)
-    (complementAffineInclusion_toBase R n f hf hd I)
-    (complementAffineInclusion_toBase R n f hf hd J)
-    (standardComplementIntersectionMap R n f hf h)
-    (complementAffineInclusion_restrict R n f hf hd h) q w
+    (w : Forms R (StandardComplementIntersectionRing R n f hf I) q) :
+    (((baseLinear (complementToBase R n f)).obj (omega (complementToBase R n f) q)).obj.map
+        (homOfLE (omegaChartRange_le (complementAffineInclusion R n f hf hd I)
+          (complementAffineInclusion R n f hf hd J) _
+          (complementAffineInclusion_restrict R n f hf hd h))).op)
+        ((omegaChartSections (complementToBase R n f) (complementAffineInclusion R n f hf hd I)
+          (complementAffineInclusion_toBase R n f hf hd I) q).symm w) =
+      (omegaChartSections (complementToBase R n f) (complementAffineInclusion R n f hf hd J)
+        (complementAffineInclusion_toBase R n f hf hd J) q).symm
+        (formMapOfHom R (StandardComplementIntersectionRing R n f hf I)
+          (StandardComplementIntersectionRing R n f hf J)
+          (standardComplementIntersectionMap R n f hf h) q w) := by
+  have result :=
+    affineChartInverseRestriction R _ _ (complementToBase R n f)
+      (complementAffineInclusion R n f hf hd I) (complementAffineInclusion R n f hf hd J)
+      (complementAffineInclusion_toBase R n f hf hd I)
+      (complementAffineInclusion_toBase R n f hf hd J)
+      (standardComplementIntersectionMap R n f hf h)
+      (complementAffineInclusion_restrict R n f hf hd h) q w
+  exact result
 
-def complementChartSections_inv_generalDifferential (I : StandardIntersectionIndex n)
-    (q : Nat) (w : Forms R (StandardComplementIntersectionRing R n f hf I) q) :=
-  affineChartInverseDifferential R _ (complementToBase R n f)
-    (complementAffineInclusion R n f hf hd I)
-    (complementAffineInclusion_toBase R n f hf hd I) q w
+theorem complementChartSections_inv_generalDifferential (I : StandardIntersectionIndex n)
+    (q : Nat) (w : Forms R (StandardComplementIntersectionRing R n f hf I) q) :
+    (omegaDifferential (complementToBase R n f) q).hom.app
+        (op (complementAffineInclusion R n f hf hd I).opensRange)
+        ((omegaChartSections (complementToBase R n f) (complementAffineInclusion R n f hf hd I)
+          (complementAffineInclusion_toBase R n f hf hd I) q).toModuleIso.inv w) =
+      (omegaChartSections (complementToBase R n f) (complementAffineInclusion R n f hf hd I)
+        (complementAffineInclusion_toBase R n f hf hd I) (q + 1)).toModuleIso.inv
+        (ModuleCat.ofHom
+          (generalExteriorDerivative R (StandardComplementIntersectionRing R n f hf I) q) w) := by
+  have result :=
+    affineChartInverseDifferential R _ (complementToBase R n f)
+      (complementAffineInclusion R n f hf hd I)
+      (complementAffineInclusion_toBase R n f hf hd I) q w
+  exact result
 
 theorem complementChartSections_inv_differential (I : StandardIntersectionIndex n)
     (q : Nat) (w : Forms R (StandardComplementIntersectionRing R n f hf I) q) :
@@ -213,9 +236,26 @@ def complementOrderedSections (I : StandardIntersectionIndex n) (q : Nat) :
         Forms R (StandardComplementIntersectionRing R n f hf I) q :=
   (complementOrderedTransport R n f hf hd I q).trans (complementChartSections R n f hf hd I q)
 
-def complementOrderedSections_inv_restrict {I J : StandardIntersectionIndex n}
+theorem complementOrderedSections_inv_restrict {I J : StandardIntersectionIndex n}
     (h : I.val ⊆ J.val) (q : Nat)
-    (w : Forms R (StandardComplementIntersectionRing R n f hf I) q) :=
+    (w : Forms R (StandardComplementIntersectionRing R n f hf I) q) :
+    (ConcreteCategory.hom
+          (((baseLinear (complementToBase R n f)).obj (omega (complementToBase R n f)
+            q)).obj.map
+            (homOfLE (OrderedSections.inter_le (complementOrderedCover R n f) h)).op))
+        ((((baseLinear (complementToBase R n f)).obj (omega (complementToBase R n f)
+          q)).obj.mapIso
+                (eqToIso (complementAffineInclusion_range R n f hf hd
+                  I)).op).toLinearEquiv.symm
+          ((complementChartSections R n f hf hd I q).symm w)) =
+      (complementOrderedTransport R n f hf hd J q).symm
+        ((omegaChartSections (complementToBase R n f) (complementAffineInclusion R n f hf hd
+          J)
+              (complementAffineInclusion_toBase R n f hf hd J) q).symm
+          ((formMapOfHom R (StandardComplementIntersectionRing R n f hf I)
+            (StandardComplementIntersectionRing R n f hf J)
+              (standardComplementIntersectionMap R n f hf h) q)
+            w)) :=
   let F := ((baseLinear (complementToBase R n f)).obj (omega (complementToBase R n f) q)).obj
   (projectiveSectionTransportInverseRestriction R F
     (complementAffineInclusion_range R n f hf hd I)
@@ -516,8 +556,21 @@ private def complementTotalComponents (m : Nat) :
   map_add' := (complementTotalForward R n f hf hd 0 m m (by omega)).map_add
   map_smul' := (complementTotalForward R n f hf hd 0 m m (by omega)).map_smul
 
-private def complementOrderedSections_inv_differential (I : StandardIntersectionIndex n)
-    (q : Nat) (w : Forms R (StandardComplementIntersectionRing R n f hf I) q) :=
+private theorem complementOrderedSections_inv_differential (I : StandardIntersectionIndex n)
+    (q : Nat) (w : Forms R (StandardComplementIntersectionRing R n f hf I) q) :
+    (ConcreteCategory.hom
+          ((omegaDifferential (complementToBase R n f) q).hom.app (op ((I.val).inf
+            (complementOrderedCover R n f).opens))))
+        ((((baseLinear (complementToBase R n f)).obj (omega (complementToBase R n f)
+          q)).obj.mapIso
+                (eqToIso (complementAffineInclusion_range R n f hf hd
+                  I)).op).toLinearEquiv.symm
+          ((complementChartSections R n f hf hd I q).symm w)) =
+      (complementOrderedTransport R n f hf hd I (q + 1)).symm
+        ((complementChartSections R n f hf hd I (q + 1)).symm
+          ((exteriorDerivative R (StandardComplementIntersectionRing R n f hf I)
+              (standardComplementIntersectionPolynomial R n f hf I) q)
+            w)) :=
   let F := ((baseLinear (complementToBase R n f)).obj (omega (complementToBase R n f) q)).obj
   let G := ((baseLinear (complementToBase R n f)).obj (omega (complementToBase R n f) (q + 1))).obj
   let hI := complementAffineInclusion_range R n f hf hd I

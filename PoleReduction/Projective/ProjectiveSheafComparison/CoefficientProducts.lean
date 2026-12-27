@@ -257,15 +257,19 @@ private theorem coefficientTrans_symm_apply
     (e : A ≃ₗ[k] B) (f : B ≃ₗ[k] C) (x : C) :
     (e.trans f).symm x = e.symm (f.symm x) := rfl
 
-private def coefficientOrderedSections_apply (I : StandardIntersectionIndex n) (q : Nat)
+private theorem coefficientOrderedSections_apply (I : StandardIntersectionIndex n) (q : Nat)
     (x : OrderedSections.coefficients (projectiveOrderedCover R n)
-      ((baseLinear (toBase R n)).obj (omega (toBase R n) q)) I) :=
+      ((baseLinear (toBase R n)).obj (omega (toBase R n) q)) I) :
+    (projectiveOrderedSections R n I q) x = (projectiveChartSections R n I q)
+      ((projectiveOrderedTransport R n I q) x) :=
   (congrFun (congrArg DFunLike.coe (coefficientOrderedSections_def R n I q)) x).trans
     (coefficientTrans_apply (projectiveOrderedTransport R n I q)
       (projectiveChartSections R n I q) x)
 
-private def coefficientOrderedSections_symm_apply (I : StandardIntersectionIndex n) (q : Nat)
-    (x : Forms R (StandardIntersectionRing R n I.val) q) :=
+private theorem coefficientOrderedSections_symm_apply (I : StandardIntersectionIndex n) (q : Nat)
+    (x : Forms R (StandardIntersectionRing R n I.val) q) :
+    (projectiveOrderedSections R n I q).symm x =
+      (projectiveOrderedTransport R n I q).symm ((projectiveChartSections R n I q).symm x) :=
   (congrFun (congrArg (fun e => DFunLike.coe e.symm)
     (coefficientOrderedSections_def R n I q)) x).trans
       (coefficientTrans_symm_apply (projectiveOrderedTransport R n I q)
@@ -1189,7 +1193,8 @@ variable (R S T : Type) [CommRing R] [CommRing S] [CommRing T]
   [Algebra R S] [Algebra S T] [Algebra R T] [IsScalarTower R S T]
   [Module.Flat R S] [Module.Flat S T] (n : Nat)
 
-def projectiveFlatComposite : Module.Flat R T := Module.Flat.trans R S T
+include S in
+theorem projectiveFlatComposite : Module.Flat R T := Module.Flat.trans R S T
 
 omit [Module.Flat R S] [Module.Flat S T] in
 theorem projectiveTotalCoefficientHomology_composition (m : Nat)

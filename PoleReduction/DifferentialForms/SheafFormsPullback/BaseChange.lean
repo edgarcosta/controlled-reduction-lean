@@ -1842,12 +1842,19 @@ private theorem chartWedge_openOver_wedge (pX : X ⟶ Spec (CommRingCat.of R))
   subst pY
   exact chartWedge_open_wedge pX j q r x y
 variable {A : Type} [CommRing A] [Algebra R A]
-set_option backward.isDefEq.respectTransparency true in
-private def chartWedge_composed_wedge (pX : X ⟶ Spec (CommRingCat.of R))
+private theorem chartWedge_composed_wedge (pX : X ⟶ Spec (CommRingCat.of R))
     (j : Spec (CommRingCat.of A) ⟶ X) [IsOpenImmersion j]
     (h : j ≫ pX = Spec.map (CommRingCat.ofHom (algebraMap R A)))
     (q r : Nat) (x : SecR pX (omega pX q) j.opensRange)
-    (y : SecR pX (omega pX r) j.opensRange) := by
+    (y : SecR pX (omega pX r) j.opensRange) :
+    omega_affine_sections R A (q + r)
+      (omegaOpenSectionsOver pX j (Spec.map (CommRingCat.ofHom (algebraMap R A))) h (q + r)
+        (sheafExteriorWedgeBilinear (cotangentSheaf pX) q r (op j.opensRange) x y)) =
+    GradedMonoid.GMul.mul (A := fun n => Forms R A n)
+      (omega_affine_sections R A q
+        (omegaOpenSectionsOver pX j (Spec.map (CommRingCat.ofHom (algebraMap R A))) h q x))
+      (omega_affine_sections R A r
+        (omegaOpenSectionsOver pX j (Spec.map (CommRingCat.ofHom (algebraMap R A))) h r y)) := by
   have result :=
     (congrArg (omega_affine_sections R A (q+r))
       (chartWedge_openOver_wedge pX j
@@ -1866,9 +1873,12 @@ private theorem chartWedge_chart_def (pX : X ⟶ Spec (CommRingCat.of R))
         pX j (Spec.map (CommRingCat.ofHom (algebraMap R A))) h q).trans
           (omega_affine_sections R A q) := rfl
 set_option backward.isDefEq.respectTransparency true in
-private def chartWedge_chart_function (pX : X ⟶ Spec (CommRingCat.of R))
+private theorem chartWedge_chart_function (pX : X ⟶ Spec (CommRingCat.of R))
     (j : Spec (CommRingCat.of A) ⟶ X) [IsOpenImmersion j]
-    (h : j ≫ pX = Spec.map (CommRingCat.ofHom (algebraMap R A))) (q : Nat) :=
+    (h : j ≫ pX = Spec.map (CommRingCat.ofHom (algebraMap R A))) (q : Nat) :
+    ⇑(omegaChartSections pX j h q) =
+      ⇑(omegaOpenSectionsOver pX j (Spec.map (CommRingCat.ofHom (algebraMap R A))) h q ≪≫ₗ
+        omega_affine_sections R A q) :=
   congrArg DFunLike.coe (chartWedge_chart_def pX j h q)
 
 private theorem chartWedge_trans_apply {V W Z : Type}
@@ -1878,37 +1888,57 @@ private theorem chartWedge_trans_apply {V W Z : Type}
     (e.trans f) x = f (e x) := rfl
 
 set_option backward.isDefEq.respectTransparency true in
-private def chartWedge_chart_apply (pX : X ⟶ Spec (CommRingCat.of R))
+private theorem chartWedge_chart_apply (pX : X ⟶ Spec (CommRingCat.of R))
     (j : Spec (CommRingCat.of A) ⟶ X) [IsOpenImmersion j]
     (h : j ≫ pX = Spec.map (CommRingCat.ofHom (algebraMap R A)))
-    (q : Nat) (x : SecR pX (omega pX q) j.opensRange) :=
+    (q : Nat) (x : SecR pX (omega pX q) j.opensRange) :
+    (omegaChartSections pX j h q) x =
+      (omega_affine_sections R A q) ((omegaOpenSectionsOver pX j (Spec.map (CommRingCat.ofHom
+        (algebraMap R A))) h q) x) :=
   (congrFun (chartWedge_chart_function pX j h q) x).trans
     (chartWedge_trans_apply
       (omegaOpenSectionsOver pX j (Spec.map (CommRingCat.ofHom (algebraMap R A))) h q)
       (omega_affine_sections R A q) x)
 set_option backward.isDefEq.respectTransparency false in
-private def chartWedge_first_step (pX : X ⟶ Spec (CommRingCat.of R))
+private theorem chartWedge_first_step (pX : X ⟶ Spec (CommRingCat.of R))
     (j : Spec (CommRingCat.of A) ⟶ X) [IsOpenImmersion j]
     (h : j ≫ pX = Spec.map (CommRingCat.ofHom (algebraMap R A)))
     (q r : Nat) (x : SecR pX (omega pX q) j.opensRange)
-    (y : SecR pX (omega pX r) j.opensRange) :=
+    (y : SecR pX (omega pX r) j.opensRange) :
+    omegaChartSections pX j h (q + r)
+      (sheafExteriorWedgeBilinear (cotangentSheaf pX) q r (op j.opensRange) x y) =
+    omega_affine_sections R A (q + r)
+      (omegaOpenSectionsOver pX j (Spec.map (CommRingCat.ofHom (algebraMap R A))) h (q + r)
+        (sheafExteriorWedgeBilinear (cotangentSheaf pX) q r (op j.opensRange) x y)) :=
   chartWedge_chart_apply pX j h (q+r)
     (sheafExteriorWedgeBilinear (cotangentSheaf pX) q r (op j.opensRange) x y)
 
 set_option backward.isDefEq.respectTransparency true in
-private def chartWedge_last_step (pX : X ⟶ Spec (CommRingCat.of R))
+private theorem chartWedge_last_step (pX : X ⟶ Spec (CommRingCat.of R))
     (j : Spec (CommRingCat.of A) ⟶ X) [IsOpenImmersion j]
     (h : j ≫ pX = Spec.map (CommRingCat.ofHom (algebraMap R A)))
     (q r : Nat) (x : SecR pX (omega pX q) j.opensRange)
-    (y : SecR pX (omega pX r) j.opensRange) :=
-  congrArg₂ (GradedMonoid.GMul.mul (A := fun n => Forms R A n) (i := q) (j := r))
-    (chartWedge_chart_apply pX j h q x).symm (chartWedge_chart_apply pX j h r y).symm
-set_option backward.isDefEq.respectTransparency true in
-private def chartWedge_chart_wedge_proof (pX : X ⟶ Spec (CommRingCat.of R))
+    (y : SecR pX (omega pX r) j.opensRange) :
+    GradedMonoid.GMul.mul (A := fun n => Forms R A n)
+        (omega_affine_sections R A q
+          (omegaOpenSectionsOver pX j (Spec.map (CommRingCat.ofHom (algebraMap R A))) h q x))
+        (omega_affine_sections R A r
+          (omegaOpenSectionsOver pX j (Spec.map (CommRingCat.ofHom (algebraMap R A))) h r y)) =
+      GradedMonoid.GMul.mul (A := fun n => Forms R A n)
+        (omegaChartSections pX j h q x) (omegaChartSections pX j h r y) := by
+  have result :=
+    congrArg₂ (GradedMonoid.GMul.mul (A := fun n => Forms R A n) (i := q) (j := r))
+      (chartWedge_chart_apply pX j h q x).symm (chartWedge_chart_apply pX j h r y).symm
+  exact result
+private theorem chartWedge_chart_wedge_proof (pX : X ⟶ Spec (CommRingCat.of R))
     (j : Spec (CommRingCat.of A) ⟶ X) [IsOpenImmersion j]
     (h : j ≫ pX = Spec.map (CommRingCat.ofHom (algebraMap R A)))
     (q r : Nat) (x : SecR pX (omega pX q) j.opensRange)
-    (y : SecR pX (omega pX r) j.opensRange) :=
+    (y : SecR pX (omega pX r) j.opensRange) :
+    omegaChartSections pX j h (q + r)
+      (sheafExteriorWedgeBilinear (cotangentSheaf pX) q r (op j.opensRange) x y) =
+    GradedMonoid.GMul.mul (A := fun n => Forms R A n)
+      (omegaChartSections pX j h q x) (omegaChartSections pX j h r y) :=
   (chartWedge_first_step pX j h q r x y).trans
     ((chartWedge_composed_wedge pX j h q r x y).trans (chartWedge_last_step pX j h q r x y))
 private theorem chartWedge_apply_symm {V W : Type} [AddCommMonoid V] [AddCommMonoid W]
@@ -1919,11 +1949,14 @@ private theorem chartWedge_cancel {V W : Type} [AddCommMonoid V] [AddCommMonoid 
     [Module R V] [Module R W] (e : V ≃ₗ[R] W) {x y : V} (h : e x = e y) : x = y :=
   e.injective h
 
-set_option backward.isDefEq.respectTransparency true in
-private def chartWedge_chart_symm_wedge_proof (pX : X ⟶ Spec (CommRingCat.of R))
+private theorem chartWedge_chart_symm_wedge_proof (pX : X ⟶ Spec (CommRingCat.of R))
     (j : Spec (CommRingCat.of A) ⟶ X) [IsOpenImmersion j]
     (h : j ≫ pX = Spec.map (CommRingCat.ofHom (algebraMap R A)))
-    (q r : Nat) (u : Forms R A q) (v : Forms R A r) :=
+    (q r : Nat) (u : Forms R A q) (v : Forms R A r) :
+    (omegaChartSections pX j h (q + r)).symm
+      (GradedMonoid.GMul.mul (A := fun n => Forms R A n) u v) =
+    sheafExteriorWedgeBilinear (cotangentSheaf pX) q r (op j.opensRange)
+      ((omegaChartSections pX j h q).symm u) ((omegaChartSections pX j h r).symm v) :=
   chartWedge_cancel (omegaChartSections pX j h (q+r))
     ((chartWedge_apply_symm (omegaChartSections pX j h (q+r))
       (GradedMonoid.GMul.mul (A := fun n => Forms R A n) u v)).trans

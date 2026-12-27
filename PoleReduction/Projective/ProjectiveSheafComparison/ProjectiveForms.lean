@@ -198,15 +198,25 @@ abbrev projectiveChartSections (I : StandardIntersectionIndex n) (q : Nat) :
   omegaChartSections (toBase R n) (projectiveAffineInclusion R n I)
     (projectiveAffineInclusion_toBase R n I) q
 
-set_option backward.isDefEq.respectTransparency true in
-def projectiveChartSections_restrict {I J : StandardIntersectionIndex n}
+theorem projectiveChartSections_restrict {I J : StandardIntersectionIndex n}
     (h : I.val ⊆ J.val) (q : Nat)
     (s : SecR (toBase R n) (omega (toBase R n) q)
-      (projectiveAffineInclusion R n I).opensRange) :=
-  omegaChartSections_natural R _ _ (toBase R n)
-    (projectiveAffineInclusion R n I) (projectiveAffineInclusion R n J)
-    (projectiveAffineInclusion_toBase R n I) (projectiveAffineInclusion_toBase R n J)
-    (standardIntersectionMap R n h) (projectiveAffineInclusion_restrict R n h) q s
+      (projectiveAffineInclusion R n I).opensRange) :
+    omegaChartSections (toBase R n) (projectiveAffineInclusion R n J)
+      (projectiveAffineInclusion_toBase R n J) q
+      ((((baseLinear (toBase R n)).obj (omega (toBase R n) q)).obj.map
+        (homOfLE (omegaChartRange_le (projectiveAffineInclusion R n I)
+          (projectiveAffineInclusion R n J) _ (projectiveAffineInclusion_restrict R n h))).op)
+            s) =
+    formMapOfHom R (StandardIntersectionRing R n I.val) (StandardIntersectionRing R n J.val)
+      (standardIntersectionMap R n h) q (omegaChartSections (toBase R n)
+        (projectiveAffineInclusion R n I) (projectiveAffineInclusion_toBase R n I) q s) := by
+  have result :=
+    omegaChartSections_natural R _ _ (toBase R n)
+      (projectiveAffineInclusion R n I) (projectiveAffineInclusion R n J)
+      (projectiveAffineInclusion_toBase R n I) (projectiveAffineInclusion_toBase R n J)
+      (standardIntersectionMap R n h) (projectiveAffineInclusion_restrict R n h) q s
+  exact result
 
 set_option backward.isDefEq.respectTransparency true in
 private theorem affineChartInverseRestriction
@@ -224,10 +234,24 @@ private theorem affineChartInverseRestriction
       (omegaChartSections pX j hj q).symm (formMapOfHom R A B φ q w) := by
   exact LinearMap.congr_fun (projectiveChartCoordinateMap R A B pX i j hi hj φ hf q) w
 
-set_option backward.isDefEq.respectTransparency true in
-def projectiveChartSections_inv_restrict {I J : StandardIntersectionIndex n}
+theorem projectiveChartSections_inv_restrict {I J : StandardIntersectionIndex n}
     (h : I.val ⊆ J.val) (q : Nat)
-    (w : Forms R (StandardIntersectionRing R n I.val) q) :=
+    (w : Forms R (StandardIntersectionRing R n I.val) q) :
+    (((baseLinear (toBase R n)).obj (omega (toBase R n) q)).obj.map
+            (homOfLE
+                (omegaChartRange_le (projectiveAffineInclusion R n I)
+                  (projectiveAffineInclusion R n J)
+                  (Spec.map (CommRingCat.ofHom (standardIntersectionMap R n h).toRingHom))
+                  (projectiveAffineInclusion_restrict R n h))).op)
+        ((omegaChartSections (toBase R n) (projectiveAffineInclusion R n I)
+          (projectiveAffineInclusion_toBase R n I) q).symm
+          w) =
+      (omegaChartSections (toBase R n) (projectiveAffineInclusion R n J)
+        (projectiveAffineInclusion_toBase R n J) q).symm
+        ((formMapOfHom R (StandardIntersectionRing R n I.val) (StandardIntersectionRing R n
+          J.val) (standardIntersectionMap R n h)
+            q)
+          w) :=
   affineChartInverseRestriction R _ _ (toBase R n)
     (projectiveAffineInclusion R n I) (projectiveAffineInclusion R n J)
     (projectiveAffineInclusion_toBase R n I) (projectiveAffineInclusion_toBase R n J)
@@ -341,19 +365,28 @@ def projectiveOrderedSections (I : StandardIntersectionIndex n) (q : Nat) :
         Forms R (StandardIntersectionRing R n I.val) q :=
   (projectiveOrderedTransport R n I q).trans (projectiveChartSections R n I q)
 
-def projectiveOrderedTransport_restrict {I J : StandardIntersectionIndex n}
+theorem projectiveOrderedTransport_restrict {I J : StandardIntersectionIndex n}
     (h : I.val ⊆ J.val) (q : Nat)
     (s : OrderedSections.coefficients (R := R) (projectiveOrderedCover R n)
-      ((baseLinear (toBase R n)).obj (omega (toBase R n) q)) I) :=
-  projectiveSectionTransportRestriction R
-    (((baseLinear (toBase R n)).obj (omega (toBase R n) q)).obj)
-    ((projectiveAffineInclusion_range R n I).trans
-      (Finset.inf_eq_iInf I.val (projectiveCover R n)).symm)
-    ((projectiveAffineInclusion_range R n J).trans
-      (Finset.inf_eq_iInf J.val (projectiveCover R n)).symm)
-    (omegaChartRange_le (projectiveAffineInclusion R n I)
-      (projectiveAffineInclusion R n J) _ (projectiveAffineInclusion_restrict R n h))
-    (OrderedSections.inter_le (projectiveOrderedCover R n) h) s
+      ((baseLinear (toBase R n)).obj (omega (toBase R n) q)) I) :
+    projectiveOrderedTransport R n J q
+        (OrderedSections.restrict (projectiveOrderedCover R n)
+          ((baseLinear (toBase R n)).obj (omega (toBase R n) q)) h s) =
+      (((baseLinear (toBase R n)).obj (omega (toBase R n) q)).obj.map
+        (homOfLE (omegaChartRange_le (projectiveAffineInclusion R n I)
+          (projectiveAffineInclusion R n J) _ (projectiveAffineInclusion_restrict R n h))).op)
+        (projectiveOrderedTransport R n I q s) := by
+  have result :=
+    projectiveSectionTransportRestriction R
+      (((baseLinear (toBase R n)).obj (omega (toBase R n) q)).obj)
+      ((projectiveAffineInclusion_range R n I).trans
+        (Finset.inf_eq_iInf I.val (projectiveCover R n)).symm)
+      ((projectiveAffineInclusion_range R n J).trans
+        (Finset.inf_eq_iInf J.val (projectiveCover R n)).symm)
+      (omegaChartRange_le (projectiveAffineInclusion R n I)
+        (projectiveAffineInclusion R n J) _ (projectiveAffineInclusion_restrict R n h))
+      (OrderedSections.inter_le (projectiveOrderedCover R n) h) s
+  exact result
 
 theorem projectiveSectionTransportInverseRestriction {T : TopCat.{0}}
     (F : (TopologicalSpace.Opens T)ᵒᵖ ⥤ ModuleCat R)
@@ -368,9 +401,24 @@ theorem projectiveSectionTransportInverseRestriction {T : TopCat.{0}}
   rw [F.map_id, F.map_id]
   rfl
 
-def projectiveOrderedSections_inv_restrict {I J : StandardIntersectionIndex n}
+theorem projectiveOrderedSections_inv_restrict {I J : StandardIntersectionIndex n}
     (h : I.val ⊆ J.val) (q : Nat)
-    (w : Forms R (StandardIntersectionRing R n I.val) q) :=
+    (w : Forms R (StandardIntersectionRing R n I.val) q) :
+    (((baseLinear (toBase R n)).obj (omega (toBase R n) q)).obj.map
+            (homOfLE (OrderedSections.inter_le (projectiveOrderedCover R n) h)).op)
+        ((((baseLinear (toBase R n)).obj (omega (toBase R n) q)).obj.mapIso
+                (eqToIso
+                    (Eq.trans (projectiveAffineInclusion_range R n I)
+                      (Eq.symm (Finset.inf_eq_iInf (I.val) (projectiveCover R
+                        n))))).op).toLinearEquiv.symm
+          ((projectiveChartSections R n I q).symm w)) =
+      (projectiveOrderedTransport R n J q).symm
+        ((omegaChartSections (toBase R n) (projectiveAffineInclusion R n J)
+          (projectiveAffineInclusion_toBase R n J) q).symm
+          ((formMapOfHom R (StandardIntersectionRing R n I.val) (StandardIntersectionRing R n
+            J.val)
+              (standardIntersectionMap R n h) q)
+            w)) :=
   let F := ((baseLinear (toBase R n)).obj (omega (toBase R n) q)).obj
   let hI := (projectiveAffineInclusion_range R n I).trans
     (Finset.inf_eq_iInf I.val (projectiveCover R n)).symm
@@ -656,21 +704,36 @@ private theorem projectiveInverseConjugate {A B C D : ModuleCat R}
   rfl
 
 set_option backward.isDefEq.respectTransparency true in
-private def affineChartInverseDifferential (A : Type) [CommRing A] [Algebra R A]
+private theorem affineChartInverseDifferential (A : Type) [CommRing A] [Algebra R A]
     {X : Scheme} (pX : X ⟶ Spec (CommRingCat.of R))
     (i : Spec (CommRingCat.of A) ⟶ X) [IsOpenImmersion i]
     (hi : i ≫ pX = Spec.map (CommRingCat.ofHom (algebraMap R A)))
-    (q : Nat) (w : Forms R A q) :=
-  projectiveInverseConjugate R (omegaChartSections pX i hi q).toModuleIso
-    (omegaChartSections pX i hi (q + 1)).toModuleIso
-    ((omegaDifferential pX q).hom.app (op i.opensRange))
-    (ModuleCat.ofHom (generalExteriorDerivative R A q))
-    (omegaDifferential_affine_map pX i hi q) w
+    (q : Nat) (w : Forms R A q) :
+    (omegaDifferential pX q).hom.app (op i.opensRange)
+        ((omegaChartSections pX i hi q).toModuleIso.inv w) =
+      (omegaChartSections pX i hi (q + 1)).toModuleIso.inv
+        (ModuleCat.ofHom (generalExteriorDerivative R A q) w) := by
+  have result :=
+    projectiveInverseConjugate R (omegaChartSections pX i hi q).toModuleIso
+      (omegaChartSections pX i hi (q + 1)).toModuleIso
+      ((omegaDifferential pX q).hom.app (op i.opensRange))
+      (ModuleCat.ofHom (generalExteriorDerivative R A q))
+      (omegaDifferential_affine_map pX i hi q) w
+  exact result
 
-def projectiveChartSections_inv_generalDifferential (I : StandardIntersectionIndex n)
-    (q : Nat) (w : Forms R (StandardIntersectionRing R n I.val) q) :=
-  affineChartInverseDifferential R _ (toBase R n) (projectiveAffineInclusion R n I)
-    (projectiveAffineInclusion_toBase R n I) q w
+theorem projectiveChartSections_inv_generalDifferential (I : StandardIntersectionIndex n)
+    (q : Nat) (w : Forms R (StandardIntersectionRing R n I.val) q) :
+    (omegaDifferential (toBase R n) q).hom.app (op (projectiveAffineInclusion R n I).opensRange)
+        ((omegaChartSections (toBase R n) (projectiveAffineInclusion R n I)
+          (projectiveAffineInclusion_toBase R n I) q).toModuleIso.inv w) =
+      (omegaChartSections (toBase R n) (projectiveAffineInclusion R n I)
+        (projectiveAffineInclusion_toBase R n I) (q + 1)).toModuleIso.inv
+        (ModuleCat.ofHom (generalExteriorDerivative R (StandardIntersectionRing R n I.val) q)
+          w) := by
+  have result :=
+    affineChartInverseDifferential R _ (toBase R n) (projectiveAffineInclusion R n I)
+      (projectiveAffineInclusion_toBase R n I) q w
+  exact result
 
 theorem projectiveChartSections_inv_differential (I : StandardIntersectionIndex n)
     (q : Nat) (w : Forms R (StandardIntersectionRing R n I.val) q) :
@@ -686,19 +749,42 @@ theorem projectiveChartSections_inv_differential (I : StandardIntersectionIndex 
       (standardIntersectionPolynomial R n I) q] using
     projectiveChartSections_inv_generalDifferential R n I q w
 
-def projectiveChartSections_wedge (I : StandardIntersectionIndex n) (q t : Nat)
+theorem projectiveChartSections_wedge (I : StandardIntersectionIndex n) (q t : Nat)
     (x : SecR (toBase R n) (omega (toBase R n) q)
       (projectiveAffineInclusion R n I).opensRange)
     (y : SecR (toBase R n) (omega (toBase R n) t)
-      (projectiveAffineInclusion R n I).opensRange) :=
-  omegaChartSections_wedge (toBase R n) (projectiveAffineInclusion R n I)
-    (projectiveAffineInclusion_toBase R n I) q t x y
+      (projectiveAffineInclusion R n I).opensRange) :
+    omegaChartSections (toBase R n) (projectiveAffineInclusion R n I)
+        (projectiveAffineInclusion_toBase R n I) (q + t)
+        (sheafExteriorWedgeBilinear (cotangentSheaf (toBase R n)) q t
+          (op (projectiveAffineInclusion R n I).opensRange) x y) =
+      GradedMonoid.GMul.mul (A := fun j => Forms R (StandardIntersectionRing R n I.val) j)
+        (omegaChartSections (toBase R n) (projectiveAffineInclusion R n I)
+          (projectiveAffineInclusion_toBase R n I) q x)
+        (omegaChartSections (toBase R n) (projectiveAffineInclusion R n I)
+          (projectiveAffineInclusion_toBase R n I) t y) := by
+  have result :=
+    omegaChartSections_wedge (toBase R n) (projectiveAffineInclusion R n I)
+      (projectiveAffineInclusion_toBase R n I) q t x y
+  exact result
 
-def projectiveChartSections_inv_wedge (I : StandardIntersectionIndex n) (q t : Nat)
+theorem projectiveChartSections_inv_wedge (I : StandardIntersectionIndex n) (q t : Nat)
     (x : Forms R (StandardIntersectionRing R n I.val) q)
-    (y : Forms R (StandardIntersectionRing R n I.val) t) :=
-  omegaChartSections_symm_wedge (toBase R n) (projectiveAffineInclusion R n I)
-    (projectiveAffineInclusion_toBase R n I) q t x y
+    (y : Forms R (StandardIntersectionRing R n I.val) t) :
+    (omegaChartSections (toBase R n) (projectiveAffineInclusion R n I)
+        (projectiveAffineInclusion_toBase R n I) (q + t)).symm
+        (GradedMonoid.GMul.mul (A := fun j => Forms R (StandardIntersectionRing R n I.val) j)
+          x y) =
+      sheafExteriorWedgeBilinear (cotangentSheaf (toBase R n)) q t
+        (op (projectiveAffineInclusion R n I).opensRange)
+        ((omegaChartSections (toBase R n) (projectiveAffineInclusion R n I)
+          (projectiveAffineInclusion_toBase R n I) q).symm x)
+        ((omegaChartSections (toBase R n) (projectiveAffineInclusion R n I)
+          (projectiveAffineInclusion_toBase R n I) t).symm y) := by
+  have result :=
+    omegaChartSections_symm_wedge (toBase R n) (projectiveAffineInclusion R n I)
+      (projectiveAffineInclusion_toBase R n I) q t x y
+  exact result
 
 def projectiveCechDeRhamComparison (m : Nat) :
     (cech (projectiveOrderedCover R n) (deRham (toBase R n))).homology m ≅
@@ -960,8 +1046,19 @@ private theorem projectiveSectionTransportInverseMap {T : TopCat.{0}}
   rw [F.map_id, G.map_id]
   rfl
 
-private def projectiveOrderedSections_inv_differential (I : StandardIntersectionIndex n)
-    (q : Nat) (w : Forms R (StandardIntersectionRing R n I.val) q) :=
+private theorem projectiveOrderedSections_inv_differential (I : StandardIntersectionIndex n)
+    (q : Nat) (w : Forms R (StandardIntersectionRing R n I.val) q) :
+    ((omegaDifferential (toBase R n) q).hom.app (op ((I.val).inf (projectiveCover R n))))
+        ((((baseLinear (toBase R n)).obj (omega (toBase R n) q)).obj.mapIso
+                (eqToIso
+                    (Eq.trans (projectiveAffineInclusion_range R n I)
+                      (Eq.symm (Finset.inf_eq_iInf (I.val) (projectiveCover R
+                        n))))).op).toLinearEquiv.symm
+          ((projectiveChartSections R n I q).symm w)) =
+      (projectiveOrderedTransport R n I (q + 1)).symm
+        ((projectiveChartSections R n I (q + 1)).symm
+          ((exteriorDerivative R (StandardIntersectionRing R n I.val)
+            (standardIntersectionPolynomial R n I) q) w)) :=
   let F := ((baseLinear (toBase R n)).obj (omega (toBase R n) q)).obj
   let G := ((baseLinear (toBase R n)).obj (omega (toBase R n) (q + 1))).obj
   let hI := (projectiveAffineInclusion_range R n I).trans
