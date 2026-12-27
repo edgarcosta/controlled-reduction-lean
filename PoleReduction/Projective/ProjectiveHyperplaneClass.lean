@@ -1974,7 +1974,7 @@ theorem hyperplaneDiagonalRowProjection_tail (s t a q : Nat)
       shortComplexProductSecond _ _ ≫
         hyperplaneDiagonalRowProjection R n (s + 1) t a q
           (by omega) (by omega) := by
-  simp [hyperplaneDiagonalRowProjection, show a ≠ s by omega] <;> rfl
+  simp [hyperplaneDiagonalRowProjection, show a ≠ s by omega]
 
 /-- Pointwise form of the tail equation on a diagonal with zero head. -/
 theorem hyperplaneDiagonalRowProjection_tail_apply (s t a q : Nat)

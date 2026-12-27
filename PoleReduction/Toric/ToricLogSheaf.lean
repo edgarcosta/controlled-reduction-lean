@@ -3410,7 +3410,7 @@ theorem characterOverlapEquations_ideal (c d : F.Cone) (j : Fin (Nat.card F.Ray)
         (Localization.Away (F.overlapElement c d)))))).ideal _ = _
   rw [Projective.IdealGlue.comap_specIdeal, Ideal.map_span, Set.image_singleton]
   simp [Projective.IdealGlue.specIdeal, Ideal.map_span, Set.image_singleton,
-    characterOverlapEquations, chartRayEquations] <;> rfl
+    characterOverlapEquations, chartRayEquations]
 
 theorem characterOverlapEquations_regular (c d : F.Cone) (j : Fin (Nat.card F.Ray)) :
     Function.Injective (fun a => F.characterOverlapEquations c d j * a) := by
