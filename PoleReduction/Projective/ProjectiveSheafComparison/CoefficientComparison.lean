@@ -770,6 +770,7 @@ def projectiveCoefficientChartSectionMap (I : StandardIntersectionIndex n) (q : 
         (op (projectiveAffineInclusion R n I).opensRange)).hom.toAddMonoidHom)
 
 set_option maxHeartbeats 600000 in
+-- Checking the generator equality unfolds both chart transports and their scalar actions.
 theorem projectiveCoefficientChartSectionMap_inv (I : StandardIntersectionIndex n)
     (q : Nat) (w : Forms R (StandardIntersectionRing R n I.val) q) :
     projectiveCoefficientChartSectionMap R S n I q

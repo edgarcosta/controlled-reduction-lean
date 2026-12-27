@@ -912,6 +912,7 @@ private theorem effectiveRegularRows (hf : FaceNondegenerate f) (a q : ℕ) :
     (fun {_ _ _} h h' q => F.effectiveRes_comp h h' q) a q
 
 set_option synthInstance.maxHeartbeats 100000 in
+-- Constructing the row witness synthesizes additive group structures on the generic cochains.
 set_option maxHeartbeats 650000 in
 -- Transporting exactness checks the tensor-extended cochain maps and their targets.
 private theorem effectiveGenericRows (hf : FaceNondegenerate f) (a q : ℕ)

@@ -3290,6 +3290,7 @@ private theorem divisorPullbackSectionEquiv_add (F : G.transverse.subscheme.Modu
     ((Scheme.Modules.pullback (genericDivisorProjection G K)).obj F)).map_add _ _
 
 set_option maxHeartbeats 400000 in
+-- Checking the unit calculation reduces affine sections along the generic divisor projection.
 private theorem divisorPullbackModelTopIso_unit (F : G.transverse.subscheme.Modules)
     [F.IsQuasicoherent]
     (a : Sec G ((Scheme.Modules.pushforward (closedInclusion G.transverse)).obj F) U.val) :

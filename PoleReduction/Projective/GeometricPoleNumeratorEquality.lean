@@ -42,6 +42,7 @@ theorem complementChartPoleForm_eq_chartPolynomial (i : Fin (n + 2))
 include hf0
 
 set_option maxHeartbeats 1600000 in
+-- Extracting the chart numerators and rewriting their homogeneous lifts dominate elaboration.
 /-- Every geometrically bounded compatible top form has a homogeneous polynomial numerator. -/
 theorem exists_complementCompatibleNumerator_of_geometricPole (m : ℕ)
     (w : complementCompatibleForms R f hf (n + 1))

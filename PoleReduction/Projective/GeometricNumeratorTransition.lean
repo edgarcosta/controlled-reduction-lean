@@ -37,6 +37,7 @@ def chartPolynomialPoleForm (i : Fin (n + 2)) (m : ℕ)
   chartPolynomialPoleCoefficient R f hf i m b • complementChartVolume R f hf i
 
 set_option maxHeartbeats 1600000 in
+-- Rewriting the orientation twice reduces the scalar action on the chart form.
 /-- Every geometrically bounded chart form has an oriented polynomial numerator. -/
 theorem exists_oriented_chartPolynomialPoleForm (i : Fin (n + 2)) (m : ℕ)
     (w : Forms R (ComplementChartRing R (n + 1) f hf i) (n + 1))
@@ -113,6 +114,7 @@ theorem compatible_chartPolynomialNumerators_transition (m : ℕ)
     _ = _ := by rw [hv, mul_pow, ← pow_mul, Nat.mul_comm d m]; ring
 
 set_option maxHeartbeats 1600000 in
+-- Obtaining the polynomial family elaborates its compatibility on overlaps.
 /-- A geometric bounded family gives polynomial numerators with the proved actual overlap law. -/
 theorem exists_chartPolynomialNumerators_with_transition (m : ℕ)
     (w : complementCompatibleForms R f hf (n + 1))

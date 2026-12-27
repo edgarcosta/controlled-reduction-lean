@@ -67,6 +67,7 @@ private theorem affineRestrictionTopEquiv_symm_as_unit {X : Scheme.{0}}
 
 -- Identifying the native restricted section types requires several forgetful-functor reductions.
 set_option maxHeartbeats 400000 in
+-- Checking the unit equality reduces restriction and pullback maps on affine sections.
 theorem affinePullbackRestrictionIso_unit_sections {X Y : Scheme.{0}}
     (g : Y ⟶ X) (U : X.affineOpens) (V : Y.affineOpens)
     (hV : V.val ≤ g ⁻¹ᵁ U.val)
