@@ -20,15 +20,18 @@ variable (R K P A : Type*) [CommRing R] [Field K] [CharZero K] [Algebra R K]
   [hsmC : Algebra.FormallySmooth (MvPolynomial I R) (P ⧸ Ideal.span {t})]
 variable [IsLocalization.Away t A]
 variable (dgen : (q : Nat) -> EK R K P A y q →ₗ[K] EK R K P A y (q+1))
-  (hgen : ∀ q a v, dgen q (toK R K P A y q (weightedLogWedge R A (fun i => algebraMap P A (y i)) q a v)) =
-  toK R K P A y (q+1) (weightedLogWedge R A (fun i => algebraMap P A (y i)) (q+1) 1 (Fin.cons (Sum.inl a) v)))
+  (hgen : ∀ q a v,
+    dgen q (toK R K P A y q (weightedLogWedge R A (fun i => algebraMap P A (y i)) q a v)) =
+      toK R K P A y (q+1)
+        (weightedLogWedge R A (fun i => algebraMap P A (y i)) (q+1) 1 (Fin.cons (Sum.inl a) v)))
 include hy ht hgen hsmP hsmC
 /-- On the smooth logarithmic chart above, let `eta j` have pole order at most `s j`.
 A finite sum of forms `eta j / c j` whose differential is logarithmic becomes logarithmic
 after subtracting an exact form.
 Assume each `c j` has nonzero image in `K`. The primitive has terms with pole order
 at most `k + 1` and scalar denominator `c j * (k + 1)`, for `k < s j - 1`. -/
-theorem intrinsic_mixed_denominator_reduction {J : Type*} [Fintype J] (q : Nat) (s : J -> Nat) (c : J -> R)
+theorem intrinsic_mixed_denominator_reduction {J : Type*} [Fintype J] (q : Nat) (s : J -> Nat)
+    (c : J -> R)
     (hc : ∀ j, algebraMap R K (c j) ≠ 0)
     (eta : J -> LogForms R A (fun i => algebraMap P A (y i)) (q+1))
     (hpole : ∀ j, eta j ∈ pole R P A y t (q+1) (s j))

@@ -46,7 +46,8 @@ def zeroWeightHorizontalEquiv (q : Nat) (I : StandardIntersectionIndex (n + 1)) 
       exact standardLaurentZeroHorizontalForms_weight R (n + 1) I.val q x.property)
 
 def horizontalFormLift (q : Nat) (I : StandardIntersectionIndex (n + 1)) :
-    horizontalZeroWeightForms R (n + 1) q I →ₗ[R] Forms R (StandardIntersectionRing R (n + 1) I.val) q :=
+    horizontalZeroWeightForms R (n + 1) q I →ₗ[R]
+      Forms R (StandardIntersectionRing R (n + 1) I.val) q :=
   (standardIntersectionFormWeight R (n + 1) I q 0).subtype.comp
     (zeroWeightHorizontalEquiv R n q I).symm.toLinearMap
 
@@ -60,13 +61,15 @@ set_option maxHeartbeats 800000 in
 theorem horizontalFormLift_restriction (q : Nat) {I J : StandardIntersectionIndex (n + 1)}
     (h : I.val ⊆ J.val) (x : horizontalZeroWeightForms R (n + 1) q I) :
     ambientStandardCechRestriction R (n + 1) q h (horizontalFormLift R n q I x) =
-      horizontalFormLift R n q J (Submodule.inclusion (horizontalZeroWeightForms_mono R (n + 1) q h) x) := by
+      horizontalFormLift R n q J
+        (Submodule.inclusion (horizontalZeroWeightForms_mono R (n + 1) q h) x) := by
   apply standardIntersectionFormToLaurent_injective R n J q
   rw [ambientStandardCechRestriction, standardIntersectionFormToLaurent_restriction,
     horizontalFormLift_toLaurent, horizontalFormLift_toLaurent]
   rfl
 
-def horizontalToAmbientComplex (q : Nat) : horizontalZeroWeightComplex R (n + 1) q ⟶ ambientStandardCechComplex R (n + 1) q :=
+def horizontalToAmbientComplex (q : Nat) :
+    horizontalZeroWeightComplex R (n + 1) q ⟶ ambientStandardCechComplex R (n + 1) q :=
   CochainComplex.ofHom (fun a => ModuleCat.ofHom
     (FiniteOrderedCech.map R _ _ (horizontalFormLift R n q) a)) (fun a => by
       rw [submoduleCechComplex_d, ambientStandardCechComplex_d]
@@ -93,7 +96,8 @@ def ambientZeroWeightProjection (a q : Nat) : AmbientStandardCechForms R (n + 1)
   FiniteOrderedCech.map R _ _ (ambientZeroWeightLocalProjection R n q) a
 
 theorem ambientZeroWeightProjection_delta (a q : Nat) (x : AmbientStandardCechForms R (n + 1) a q) :
-    submoduleCechDelta R (n + 1) (horizontalZeroWeightForms R (n + 1) q) (horizontalZeroWeightForms_mono R (n + 1) q) a
+    submoduleCechDelta R (n + 1) (horizontalZeroWeightForms R (n + 1) q)
+      (horizontalZeroWeightForms_mono R (n + 1) q) a
         (ambientZeroWeightProjection R n a q x) =
       ambientZeroWeightProjection R n (a + 1) q (ambientStandardCechDelta R (n + 1) a q x) := by
   apply LinearMap.congr_fun (FiniteOrderedCech.delta_map R _
@@ -117,12 +121,14 @@ theorem ambientInclusion_projection (a q : Nat) (x : AmbientStandardCechForms R 
   apply standardIntersectionFormToLaurent_injective R n I.val q
   exact horizontalFormLift_toLaurent R n q I.val (ambientZeroWeightProjection R n a q x I)
 
-theorem ambientProjection_inclusion (a q : Nat) (x : submoduleCechRow R (n + 1) (horizontalZeroWeightForms R (n + 1) q) a) :
+theorem ambientProjection_inclusion (a q : Nat) (x : submoduleCechRow R
+    (n + 1) (horizontalZeroWeightForms R (n + 1) q) a) :
     ambientZeroWeightProjection R n a q ((horizontalToAmbientComplex R n q).f a x) = x := by
   funext I
   apply Subtype.ext
   change standardIntersectionFormToLaurent R (n + 1) I.val q
-    (standardIntersectionFormWeightProjection R n I.val q 0 (horizontalFormLift R n q I.val (x I))) = _
+    (standardIntersectionFormWeightProjection R n I.val q 0 (horizontalFormLift R n q I.val
+      (x I))) = _
   rw [standardIntersectionFormWeightProjection_toLaurent, horizontalFormLift_toLaurent]
   apply (standardLaurentExteriorBasis R (n + 1) q).repr.injective
   apply Finsupp.ext
@@ -163,7 +169,8 @@ def horizontalAmbientHomologyEquiv (a q : Nat) :
         refine ⟨ambientZeroWeightProjection R n a q y, ?_⟩
         change C.d a (a + 1) (ambientZeroWeightProjection R n a q y) = x
         rw [submoduleCechComplex_d]
-        change submoduleCechDelta R (n + 1) (horizontalZeroWeightForms R (n + 1) q) (horizontalZeroWeightForms_mono R (n + 1) q) a
+        change submoduleCechDelta R (n + 1) (horizontalZeroWeightForms R (n + 1) q)
+          (horizontalZeroWeightForms_mono R (n + 1) q) a
           (ambientZeroWeightProjection R n a q y) = x
         rw [ambientZeroWeightProjection_delta]
         change ambientStandardCechDelta R (n + 1) a q y = _ at hy
@@ -172,7 +179,8 @@ def horizontalAmbientHomologyEquiv (a q : Nat) :
     change AmbientStandardCechForms R (n + 1) a q at y
     change ∃ x : submoduleCechRow R (n + 1) (horizontalZeroWeightForms R (n + 1) q) a,
       C.d a (a + 1) x = 0 ∧
-        (show AmbientStandardCechForms R (n + 1) a q from (horizontalToAmbientComplex R n q).f a x) - y ∈
+        (show AmbientStandardCechForms R (n + 1) a q from
+          (horizontalToAmbientComplex R n q).f a x) - y ∈
           LinearMap.range (D.d (a - 1) a).hom
     change D.d a (a + 1) y = 0 at hy
     rw [ambientStandardCechComplex_d] at hy
@@ -193,7 +201,8 @@ def horizontalAmbientHomologyEquiv (a q : Nat) :
           refine ⟨-z, ?_⟩
           change D.d a (a + 1) (-z) =
             (show AmbientStandardCechForms R (n + 1) (a + 1) q from
-              (horizontalToAmbientComplex R n q).f (a + 1) (ambientZeroWeightProjection R n (a + 1) q y)) - y
+              (horizontalToAmbientComplex R n q).f (a + 1) (ambientZeroWeightProjection R n
+                (a + 1) q y)) - y
           rw [ambientStandardCechComplex_d, map_neg, ambientInclusion_projection]
           change -(ambientStandardCechDelta R (n + 1) a q z) = _
           rw [hz, neg_sub]

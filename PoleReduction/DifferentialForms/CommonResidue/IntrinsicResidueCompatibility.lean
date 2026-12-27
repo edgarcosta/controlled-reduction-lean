@@ -53,10 +53,13 @@ set_option maxHeartbeats 800000 in
 private theorem resL_eq_intrinsic_residue (q : ℕ)
     (x : L R P (Localization.Away t) y t (q + 1)) :
     resL R P (Localization.Away t) y t hyS ht q x =
-      (Projective.CommonResidue.exists_surjective_residue_with_regular_kernel R P y hyS t ht q).choose x := by
-  have hr := (Projective.CommonResidue.exists_surjective_residue_with_regular_kernel R P y hyS t ht q).choose_spec
+      (Projective.CommonResidue.exists_surjective_residue_with_regular_kernel R P y hyS t ht
+        q).choose x := by
+  have hr := (Projective.CommonResidue.exists_surjective_residue_with_regular_kernel R P y hyS t ht
+    q).choose_spec
   apply resL_eq_of_properties R P (Localization.Away t) y t hyS ht q
-    ((Projective.CommonResidue.exists_surjective_residue_with_regular_kernel R P y hyS t ht q).choose.restrictScalars R)
+    ((Projective.CommonResidue.exists_surjective_residue_with_regular_kernel R P y hyS t ht
+      q).choose.restrictScalars R)
   · intro z hz
     exact (hr.2.1 z).mpr hz
   · intro w hw
@@ -73,7 +76,8 @@ theorem resK_intrinsic_tmul (q : ℕ) (a : K)
     (x : L R P (Localization.Away t) y t (q + 1)) :
     resK R K P (Localization.Away t) y t hyS ht q
       ⟨a ⊗ₜ[R] x.val, Submodule.tmul_mem_baseChange_of_mem a x.property⟩ =
-      a ⊗ₜ[R] (Projective.CommonResidue.exists_surjective_residue_with_regular_kernel R P y hyS t ht q).choose x := by
+      a ⊗ₜ[R] (Projective.CommonResidue.exists_surjective_residue_with_regular_kernel R P y hyS t ht
+        q).choose x := by
   change ((resL R P (Localization.Away t) y t hyS ht q).baseChange K)
     ((Submodule.toBaseChange.toLinearEquiv K
       ((L R P (Localization.Away t) y t (q + 1)).restrictScalars R)).symm

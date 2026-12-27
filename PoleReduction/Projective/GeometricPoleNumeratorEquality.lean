@@ -119,7 +119,9 @@ attribute [local instance] complementCoefficientAlgebra complementCoefficientTow
 attribute [local instance] complementBaseChangeAlgebra complementBaseChangeTower
 attribute [local instance] baseChangeModuleCatModule baseChangeModuleCatTower
 
-/-- Integral geometric and homogeneous numerator pole stages agree after actual coefficient extension. -/
+/--
+Integral geometric and homogeneous numerator pole stages agree after actual coefficient extension.
+-/
 theorem complementNumeratorPoleSubmodule_eq_geometric (hd : 0 < d) (m : ℕ) :
     complementNumeratorPoleSubmodule R S f hf hd m =
       complementGeometricPoleSubmodule R f hf S hd m := by

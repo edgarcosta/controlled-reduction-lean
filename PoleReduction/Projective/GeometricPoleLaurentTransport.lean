@@ -124,7 +124,8 @@ theorem projectiveComplementOverlapToLaurent_right (i j : Fin (n + 2))
         (complementOverlapRight R (n + 1) f hf i j b) =
       projectiveComplementChartToLaurent R f hf j b := by
   have h : (projectiveComplementOverlapToLaurent R f hf i j).comp
-      (complementOverlapRight R (n + 1) f hf i j) = projectiveComplementChartToLaurent R f hf j := by
+      (complementOverlapRight R (n + 1) f hf i j) =
+        projectiveComplementChartToLaurent R f hf j := by
     apply IsLocalization.algHom_ext (Submonoid.powers (chartEquation R (n + 1) f hf j))
     apply AlgHom.ext
     intro a

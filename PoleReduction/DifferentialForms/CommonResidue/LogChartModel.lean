@@ -68,7 +68,8 @@ structure LogChartModel (V : NonemptySet ι) where
   log_iff : ∀ q x, x ∈ C.log V q ↔ genEquiv q x ∈ LK R K P A y t q
   divToK_compat : ∀ q x, divKEquiv q (C.divToK V q x) = divToK R K P y t q (divEquiv q x)
   res_compat : ∀ [Module.Flat R K] q (x : C.log V (q + 1)),
-    divKEquiv q (C.res V q x) = resK R K P A y t hyS ht f e hy q ⟨genEquiv (q + 1) x, (log_iff _ _).mp x.property⟩
+    divKEquiv q (C.res V q x) = resK R K P A y t hyS ht f e hy q ⟨genEquiv (q + 1) x,
+      (log_iff _ _).mp x.property⟩
 
 namespace LogChartModel
 

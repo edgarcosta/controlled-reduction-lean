@@ -389,7 +389,8 @@ variable {R : Type u} [CommRing R] [IsDomain R]
   {f : AddMonoidAlgebra R (σ → ℤ)} (F : SmoothFan f)
 
 local instance effectiveIntAddCommGroup (q : ℕ) (V : NonemptySet F.EffectivePiece) :
-    AddCommGroup (F.effectiveInt q V) := inferInstanceAs (AddCommGroup ((F.effectiveData V).IntForms q))
+    AddCommGroup (F.effectiveInt q V) :=
+      inferInstanceAs (AddCommGroup ((F.effectiveData V).IntForms q))
 
 local instance effectiveIntModule (q : ℕ) (V : NonemptySet F.EffectivePiece) :
     Module R (F.effectiveInt q V) := inferInstanceAs (Module R ((F.effectiveData V).IntForms q))
@@ -436,7 +437,8 @@ def effectiveToGeneric (a q : ℕ) : F.EffectiveTotal a q → (F.effectiveCover 
 
 def effectiveGenericPole (m q : ℕ) (V : NonemptySet F.EffectivePiece) :
     Submodule K ((F.effectiveCover K).Gen V q) :=
-  Submodule.span K ((F.effectiveCover K).toGen V q '' (↑(F.effectivePole m q V) : Set (F.effectiveInt q V)))
+  Submodule.span K ((F.effectiveCover K).toGen V q '' (↑(F.effectivePole m q V) : Set
+    (F.effectiveInt q V)))
 
 abbrev effectiveGenericBounded (b : ℕ → ℕ) :=
   CechTotal.Bounded K (fun q V => (F.effectiveCover K).Gen V q)
@@ -520,7 +522,8 @@ private theorem effectiveCochainToGeneric_d (a q : ℕ) (x : CechTotal.Cochain F
   funext I
   rfl
 
-private theorem effectiveCochainToGeneric_delta (a q : ℕ) (x : CechTotal.Cochain F.effectiveInt a q) :
+private theorem effectiveCochainToGeneric_delta (a q : ℕ)
+    (x : CechTotal.Cochain F.effectiveInt a q) :
     F.effectiveCochainToGeneric K (a + 1) q
         (CechTotal.delta R F.effectiveInt F.effectiveRes a q x) =
       (F.effectiveCover K).genDelta a q (F.effectiveCochainToGeneric K a q x) := by
@@ -726,7 +729,8 @@ theorem effective_ambient_cohomology (hf : FaceNondegenerate f) (q : ℕ)
       ∃ beta : CechTotal.Primitive F.effectiveInt 0 q,
         CechTotal.PrimitiveBounded R F.effectiveInt (fun q V => F.effectivePole 0 q V) 0 q beta ∧
         x = CechTotal.head R F.effectiveInt 0 q (F.effectiveInvariant q v) +
-          CechTotal.primitiveDifferential R F.effectiveInt F.effectiveRes F.effectiveD 0 q beta := by
+          CechTotal.primitiveDifferential R F.effectiveInt F.effectiveRes F.effectiveD 0 q
+            beta := by
   exact CechTotal.ambient_of_rows R F.effectiveInt (fun q V => F.effectivePole 0 q V)
     F.effectiveRes F.effectiveD
     (fun {_ _ _} h h' q => F.effectiveRes_comp h h' q)
@@ -862,7 +866,8 @@ private theorem effectiveRegularBaseChange_delta (a q : ℕ)
       F.effectiveGenericRegularDelta K a q (F.effectiveRegularBaseChange K a q x) := by
   have he : (F.effectiveRegularBaseChange K (a + 1) q).toLinearMap.comp
       ((F.effectiveRegularDelta a q).baseChange K) =
-      (F.effectiveGenericRegularDelta K a q).comp (F.effectiveRegularBaseChange K a q).toLinearMap := by
+      (F.effectiveGenericRegularDelta K a q).comp
+        (F.effectiveRegularBaseChange K a q).toLinearMap := by
     apply TensorProduct.AlgebraTensorModule.ext
     intro c xx
     let u := F.effectiveRegularForget a q xx
@@ -995,7 +1000,8 @@ private theorem effectiveInvariant_baseChange (q : ℕ) :
 private theorem effectiveGenericInvariant_injective (q : ℕ) :
     Function.Injective (F.effectiveGenericInvariant K q) := by
   have hinj : Function.Injective ((F.effectiveRegularInvariant q).baseChange K) :=
-    Module.Flat.lTensor_preserves_injective_linearMap (M := K) _ (F.effectiveRegularInvariant_injective q)
+    Module.Flat.lTensor_preserves_injective_linearMap (M := K) _
+      (F.effectiveRegularInvariant_injective q)
   have hcomp : Function.Injective ((F.effectiveGenericRegularInvariant K q).comp
       (effectiveCoefficientBaseChange (R := R) (σ := σ) K q).toLinearMap) := by
     exact (F.effectiveInvariant_baseChange K q).symm ▸
@@ -1037,7 +1043,8 @@ private theorem effectiveRegularCoefficient_spec (hf : FaceNondegenerate f) (q :
       (F.effectiveRegularDelta 0 q).ker.subtype := by
   apply LinearMap.ext
   intro eta
-  let e := LinearEquiv.ofInjective (F.effectiveRegularInvariant q) (F.effectiveRegularInvariant_injective q)
+  let e := LinearEquiv.ofInjective (F.effectiveRegularInvariant q)
+    (F.effectiveRegularInvariant_injective q)
   exact congrArg Subtype.val (e.apply_symm_apply
     (Submodule.inclusion (F.effectiveRegularKernel_le hf q) eta))
 
@@ -1108,7 +1115,8 @@ private theorem effectiveGenericInvariant_d (q : ℕ) (v : Set.powersetCard σ q
       F.effectiveD I.val q (F.effectiveDivide 0 q I.val (F.effectiveFrame I.val q s)).val = 0 := by
     have he : F.effectiveInvariant q (Finsupp.single s 1) I =
         (F.effectiveDivide 0 q I.val (F.effectiveFrame I.val q s)).val := by
-      simp only [effectiveInvariant, Finsupp.mapRange_single, map_one, Module.Basis.repr_symm_single_one]
+      simp only [effectiveInvariant, Finsupp.mapRange_single, map_one,
+        Module.Basis.repr_symm_single_one]
     exact (congrArg (F.effectiveD I.val q) he.symm).trans
       (congrFun (F.effectiveInvariant_d q (Finsupp.single s 1)) I)
   change (F.effectiveCover K).d I.val q
@@ -1319,7 +1327,8 @@ private theorem effectiveSignedResidue_lift (a q : ℕ) (z : (F.effectiveCover K
   induction q generalizing a with
   | zero =>
     obtain ⟨x, hx, hr⟩ := F.effectiveSignedResidue_cochain_lift K a 0 z
-    exact ⟨(x, 0), ⟨hx, CechTotal.ambient_bounded_zero R F.effectiveInt F.effectiveLog (a + 1) 0⟩, hr⟩
+    exact ⟨(x, 0), ⟨hx, CechTotal.ambient_bounded_zero R F.effectiveInt F.effectiveLog (a + 1) 0⟩,
+      hr⟩
   | succ q ih =>
     obtain ⟨x, hx, hr⟩ := F.effectiveSignedResidue_cochain_lift K a (q + 1) z.1
     obtain ⟨y, hy, hs⟩ := ih (a + 1) z.2
@@ -1336,7 +1345,8 @@ private theorem effectiveGenericLog_sub (a q : ℕ) (x y : (F.effectiveCover K).
 
 private theorem effectiveInvariant_zero (q : ℕ) : F.effectiveInvariant q 0 = 0 := by
   funext I
-  simp only [effectiveInvariant, Finsupp.mapRange_zero, map_zero, ZeroMemClass.coe_zero, Pi.zero_apply]
+  simp only [effectiveInvariant, Finsupp.mapRange_zero, map_zero, ZeroMemClass.coe_zero,
+    Pi.zero_apply]
 
 
 private theorem effectiveAmbient_acyclic (hf : FaceNondegenerate f) (q : ℕ)
@@ -1358,7 +1368,8 @@ private theorem effectiveAmbient_acyclic (hf : FaceNondegenerate f) (q : ℕ)
   have hh : CechTotal.head R F.effectiveInt 0 (q + 1) (F.effectiveInvariant (q + 1) v) = 0 :=
     (congrArg (CechTotal.head R F.effectiveInt 0 (q + 1)) hi).trans (map_zero _)
   refine ⟨beta, hbeta, ?_⟩
-  exact (he.trans ((congrArg (fun t => t + F.effectiveDifferential 0 q beta) hh).trans (zero_add _))).symm
+  exact (he.trans ((congrArg (fun t =>
+    t + F.effectiveDifferential 0 q beta) hh).trans (zero_add _))).symm
 
 variable [hFrac : IsFractionRing R K]
 
@@ -1446,7 +1457,8 @@ theorem effective_closed_integral_lift (hf : FaceNondegenerate f)
     (fun x => hsq (n + 1) x.val)
   let ambient := (CechTotal.ambient_boundedSubmodule K (fun q V => C.Gen V q)
     (fun q V => F.effectiveGenericPole K 0 q V) 0 (n + 1)).restrictScalars ℤ
-  obtain ⟨lambda, hlambda, hgeneric⟩ := Projective.CommonResidue.exists_closed_lift_of_ambient_descent
+  obtain ⟨lambda, hlambda, hgeneric⟩ :=
+    Projective.CommonResidue.exists_closed_lift_of_ambient_descent
     i i' dm dl ((b (n + 1)).comp log.subtype)
     ((b (n + 2)).comp closed.subtype) ((C.genDifferential 0 (n + 1)).restrictScalars ℤ)
     ambient (fun _ => rfl)

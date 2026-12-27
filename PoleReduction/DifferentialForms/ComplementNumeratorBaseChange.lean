@@ -163,7 +163,8 @@ theorem complementNumeratorClass_mem_poleSubmodule {k m : ℕ} (hkm : k ≤ m)
   exact Submodule.mem_iSup_of_mem k (Submodule.mem_iSup_of_mem hkm ⟨b, rfl⟩)
 
 /-- The bounded numerator images form an increasing filtration of `R`-submodules. -/
-theorem complementNumeratorPoleSubmodule_mono : Monotone (complementNumeratorPoleSubmodule R S f hf hd) := by
+theorem complementNumeratorPoleSubmodule_mono :
+    Monotone (complementNumeratorPoleSubmodule R S f hf hd) := by
   intro m l hml
   exact iSup_le fun k => iSup_le fun hkm =>
     le_iSup_of_le k (le_iSup_of_le (hkm.trans hml) le_rfl)

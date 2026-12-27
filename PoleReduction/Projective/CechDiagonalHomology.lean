@@ -18,19 +18,22 @@ def shortComplexProduct (S T : ShortComplex (ModuleCat.{u} R)) : ShortComplex (M
   ShortComplex.moduleCatMk (S.f.hom.prodMap T.f.hom) (S.g.hom.prodMap T.g.hom) (by
     ext x <;> simp)
 
-def shortComplexProductFirst (S T : ShortComplex (ModuleCat.{u} R)) : shortComplexProduct S T ⟶ S where
+def shortComplexProductFirst (S T : ShortComplex (ModuleCat.{u} R)) :
+    shortComplexProduct S T ⟶ S where
   τ₁ := ModuleCat.ofHom (LinearMap.fst R _ _)
   τ₂ := ModuleCat.ofHom (LinearMap.fst R _ _)
   τ₃ := ModuleCat.ofHom (LinearMap.fst R _ _)
 
-def shortComplexProductSecond (S T : ShortComplex (ModuleCat.{u} R)) : shortComplexProduct S T ⟶ T where
+def shortComplexProductSecond (S T : ShortComplex (ModuleCat.{u} R)) :
+    shortComplexProduct S T ⟶ T where
   τ₁ := ModuleCat.ofHom (LinearMap.snd R _ _)
   τ₂ := ModuleCat.ofHom (LinearMap.snd R _ _)
   τ₃ := ModuleCat.ofHom (LinearMap.snd R _ _)
 
 def productHomologyEquiv (S T : ShortComplex (ModuleCat.{u} R)) :
     (shortComplexProduct S T).homology ≃ₗ[R] S.homology × T.homology := by
-  let f := (shortComplexHomologyQuotientMap (shortComplexProductFirst S T)).prod (shortComplexHomologyQuotientMap (shortComplexProductSecond S T))
+  let f := (shortComplexHomologyQuotientMap (shortComplexProductFirst S T)).prod
+    (shortComplexHomologyQuotientMap (shortComplexProductSecond S T))
   have hi : Function.Injective f := by
     apply LinearMap.ker_eq_bot.mp
     apply LinearMap.ker_eq_bot'.mpr
@@ -38,9 +41,11 @@ def productHomologyEquiv (S T : ShortComplex (ModuleCat.{u} R)) :
     induction z using Submodule.Quotient.induction_on with
     | H x =>
         intro hx
-        have h₁ : Submodule.Quotient.mk (shortComplexCycleMap (shortComplexProductFirst S T) x) = 0 :=
+        have h₁ : Submodule.Quotient.mk (shortComplexCycleMap (shortComplexProductFirst S T) x) =
+          0 :=
           congrArg Prod.fst hx
-        have h₂ : Submodule.Quotient.mk (shortComplexCycleMap (shortComplexProductSecond S T) x) = 0 :=
+        have h₂ : Submodule.Quotient.mk (shortComplexCycleMap (shortComplexProductSecond S T) x) =
+          0 :=
           congrArg Prod.snd hx
         obtain ⟨y, hy⟩ := (Submodule.Quotient.mk_eq_zero _).mp h₁
         obtain ⟨z, hz⟩ := (Submodule.Quotient.mk_eq_zero _).mp h₂
@@ -68,7 +73,9 @@ def horizontalRowShortComplex (a q : Nat) : ShortComplex (ModuleCat.{u} R) :=
 def horizontalDiagonalShortComplex (a q : Nat) : ShortComplex (ModuleCat.{u} R) :=
   match q with
   | 0 => horizontalRowShortComplex R n a 0
-  | q + 1 => shortComplexProduct (horizontalRowShortComplex R n a (q + 1)) (horizontalDiagonalShortComplex (a + 1) q)
+  | q + 1 =>
+    shortComplexProduct (horizontalRowShortComplex R n a (q + 1))
+      (horizontalDiagonalShortComplex (a + 1) q)
 
 def horizontalDiagonalRank (a q : Nat) : Nat :=
   match q with
@@ -76,7 +83,8 @@ def horizontalDiagonalRank (a q : Nat) : Nat :=
   | q + 1 => (if a = q + 1 ∧ q + 1 ≤ n + 1 then 1 else 0) + horizontalDiagonalRank (a + 1) q
 
 def rowHomologyEquiv (a q : Nat) :
-    (horizontalRowShortComplex R n a q).homology ≃ₗ[R] (ambientStandardCechComplex R (n + 1) q).homology a :=
+    (horizontalRowShortComplex R n a q).homology ≃ₗ[R] (ambientStandardCechComplex R
+      (n + 1) q).homology a :=
   ((horizontalZeroWeightComplex R (n + 1) q).homologyIsoSc' (a - 1) a (a + 1)
     (by cases a <;> simp) (by simp)).toLinearEquiv.symm.trans
       (horizontalAmbientHomologyEquiv R n a q)
@@ -84,12 +92,15 @@ def rowHomologyEquiv (a q : Nat) :
 set_option backward.isDefEq.respectTransparency false in
 -- Transporting the diagonal basis must unfold the homology module structure.
 theorem diagonalBasis (a q : Nat) :
-    Nonempty (Module.Basis (Fin (horizontalDiagonalRank n a q)) R (horizontalDiagonalShortComplex R n a q).homology) := by
+    Nonempty (Module.Basis (Fin (horizontalDiagonalRank n a q)) R
+      (horizontalDiagonalShortComplex R n a q).homology) := by
   classical
   induction q generalizing a with
   | zero =>
       obtain ⟨B⟩ := exists_basis_ambientStandardCech_homology R (n + 1) a 0
-      exact ⟨by simpa [horizontalDiagonalRank, horizontalDiagonalShortComplex] using B.map (rowHomologyEquiv R n a 0).symm⟩
+      exact ⟨by
+        simpa [horizontalDiagonalRank, horizontalDiagonalShortComplex] using
+          B.map (rowHomologyEquiv R n a 0).symm⟩
   | succ q ih =>
       obtain ⟨B⟩ := exists_basis_ambientStandardCech_homology R (n + 1) a (q + 1)
       obtain ⟨C⟩ := ih (a + 1)

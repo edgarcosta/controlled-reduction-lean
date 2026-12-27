@@ -27,12 +27,16 @@ def emptyBasis_of_isZero (M : ModuleCat R) (h : IsZero M) : Module.Basis (Fin 0)
   exact Module.Basis.empty _
 
 theorem horizontalBasis (b : Nat) (hb : b ≤ n) (a : Nat) :
-    Nonempty (Module.Basis (Fin (if a = b then 1 else 0)) R ((horizontalZeroWeightComplex R n b).homology a)) := by
+    Nonempty (Module.Basis (Fin (if a = b then 1 else 0)) R
+      ((horizontalZeroWeightComplex R n b).homology a)) := by
   induction b generalizing a with
   | zero =>
       cases a with
       | zero =>
-          exact ⟨by simpa using (Module.Basis.singleton (Fin 1) R).map (horizontalZeroWeightHomology_zero_zero_equiv R n)⟩
+          exact ⟨by
+            simpa using
+              (Module.Basis.singleton (Fin 1) R).map
+                (horizontalZeroWeightHomology_zero_zero_equiv R n)⟩
       | succ a =>
           have he : (horizontalZeroWeightComplex R n 0).ExactAt (a + 1) := by
             rw [HomologicalComplex.exactAt_iff' _ a (a + 1) (a + 2) (by simp) (by simp)]

@@ -34,7 +34,8 @@ private theorem eval_log_d (L : LogCotangent R A y →ₗ[A] A) (a : A) :
   have hX (i : σ) : ε (L (LogCotangent.d R A y (algebraMap (MvPolynomial σ R) A (X i)))) = 0 := by
     obtain ⟨j, rfl⟩ := he i
     rw [← hy j, ← LogCotangent.relation, map_smul, smul_eq_mul, map_mul, hε, zero_mul]
-  rw [LogCotangent.d_apply, ← (Projective.DifferentialForms.localizedCoordinateBasis R A g).sum_repr (D R A a)]
+  rw [LogCotangent.d_apply, ← (Projective.DifferentialForms.localizedCoordinateBasis R A g).sum_repr
+    (D R A a)]
   simp only [map_sum, map_smul, smul_eq_mul]
   apply Finset.sum_eq_zero
   intro i hi
@@ -84,14 +85,16 @@ private theorem char_basis_restrict (b : Module.Basis σ ℤ (σ → ℤ)) (i : 
       (Projective.ToricChart.characterChange (logCoordinateBasis R P z f e hz) b i) =
     Projective.ToricChart.characterChange
       (logCoordinateBasis R B (fun i => algebraMap P B (z i)) g e hzB) b i := by
-  simp only [Projective.ToricChart.characterChange_apply, Int.cast_smul_eq_zsmul, map_sum, map_zsmul,
+  simp only [Projective.ToricChart.characterChange_apply, Int.cast_smul_eq_zsmul, map_sum,
+    map_zsmul,
     coord_basis_restrict R P B z f g e hz hzB he]
 
 include he in
 private theorem char_exterior_restrict (b : Module.Basis σ ℤ (σ → ℤ)) (q : ℕ)
     (s : Set.powersetCard σ q) :
     logFormMap R P z B q
-      ((Projective.ToricChart.characterChange (logCoordinateBasis R P z f e hz) b).exteriorPower q s) =
+      ((Projective.ToricChart.characterChange
+        (logCoordinateBasis R P z f e hz) b).exteriorPower q s) =
       (Projective.ToricChart.characterChange
         (logCoordinateBasis R B (fun i => algebraMap P B (z i)) g e hzB) b).exteriorPower q s := by
   simp only [exteriorPower.basis_apply, exteriorPower.ιMulti_family, logFormMap_ιMulti]
@@ -127,7 +130,8 @@ private theorem fixed_interElement (c : F.Cone) :
       simp [mem_commonRays]
     simp [overlapElement, hr]
   have ht : F.transition c c (F.fixedPiece c).element =
-      algebraMap (MvPolynomial (Fin (n + 1)) R) (Localization.Away (F.overlapElement c c)) (F.equation c) := by
+      algebraMap (MvPolynomial (Fin (n + 1)) R) (Localization.Away (F.overlapElement c c))
+        (F.equation c) := by
     simp only [transition, transitionPoint_self, fixedPiece_element]
     have hh : aeval (F.overlapPoint c c) =
         Algebra.algHom R (MvPolynomial (Fin (n + 1)) R)
@@ -176,16 +180,22 @@ private theorem fixed_eA_surjective (c : F.Cone) :
 private def fixedOriginP (c : F.Cone) (hc : IsUnit (f.coeff (F.vertex c))) :
     (F.effectiveData (F.fixedIndex c).val).P →ₐ[R] R :=
   { ToricFixedPoint.atOrigin (F.interElement (F.effectiveInter (F.fixedIndex c).val))
-      (by rw [fixed_interElement, equation, constantCoeff_chartPolynomial f _ _ (F.vertex_le c)]; exact hc)
+      (by rw [fixed_interElement, equation,
+          constantCoeff_chartPolynomial f _ _ (F.vertex_le c)]; exact hc)
     with commutes' := fun r => ToricFixedPoint.atOrigin_algebraMap R _ _ r }
 
 private theorem fixedOriginP_t (c : F.Cone) (hc : IsUnit (f.coeff (F.vertex c))) :
     F.fixedOriginP c hc (F.effectiveData (F.fixedIndex c).val).t = f.coeff (F.vertex c) := by
   unfold fixedOriginP
-  change ToricFixedPoint.atOrigin _ (by rw [fixed_interElement, equation, constantCoeff_chartPolynomial f _ _ (F.vertex_le c)]; exact hc)
+  change ToricFixedPoint.atOrigin _
+    (by rw [fixed_interElement, equation,
+        constantCoeff_chartPolynomial f _ _ (F.vertex_le c)]; exact hc)
     (algebraMap _ _ (F.equation (F.rep (F.effectiveInter (F.fixedIndex c).val)).cone)) = _
   rw [fixed_rep]
-  change ToricFixedPoint.atOrigin _ (by rw [fixed_interElement, equation, constantCoeff_chartPolynomial f _ _ (F.vertex_le c)]; exact hc) (algebraMap _ _ (F.equation c)) = _
+  change ToricFixedPoint.atOrigin _
+    (by rw [fixed_interElement, equation,
+        constantCoeff_chartPolynomial f _ _ (F.vertex_le c)]; exact hc)
+    (algebraMap _ _ (F.equation c)) = _
   rw [ToricFixedPoint.atOrigin, IsLocalization.Away.lift_eq]
   exact constantCoeff_chartPolynomial f _ _ (F.vertex_le c)
 
@@ -376,7 +386,8 @@ include hC in
 private theorem toGen_delta (a q : ℕ)
     (w : CechTotal.Cochain (fun q V => C.Int V q) a q) :
     C.genDelta a q (fun I => C.toGen I.val q (w I)) =
-      fun I => C.toGen I.val q (CechTotal.delta R (fun q V => C.Int V q) C.restrictInt a q w I) := by
+      fun I => C.toGen I.val q (CechTotal.delta R
+        (fun q V => C.Int V q) C.restrictInt a q w I) := by
   funext I
   simp only [genDelta, CechTotal.delta, FiniteOrderedCech.delta_apply, map_sum,
     map_smulₛₗ, sign, map_pow, map_neg, map_one, hC.toGen_restrict]
@@ -472,7 +483,8 @@ private theorem effective_top_d_zero (V : NonemptySet F.EffectivePiece)
     exteriorPower.subsingleton_of_span_eq_top_of_card_lt b b.span_eq (n + 1 + 1)
       (by change Nat.card (Fin (n + 1)) < n + 1 + 1; simp)
   change (F.effectiveData V).dK K (n + 1) w = 0
-  change ((dE R D.A (fun i => algebraMap D.P D.A (D.y i)) D.g D.eA D.hyA (n + 1)).baseChange K) w = 0
+  change ((dE R D.A (fun i => algebraMap D.P D.A (D.y i)) D.g D.eA D.hyA
+    (n + 1)).baseChange K) w = 0
   exact Subsingleton.elim _ _
 
 end Projective.ToricChart.SmoothFan
@@ -502,7 +514,8 @@ private theorem effectiveInvariant_log (q : ℕ) (r : Set.powersetCard (Fin (n +
       (Finsupp.mapRange (algebraMap R (F.effectiveData I.val).P) (map_zero _) r))
 
 private theorem effectiveInvariant_head_log (q : ℕ) (r : Set.powersetCard (Fin (n + 1)) q →₀ R) :
-    F.effectiveLogarithmic 0 q (CechTotal.head R F.effectiveInt 0 q (F.effectiveInvariant q r)) := by
+    F.effectiveLogarithmic 0 q (CechTotal.head R F.effectiveInt 0 q
+      (F.effectiveInvariant q r)) := by
   apply CechTotal.bounded_head F.effectiveInt F.effectiveLog
   intro I
   exact F.effectiveInvariant_log (q := q) (r := r) I
@@ -590,7 +603,8 @@ theorem effective_integral_log_representative
       F.effectiveLogarithmic 0 (n + 1) lambda ∧
       F.effectiveDifferential 0 (n + 1) lambda = 0 ∧
       (p : K) ^ poleExponent p (n + 1) m •
-        (F.effectiveCover K).genHead 0 (n + 1) (fun I => (F.effectiveCover K).toGen I.val (n + 1) (omega I)) =
+        (F.effectiveCover K).genHead 0 (n + 1) (fun I =>
+          (F.effectiveCover K).toGen I.val (n + 1) (omega I)) =
         F.effectiveToGeneric K 0 (n + 1) lambda + (F.effectiveCover K).genDifferential 0 n tau := by
   classical
   let C := F.effectiveCover K

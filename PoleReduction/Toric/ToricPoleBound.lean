@@ -107,7 +107,8 @@ theorem chartEvaluation_fixedInter_isUnit (c : F.Cone) :
     change IsUnit (aeval (F.transitionPoint c c x) (F.fixedPiece c).element)
     rw [F.transitionPoint_self, F.fixedPiece_element]
     exact he
-  simpa [interElement, effectiveInter, Index.singleton, rep, effectiveFixedPiece, fixedPiece, heval] using hp
+  simpa [interElement, effectiveInter, Index.singleton, rep, effectiveFixedPiece, fixedPiece,
+    heval] using hp
 
 abbrev fixedInterPolynomial (c : F.Cone) :=
   F.interElement (F.effectiveInter (Index.singleton (F.effectiveFixedPiece c)).val)
@@ -175,7 +176,8 @@ theorem fixedRegularEvaluation_y (c : F.Cone)
     F.fixedRegularEvaluation (K := K) c
       ((F.effectiveData (Index.singleton (F.effectiveFixedPiece c)).val).y i) =
       (F.fixedCharacterUnit (K := K) c
-        (show Fin (n + 1) from (F.effectiveData (Index.singleton (F.effectiveFixedPiece c)).val).e i) :
+        (show Fin (n + 1) from (F.effectiveData (Index.singleton
+          (F.effectiveFixedPiece c)).val).e i) :
           LaurentComplementPresentation R K f) := by
   let D := F.effectiveData (Index.singleton (F.effectiveFixedPiece c)).val
   change F.fixedRegularEvaluation (K := K) c (D.y i) = _
@@ -193,7 +195,8 @@ theorem fixedComplementEvaluation_y (c : F.Cone)
         (F.effectiveData (Index.singleton (F.effectiveFixedPiece c)).val).A
           ((F.effectiveData (Index.singleton (F.effectiveFixedPiece c)).val).y i)) =
       (F.fixedCharacterUnit (K := K) c
-        (show Fin (n + 1) from (F.effectiveData (Index.singleton (F.effectiveFixedPiece c)).val).e i) :
+        (show Fin (n + 1) from (F.effectiveData (Index.singleton
+          (F.effectiveFixedPiece c)).val).e i) :
           LaurentComplementPresentation R K f) := by
   rw [F.fixedComplementEvaluation_algebraMap, F.fixedRegularEvaluation_y]
 
@@ -376,7 +379,8 @@ theorem integralLaurentEvaluation_logarithmicDerivative
       logarithmicPartial K (LaurentComplementPresentation R K f)
         (CHK.torusDenominator K (presentationEquation R K f)) i
           (integralLaurentEvaluation R K f g) := by
-  simpa only [integralLaurentEvaluation, logarithmicDerivative, CHK.eval_eq_evalAlgHom, AddMonoidAlgebra.ofCoeff_coeff,
+  simpa only [integralLaurentEvaluation, logarithmicDerivative, CHK.eval_eq_evalAlgHom,
+    AddMonoidAlgebra.ofCoeff_coeff,
     Derivation.restrictScalars_apply, Pi.zero_apply, Int.cast_zero, zero_mul, add_zero] using
     CHK.eval_weighted
       ((logarithmicPartial K (LaurentComplementPresentation R K f)
@@ -868,7 +872,8 @@ theorem fixed_characterBasis_map (c : F.Cone)
   have ht (j : Fin (n + 1)) :
       φ (algebraMap (MvPolynomial (Fin (n + 1)) R) (Localization.Away G) (X j)) = (t j : U) := by
     change F.fixedRegularEvaluation (K := K) c
-      (algebraMap (MvPolynomial (Fin (n + 1)) R) (Localization.Away (F.fixedInterPolynomial c)) (X j)) = _
+      (algebraMap (MvPolynomial (Fin (n + 1)) R) (Localization.Away
+        (F.fixedInterPolynomial c)) (X j)) = _
     rw [F.fixedRegularEvaluation_algebraMap, F.chartEvaluation_X]
     rfl
   have hc (j : Fin (n + 1)) : L (coordinateLog J G j) = ∑ l, (F.dualCharacter c j l : U) • v l := by
@@ -1082,7 +1087,8 @@ theorem fixed_pole_coefficient_transfer (c : F.Cone) (m : ℕ)
   let φ := (F.fixedRegularEvaluation (K := K) c).toRingHom
   have hψ (a : MvPolynomial (Fin (n + 1)) R) :
       ψ (algebraMap (MvPolynomial (Fin (n + 1)) R) (Localization.Away G) a) = j (e a) := by
-    exact IsLocalization.Away.lift_eq G (F.isUnit_chartToFraction c G (F.effectiveInterElement_ne_zero V)) a
+    exact IsLocalization.Away.lift_eq G (F.isUnit_chartToFraction c G
+      (F.effectiveInterElement_ne_zero V)) a
   have hφ (a : MvPolynomial (Fin (n + 1)) R) :
       φ (algebraMap (MvPolynomial (Fin (n + 1)) R) (Localization.Away G) a) = v (e a) :=
     F.fixedRegularEvaluation_algebraMap c a
@@ -1484,7 +1490,8 @@ theorem fixedRegularEvaluation_equation (c : F.Cone) :
         integralLaurentEvaluation R K f f := by
   change F.fixedRegularEvaluation (K := K) c
     (algebraMap (MvPolynomial (Fin (n + 1)) R) (Localization.Away (F.fixedInterPolynomial c))
-      (F.equation (F.rep (F.effectiveInter (Index.singleton (F.effectiveFixedPiece c)).val)).cone)) = _
+      (F.equation (F.rep (F.effectiveInter (Index.singleton
+        (F.effectiveFixedPiece c)).val)).cone)) = _
   rw [F.fixedRegularEvaluation_algebraMap, F.rep_effectiveFixedPiece]
   change integralLaurentEvaluation R K f (F.chartToLaurent c (F.equation c)) = _
   rw [F.chartToLaurent_equation, map_mul]

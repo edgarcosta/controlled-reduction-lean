@@ -2,7 +2,9 @@ import PoleReduction.DifferentialForms.CommonResidue.IntrinsicScalarDifferential
 import PoleReduction.DifferentialForms.CommonResidue.IntrinsicScalarMembership
 import PoleReduction.DifferentialForms.CommonResidue.IntrinsicStageInclusions
 
-/-! In characteristic zero, a function with logarithmic differential has no negative normal weights. -/
+/-!
+In characteristic zero, a function with logarithmic differential has no negative normal weights.
+-/
 
 noncomputable section
 set_option autoImplicit false

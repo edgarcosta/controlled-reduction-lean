@@ -2,7 +2,10 @@ import PoleReduction.DifferentialForms.CommonResidue.IntrinsicNormalCoefficientD
 import PoleReduction.DifferentialForms.CommonResidue.IntrinsicResidueCoordinates
 import PoleReduction.DifferentialForms.CommonResidue.LogPrincipalPartDifferentialCoordinates
 
-/-! Reversed numerator coordinates identify the intrinsic differential with the finite polar differential. -/
+/-!
+Reversed numerator coordinates identify the intrinsic differential with the finite
+polar differential.
+-/
 
 noncomputable section
 set_option autoImplicit false

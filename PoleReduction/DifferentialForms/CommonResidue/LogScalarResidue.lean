@@ -82,7 +82,8 @@ theorem resK_eq_coefficient (q m : ℕ) (w : LK R K P A y t (q + 1))
   have hu : (((L R P A y t (q + 1)).subtype.restrictScalars R).baseChange K) u = w.val :=
     congrArg Subtype.val ((Submodule.toBaseChange.toLinearEquiv K
       ((L R P A y t (q + 1)).restrictScalars R)).apply_symm_apply w)
-  have hv : ((LinearMap.range (logGenerator R P A y t q)).subtype.restrictScalars R).baseChange K v =
+  have hv :
+      ((LinearMap.range (logGenerator R P A y t q)).subtype.restrictScalars R).baseChange K v =
       classK R K P A y (q + 1) w.val := by
     dsimp only [v]
     rw [← hu]
@@ -92,7 +93,8 @@ theorem resK_eq_coefficient (q m : ℕ) (w : LK R K P A y t (q + 1))
   have he : ((logToStage R P A y t q m).restrictScalars R).baseChange K v = x := by
     apply ppKMap_injective R K P A y t (q + 1) (m + 1)
     calc
-      _ = ((LinearMap.range (logGenerator R P A y t q)).subtype.restrictScalars R).baseChange K v := by
+      _ = ((LinearMap.range (logGenerator R P A y t q)).subtype.restrictScalars R).baseChange K
+        v := by
         induction v using TensorProduct.inductionOn with
         | tmul a v => rfl
         | add v z hv hz => simp only [map_add, hv, hz]

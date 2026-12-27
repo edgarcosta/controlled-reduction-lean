@@ -105,7 +105,8 @@ theorem logNormalExterior_evaluation (q : ℕ) (w : LogForms R P y q)
     rw [LogFormMaps.map_smul]
     simp
   let evJet := (((Polynomial.X : Polynomial C) ^ 1 •
-    (⊤ : Submodule (Polynomial C) (LogForms R (Polynomial C) yPoly q))).restrictScalars R).liftQ ev hkill
+    (⊤ : Submodule (Polynomial C) (LogForms R
+      (Polynomial C) yPoly q))).restrictScalars R).liftQ ev hkill
   have hall (w : LogForms R P y q) :
       evJet (logNormalExteriorEquiv R P y hyS t ht q 1 (Submodule.Quotient.mk w)) =
         logFormMap R P y C q w := by

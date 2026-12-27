@@ -79,7 +79,8 @@ theorem embedding_eq (b : Module.Basis σ ℤ (σ → ℤ)) :
     embedding (R := R) b = AddMonoidAlgebra.mapDomainAlgHom R R (weight b) := by
   apply MvPolynomial.algHom_ext
   intro i
-  change aeval _ (X i) = AddMonoidAlgebra.mapDomain (weight b) (AddMonoidAlgebra.single (Finsupp.single i 1) 1)
+  change aeval _ (X i) = AddMonoidAlgebra.mapDomain (weight b) (AddMonoidAlgebra.single
+    (Finsupp.single i 1) 1)
   simp [weight_single]
 
 theorem embedding_injective (b : Module.Basis σ ℤ (σ → ℤ)) :
@@ -201,7 +202,8 @@ lemma chartWeight_injective (c : F.Cone) : Function.Injective (F.chartWeight c) 
   LocalAlgebraHelpers.weight_injective _
 
 lemma chartWeight_eq (c : F.Cone) (w : σ → ℤ) (h : ∀ i, 0 ≤ dotProduct w (F.basis c i)) :
-    F.chartWeight c (Finsupp.equivFunOnFinite.symm (fun i => (dotProduct w (F.basis c i)).toNat)) = w :=
+    F.chartWeight c (Finsupp.equivFunOnFinite.symm (fun i => (dotProduct w
+      (F.basis c i)).toNat)) = w :=
   LocalAlgebraHelpers.weight_eq _ _ h
 
 def chartToLaurent (c : F.Cone) : MvPolynomial σ R →ₐ[R] AddMonoidAlgebra R (σ → ℤ) :=
@@ -263,7 +265,8 @@ def maximalInterToLaurent (V : NonemptySet F.Cone) (c : F.Cone) :
 @[simp] lemma maximalInterToLaurent_algebraMap (V : NonemptySet F.Cone) (c : F.Cone)
     (p : MvPolynomial σ R) :
     F.maximalInterToLaurent V c (algebraMap (MvPolynomial σ R) _ p) = F.chartToLaurent c p := by
-  exact IsLocalization.Away.lift_eq (F.maximalInterElement V c) (F.isUnit_chartToLaurent_inter V c) p
+  exact IsLocalization.Away.lift_eq (F.maximalInterElement V c)
+    (F.isUnit_chartToLaurent_inter V c) p
 
 theorem maximalInterToLaurent_injective (V : NonemptySet F.Cone) (c : F.Cone) :
     Function.Injective (F.maximalInterToLaurent V c) := by
@@ -276,7 +279,8 @@ theorem maximalInterToLaurent_injective (V : NonemptySet F.Cone) (c : F.Cone) :
   · intro h
     apply congrArg (algebraMap (MvPolynomial σ R) _)
     apply F.chartToLaurent_injective c
-    simpa only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, F.maximalInterToLaurent_algebraMap] using h
+    simpa only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
+      F.maximalInterToLaurent_algebraMap] using h
 
 def twistedInterMap (m : ℕ) (V : NonemptySet F.Cone) (c : F.Cone) :
     Localization.Away (F.maximalInterElement V c) →ₗ[R] AddMonoidAlgebra R (σ → ℤ) :=
@@ -698,7 +702,8 @@ theorem maximalNumeratorSections_exact (m a : ℕ)
     (hx : commonDelta R (AddMonoidAlgebra R (σ → ℤ)) (a + 1) x = 0)
     (hb : ∀ I, x I ∈ F.maximalNumeratorSections m I.val) :
     ∃ y : CommonCochains (ι := F.Cone) (AddMonoidAlgebra R (σ → ℤ)) a,
-      commonDelta R (AddMonoidAlgebra R (σ → ℤ)) a y = x ∧ ∀ I, y I ∈ F.maximalNumeratorSections m I.val := by
+      commonDelta R (AddMonoidAlgebra R (σ → ℤ)) a y = x ∧ ∀ I,
+        y I ∈ F.maximalNumeratorSections m I.val := by
   let E : AddMonoidAlgebra R (σ → ℤ) ≃ₗ[R] ((σ → ℤ) →₀ R) :=
     AddMonoidAlgebra.coeffLinearEquiv R
   have hx' : commonDelta R ((σ → ℤ) →₀ R) (a + 1) (fun I => (x I).coeff) = 0 := by

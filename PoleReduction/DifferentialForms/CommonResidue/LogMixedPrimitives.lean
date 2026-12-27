@@ -104,7 +104,8 @@ theorem mixedSourceClass_class (q : ℕ) (m : J → ℕ) (M : ℕ)
     (heta : ∀ j, eta j ∈ pole R P A y t (q + 1) (m j + 1)) :
     classK R K P A y (q + 1) (mixedInput R K P A y (q + 1) c eta) =
       ppKMap R K P A y t (q + 1) (M + 1)
-        (mixedSourceClass R K P A y t q m M h c (fun j => poleClass R P A y t _ _ (eta j) (heta j))) := by
+        (mixedSourceClass R K P A y t q m M h c
+          (fun j => poleClass R P A y t _ _ (eta j) (heta j))) := by
   classical
   simp only [mixedInput, mixedSourceClass, map_sum, map_smul, ppKMap_incKLE]
   rfl

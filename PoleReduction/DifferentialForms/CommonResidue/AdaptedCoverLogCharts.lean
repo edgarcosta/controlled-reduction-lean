@@ -34,7 +34,8 @@ theorem mixedDenominatorReduction_of_logChartModels (hC : C.IsAdapted)
     exact ⟨beta, z, hp, hl, hr⟩
   · obtain ⟨M⟩ := models V hV
     have heta' (j : J) : M.intEquiv (q + 1) (eta j) ∈
-        Projective.CommonResidue.pole R M.P M.A M.y M.t (q + 1) (s j) := (M.pole_iff _ _ _).mp (heta j)
+        Projective.CommonResidue.pole R M.P M.A M.y M.t (q + 1) (s j) :=
+          (M.pole_iff _ _ _).mp (heta j)
     have hd' := (M.log_iff (q + 2) _).mp hd
     rw [M.d_compat, M.map_mixedInput] at hd'
     obtain ⟨beta', z', hp', hl', hr'⟩ := log_mixed_reduction R K M.P M.A M.y
@@ -69,7 +70,8 @@ theorem mixedDenominatorReduction_of_logChartModels (hC : C.IsAdapted)
       apply Finset.sum_congr rfl
       intro j _
       rw [map_smul, M.divToK_compat]
-      exact congrArg (fun x => (algebraMap R K (c j))⁻¹ • Projective.CommonResidue.divToK R K M.P M.y M.t q x)
+      exact congrArg (fun x =>
+        (algebraMap R K (c j))⁻¹ • Projective.CommonResidue.divToK R K M.P M.y M.t q x)
         ((M.divEquiv q).apply_symm_apply (z' j)).symm
 
 end Projective.CommonResidue.AdaptedCover

@@ -22,7 +22,8 @@ variable {R : Type u} [CommRing R] [IsDomain R]
   {f : AddMonoidAlgebra R (σ → ℤ)} (F : SmoothFan f)
 
 abbrev effectiveData (V : NonemptySet F.EffectivePiece) := F.chartData (F.effectiveInter V)
-abbrev effectiveInt (q : ℕ) (V : NonemptySet F.EffectivePiece) : Type u := (F.effectiveData V).IntForms q
+abbrev effectiveInt (q : ℕ) (V : NonemptySet F.EffectivePiece) :
+    Type u := (F.effectiveData V).IntForms q
 
 def effectiveRes {V W : NonemptySet F.EffectivePiece} (h : V.val ⊆ W.val) (q : ℕ) :
     F.effectiveInt q V →ₗ[R] F.effectiveInt q W :=
@@ -538,7 +539,8 @@ theorem effective_form_global_sections (hf : FaceNondegenerate f) (m q : ℕ)
     (hclosed : CechTotal.delta R F.effectiveInt F.effectiveRes 0 q x = 0) :
     ∃! z : Set.powersetCard σ q →₀ AddMonoidAlgebra R (σ → ℤ),
       (∀ s, Toric.SupportedIn (Toric.newtonPolytope f) m (z s)) ∧
-      ∀ (I : Index F.EffectivePiece 0) (s : Set.powersetCard σ q), ((F.effectivePoleEquiv m q I.val ⟨x I, hx I⟩) s).val =
+      ∀ (I : Index F.EffectivePiece 0) (s : Set.powersetCard σ q),
+        ((F.effectivePoleEquiv m q I.val ⟨x I, hx I⟩) s).val =
         algebraMap (AddMonoidAlgebra R (σ → ℤ)) (RationalFunctions (R := R) (σ := σ)) (z s) := by
   classical
   let xp : Cochains (fun V => F.effectivePole m q V) 0 := fun I => ⟨x I, hx I⟩

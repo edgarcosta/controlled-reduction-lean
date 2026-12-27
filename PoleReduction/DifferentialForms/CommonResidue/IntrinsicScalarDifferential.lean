@@ -2,7 +2,9 @@ import PoleReduction.DifferentialForms.CommonResidue.IntrinsicScalarExtension
 import PoleReduction.DifferentialForms.CommonResidue.IntrinsicPrincipalPartDifferentialCoordinates
 import PoleReduction.DifferentialForms.CommonResidue.LogScalarDifferential
 
-/-! The generic differential extends the intrinsic integral differential and its finite coordinates. -/
+/-!
+The generic differential extends the intrinsic integral differential and its finite coordinates.
+-/
 
 noncomputable section
 set_option autoImplicit false
