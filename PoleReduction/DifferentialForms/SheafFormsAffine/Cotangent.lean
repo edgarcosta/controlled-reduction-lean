@@ -380,8 +380,9 @@ def cotangentAffineBasicKaehlerEquiv (f : A) := by
   let : IsScalarTower R A B := IsScalarTower.of_algebraMap_eq' rfl
   letI : Module B ((modulesSpecToSheaf.obj (T)).presheaf.obj (op (basicOpen f))) :=
     ((T).val.obj _).isModule
-  let := tilde.instAwayCarrierCarrierObjOppositeOpensCarrierCarrierCommRingCatSpecModuleCatPresheafModulesSheafModulesSpecToSheafOpBasicOpenHomToOpen
-    (R := CommRingCat.of A) (ModuleCat.of A K) f
+  let := (fun (S : CommRingCat) (M : ModuleCat S) (g : S) =>
+    (inferInstance : IsLocalizedModule.Away g (tilde.toOpen M (basicOpen g)).hom))
+    (CommRingCat.of A) (ModuleCat.of A K) f
   exact (IsLocalizedModule.linearEquiv (Submonoid.powers f)
     (KaehlerDifferential.map R R A B)
     (tilde.toOpen (R := CommRingCat.of A) (ModuleCat.of A K) (basicOpen
@@ -411,8 +412,9 @@ private theorem localD_algebraMap (f a : A) :
   let B := (SX).presheaf.obj (op (basicOpen f))
   let : Algebra R B := ((algebraMap A B).comp (algebraMap R A)).toAlgebra
   let : IsScalarTower R A B := IsScalarTower.of_algebraMap_eq' rfl
-  let := tilde.instAwayCarrierCarrierObjOppositeOpensCarrierCarrierCommRingCatSpecModuleCatPresheafModulesSheafModulesSpecToSheafOpBasicOpenHomToOpen
-    (R := CommRingCat.of A) (ModuleCat.of A K) f
+  let := (fun (S : CommRingCat) (M : ModuleCat S) (g : S) =>
+    (inferInstance : IsLocalizedModule.Away g (tilde.toOpen M (basicOpen g)).hom))
+    (CommRingCat.of A) (ModuleCat.of A K) f
   change (IsLocalizedModule.linearEquiv (Submonoid.powers f)
     (KaehlerDifferential.map R R A B)
     (tilde.toOpen (R := CommRingCat.of A) (ModuleCat.of A K) (basicOpen f)).hom)

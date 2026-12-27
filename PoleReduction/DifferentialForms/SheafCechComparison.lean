@@ -553,8 +553,8 @@ lemma face_front_right (a b : Nat) (J : FiniteOrderedCech.Index I (a + b + 1))
   congr 1
   apply Fin.ext
   simp only [Fin.succAbove]
-  split_ifs <;> simp_all only [Fin.val_castSucc, Fin.val_succ,
-    Fin.lt_def] <;> omega
+  (split_ifs <;> simp_all only [Fin.val_castSucc, Fin.val_succ,
+    Fin.lt_def]; omega)
 
 lemma face_back_right (a b : Nat) (J : FiniteOrderedCech.Index I (a + b + 1))
     (i : Fin (b + 1)) :
@@ -583,8 +583,8 @@ lemma face_front_last (a b : Nat) (J : FiniteOrderedCech.Index I (a + b + 1)) :
   congr 1
   apply Fin.ext
   simp only [Fin.succAbove]
-  split_ifs <;> simp_all only [Fin.val_last, Fin.val_castSucc, Fin.val_succ,
-    Fin.lt_def] <;> omega
+  (split_ifs <;> simp_all only [Fin.val_last, Fin.val_castSucc, Fin.val_succ,
+    Fin.lt_def]; omega)
 
 lemma face_back_zero (a b : Nat) (J : FiniteOrderedCech.Index I (a + b + 1)) :
     (subinterval J a (b + 1) (by omega)).face
@@ -1454,7 +1454,8 @@ private lemma aw_front_right (r s : Nat) (i : Fin (s + 1)) :
   apply SimplexCategory.Hom.ext
   ext k
   simp [SimplexCategory.subinterval, SimplexCategory.δ, Fin.succAbove]
-  split_ifs <;> simp_all only [] <;> omega
+  split_ifs <;> simp_all only []
+  omega
 
 private lemma aw_back_right (r s : Nat) (i : Fin (s + 1)) :
     SimplexCategory.subinterval r s (le_refl (r + s)) ≫

@@ -445,12 +445,12 @@ theorem projectiveIntersectionRingMap_restrict {I J : StandardIntersectionIndex 
   rw [lineRingTransport_restrict _ _
     (omegaChartRange_le (projectiveAffineInclusion R n I)
       (projectiveAffineInclusion R n J) _ (projectiveAffineInclusion_restrict R n h))]
-  rw [lineChartRingIsoNatural _ _ _ (projectiveAffineInclusion_restrict R n h)]
-  congr 2
-  exact ConcreteCategory.congr_hom
-    (Scheme.ΓSpecIso_inv_naturality
-      (CommRingCat.ofHom (standardIntersectionMap R n h).toRingHom)).symm a
-  exact projectiveAffineInclusion_range R n J
+  · rw [lineChartRingIsoNatural _ _ _ (projectiveAffineInclusion_restrict R n h)]
+    congr 2
+    exact ConcreteCategory.congr_hom
+      (Scheme.ΓSpecIso_inv_naturality
+        (CommRingCat.ofHom (standardIntersectionMap R n h).toRingHom)).symm a
+  · exact projectiveAffineInclusion_range R n J
 
 /-- `X_k/X_i` as an actual unit of the projective structure sheaf. -/
 def projectiveIntersectionRatioUnit (J : StandardIntersectionIndex n)
@@ -1264,14 +1264,14 @@ theorem hyperplaneTotalInject_closed (s t a q : Nat)
       have h₂ : q = 0 := by omega
       subst a q
       rw [hyperplaneTotalInject_head, ambientStandardCechTotalDifferential_head, hδ, hd]
-      simp only [smul_zero, map_zero] <;> rfl
+      (simp only [smul_zero, map_zero]; rfl)
   | succ t ih =>
       by_cases hs : a = s
       · subst a
         have hq : q = t + 1 := by omega
         subst q
         rw [hyperplaneTotalInject_head, ambientStandardCechTotalDifferential_head, hδ, hd]
-        simp only [smul_zero, map_zero] <;> rfl
+        (simp only [smul_zero, map_zero]; rfl)
       · have hsa : s < a := by omega
         rw [hyperplaneTotalInject_tail R n s t a q h ha hsa,
           ambientStandardCechTotalDifferential_succ]
@@ -2001,13 +2001,13 @@ theorem hyperplaneDiagonalRowProjection_inject (s t a q : Nat)
       have h₁ : a = s := by omega
       have h₂ : q = 0 := by omega
       subst a q
-      rw [hyperplaneDiagonalRowProjection_zero, hyperplaneTotalInject_head] <;> rfl
+      (rw [hyperplaneDiagonalRowProjection_zero, hyperplaneTotalInject_head]; rfl)
   | succ t ih =>
       by_cases hs : a = s
       · subst a
         have hq : q = t + 1 := by omega
         subst q
-        rw [hyperplaneTotalInject_head, hyperplaneDiagonalRowProjection_head] <;> rfl
+        (rw [hyperplaneTotalInject_head, hyperplaneDiagonalRowProjection_head]; rfl)
       · have hsa : s < a := by omega
         rw [hyperplaneTotalInject_tail R (n + 1) s t a q h ha hsa]
         exact (hyperplaneDiagonalRowProjection_tail_apply R n s t a q h ha hsa _).trans

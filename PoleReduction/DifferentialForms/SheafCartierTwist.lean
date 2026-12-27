@@ -3947,8 +3947,8 @@ private def twistTensorPushforward {Y : Scheme.{u}} (f : Quiver.Hom X Y)
           (TensorProduct.tmul _ (a.val.app U m) (b.val.app U n))).symm
       refine ht.trans ?_
       congr 1
-      exact (PresheafOfModules.naturality_apply a.val i m).symm
-      exact (PresheafOfModules.naturality_apply b.val i n).symm))
+      · exact (PresheafOfModules.naturality_apply a.val i m).symm
+      · exact (PresheafOfModules.naturality_apply b.val i n).symm))
 
 private theorem twistTensorPushforward_section {Y : Scheme.{u}} (f : Quiver.Hom X Y)
     {M M' : Y.Modules} {N N' : X.Modules}

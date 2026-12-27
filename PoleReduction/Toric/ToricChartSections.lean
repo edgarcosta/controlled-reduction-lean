@@ -307,7 +307,9 @@ theorem dualFunctional_intCast (c : F.Cone) (w : σ → ℤ) (i : σ) :
       ((F.basis c).repr w i : ℚ) := by
   have hw : ∑ k, w k • Pi.single k (1 : ℤ) = w := by
     ext k
-    simp [Pi.single_apply, eq_comm]
+    simp only [zsmul_eq_mul, Finset.sum_apply, Pi.mul_apply, Pi.intCast_apply, Int.cast_eq,
+      Pi.single_apply, mul_ite, mul_one, mul_zero, eq_comm]
+    rw [Finset.sum_ite_eq, ite_eq_left (Finset.mem_univ _)]
   have hr : (F.basis c).repr w i =
       ∑ k, w k * (F.basis c).repr (Pi.single k 1) i := by
     conv_lhs => rw [← hw]

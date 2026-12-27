@@ -5805,7 +5805,8 @@ theorem characterLogMap_chart_square (c : F.Cone) (q : Nat) :
             HEq.rfl _ _ ?_
           · exact HEq.rfl
           · apply HEq.symm
-            exact Projective.ToricLogSourceInverseTransport.tilde_isoTop_character_generator_hom_apply_heq
+            open Projective.ToricLogSourceInverseTransport in
+            exact tilde_isoTop_character_generator_hom_apply_heq
               R (MvPolynomial s R) q _ rfl _ u HEq.rfl)
   exact hSquare
 
@@ -8367,7 +8368,8 @@ theorem characterLogMap_overlap_square (c d : F.Cone) (q : Nat) :
             _ _ rfl HEq.rfl HEq.rfl ?_ _ _ HEq.rfl _ _ ?_
           · exact HEq.rfl
           · apply HEq.symm
-            exact Projective.ToricLogSourceInverseTransport.tilde_isoTop_character_generator_hom_apply_heq
+            open Projective.ToricLogSourceInverseTransport in
+            exact tilde_isoTop_character_generator_hom_apply_heq
               R (Localization.Away (F.overlapElement c d)) q _ rfl _ u HEq.rfl)
   exact hSquare
 
