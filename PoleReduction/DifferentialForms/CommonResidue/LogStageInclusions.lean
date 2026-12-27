@@ -11,7 +11,6 @@ open scoped TensorProduct
 set_option maxRecDepth 2048
 set_option maxSynthPendingDepth 8
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1000000
 
 namespace Projective.CommonResidue
 
@@ -104,6 +103,8 @@ theorem coord_incLE (q : ℕ) {s n : ℕ} (h : s ≤ n) (x : PP R P A y t (q + 1
         · exact PolarStageInclusions.extend_extendLE R (G (q + 1)) h (coordinates q s x).1
         · exact PolarStageInclusions.extend_extendLE R (G q) h (coordinates q s x).2
 
+set_option maxHeartbeats 850000 in
+-- The successor case reduces the inclusion on degree-zero pole quotients.
 /-- Increasing a degree-zero pole bound pads the Laurent array by zero. -/
 theorem coordZero_incLE {s n : ℕ} (h : s ≤ n) (x : PP R P A y t 0 s) :
     coordinatesZero n (incLE R P A y t 0 h x) =
@@ -118,6 +119,8 @@ theorem coordZero_incLE {s n : ℕ} (h : s ≤ n) (x : PP R P A y t 0 s) :
 
 variable [Module.Flat R K]
 
+set_option maxHeartbeats 1400000 in
+-- Rewriting on pure tensors unfolds the positive-degree pole-stage inclusion.
 omit [Module.Flat R K] in
 /-- Extended positive-degree coordinates keep the original Laurent support. -/
 theorem coordK_incLE (q : ℕ) {s n : ℕ} (h : s ≤ n) (x : PPK R K P A y t (q + 1) s) :

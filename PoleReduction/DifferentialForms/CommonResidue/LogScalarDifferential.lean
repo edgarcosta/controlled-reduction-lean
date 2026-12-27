@@ -12,7 +12,6 @@ open scoped TensorProduct
 set_option maxRecDepth 2048
 set_option maxSynthPendingDepth 8
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 2000000
 
 namespace Projective.CommonResidue
 
@@ -71,6 +70,8 @@ local notation "G" => fun q => (LogForms R (P ⧸ Ideal.span (Singleton.singleto
 local notation "d" => dC R P y f e hy t hyS ht
 local notation "coordinatesK" => coordK R K P A y t hyS ht f e hy
 
+set_option maxHeartbeats 1450000 in
+-- The pure tensor case rewrites the positive-degree differential through both coordinate maps.
 /-- Positive finite coordinates commute with the scalar-extended differential. -/
 theorem coordK_d (q s : ℕ) (x : PPK R K P A y t (q + 1) s) :
     coordinatesK (q + 1) (s + 1) (boundedDK R K P A y f g e eA hy hyA t (q + 1) s x) =
@@ -84,6 +85,8 @@ theorem coordK_d (q s : ℕ) (x : PPK R K P A y t (q + 1) s) :
       (a ⊗ₜ[R] coord R P y hyS t ht A f e hy q s x)
   | add x z hx hz => simp only [map_add, hx, hz]
 
+set_option maxHeartbeats 600000 in
+-- The pure tensor case unfolds the degree-zero coordinate maps.
 /-- Function coordinates commute with the scalar-extended differential. -/
 theorem coordZeroK_d (s : ℕ) (x : PPK R K P A y t 0 s) :
     coordinatesK 0 (s + 1) (boundedDK R K P A y f g e eA hy hyA t 0 s x) =

@@ -13,7 +13,6 @@ open scoped BigOperators TensorProduct
 open Projective.CommonResidue
 open MvPolynomial KaehlerDifferential
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 400000
 set_option maxRecDepth 2048
 set_option maxSynthPendingDepth 8
 
@@ -543,6 +542,8 @@ variable {R : Type} [CommRing R] [IsDomain R]
   [LinearOrder F.Cone] [Nonempty F.Cone] [Nonempty F.EffectivePiece]
 
 
+set_option maxHeartbeats 650000 in
+-- Evaluating on the fixed chart unfolds the cochain differential.
 theorem effective_ambient_coefficient_integral
     (c : F.Cone) (hc : IsUnit (f.coeff (F.vertex c)))
     (lambda : F.EffectiveTotal 0 (n + 1))
@@ -591,6 +592,8 @@ theorem effective_ambient_coefficient_integral
 
 variable [hCharZero : CharZero K]
 
+set_option maxHeartbeats 350000 in
+-- The final rewrites compare scaled integral and generic cochains.
 include hFrac hCharZero in
 theorem effective_integral_log_representative
     (hf : FaceNondegenerate f) (c : F.Cone) (hc : IsUnit (f.coeff (F.vertex c)))

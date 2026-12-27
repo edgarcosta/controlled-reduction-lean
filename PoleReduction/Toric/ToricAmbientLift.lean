@@ -14,7 +14,6 @@ form over a fraction field with integral residue admits a closed integral lift m
 
 noncomputable section
 set_option maxSynthPendingDepth 8
-set_option maxHeartbeats 400000
 set_option maxRecDepth 2048
 open scoped BigOperators TensorProduct
 
@@ -239,6 +238,8 @@ namespace Projective.CommonResidue.LogChartData
 universe u
 variable {R : Type u} [CommRing R] (D : LogChartData R)
 
+set_option maxHeartbeats 450000 in
+-- The residue kernel calculation unfolds the logarithmic quotient and its regular range.
 private theorem ambient_resL_zero (q : ℕ) (x : L R D.P D.A D.y D.t (q + 1)) :
     resL R D.P D.A D.y D.t D.hyS D.ht D.f D.e D.hy q x = 0 ↔
       x.val ∈ LinearMap.range (reg R D.P D.A D.y (q + 1)) := by
@@ -256,6 +257,8 @@ private theorem ambient_resL_zero (q : ℕ) (x : L R D.P D.A D.y D.t (q + 1)) :
     change e (logClass R D.P D.A D.y D.t q x) = 0
     rw [hc, map_zero]
 
+set_option maxHeartbeats 450000 in
+-- Lifting a residue through the quotient unfolds the logarithmic class map.
 private theorem ambient_resL_surjective (q : ℕ) :
     Function.Surjective (resL R D.P D.A D.y D.t D.hyS D.ht D.f D.e D.hy q) := by
   intro z
@@ -549,6 +552,8 @@ theorem effectiveToGeneric_head (a q : ℕ) (x : CechTotal.Cochain F.effectiveIn
   | succ q =>
     exact Prod.ext rfl (F.effectiveToGeneric_zero K (a + 1) q)
 
+set_option maxHeartbeats 500000 in
+-- The componentwise equality compares the tensor-extended Cech differentials.
 theorem effectiveToGeneric_differential (a q : ℕ) (x : F.EffectiveTotal a q) :
     F.effectiveToGeneric K a (q + 1) (F.effectiveDifferential a q x) =
       (F.effectiveCover K).genDifferential a q (F.effectiveToGeneric K a q x) := by
@@ -618,6 +623,8 @@ private theorem supported_zero_constant (z : AddMonoidAlgebra R (σ → ℤ))
   · rw [AddMonoidAlgebra.coeff_single, Finsupp.single_eq_of_ne hw]
     exact Finsupp.notMem_support_iff.mp (fun h => hw (hs w h))
 
+set_option maxHeartbeats 350000 in
+-- The coefficient rewrite reduces the exterior basis and its fraction-field map.
 private theorem effectiveInvariant_coeff (q : ℕ) (v : Set.powersetCard σ q →₀ R)
     (I : Index F.EffectivePiece 0) (s : Set.powersetCard σ q) :
     ((F.effectivePoleEquiv 0 q I.val
@@ -905,6 +912,8 @@ private theorem effectiveRegularRows (hf : FaceNondegenerate f) (a q : ℕ) :
     (fun {_ _ _} h h' q => F.effectiveRes_comp h h' q) a q
 
 set_option synthInstance.maxHeartbeats 100000 in
+set_option maxHeartbeats 650000 in
+-- Transporting exactness checks the tensor-extended cochain maps and their targets.
 private theorem effectiveGenericRows (hf : FaceNondegenerate f) (a q : ℕ)
     (x : (F.effectiveCover K).GenCochain (a + 1) q)
     (hx : ∀ I, x I ∈ F.effectiveGenericPole K 0 q I.val)
@@ -1019,6 +1028,8 @@ private theorem effectiveGenericInvariant_injective (q : ℕ) :
   exact congrFun ((F.effectiveGenericRegularInvariant_coe K q v).trans
     (h.trans (F.effectiveGenericRegularInvariant_coe K q w).symm)) I
 
+set_option maxHeartbeats 450000 in
+-- Applying regular row exactness unfolds the degree-zero Cech cochains.
 private theorem effectiveRegularKernel_le (hf : FaceNondegenerate f) (q : ℕ) :
     (F.effectiveRegularDelta 0 q).ker ≤ (F.effectiveRegularInvariant q).range := by
   intro eta heta
