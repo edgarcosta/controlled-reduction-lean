@@ -1,6 +1,5 @@
 import PoleReduction.DifferentialForms.LocalizedPoleFiltration
 import PoleReduction.DifferentialForms.ComplementGlobalDescent
-import PoleReduction.DifferentialForms.ComplementChartDeRham
 
 /-! # Geometric pole bounds on the projective complement
 

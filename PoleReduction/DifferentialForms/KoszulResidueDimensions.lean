@@ -1,6 +1,6 @@
 import PoleReduction.DifferentialForms.KoszulHilbertSeries
 import Mathlib.Data.ZMod.Basic
-import Mathlib.Tactic
+import Mathlib.Tactic.Linarith
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Polynomial.Coeff
 import Mathlib.Data.Fin.Tuple.Basic

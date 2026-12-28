@@ -1,6 +1,15 @@
 import PoleReduction.Toric.ToricPoleBound
 import PoleReduction.Toric.NewtonVertices
 
+/-!
+# Toric pole reduction and integral coordinates
+
+For a nonzero face-nondegenerate Laurent polynomial with unit vertex coefficients,
+a smooth fan gives bounded representatives modulo exact forms. For prime `p`, the
+pole exponent clears denominators if integers prime to `p` are units. In an integral
+toric basis, the scaled coordinates are integral if the torus dimension is at most `p`.
+-/
+
 noncomputable section
 
 namespace Projective.Toric
@@ -12,6 +21,11 @@ variable {R : Type} [CommRing R] [hR : IsDomain R]
   (f : AddMonoidAlgebra R (Fin (n + 1) -> Int))
 
 include hR hFrac hFlat hCharZero in
+/-- For prime `p` and a domain `R` with characteristic-zero fraction field `K`, assume `f` is
+nonzero, face-nondegenerate, has unit vertex coefficients, and integers prime to `p` are units.
+Then `p ^ poleExponent p (n + 1) m` times the pole form of a numerator over `R`
+supported in `m` times the Newton polytope has a representative modulo exact forms.
+Its numerator also has coefficients in `R` and is supported in `(n + 1)` times that polytope. -/
 theorem toric_boundedRepresentative (hf0 : Not (f = 0)) :
     forall (hf : FaceNondegenerate f)
       (hvertices : forall v, Membership.mem f.coeff.support v ->
@@ -34,6 +48,10 @@ theorem toric_boundedRepresentative (hf0 : Not (f = 0)) :
     (hvertices (F.vertex c) (F.vertex_mem c) (F.vertex_mem_extremePoints c))
 
 include hR hFrac hFlat hCharZero in
+/-- Under the hypotheses of `toric_boundedRepresentative`, if `n + 1 <= p`, all
+coordinates of a scaled pole class in the supplied `IntegralToricBasis` come from `R`.
+The scaling factor is `p ^ poleExponent p (n + 1) m` for a numerator supported in
+`m` times the Newton polytope. -/
 theorem toric_coordinates (hf0 : Not (f = 0)) :
     forall (hf : FaceNondegenerate f)
       (hvertices : forall v, Membership.mem f.coeff.support v ->

@@ -1,5 +1,4 @@
 import PoleReduction.DifferentialForms.LaurentEvaluation
-import PoleReduction.DifferentialForms.ToricControlledRow
 import Mathlib.Algebra.MvPolynomial.PDeriv
 import Mathlib.LinearAlgebra.Matrix.DotProduct
 import Mathlib.FieldTheory.IsAlgClosed.Basic

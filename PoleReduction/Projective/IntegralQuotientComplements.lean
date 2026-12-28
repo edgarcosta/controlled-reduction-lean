@@ -1,6 +1,5 @@
 import PoleReduction.Projective.IntegralMonomialBasis
 import PoleReduction.DifferentialForms.GriffithsMonomialLifts
-import PoleReduction.DifferentialForms.IntegralReductionSplitting
 import PoleReduction.DifferentialForms.KoszulResidueDimensions
 import Mathlib.RingTheory.Localization.FractionRing
 import Mathlib.RingTheory.WittVector.Domain

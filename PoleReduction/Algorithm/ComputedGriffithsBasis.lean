@@ -14,8 +14,6 @@ Here the ambient dimension is `N = n + 1`, as in the projective cohomology files
 -/
 
 noncomputable section
-set_option backward.isDefEq.respectTransparency true
-set_option maxRecDepth 2048
 
 namespace Projective.VerifiedAlgorithm
 
@@ -242,6 +240,8 @@ def computedGriffithsFamily (i : ComputedGriffithsIndex C (d := d) f) :
   complementNumeratorClass (WittVector C.p C.k) F f hf hd i.1.val
     (computedGriffithsMonomial C f _ i.2)
 
+set_option maxRecDepth 2048 in
+-- The low-pole unit-reduction rewrite exceeds the default recursion depth.
 omit [IsFractionRing (WittVector C.p C.k) F] in
 private theorem computed_lowPole_mem (hp : n + 1 < C.p)
     (j : Nat) (hj : j ≤ n + 1)

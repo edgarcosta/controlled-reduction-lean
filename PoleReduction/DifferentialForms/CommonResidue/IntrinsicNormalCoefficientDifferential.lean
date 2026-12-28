@@ -5,10 +5,6 @@ import PoleReduction.DifferentialForms.CommonResidue.LogNormalCoefficientDiffere
 
 noncomputable section
 set_option autoImplicit false
-set_option maxSynthPendingDepth 8
-set_option maxRecDepth 2048
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 800000
 open scoped Pointwise TensorProduct BigOperators
 
 namespace Projective.CommonResidue.Intrinsic
@@ -39,6 +35,8 @@ local notation "Djet" => normalJetD R P y t hyS ht
 local notation "dc" => fun q : ℕ => tensorCoefficientMap R C (G q) (G (q + 1)) (dB q)
 local notation "dx" => fun q : ℕ => tensorNormalDerivative C (G q)
 
+set_option maxRecDepth 2048 in
+-- The normal jet coordinate comparison exceeds the default recursion depth.
 theorem normalJetD_tangential (q m : ℕ) (a : Coeff R C yC q) :
     Djet q m (Submodule.Quotient.mk (tangential R C yC q a)) =
       Submodule.Quotient.mk
@@ -47,6 +45,8 @@ theorem normalJetD_tangential (q m : ℕ) (a : Coeff R C yC q) :
     (dC_generator R P y t q) (Djet q m)
     (normalJetD_generator R P y t hyS ht q m) a
 
+set_option maxRecDepth 2048 in
+-- The normal jet coordinate comparison exceeds the default recursion depth.
 theorem normalJetD_normal (q m : ℕ) (b : Coeff R C yC q) :
     Djet (q + 1) m (Submodule.Quotient.mk (normal R C yC q b)) =
       Submodule.Quotient.mk (-normal R C yC (q + 1) (dc q b)) :=
@@ -70,6 +70,8 @@ private theorem wedge_self (q : ℕ) (v : LogCotangent R (Polynomial C) yPoly)
     exact ExteriorCons.iotaMulti_cons_cons_self (Polynomial C) q v z
   exact LinearMap.congr_fun h w
 
+set_option maxHeartbeats 800000 in
+-- The numerator coordinate comparison exceeds the default heartbeat budget.
 theorem normalNumeratorD_tangential (q s : ℕ) (a : Coeff R C yC q) :
     D q s (Submodule.Quotient.mk (tangential R C yC q a)) =
       Submodule.Quotient.mk
@@ -94,6 +96,8 @@ theorem normalNumeratorD_normal (q s : ℕ) (b : Coeff R C yC q) :
   simp only [hzero, Submodule.Quotient.mk_zero, smul_zero, sub_zero]
   simp only [map_smul, Submodule.Quotient.mk_neg, Submodule.Quotient.mk_smul, smul_neg]
 
+set_option maxHeartbeats 800000 in
+-- The numerator coordinate comparison exceeds the default heartbeat budget.
 theorem normalNumeratorD_split (q s : ℕ)
     (w : LogForms R (Polynomial C) yPoly (q + 1)) :
     D (q + 1) s (Submodule.Quotient.mk w) =

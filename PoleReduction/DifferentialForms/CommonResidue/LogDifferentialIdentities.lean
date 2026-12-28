@@ -1,5 +1,4 @@
 import PoleReduction.DifferentialForms.CommonResidue.LogFormMaps
-import PoleReduction.DifferentialForms.CommonResidue.LogDeRhamNaturality
 
 /-! # Product rules for logarithmic differentiation
 

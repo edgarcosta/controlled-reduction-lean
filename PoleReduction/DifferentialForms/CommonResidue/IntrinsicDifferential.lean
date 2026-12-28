@@ -5,8 +5,6 @@ import PoleReduction.DifferentialForms.CommonResidue.LogDifferentialIdentities
 
 noncomputable section
 set_option autoImplicit false
-set_option maxSynthPendingDepth 8
-set_option backward.isDefEq.respectTransparency false
 
 namespace Projective.CommonResidue.Intrinsic
 

@@ -1,5 +1,3 @@
-import PoleReduction.DifferentialForms.LocalizedDifferentialBasis
-import PoleReduction.DifferentialForms.GeneralFormMaps
 import PoleReduction.DifferentialForms.LocalizedPoleFiltration
 import Mathlib.LinearAlgebra.Determinant
 

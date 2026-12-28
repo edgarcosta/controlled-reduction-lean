@@ -11,7 +11,6 @@ remainder and the separate ambient coordinate from degree one.
 -/
 
 noncomputable section
-set_option backward.isDefEq.respectTransparency true
 
 namespace Projective.VerifiedAlgorithm
 

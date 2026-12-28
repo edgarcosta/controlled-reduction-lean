@@ -1,4 +1,3 @@
-import PoleReduction.DifferentialForms.LogarithmicPrincipalParts
 import PoleReduction.DifferentialForms.LocalizedFormRestriction
 import PoleReduction.DifferentialForms.CoefficientExteriorDerivative
 import PoleReduction.DifferentialForms.PolynomialModuleDifferential

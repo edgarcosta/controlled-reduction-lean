@@ -11,8 +11,6 @@ The matrix on S uses weight zero, with no scaling or extraction loss.
 -/
 
 noncomputable section
-set_option backward.isDefEq.respectTransparency true
-set_option maxSynthPendingDepth 8
 
 namespace Projective.VerifiedAlgorithm
 

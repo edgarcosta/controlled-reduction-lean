@@ -9,7 +9,6 @@ at bounded poles. Those errors lie in the working power of the Griffiths lattice
 -/
 
 noncomputable section
-set_option backward.isDefEq.respectTransparency true
 
 namespace Projective.VerifiedAlgorithm
 

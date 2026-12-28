@@ -10,7 +10,6 @@ actual open cohomology, with all lower-pole coordinates retained.
 -/
 
 noncomputable section
-set_option backward.isDefEq.respectTransparency true
 
 namespace Projective.VerifiedAlgorithm
 

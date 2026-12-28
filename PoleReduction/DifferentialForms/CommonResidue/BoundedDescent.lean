@@ -43,13 +43,14 @@ variable (res : ∀ {I J : NonemptySet ι}, I.val ⊆ J.val → ∀ q, F q I →
   (hdd : ∀ I q (x : F q I), d I (q + 1) (d I q x) = 0)
 
 include hcomp hcomm hdd in
-/-- Bounded horizontal primitives eliminate all positive Cech components. -/
-theorem bounded_elimination
+/-- In total degree `q`, elimination uses exact rows only in exterior degrees below `q`. -/
+theorem bounded_elimination_of_rows_below
     (hdB : ∀ I q (x : F q I), x ∈ B q I → d I q x ∈ B (q + 1) I)
-    (hrows : ∀ a q (x : Cochain F (a + 1) q),
-      (∀ I, x I ∈ B q I.val) → delta R F res (a + 1) q x = 0 →
-      ∃ y : Cochain F a q, (∀ I, y I ∈ B q I.val) ∧ delta R F res a q y = x)
-    (a q : ℕ) (x : Total F a q) (hx : Bounded R F B a q x)
+    (a q : ℕ)
+    (hrows : ∀ a i, i < q → ∀ x : Cochain F (a + 1) i,
+      (∀ I, x I ∈ B i I.val) → delta R F res (a + 1) i x = 0 →
+      ∃ y : Cochain F a i, (∀ I, y I ∈ B i I.val) ∧ delta R F res a i y = x)
+    (x : Total F a q) (hx : Bounded R F B a q x)
     (hclosed : (differential R F res d a q x).2 = 0) :
     ∃ eta : Cochain F a q, ∃ nu : Primitive F a q,
       (∀ I, eta I ∈ B q I.val) ∧ delta R F res a q eta = 0 ∧
@@ -68,9 +69,9 @@ theorem bounded_elimination
         rw [differential_succ, head_succ] at hh
         change 0 + (differential R F res d (a + 1) q x.2).2 = 0 at hh
         simpa only [zero_add] using hh
-      rcases ih (a + 1) x.2 hx.2 htail with
+      rcases ih (a + 1) (fun a i hi => hrows a i (Nat.lt_succ_of_lt hi)) x.2 hx.2 htail with
         ⟨eta, nu, hetaB, hetaDelta, hnuB, htail_eq⟩
-      obtain ⟨y, hyB, hy⟩ := hrows a q eta hetaB hetaDelta
+      obtain ⟨y, hyB, hy⟩ := hrows a q (Nat.lt_succ_self q) eta hetaB hetaDelta
       let eta' : Cochain F a (q + 1) :=
         x.1 - (-1 : R) ^ a • derivative R F d a q y
       let nu' : Primitive F a (q + 1) := primitiveCons F a q y nu
@@ -101,6 +102,22 @@ theorem bounded_elimination
         cases q with
         | zero => exact hyB
         | succ q => exact ⟨hyB, hnuB⟩
+
+include hcomp hcomm hdd in
+/-- Bounded horizontal primitives eliminate all positive Cech components. -/
+theorem bounded_elimination
+    (hdB : ∀ I q (x : F q I), x ∈ B q I → d I q x ∈ B (q + 1) I)
+    (hrows : ∀ a q (x : Cochain F (a + 1) q),
+      (∀ I, x I ∈ B q I.val) → delta R F res (a + 1) q x = 0 →
+      ∃ y : Cochain F a q, (∀ I, y I ∈ B q I.val) ∧ delta R F res a q y = x)
+    (a q : ℕ) (x : Total F a q) (hx : Bounded R F B a q x)
+    (hclosed : (differential R F res d a q x).2 = 0) :
+    ∃ eta : Cochain F a q, ∃ nu : Primitive F a q,
+      (∀ I, eta I ∈ B q I.val) ∧ delta R F res a q eta = 0 ∧
+      PrimitiveBounded R F B a q nu ∧
+      x = head R F a q eta + primitiveDifferential R F res d a q nu :=
+  bounded_elimination_of_rows_below R F B res d hcomp hcomm hdd hdB a q
+    (fun a i _ => hrows a i) x hx hclosed
 
 include hcomp hcomm hdd in
 /-- On an affine cover, a total primitive of a compatible head has a compatible primitive. -/

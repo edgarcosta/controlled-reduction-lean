@@ -13,7 +13,6 @@ term; separatedness of the computed lattice gives the exact ambient column.
 -/
 
 noncomputable section
-set_option backward.isDefEq.respectTransparency true
 
 namespace Projective.VerifiedAlgorithm
 

@@ -1,6 +1,5 @@
 import PoleReduction.Projective.GriffithsCohomologySpanAllPrimes
 import PoleReduction.Projective.GriffithsIndependence
-import PoleReduction.Projective.WittCharacteristicZero
 import Mathlib.LinearAlgebra.Basis.Submodule
 import Mathlib.RingTheory.Flat.Localization
 

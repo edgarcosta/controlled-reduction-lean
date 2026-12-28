@@ -14,7 +14,6 @@ intersection condition makes the resulting valuative lift unique, including on t
 noncomputable section
 
 set_option autoImplicit false
-set_option maxSynthPendingDepth 8
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry MvPolynomial
 open scoped BigOperators

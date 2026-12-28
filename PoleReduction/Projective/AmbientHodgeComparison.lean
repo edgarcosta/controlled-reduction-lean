@@ -8,9 +8,6 @@ with its horizontal part of weight zero over every commutative ring.
 
 noncomputable section
 set_option autoImplicit false
-set_option maxSynthPendingDepth 8
-set_option maxRecDepth 2048
-set_option backward.isDefEq.respectTransparency false
 open scoped BigOperators
 open CategoryTheory CategoryTheory.Limits
 open Projective Projective.Hypersurface Projective.DifferentialForms
@@ -136,6 +133,8 @@ theorem ambientProjection_inclusion (a q : Nat) (x : submoduleCechRow R (n + 1) 
 
 set_option maxHeartbeats 800000 in
 -- Transport through categorical homology exceeds the default elaboration budget.
+set_option backward.isDefEq.respectTransparency false in
+-- The homology comparison rewrites must unfold the induced Cech maps.
 def horizontalAmbientHomologyEquiv (a q : Nat) :
     (horizontalZeroWeightComplex R (n + 1) q).homology a ≃ₗ[R]
       (ambientStandardCechComplex R (n + 1) q).homology a := by

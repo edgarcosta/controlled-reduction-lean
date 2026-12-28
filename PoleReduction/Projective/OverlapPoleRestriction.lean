@@ -1,7 +1,5 @@
 import PoleReduction.DifferentialForms.LocalizedFormRestriction
 import PoleReduction.Projective.UnitEquationChange
-import PoleReduction.DifferentialForms.ComplementOverlapAlgebra
-import PoleReduction.Projective.ChartPrincipalPartDeRham
 import PoleReduction.Projective.OverlapLocalGeometry
 
 /-!

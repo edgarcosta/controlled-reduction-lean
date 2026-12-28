@@ -1,5 +1,4 @@
 import PoleReduction.Projective.IntegralStandardCechScalarExtension
-import PoleReduction.Projective.FormsScalarExtension
 import Mathlib.LinearAlgebra.TensorProduct.Pi
 
 /-!

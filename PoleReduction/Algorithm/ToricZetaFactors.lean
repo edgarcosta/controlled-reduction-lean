@@ -1,5 +1,5 @@
 import PoleReduction.Algorithm.ToricOutputContract
-import PoleReduction.Toric.ToricFan
+import PoleReduction.Algorithm.ToricFanCertificate
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
@@ -26,12 +26,30 @@ local notation "K" => FractionRing (WittVector C.p C.k)
 local instance : CharZero K :=
   Projective.wittFractionField_charZero (p := C.p) (k := C.k) _
 
-/-- The equality of normal cones excludes a smooth subdivision of a singular fan. -/
+/-- Integer rays and certificates pass the finite fan checks. -/
 structure ToricZetaFan where
-  fan : SmoothFan I.equation
-  normal_cones : forall c w,
-    (forall i, 0 <= (fan.basis c).repr w i) ↔
-      forall v, Membership.mem I.equation.coeff.support v -> 0 <= dotProduct (v - fan.vertex c) w
+  data : ToricFanData I.N
+  checked : toricFanCheck I data = true
+  certificate : ToricFanCertificate I data
+  certificate_checked : toricFanCertificateCheck I data certificate = true
+
+theorem ToricZetaFan.validity (F : ToricZetaFan I) : ToricFanValidity I F.data F.checked :=
+  toricFanCertificateCheck_sound I F.data F.certificate F.checked F.certificate_checked
+
+noncomputable def ToricZetaFan.fan (F : ToricZetaFan I) : SmoothFan I.equation where
+  Cone := Fin F.data.cones
+  basis := F.data.basis I F.checked
+  vertex := F.data.vertex
+  vertex_mem := toricFanCheck_vertex_mem I F.data F.checked
+  vertex_le := toricFanCheck_vertex_le I F.data F.checked
+  inter := F.validity.inter
+  complete := F.validity.complete
+
+theorem ToricZetaFan.normal_cones (F : ToricZetaFan I) (c : F.fan.Cone)
+    (w : Fin I.N -> Int) :
+    (forall i, 0 <= (F.fan.basis c).repr w i) ↔
+      forall v, v ∈ I.equation.coeff.support -> 0 <= dotProduct (v - F.fan.vertex c) w :=
+  F.validity.normal_cones c w
 
 /-- A face is represented by its primitive rays; repeated faces are counted once. -/
 def toricFanFaces (F : ToricZetaFan I) : Finset (Finset (Fin I.N -> Int)) :=

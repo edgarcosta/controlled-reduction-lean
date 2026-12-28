@@ -1,5 +1,4 @@
 import PoleReduction.DifferentialForms.GriffithsMonomialLifts
-import PoleReduction.DifferentialForms.IntegralReductionSplitting
 
 /-! # Fixed integral decompositions with selected monomial remainders
 

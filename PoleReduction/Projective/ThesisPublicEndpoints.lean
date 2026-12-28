@@ -2,6 +2,15 @@ import PoleReduction.Projective.DworkFrobeniusSeries
 import PoleReduction.Projective.FrobeniusSummaryWitt
 import PoleReduction.DifferentialForms.ControlledProjectiveReduction
 
+/-!
+# Frobenius precision and polynomial recovery in thesis Chapter 1
+
+Controlled reduction paths give factorial-scaled Dwork sums. The supplied Dwork
+comparison, tail bounds, and rounding bounds turn these into column approximations.
+Coefficient congruences at sufficient precision, size bounds, and duality then
+certify integer polynomial recovery.
+-/
+
 noncomputable section
 set_option maxSynthPendingDepth 8
 set_option maxRecDepth 2048

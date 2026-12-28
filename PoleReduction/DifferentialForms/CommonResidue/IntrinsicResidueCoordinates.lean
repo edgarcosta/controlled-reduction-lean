@@ -4,10 +4,6 @@ import PoleReduction.DifferentialForms.CommonResidue.IntrinsicPrincipalParts
 
 noncomputable section
 set_option autoImplicit false
-set_option maxSynthPendingDepth 8
-set_option maxRecDepth 2048
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 800000
 open scoped Pointwise TensorProduct BigOperators
 
 namespace Projective.CommonResidue.Intrinsic
@@ -125,6 +121,10 @@ local notation "yC" => fun i => algebraMap P C (y i)
 local notation "G" => fun q => (LogForms R C yC q : Type _)
 local notation "coordinates" => coord R P y hyS t ht A
 
+set_option maxRecDepth 2048 in
+-- The logarithmic stage comparison exceeds the default recursion depth.
+set_option maxHeartbeats 800000 in
+-- The logarithmic stage comparison exceeds the default heartbeat budget.
 theorem coord_logStage (q m : ℕ) (w : LogForms R P y q) :
     coordinates q (m + 1) (logStage R P A y t q m w) =
       FinitePolarLogReduction.residueSection R G m q (logFormMap R P y C q w) := by
@@ -153,6 +153,8 @@ theorem coord_logStage (q m : ℕ) (w : LogForms R P y q) :
     funext i
     cases i using Fin.lastCases <;> simp
 
+set_option maxHeartbeats 800000 in
+-- The logarithmic coordinate comparison exceeds the default heartbeat budget.
 theorem log_membership (q m : ℕ) (x : PP R P A y t (q + 1) (m + 1)) :
     x.val ∈ LinearMap.range (logGenerator R P A y t q) ↔
       coordinates q (m + 1) x =
@@ -183,6 +185,8 @@ def logarithmicResidue (q : ℕ) : LinearMap.range (logGenerator R P A y t q) �
     (coordinates q 1 (logStage R P A y t q 0 w)) = _
   rw [coord_logStage, FinitePolarLogReduction.residue_residueSection]
 
+set_option maxHeartbeats 800000 in
+-- The logarithmic coordinate comparison exceeds the default heartbeat budget.
 theorem logarithmicResidue_injective (q : ℕ) :
     Function.Injective (logarithmicResidue R P A y t hyS ht q) := by
   intro x z hxz

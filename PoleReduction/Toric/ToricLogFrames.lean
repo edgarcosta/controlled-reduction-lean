@@ -1,6 +1,5 @@
 import PoleReduction.Toric.ToricChartGluing
 import PoleReduction.DifferentialForms.CommonResidue.LogChartHom
-import PoleReduction.DifferentialForms.CommonResidue.LogExteriorDerivative
 import Mathlib.LinearAlgebra.Matrix.Basis
 import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 import Mathlib.LinearAlgebra.Basis.SMul

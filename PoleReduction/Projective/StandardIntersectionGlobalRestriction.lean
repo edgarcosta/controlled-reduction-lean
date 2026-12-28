@@ -1,6 +1,5 @@
 import PoleReduction.Projective.StandardIntersectionChartComposition
 import PoleReduction.Projective.StandardIntersectionRestriction
-import PoleReduction.DifferentialForms.ComplementGlobalForms
 import PoleReduction.DifferentialForms.ComplementGlobalDeRham
 import PoleReduction.Projective.ComplementGeometricPoleFiltration
 

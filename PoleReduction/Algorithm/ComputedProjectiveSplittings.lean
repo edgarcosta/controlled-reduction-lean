@@ -13,7 +13,6 @@ computed with the same pivots and the finite unit inverse.
 -/
 
 noncomputable section
-set_option backward.isDefEq.respectTransparency true
 
 namespace Projective.VerifiedAlgorithm
 

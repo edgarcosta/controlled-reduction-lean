@@ -1,6 +1,5 @@
 import PoleReduction.Toric.ToricChartGluing
 import PoleReduction.DifferentialForms.CommonResidue.LogChartHom
-import PoleReduction.DifferentialForms.CommonResidue.TheoremLogCharts
 
 /-! # The toric adapted cover and its common residue theorem
 

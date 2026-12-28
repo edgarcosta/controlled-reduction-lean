@@ -3,7 +3,7 @@ import Mathlib.Algebra.Exact.Basic
 import Mathlib.Algebra.Homology.HomologicalComplex
 import Mathlib.LinearAlgebra.Prod
 import Mathlib.RingTheory.Regular.RegularSequence
-import Mathlib.Tactic
+import Mathlib.Tactic.Abel
 
 /-!
 # A finite Koszul complex and exactness from regular elements in its ideal

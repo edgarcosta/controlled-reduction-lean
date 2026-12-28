@@ -4,6 +4,14 @@ import Mathlib.LinearAlgebra.TensorProduct.Pi
 import Mathlib.LinearAlgebra.TensorProduct.Basis
 import Mathlib.RingTheory.Flat.TorsionFree
 
+/-!
+# Ambient cohomology and closed integral lifts on toric covers
+
+For a face-nondegenerate Laurent polynomial, Cech row exactness identifies regular
+ambient cohomology with invariant logarithmic forms. In top degree, a closed logarithmic
+form over a fraction field with integral residue admits a closed integral lift modulo regular forms.
+-/
+
 noncomputable section
 set_option maxSynthPendingDepth 8
 set_option maxHeartbeats 400000

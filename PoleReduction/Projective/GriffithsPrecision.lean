@@ -1,5 +1,4 @@
 import PoleReduction.Projective.GriffithsCohomologyBasis
-import PoleReduction.Projective.InitialNumeratorPoleBound
 import Mathlib.RingTheory.Localization.Integer
 import Mathlib.RingTheory.WittVector.DiscreteValuationRing
 

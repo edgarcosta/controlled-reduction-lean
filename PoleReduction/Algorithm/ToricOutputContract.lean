@@ -21,8 +21,6 @@ Integrality and Deligne's bound remain cited inputs.
 
 noncomputable section
 
-set_option maxSynthPendingDepth 8
-
 namespace Projective.VerifiedAlgorithm
 
 open Projective.Toric Projective.ToricChart
@@ -277,6 +275,12 @@ structure ToricCompactComparison
 
 attribute [instance] ToricCompactComparison.ambient_finite ToricCompactComparison.compact_finite
 
+theorem ToricCompactComparison.interior_finite
+    {F : Module.End (FractionRing (WittVector C.p C.k)) (toricInteriorSpace I)}
+    (T : ToricCompactComparison I F) :
+    Module.Finite (FractionRing (WittVector C.p C.k)) (toricInteriorSpace I) :=
+  Module.Finite.equiv T.primitiveComparison
+
 /-- Supplied compact and Laurent comparisons, including integrality and purity.
 For a smooth compact primitive realization, use Deligne, Theorem (1.6), p. 276,
 and Katz-Messing, Theorem 1, p. 74; AKR, Proposition 2.4.1, gives the lift comparison.
@@ -289,11 +293,11 @@ structure ToricOutputContract where
   dwork_frobenius : ToricDworkComparison I openFrobenius
   interior_preserved : forall x, x ∈ toricInteriorSpace I ->
     openFrobenius x ∈ toricInteriorSpace I
-  [finite : Module.Finite (FractionRing (WittVector C.p C.k)) (toricInteriorSpace I)]
   comparison : ToricCompactComparison I
     (toricNormalizedFrobenius I openFrobenius interior_preserved)
   determinant : Polynomial Int
-  integral_determinant : determinant.map (Int.castRingHom _) =
+  integral_determinant : letI := comparison.interior_finite I
+    determinant.map (Int.castRingHom _) =
     toricReciprocalDeterminant
       (toricNormalizedFrobenius I openFrobenius interior_preserved)
   deligne : forall i : Nat, determinant.coeff i ^ 2 <=
@@ -302,12 +306,17 @@ structure ToricOutputContract where
   /-- The inherited-factor formula follows from the supplied compact comparisons
   and the proper trace formula. CHK's Section 2 display does not state this factor.
   Above the middle, AKR Proposition 2.4.1(b) requires twisted Gysin. -/
-  zeta_identification : comparison.zeta =
+  zeta_identification : letI := comparison.interior_finite I
+    comparison.zeta =
     toricCompactInheritedFactor I comparison.ambient comparison.ambientFrobenius *
       (let D := algebraMap _ (RatFunc (FractionRing (WittVector C.p C.k)))
         (toricReciprocalDeterminant
           (toricNormalizedFrobenius I openFrobenius interior_preserved))
       if Even I.N then D else D⁻¹)
+
+theorem ToricOutputContract.finite (T : ToricOutputContract I) :
+    Module.Finite (FractionRing (WittVector C.p C.k)) (toricInteriorSpace I) :=
+  T.comparison.interior_finite I
 
 /-- The pure weight N-1 estimate gives an integer bound for every coefficient. -/
 theorem toricTarget_bound (T : ToricOutputContract I) (i : Nat) :

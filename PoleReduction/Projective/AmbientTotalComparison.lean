@@ -9,9 +9,6 @@ The exterior derivative vanishes on this product, and its complement has exact t
 
 noncomputable section
 set_option autoImplicit false
-set_option maxSynthPendingDepth 8
-set_option maxRecDepth 2048
-set_option backward.isDefEq.respectTransparency false
 open CategoryTheory CategoryTheory.Limits
 open Projective Projective.Hypersurface Projective.DifferentialForms
 
@@ -184,6 +181,8 @@ def diagonalTotalComparison (r : Nat) : horizontalDiagonalShortComplex R n 0 r �
   comm₁₂ := ModuleCat.hom_ext (LinearMap.ext (totalComparisonLeft_comm R n r))
   comm₂₃ := ModuleCat.hom_ext (LinearMap.ext (totalComparisonRight_comm R n r))
 
+set_option backward.isDefEq.respectTransparency false in
+-- The total-complex comparison must unfold the induced diagonal maps.
 theorem totalDiagonalProjection_closed (r : Nat) (z : (totalRow R n r).X₂)
     (hz : (totalRow R n r).g z = 0) :
     (horizontalDiagonalShortComplex R n 0 r).g (totalDiagonalProjection R n 0 r z) = 0 := by
@@ -198,6 +197,8 @@ theorem totalDiagonalProjection_closed (r : Nat) (z : (totalRow R n r).X₂)
   rw [ambientStandardCechTotalComplex_d] at hz
   rw [show ambientStandardCechTotalDifferential R (n + 1) 0 r z = 0 from hz, map_zero]
 
+set_option backward.isDefEq.respectTransparency false in
+-- The total-complex comparison must unfold the induced diagonal maps.
 def totalHomologyEquiv (r : Nat) :
     (horizontalDiagonalShortComplex R n 0 r).homology ≃ₗ[R]
       (ambientStandardCechTotalComplex R (n + 1) 0).homology r := by

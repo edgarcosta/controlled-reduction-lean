@@ -1,5 +1,4 @@
 import PoleReduction.Projective.ComplementConeForms
-import PoleReduction.DifferentialForms.ComplementChartPrimitive
 import PoleReduction.DifferentialForms.ComplementGlobalDeRham
 
 /-! # Cone pullback and the original projective chart restrictions

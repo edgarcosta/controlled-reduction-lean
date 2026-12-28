@@ -8,7 +8,6 @@ The logarithmic relations lift because `dy wedge dlog(y) = 0`.
 
 noncomputable section
 set_option autoImplicit false
-set_option maxSynthPendingDepth 8
 
 namespace Projective.CommonResidue.IntrinsicLogDifferential
 
@@ -325,10 +324,14 @@ open Projective.CommonResidue.IntrinsicLogDifferential
 variable (R A : Type*) [CommRing R] [CommRing A] [Algebra R A]
 variable {I : Type*} (y : I -> A)
 
+/-- The rule `d(a w) = da wedge w` on wedges of exact differentials and `dlog(y i)`
+for a degree-one family of `R`-linear maps on logarithmic forms. -/
 def IsLogDifferential (d : (q : Nat) -> LogForms R A y q →ₗ[R] LogForms R A y (q+1)) : Prop :=
   ∀ q a v, d q (weightedLogWedge R A y q a v) =
     weightedLogWedge R A y (q+1) 1 (Fin.cons (Sum.inl a) v)
 
+/-- Logarithmic forms over a commutative `R`-algebra admit an `R`-linear differential
+satisfying the generator rule `IsLogDifferential` and `d (d x) = 0` in every degree. -/
 theorem exists_logDifferential_sq_zero :
     ∃ d : (q : Nat) -> LogForms R A y q →ₗ[R] LogForms R A y (q+1),
       IsLogDifferential R A y d ∧ ∀ q x, d (q+1) (d q x) = 0 := by

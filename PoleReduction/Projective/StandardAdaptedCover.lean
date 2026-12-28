@@ -2,7 +2,6 @@ import PoleReduction.DifferentialForms.CommonResidue.AdaptedCover
 import PoleReduction.Projective.StandardCechRecordedDescent
 import PoleReduction.Projective.TensorStandardIntersectionResidue
 import PoleReduction.Projective.SmoothDivisorFormScalarExtension
-import PoleReduction.Projective.FormsScalarExtensionDifferential
 import Mathlib.RingTheory.Flat.TorsionFree
 
 /-!

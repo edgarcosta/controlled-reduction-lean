@@ -1,8 +1,5 @@
 import PoleReduction.Projective.IntegralQuotientComplements
-import PoleReduction.DifferentialForms.ComplementNumeratorBaseChange
 import PoleReduction.DifferentialForms.ComplementNumeratorReduction
-import PoleReduction.DifferentialForms.GradedMonomialBasis
-import PoleReduction.DifferentialForms.PolynomialPoleReduction
 import Mathlib.Algebra.MvPolynomial.Degrees
 import Mathlib.RingTheory.MvPolynomial.EulerIdentity
 import Mathlib.LinearAlgebra.Pi
@@ -10,7 +7,9 @@ import Mathlib.LinearAlgebra.FreeModule.Basic
 import Mathlib.LinearAlgebra.Dimension.Finrank
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Matrix.Basic
-import Mathlib.Tactic
+import Mathlib.Tactic.Abel
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-!
 # Recursive nondegenerate reduction

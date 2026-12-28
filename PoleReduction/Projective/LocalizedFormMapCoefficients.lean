@@ -1,5 +1,4 @@
 import PoleReduction.DifferentialForms.GeneralFormMaps
-import PoleReduction.DifferentialForms.LocalizedDifferentialBasis
 
 /-!
 # Faithful form pullback between compatible polynomial localizations

@@ -4,7 +4,6 @@ import Mathlib.Algebra.Module.Submodule.Range
 
 noncomputable section
 set_option autoImplicit false
-set_option maxSynthPendingDepth 8
 namespace Projective.CommonResidue
 
 theorem exists_closed_lift_of_ambient_descent {R : Type*} [CommRing R]
