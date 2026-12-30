@@ -42,6 +42,7 @@ theorem complementChartPoleForm_eq_chartPolynomial (i : Fin (n + 2))
 include hf0
 
 set_option maxHeartbeats 1600000 in
+-- Extracting the chart numerators and rewriting their homogeneous lifts dominate elaboration.
 /-- Every geometrically bounded compatible top form has a homogeneous polynomial numerator. -/
 theorem exists_complementCompatibleNumerator_of_geometricPole (m : ℕ)
     (w : complementCompatibleForms R f hf (n + 1))
@@ -65,7 +66,6 @@ theorem exists_complementCompatibleNumerator_of_geometricPole (m : ℕ)
   rw [complementChartPoleForm_eq_chartPolynomial, hB.2 i]
   exact (hb i).symm
 
-set_option maxHeartbeats 1600000 in
 /-- Every actual global bounded-pole top form has the required homogeneous numerator. -/
 theorem exists_complementGlobalNumerator_of_geometricPole (hd : 0 < d) (m : ℕ)
     (w : Forms R (ComplementRing R (n + 1) f) (n + 1))
@@ -119,7 +119,9 @@ attribute [local instance] complementCoefficientAlgebra complementCoefficientTow
 attribute [local instance] complementBaseChangeAlgebra complementBaseChangeTower
 attribute [local instance] baseChangeModuleCatModule baseChangeModuleCatTower
 
-/-- Integral geometric and homogeneous numerator pole stages agree after actual coefficient extension. -/
+/--
+Integral geometric and homogeneous numerator pole stages agree after actual coefficient extension.
+-/
 theorem complementNumeratorPoleSubmodule_eq_geometric (hd : 0 < d) (m : ℕ) :
     complementNumeratorPoleSubmodule R S f hf hd m =
       complementGeometricPoleSubmodule R f hf S hd m := by

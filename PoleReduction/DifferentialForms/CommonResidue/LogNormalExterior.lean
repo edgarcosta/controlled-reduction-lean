@@ -50,8 +50,6 @@ def mapJet (h : A →ₐ[R] B) (hy : ∀ i, h (y i) = z i)
     mapJet R A y B z h hy t s hs q m (Submodule.Quotient.mk w) =
       Submodule.Quotient.mk (LogFormMaps.map R A y B z h hy q w) := rfl
 
-set_option maxHeartbeats 800000 in
--- Comparing the scalar actions through the quotient requires additional normalization.
 /-- Boundary-preserving algebra equivalences transport finite logarithmic form jets. -/
 def jetEquiv (e : A ≃ₐ[R] B) (he : ∀ i, e (y i) = z i)
     (t : A) (s : B) (hs : e t = s) (q m : ℕ) :
@@ -65,8 +63,6 @@ def jetEquiv (e : A ≃ₐ[R] B) (he : ∀ i, e (y i) = z i)
     (LinearMap.ext fun x => Quotient.inductionOn' x fun w =>
       congrArg Submodule.Quotient.mk ((LogFormMaps.equiv R A y B z e he q).symm_apply_apply w))
 
-set_option maxHeartbeats 800000 in
--- Comparing the scalar actions through the quotient requires additional normalization.
 @[simp] theorem jetEquiv_weightedLogWedge (e : A ≃ₐ[R] B)
     (he : ∀ i, e (y i) = z i) (t : A) (s : B) (hs : e t = s) (q m : ℕ)
     (a : A) (v : Fin q → Sum A I) :
@@ -139,8 +135,6 @@ theorem scalarJetEquiv_smul (t : A) (q m : ℕ) (a : A)
   change Submodule.Quotient.mk (a • w) = Submodule.Quotient.mk (algebraMap A B a • w)
   rw [IsScalarTower.algebraMap_smul]
 
-set_option maxHeartbeats 800000 in
--- Comparing the scalar actions through the quotient requires additional normalization.
 theorem finiteComparison_smul (t : A) (q m : ℕ) (a : A) (x : Jet R A y t q m) :
     finiteComparison R A y t q m (a • x) =
       Ideal.Quotient.mk ((Ideal.span {t}) ^ (m + 1)) a • finiteComparison R A y t q m x :=
@@ -167,8 +161,6 @@ local notation "C" => P ⧸ Ideal.span (Singleton.singleton t)
 local notation "yC" => fun i => algebraMap P C (y i)
 local notation "yPoly" => fun i => Polynomial.C (yC i)
 
-set_option maxHeartbeats 800000 in
--- Comparing the scalar actions through the quotient requires additional normalization.
 /-- Boundary-fixed normal coordinates on logarithmic exterior forms in every degree. -/
 def logNormalExteriorEquiv (q r : ℕ) :
     QuotSMulTop (t ^ r) (LogForms R P y q) ≃ₗ[R]

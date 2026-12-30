@@ -1,5 +1,5 @@
 import PoleReduction.Toric.ConvexNerve
-import PoleReduction.Projective.FiniteOrderedCechZeroCompatibility
+import PoleReduction.DifferentialForms.FiniteOrderedCech.ZeroCompatibility
 import Mathlib.LinearAlgebra.Finsupp.Supported
 import Mathlib.Algebra.BigOperators.Finsupp.Basic
 import Mathlib.Analysis.Convex.Basic

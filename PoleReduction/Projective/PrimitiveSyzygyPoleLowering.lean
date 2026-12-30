@@ -80,8 +80,6 @@ theorem complementGlobalJacobianPrimitive_lower_syzygy (k : ℕ)
   rw [hhigh, map_zero, nsmul_zero, zero_sub, map_smul, hlow, hcdiv, map_zero,
     sub_zero, ← Nat.cast_smul_eq_nsmul R, smul_smul, neg_mul, hu, neg_one_smul]
 
-set_option maxHeartbeats 1600000 in
--- Elaboration crosses the actual global localization and descent maps.
 /-- At pole one the syzygy divergence vanishes by its negative-degree
 coefficient certificate. The derivative is therefore actually zero globally. -/
 theorem complementGlobalJacobianPrimitive_one_syzygy_derivative (a : Fin (n + 2) →

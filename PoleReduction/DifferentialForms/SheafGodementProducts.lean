@@ -783,7 +783,8 @@ private lemma aw_front_right (r s : Nat) (i : Fin (s + 1)) :
   apply SimplexCategory.Hom.ext
   ext k
   simp [SimplexCategory.subinterval, SimplexCategory.δ, Fin.succAbove]
-  split_ifs <;> simp_all only [] <;> omega
+  split_ifs <;> simp_all only []
+  omega
 
 private lemma aw_back_right (r s : Nat) (i : Fin (s + 1)) :
     SimplexCategory.subinterval r s (le_refl (r + s)) ≫

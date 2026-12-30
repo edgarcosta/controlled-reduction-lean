@@ -49,8 +49,6 @@ theorem standardLaurentWeightProjection_sum (s : Finset (Fin (n + 1) → Int))
     exact AddMonoidAlgebra.single_zero _
   exact he.symm.trans h.sum_coeff_single
 
-set_option maxHeartbeats 1600000 in
--- Resolve the coefficient actions on the actual Laurent exterior module.
 /-- The literal logarithmic exterior basis on the actual Laurent form module. -/
 def standardLaurentExteriorBasis (q : Nat) :
     Module.Basis (Set.powersetCard (Fin (n + 1)) q)
@@ -58,8 +56,6 @@ def standardLaurentExteriorBasis (q : Nat) :
       (Forms R (CHK.LaurentRing (ι := Fin (n + 1)) R) q) :=
   (standardLaurentLogarithmicBasis R n).exteriorPower q
 
-set_option maxHeartbeats 1600000 in
--- Restrict the exterior coordinate equivalence through its two scalar actions.
 /-- Project each exterior coefficient to the same displayed Laurent weight. -/
 def standardLaurentFormWeightProjection (q : Nat) (alpha : Fin (n + 1) → Int) :
     Forms R (CHK.LaurentRing (ι := Fin (n + 1)) R) q →ₗ[R]

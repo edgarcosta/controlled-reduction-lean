@@ -123,6 +123,7 @@ theorem formMap_polynomialVolume (A : Type*) [CommRing A] [Algebra R A]
     polynomialCoordinates, Algebra.algebraMap_self_apply]
 
 set_option maxHeartbeats 1600000 in
+-- Rewriting the chart pole form unfolds the localized scalar action.
 /-- An affine polynomial numerator has the displayed geometric pole bound. -/
 theorem complementChartPoleForm_mem (i : Fin (n + 2))
     (b : Coordinates R (n + 1)) (m : ℕ) :

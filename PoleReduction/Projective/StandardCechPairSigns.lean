@@ -25,8 +25,6 @@ attribute [local instance] standardCechIntersectionFormsGroups standardCechInter
 
 variable {d : Nat} (f : Coordinates R n) (hf : f.IsHomogeneous d)
 
-set_option maxHeartbeats 1000000 in
--- The generic formula compares the actual singleton and pair tensor-module instances.
 /-- On an increasing pair, the alternating difference is right minus left. -/
 theorem standardCechDelta_zero_pair (b : Nat) (x : StandardCechForms R K n f hf 0 b)
     (i j : Fin (n + 1)) (hij : i < j) :
@@ -42,8 +40,6 @@ theorem standardCechDelta_zero_pair (b : Nat) (x : StandardCechForms R K n f hf 
       Forms K (TensorStandardComplementIntersectionRing R K n f hf I) b)
     (fun hIJ => standardCechRestriction R K n f hf b hIJ) x i j hij
 
-set_option maxHeartbeats 1000000 in
--- Retain the same actual pair module while negating the established difference.
 /-- Subtracting a total boundary gives the negative of the first overlap defect. -/
 theorem standardCech_initial_defect_sign (b : Nat) (x : StandardCechForms R K n f hf 0 b)
     (i j : Fin (n + 1)) (hij : i < j) :

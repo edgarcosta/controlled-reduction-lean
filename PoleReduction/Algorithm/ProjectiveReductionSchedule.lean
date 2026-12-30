@@ -525,7 +525,8 @@ theorem projectiveScheduleEquation_homogeneous (I : ProjectiveInput C) :
 /-- A passing check certifies the complete schedule at every precision. -/
 theorem projectiveSchedule_total (I : ProjectiveInput C)
     (T : Finset (Fin (I.N - 1 + 2))) (hcard : T.card ≤ I.d)
-    (hcheck : controlledRankCheck C (projectiveScheduleEquation C I) (scheduleCoordinates T) I.d = true)
+    (hcheck : controlledRankCheck C (projectiveScheduleEquation C I) (scheduleCoordinates T) I.d =
+      true)
     (j t : Nat) (b : complementNumeratorSpace (A C j) (I.N - 1) I.d t) :
     let U := scheduleCoordinates T
     let hU := scheduleCoordinates_nonempty T

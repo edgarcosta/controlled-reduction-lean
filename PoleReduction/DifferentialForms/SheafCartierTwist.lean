@@ -2971,8 +2971,6 @@ private theorem comapChartFrame_change {Y : Scheme.{u}} (f : Quiver.Hom X Y)
   have hvX : X.presheaf.map (homOfLE hV).op
       ((f.appLE c.target.chartOpen c.sourceOpen c.liesOver).hom c.target.equation) =
       w.val * (f.appLE d.target.chartOpen d.sourceOpen d.liesOver).hom d.target.equation := by
-    change X.presheaf.map (homOfLE hV).op
-      ((f.appLE c.target.chartOpen c.sourceOpen c.liesOver).hom c.target.equation) = _
     calc
       _ = (f.appLE c.target.chartOpen d.sourceOpen (hV.trans c.liesOver)).hom c.target.equation :=
         congrArg (fun k => k.hom c.target.equation) (f.appLE_map c.liesOver (homOfLE hV).op)
@@ -3949,8 +3947,8 @@ private def twistTensorPushforward {Y : Scheme.{u}} (f : Quiver.Hom X Y)
           (TensorProduct.tmul _ (a.val.app U m) (b.val.app U n))).symm
       refine ht.trans ?_
       congr 1
-      exact (PresheafOfModules.naturality_apply a.val i m).symm
-      exact (PresheafOfModules.naturality_apply b.val i n).symm))
+      · exact (PresheafOfModules.naturality_apply a.val i m).symm
+      · exact (PresheafOfModules.naturality_apply b.val i n).symm))
 
 private theorem twistTensorPushforward_section {Y : Scheme.{u}} (f : Quiver.Hom X Y)
     {M M' : Y.Modules} {N N' : X.Modules}

@@ -22,7 +22,8 @@ open Hypersurface FrobeniusColumn FrobeniusPrecision FrobeniusSummary
 universe u
 attribute [local instance 2000] Submodule.module
 attribute [local instance] baseChangeModuleCatModule baseChangeModuleCatTower
-variable {p : ℕ} [Fact p.Prime] {k : Type u} [Field k] [hchar : CharP k p] [hperfect : PerfectRing k p]
+variable {p : ℕ} [Fact p.Prime] {k : Type u} [Field k] [hchar : CharP k p]
+    [hperfect : PerfectRing k p]
 variable (F : Type u) [Field F] [Algebra (WittVector p k) F]
   [hFrac : IsFractionRing (WittVector p k) F] {n d : ℕ}
 local notation "W" => WittVector p k
@@ -130,16 +131,32 @@ theorem thesis_frobenius_column (frob : H → H)
   exact wittIntegralReduction F f hf hd h0 hnp (m + i) (by omega)
 
 variable {ι : Type u} [Fintype ι] [DecidableEq ι]
-  (frob : (HomologicalComplex.homology (C := ModuleCat F) (complementGlobalDeRhamComplex F (MvPolynomial.map (algebraMap (WittVector p k) F) f) (hf.map (algebraMap (WittVector p k) F)) hd) (n + 1)) → (HomologicalComplex.homology (C := ModuleCat F) (complementGlobalDeRhamComplex F (MvPolynomial.map (algebraMap (WittVector p k) F) f) (hf.map (algebraMap (WittVector p k) F)) hd) (n + 1))) (hfrob : DworkComparison F f hf hd frob) (hnp : n + 1 < p)
+  (frob :
+    (HomologicalComplex.homology (C := ModuleCat F)
+      (complementGlobalDeRhamComplex F (MvPolynomial.map (algebraMap (WittVector p k) F) f)
+        (hf.map (algebraMap (WittVector p k) F)) hd) (n + 1)) →
+    (HomologicalComplex.homology (C := ModuleCat F)
+      (complementGlobalDeRhamComplex F (MvPolynomial.map (algebraMap (WittVector p k) F) f)
+        (hf.map (algebraMap (WittVector p k) F)) hd) (n + 1)))
+    (hfrob : DworkComparison F f hf hd frob) (hnp : n + 1 < p)
   (m : ι → ℕ) (r cutoff : ℕ → ℕ)
   (hm : ∀ j, 1 ≤ m j) (hmn : ∀ j, m j ≤ n + 1)
   (num : (j : ι) → complementNumeratorSpace (WittVector p k) n d (m j))
   (hgap : ∀ j, r (m j) ≤ frobeniusGap p (n + 1) (m j + cutoff (m j)))
-  (approx : ι → ℕ → (HomologicalComplex.homology (C := ModuleCat F) (complementGlobalDeRhamComplex F (MvPolynomial.map (algebraMap (WittVector p k) F) f) (hf.map (algebraMap (WittVector p k) F)) hd) (n + 1))) (carried : ι → (HomologicalComplex.homology (C := ModuleCat F) (complementGlobalDeRhamComplex F (MvPolynomial.map (algebraMap (WittVector p k) F) f) (hf.map (algebraMap (WittVector p k) F)) hd) (n + 1)))
+  (approx : ι → ℕ →
+    (HomologicalComplex.homology (C := ModuleCat F)
+      (complementGlobalDeRhamComplex F (MvPolynomial.map (algebraMap (WittVector p k) F) f)
+        (hf.map (algebraMap (WittVector p k) F)) hd) (n + 1)))
+  (carried : ι →
+    (HomologicalComplex.homology (C := ModuleCat F)
+      (complementGlobalDeRhamComplex F (MvPolynomial.map (algebraMap (WittVector p k) F) f)
+        (hf.map (algebraMap (WittVector p k) F)) hd) (n + 1)))
   (hcoeff : ∀ j i, i < cutoff (m j) →
     approx j i - lemma110Term F f hf hd (m j) (cutoff (m j)) (num j) i ∈
-      powerLattice ((complementNumeratorPoleSubmodule (WittVector p k) F f hf hd) (p * (m j + i))) p (workingPrecision p n r cutoff))
-  (hround : ∀ j, carried j - (((p * (cutoff (m j) + m j - 1) - 1).factorial : ℕ) : (WittVector p k)) •
+      powerLattice ((complementNumeratorPoleSubmodule (WittVector p k) F f hf hd) (p * (m j + i))) p
+        (workingPrecision p n r cutoff))
+  (hround : ∀ j,
+    carried j - (((p * (cutoff (m j) + m j - 1) - 1).factorial : ℕ) : (WittVector p k)) •
     (∑ i ∈ Finset.range (cutoff (m j)), approx j i) ∈
       powerLattice (wittGriffithsNumeratorLattice F f hf hd) p (workingPrecision p n r cutoff))
 
@@ -194,17 +211,33 @@ section PhiCutoff
 
 variable (hpd : ¬p ∣ d)
 variable {ι : Type u} [Fintype ι] [DecidableEq ι]
-  (frob : (HomologicalComplex.homology (C := ModuleCat F) (complementGlobalDeRhamComplex F (MvPolynomial.map (algebraMap (WittVector p k) F) f) (hf.map (algebraMap (WittVector p k) F)) hd) (n + 1)) → (HomologicalComplex.homology (C := ModuleCat F) (complementGlobalDeRhamComplex F (MvPolynomial.map (algebraMap (WittVector p k) F) f) (hf.map (algebraMap (WittVector p k) F)) hd) (n + 1))) (hfrob : DworkComparison F f hf hd frob) (hnp : n + 1 < p)
+  (frob :
+    (HomologicalComplex.homology (C := ModuleCat F)
+      (complementGlobalDeRhamComplex F (MvPolynomial.map (algebraMap (WittVector p k) F) f)
+        (hf.map (algebraMap (WittVector p k) F)) hd) (n + 1)) →
+    (HomologicalComplex.homology (C := ModuleCat F)
+      (complementGlobalDeRhamComplex F (MvPolynomial.map (algebraMap (WittVector p k) F) f)
+        (hf.map (algebraMap (WittVector p k) F)) hd) (n + 1)))
+    (hfrob : DworkComparison F f hf hd frob) (hnp : n + 1 < p)
   (m : ι → ℕ) (r cutoff : ℕ → ℕ)
   (hm : ∀ j, 1 ≤ m j) (hmn : ∀ j, m j ≤ n + 1)
   (num : (j : ι) → complementNumeratorSpace (WittVector p k) n d (m j))
   (htail : ∀ j i, cutoff (m j) ≤ i →
     r (m j) + griffithsPhi F f hf hd h0 hpd (p * (m j + i)) ≤ m j - 1 + i)
-  (approx : ι → ℕ → (HomologicalComplex.homology (C := ModuleCat F) (complementGlobalDeRhamComplex F (MvPolynomial.map (algebraMap (WittVector p k) F) f) (hf.map (algebraMap (WittVector p k) F)) hd) (n + 1))) (carried : ι → (HomologicalComplex.homology (C := ModuleCat F) (complementGlobalDeRhamComplex F (MvPolynomial.map (algebraMap (WittVector p k) F) f) (hf.map (algebraMap (WittVector p k) F)) hd) (n + 1)))
+  (approx : ι → ℕ →
+    (HomologicalComplex.homology (C := ModuleCat F)
+      (complementGlobalDeRhamComplex F (MvPolynomial.map (algebraMap (WittVector p k) F) f)
+        (hf.map (algebraMap (WittVector p k) F)) hd) (n + 1)))
+  (carried : ι →
+    (HomologicalComplex.homology (C := ModuleCat F)
+      (complementGlobalDeRhamComplex F (MvPolynomial.map (algebraMap (WittVector p k) F) f)
+        (hf.map (algebraMap (WittVector p k) F)) hd) (n + 1)))
   (hcoeff : ∀ j i, i < cutoff (m j) →
     approx j i - lemma110Term F f hf hd (m j) (cutoff (m j)) (num j) i ∈
-      powerLattice ((complementNumeratorPoleSubmodule (WittVector p k) F f hf hd) (p * (m j + i))) p (workingPrecision p n r cutoff))
-  (hround : ∀ j, carried j - (((p * (cutoff (m j) + m j - 1) - 1).factorial : ℕ) : (WittVector p k)) •
+      powerLattice ((complementNumeratorPoleSubmodule (WittVector p k) F f hf hd) (p * (m j + i))) p
+        (workingPrecision p n r cutoff))
+  (hround : ∀ j,
+    carried j - (((p * (cutoff (m j) + m j - 1) - 1).factorial : ℕ) : (WittVector p k)) •
     (∑ i ∈ Finset.range (cutoff (m j)), approx j i) ∈
       powerLattice (wittGriffithsNumeratorLattice F f hf hd) p (workingPrecision p n r cutoff))
 
@@ -245,7 +278,8 @@ theorem thesis_frobenius_polynomial_phi (b : Module.Basis ι W L)
     (hcomputed : ∀ i, i ≤ h → (p : W) ^ s i ∣ (Qcomputed.coeff i : W) -
       (frobeniusProduct σ ((phiData).computedMatrix b) a).charpolyRev.coeff i) :
     (∀ j, (phiData).column j = (p : F)⁻¹ • frob (b j).val) ∧
-      PrecisionSummary p n m r σ ((phiData).matrix b) ((phiData).computedMatrix b) ∧ Q = Qcomputed := by
+      PrecisionSummary p n m r σ ((phiData).matrix b) ((phiData).computedMatrix b) ∧ Q =
+        Qcomputed := by
   constructor
   · intro j
     change

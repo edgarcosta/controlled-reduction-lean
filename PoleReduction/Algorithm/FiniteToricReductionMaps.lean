@@ -277,7 +277,7 @@ theorem toricStoredNumerator_supported (k : Nat) (w v : Fin I.N -> Int)
   have hz : CHK.numerator (k : WittVector C.p C.k) w v
       (normalMonomialDecomposition_fits I hv) (exactToricSplittingComponent I none)
       (fun a => exactToricSplittingComponent I (some a)) g u = 0 := by
-    simp [CHK.numerator, CHKToricRow.weighted, CHK.laurent, ToricWindow, hn]
+    simp [CHK.numerator, CHKToricRow.weighted, CHK.laurent, hn]
   exact (Finsupp.mem_support_iff.mp hu) hz
 
 /-- Synthesis of the exact matrix output recovers the whole stored Laurent numerator. -/
@@ -372,8 +372,6 @@ theorem laurentReductionClass_integral {n : Nat}
   rw [hm, ← CHK.eval_eq_evalAlgHom]
   rfl
 
-set_option maxHeartbeats 800000 in
--- Comparing the actual class maps unfolds the dimension transport.
 private theorem laurentReductionClass_step {N : Nat} (hN : 0 < N)
     (f : AddMonoidAlgebra W (Fin N -> Int))
     {s t : Finset (Fin N -> Int)} (k : Nat) (w v : Fin N -> Int)
@@ -420,8 +418,6 @@ private theorem originalLaurentClass_smul {n : Nat}
   exact (topDeRhamClass K (LaurentComplementPresentation W K f)
     (CHK.torusDenominator K (presentationEquation W K f)) n (by simp)).map_smul c _
 
-set_option maxHeartbeats 800000 in
--- Comparing the actual class maps unfolds the dimension transport.
 private theorem laurentReductionClass_divided {N : Nat} (hN : 0 < N)
     (f : AddMonoidAlgebra W (Fin N -> Int))
     {s t : Finset (Fin N -> Int)} (k : Nat) (hk : k ≠ 0) (w v : Fin N -> Int)

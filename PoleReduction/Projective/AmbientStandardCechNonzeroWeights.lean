@@ -137,8 +137,6 @@ theorem nonzero_standardFormWeight_exists_pos (alpha : Fin (n + 2) → Int)
   funext j
   exact he j (Finset.mem_univ j)
 
-set_option maxHeartbeats 500000 in
--- Lift the literal insertion primitive on the common Laurent form module.
 /-- Each nonzero actual Laurent weight of an ambient positive Cech cocycle is integrally exact. -/
 theorem ambientStandardCechNonzeroWeight_exact (a q : Nat) (alpha : Fin (n + 2) → Int)
     (ha : alpha ≠ 0) (x : AmbientStandardCechForms R (n + 1) (a + 1) q)

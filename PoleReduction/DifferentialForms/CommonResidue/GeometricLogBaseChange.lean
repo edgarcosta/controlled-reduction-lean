@@ -1095,7 +1095,7 @@ private def genericRingReorderEquiv :
         (genericOpenTensorAlgEquiv G K U (genericOpenFunctionMap G K U a * x)) = _
     rw [map_mul, genericOpenTensorAlgEquiv_function, map_mul]
     simp only [Algebra.TensorProduct.comm_tmul, Algebra.smul_def,
-      Algebra.TensorProduct.algebraMap_apply, one_mul]
+      Algebra.TensorProduct.algebraMap_apply]
     rfl
 
 private theorem genericRingReorderEquiv_scalar (k : K) :
@@ -1330,7 +1330,7 @@ private def genericLPullbackIso (q : Nat) :
 private theorem genericMPullbackIso_adjoint (q : Nat) :
     (Scheme.Modules.pullbackPushforwardAdjunction (genericProjection G K)).homEquiv _ _
       (genericMPullbackIso G K q).hom = genericMSheafHom G K q := by
-  letI : Module.Flat R K := IsLocalization.flat K (nonZeroDivisors R)
+  let : Module.Flat R K := IsLocalization.flat K (nonZeroDivisors R)
   exact omegaLogBaseChangeHom_adjoint_scalar G.toBase (pairLogBoundary G) K q
 
 private theorem genericLPullbackIso_adjoint (q : Nat) :
@@ -1589,8 +1589,8 @@ private theorem bcBoundaryEquation_regular {U : G.X.affineOpens}
     (C : AdaptedChartOn G U) (i : Fin C.r) :
     Function.Injective (fun a : AffineSections G.X U => C.y i * a) := by
   let phi := evalTwoHom (baseOn (beta G) U) C.y
-  letI := phi.toAlgebra
-  haveI : Algebra.Smooth (MvPolynomial (Fin C.r) R) (AffineSections G.X U) :=
+  let := phi.toAlgebra
+  have : Algebra.Smooth (MvPolynomial (Fin C.r) R) (AffineSections G.X U) :=
     C.ambientSmooth
   have hx : IsSMulRegular (MvPolynomial (Fin C.r) R)
       (MvPolynomial.X i : MvPolynomial (Fin C.r) R) :=
@@ -1742,10 +1742,10 @@ private theorem bcFullEquation_ideal (U : G.X.affineOpens) (C : AdaptedChartOn G
   classical
   by_cases h : Membership.mem (Set.range (bcLabel G C b)) j
   next =>
-    rw [bcFullEquation, dif_pos h]
+    rw [bcFullEquation, dite_eq_left h]
     exact (congrArg (fun j => ((bcBoundary G b).component j).val.ideal U)
       h.choose_spec).symm.trans (bcLocalY_ideal G C b h.choose)
-  next => rw [bcFullEquation, dif_neg h, bcLocalY_omitted G C b j h,
+  next => rw [bcFullEquation, dite_eq_right h, bcLocalY_omitted G C b j h,
     Ideal.span_singleton_one]
 
 private theorem bcFullEquation_regular (U : G.X.affineOpens) (C : AdaptedChartOn G U)
@@ -1753,8 +1753,8 @@ private theorem bcFullEquation_regular (U : G.X.affineOpens) (C : AdaptedChartOn
     Function.Injective (fun a : AffineSections G.X U => bcFullEquation G U C b j * a) := by
   classical
   by_cases h : Membership.mem (Set.range (bcLabel G C b)) j
-  next => simpa only [bcFullEquation, dif_pos h] using bcLocalY_regular G C b h.choose
-  next => intro a a' haa; simpa only [bcFullEquation, dif_neg h, one_mul] using haa
+  next => simpa only [bcFullEquation, dite_eq_left h] using bcLocalY_regular G C b h.choose
+  next => intro a a' haa; simpa only [bcFullEquation, dite_eq_right h, one_mul] using haa
 
 private def bcFullFrame (U : G.X.affineOpens) (C : AdaptedChartOn G U)
     (b : Bool) (j : (bcBoundary G b).J) : LogFrame (bcBoundary G b) U.val where
@@ -1785,14 +1785,14 @@ private theorem bcFullSymbol_section (U : G.X.affineOpens) (C : AdaptedChartOn G
   classical
   by_cases h : Membership.mem (Set.range (bcLabel G C b)) j
   next =>
-    rw [bcFullSymbol, dif_pos h, bcCotangentSection_dlog]
+    rw [bcFullSymbol, dite_eq_left h, bcCotangentSection_dlog]
     apply logCotangentDlog_congr
     next => exact congrArg (Finite.equivFin (bcBoundary G b).J) h.choose_spec
-    next => simp only [bcCoordinateFrame_value, bcFullFrame_value, bcFullEquation, dif_pos h]
+    next => simp only [bcCoordinateFrame_value, bcFullFrame_value, bcFullEquation, dite_eq_left h]
   next =>
-    rw [bcFullSymbol, dif_neg h, map_zero]
+    rw [bcFullSymbol, dite_eq_right h, map_zero]
     have he : (bcFullFrame G U C b j).value = 1 := by
-      rw [bcFullFrame_value, bcFullEquation, dif_neg h]
+      rw [bcFullFrame_value, bcFullEquation, dite_eq_right h]
     have hd := (logCotangentDerivation G.toBase (bcBoundary G b)).boundary
       (op U.val) (bcFullFrame G U C b j)
     change (bcFullFrame G U C b j).value •
@@ -2255,7 +2255,7 @@ private theorem bcGeneric_regularCotangent :
     refine Eq.trans ?_ (h4.symm.trans (h3.symm.trans hn))
     apply logCotangentDlog_congr
     next => simp only [LogFrame.pullbackTo_label, LogFrame.mapLabels,
-      Equiv.apply_symm_apply, Equiv.symm_apply_apply, Function.id_def]
+      Equiv.symm_apply_apply, Function.id_def]
     next => rfl
 
 private theorem bcGeneric_regularSheaf (q : Nat) :
@@ -3290,6 +3290,7 @@ private theorem divisorPullbackSectionEquiv_add (F : G.transverse.subscheme.Modu
     ((Scheme.Modules.pullback (genericDivisorProjection G K)).obj F)).map_add _ _
 
 set_option maxHeartbeats 400000 in
+-- Checking the unit calculation reduces affine sections along the generic divisor projection.
 private theorem divisorPullbackModelTopIso_unit (F : G.transverse.subscheme.Modules)
     [F.IsQuasicoherent]
     (a : Sec G ((Scheme.Modules.pushforward (closedInclusion G.transverse)).obj F) U.val) :
@@ -3364,7 +3365,7 @@ private theorem divisorPullbackSectionEquiv_tmul (F : G.transverse.subscheme.Mod
   let H := (Scheme.Modules.pullback (genericDivisorProjection G K)).obj F
   let W := divisorGenericOpen G U K
   let z : H.val.obj (op W.val) := divisorRawSection G U K F a
-  letI : Module (AffineDivisorSections (genericPair G K) (genericOpen G K U))
+  let : Module (AffineDivisorSections (genericPair G K) (genericOpen G K U))
       (H.val.obj (op W.val)) := (H.val.obj (op W.val)).isModule
   change SMul.smul (algebraMap K
       (AffineDivisorSections (genericPair G K) (genericOpen G K U)) k) z =
@@ -3491,8 +3492,7 @@ theorem baseChangeN_bijective (q : Nat) : Function.Bijective (baseChangeN G U K 
           (Scheme.Modules.pushforwardComp j f).inv.app H) ha
     have hs := congrArg (fun m => m.val.app (op U.val) a) (hu.trans hv)
     have hsec : genericN G U K q a = eSec (divisorRawSection G U K F a) := hs.symm
-    simp only [LinearMap.comp_apply, LinearMap.liftBaseChange_tmul, baseChangeN_tmul,
-      SMul.smul_eq_hSMul]
+    simp only [baseChangeN_tmul, SMul.smul_eq_hSMul]
     exact (congrArg (fun z : NSK G K U q => k • z) hsec).trans
       (eSec.map_smul k (divisorRawSection G U K F a)).symm
   rw [h]
@@ -3839,7 +3839,6 @@ private def bcTargetDivide
   exact divide K (AffineSections (genericPair G K).X V) (Localization.Away C'.t) C'.y
     ((genericProjection G K).appLE U.val V.val h C.t) q s a
 
-set_option maxHeartbeats 600000 in
 private theorem bcTargetDivide_change
     (U : G.X.affineOpens) (C : AdaptedChartOn G U)
     (V : (genericPair G K).X.affineOpens) (C' : AdaptedChartOn (genericPair G K) V)
@@ -3848,7 +3847,7 @@ private theorem bcTargetDivide_change
     bcTargetDivide G K U C V C' h q s a =
       divide K (AffineSections (genericPair G K).X V) (Localization.Away C'.t) C'.y C'.t q s
         (SMul.smul ((Inv.inv (bcGenericTransverseUnit G K U C V C' h)).val ^ s) a) := by
-  letI := bcTargetAway G K U C V C' h
+  let := bcTargetAway G K U C V C' h
   let v := bcGenericTransverseUnit G K U C V C' h
   have hv : v.val ^ s * (Inv.inv v).val ^ s = 1 := by
     rw [<- mul_pow, Units.mul_inv, one_pow]
@@ -3901,7 +3900,7 @@ private theorem bcTargetDivide_d
         -- bundle).
         (Intrinsic.differentialNumerator K (AffineSections (genericPair G K).X V) C'.y
           ((genericProjection G K).appLE U.val V.val h C.t) q s a) := by
-  letI := bcTargetAway G K U C V C' h
+  let := bcTargetAway G K U C V C' h
   -- Project dependency: IntrinsicPrincipalPartDifferential.lean (not in the attachment bundle).
   exact Intrinsic.dE_divide K (AffineSections (genericPair G K).X V)
     (Localization.Away C'.t) C'.y
@@ -3937,7 +3936,7 @@ private theorem bcGenericE_divide
 private theorem bcLocalFraction (C : SmoothLogChart R) (q : Nat) (x : LocalE C q) :
     exists s : Nat, exists a : LocalM C q,
       x = divide R C.P (Localization.Away C.t) C.y C.t q s a := by
-  letI := reg_isLocalizedModule R C.P (Localization.Away C.t) C.y C.t q
+  let := reg_isLocalizedModule R C.P (Localization.Away C.t) C.y C.t q
   obtain ⟨pair, hpair⟩ := IsLocalizedModule.surj (Submonoid.powers C.t)
     (reg R C.P (Localization.Away C.t) C.y q) x
   obtain ⟨s, hs⟩ :=
@@ -4134,7 +4133,7 @@ private theorem bcLogToE_normal_frame (U : G.X.affineOpens) (C : AdaptedChartOn 
     let B := sheafExteriorWedgeBilinear (logCotangentSheaf G.toBase (pairAugmentedBoundary G))
       1 q (op U.val)
     let z := regularToLog G U.val q (chartMMap G U C q a)
-    simp only [leftWedgeL, L, omegaLog, omegaLogWedge, sheafExteriorWedge_tmul]
+    simp only [leftWedgeL, omegaLog, omegaLogWedge, sheafExteriorWedge_tmul]
     exact (congrArg (fun w => cast w)
       (congrArg (fun h => h z) (B.map_add (transverseLogSection G U C)
         (regularToLog G U.val 1 b)))).trans
@@ -4209,7 +4208,6 @@ private theorem bcPulledNormalFrame_unit (U : G.X.affineOpens) (C : AdaptedChart
         ((bcPulledNormalFrame_value G K U C V h).trans
           ((bcGenericTransverseUnit_equation G K U C V C' h).trans (mul_comm _ _))))
 
-set_option maxHeartbeats 600000 in
 private theorem bcTargetDivide_normal
     (U : G.X.affineOpens) (C : AdaptedChartOn G U)
     (V : (genericPair G K).X.affineOpens) (C' : AdaptedChartOn (genericPair G K) V)
@@ -4225,7 +4223,7 @@ private theorem bcTargetDivide_normal
             (logWedgeLeft K (AffineSections (genericPair G K).X V) C'.y q
               (LogCotangent.d K (AffineSections (genericPair G K).X V) C'.y
                 (bcGenericTransverseUnit G K U C V C' h).val) a)) := by
-  letI := bcTargetAway G K U C V C' h
+  let := bcTargetAway G K U C V C' h
   let v := bcGenericTransverseUnit G K U C V C' h
   let p : AffineSections (genericPair G K).X V :=
     (genericProjection G K).appLE U.val V.val h C.t
@@ -4555,7 +4553,7 @@ theorem baseChangeE_restrict (V : G.X.affineOpens) (h : V.val <= U.val)
 /-- Flat integral divisor sections embed in their actual fraction-field sections. -/
 theorem divisorGeneric_injective (q : Nat) : Function.Injective (genericN G U K q) := by
   let V := NS G U.val q
-  letI : Module.Flat R V := divisorSections_flat G U q
+  let : Module.Flat R V := divisorSections_flat G U q
   let j : LinearMap (RingHom.id R) R K := Algebra.linearMap R K
   have hj : Function.Injective j := IsFractionRing.injective R K
   have ht : Function.Injective (LinearMap.rTensor V j) :=

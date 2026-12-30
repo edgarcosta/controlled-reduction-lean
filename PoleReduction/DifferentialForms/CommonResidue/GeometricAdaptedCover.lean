@@ -206,7 +206,7 @@ theorem adaptedChartEKEquiv_d (q : Nat)
       exact congrArg (SMul.smul a)
         ((congrArg (genericE G U K (q + 1)) (chartE_d G U C q w).symm).trans
           (genericE_d G U K q (chartEMap G U C q w)))
-  | add w v hw hv => simpa only [map_add, hw, hv]
+  | add w v hw hv => simp only [map_add, hw, hv]
 
 /-- The generic residue square follows from the two specified residue squares. -/
 theorem adaptedChartLKEquiv_residue (q : Nat)
@@ -233,7 +233,7 @@ theorem adaptedChartLKEquiv_residue (q : Nat)
         exact congrArg (SMul.smul a)
           ((generic_residue G U K q (chartLMap G U C (q + 1) x)).symm.trans
             (congrArg (genericN G U K q) (chart_residue G U C q x)))
-    | add x v hx hv => simpa only [map_add, hx, hv]
+    | add x v hx hv => simp only [map_add, hx, hv]
   exact h ((Submodule.toBaseChange.toLinearEquiv K
     ((Projective.CommonResidue.L R (localChart G U C).P
       (Localization.Away (localChart G U C).t) (localChart G U C).y
@@ -290,9 +290,7 @@ theorem adaptedChartEKEquiv_log (q : Nat)
           ((generic_logToE G U K q (chartLMap G U C q x)).symm.trans
             (congrArg (genericE G U K q) (chart_logToE G U C q x)))
     | add x v hx hv =>
-        have he : (e (x + v)).val = (e x).val + (e v).val :=
-          congrArg Subtype.val (e.map_add x v)
-        simpa only [map_add, Submodule.coe_add, he, hx, hv]
+        simp only [map_add, Submodule.coe_add, hx, hv]
   -- Use the same flat base-change equivalence as adaptedChartLKEquiv.
   change logToEK G U K q
     (adaptedChartLTensorEquiv G U C K q (e.symm w)) = _

@@ -75,8 +75,6 @@ theorem normalNumeratorD_tangential (q s : ℕ) (a : Coeff R C yC q) :
     Submodule.Quotient.mk_sub, Submodule.Quotient.mk_smul]
   module
 
-set_option maxHeartbeats 1000000 in
--- Alternation removes the second normal factor before passing to the quotient.
 /-- The corrected differential of a normal-first coefficient form. -/
 theorem normalNumeratorD_normal (q s : ℕ) (b : Coeff R C yC q) :
     D (q + 1) s (Submodule.Quotient.mk (normal R C yC q b)) =

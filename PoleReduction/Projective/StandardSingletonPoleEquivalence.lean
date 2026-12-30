@@ -64,8 +64,6 @@ theorem standardSingletonIndex_anchor (i : Fin (n + 1)) :
 
 variable (f : Coordinates R (n + 1)) (hf : f.IsHomogeneous d)
 
-set_option maxHeartbeats 1600000 in
--- Compare the coefficient actions through the actual localization presentations.
 /-- The actual chart restriction reflects its fixed ordinary pole bound on the singleton. -/
 theorem complementChartToStandardIntersection_singleton_mem_pole_iff
     (i : Fin (n + 2)) (q m : Nat)

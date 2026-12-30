@@ -254,7 +254,7 @@ def transitionLineCoefficient (V : X.Opens) (i : I) (hi : V ≤ U.opens i)
 @[simp] theorem transitionLineCoefficient_frameMap (V : X.Opens) (i : I)
     (hi : V ≤ U.opens i) (a : X.presheaf.obj (op V)) :
     transitionLineCoefficient D V i hi (transitionLineFrameMap D V i hi a) = a := by
-  simp only [transitionLineCoefficient, transitionLineFrameMap, map_mul, D.restrict_coe,
+  simp only [transitionLineCoefficient, transitionLineFrameMap,
     D.unit_self, Units.val_one, one_mul, lineRestrict_comp, lineRestrict_refl]
 
 @[simp] theorem transitionLineFrameMap_coefficient (V : X.Opens) (i : I)
@@ -445,22 +445,22 @@ theorem projectiveIntersectionRingMap_restrict {I J : StandardIntersectionIndex 
   rw [lineRingTransport_restrict _ _
     (omegaChartRange_le (projectiveAffineInclusion R n I)
       (projectiveAffineInclusion R n J) _ (projectiveAffineInclusion_restrict R n h))]
-  rw [lineChartRingIsoNatural _ _ _ (projectiveAffineInclusion_restrict R n h)]
-  congr 2
-  exact ConcreteCategory.congr_hom
-    (Scheme.ΓSpecIso_inv_naturality
-      (CommRingCat.ofHom (standardIntersectionMap R n h).toRingHom)).symm a
-  exact projectiveAffineInclusion_range R n J
+  · rw [lineChartRingIsoNatural _ _ _ (projectiveAffineInclusion_restrict R n h)]
+    congr 2
+    exact ConcreteCategory.congr_hom
+      (Scheme.ΓSpecIso_inv_naturality
+        (CommRingCat.ofHom (standardIntersectionMap R n h).toRingHom)).symm a
+  · exact projectiveAffineInclusion_range R n J
 
 /-- `X_k/X_i` as an actual unit of the projective structure sheaf. -/
 def projectiveIntersectionRatioUnit (J : StandardIntersectionIndex n)
-    (i k : Fin (n+1)) (hi : i ∈ J.val) (hk : k ∈ J.val) :
+    (i k : Fin (n + 1)) (hi : i ∈ J.val) (hk : k ∈ J.val) :
     ((space R n).presheaf.obj (op (projectiveIntersection R n J)))ˣ :=
   Units.map (projectiveIntersectionRingMap R n J).toMonoidHom
     (standardIntersectionCoordinateUnit R n J i k hi hk)
 
 theorem projectiveIntersectionRatioUnit_cocycle (J : StandardIntersectionIndex n)
-    (i k l : Fin (n+1)) (hi : i ∈ J.val) (hk : k ∈ J.val) (hl : l ∈ J.val) :
+    (i k l : Fin (n + 1)) (hi : i ∈ J.val) (hk : k ∈ J.val) (hl : l ∈ J.val) :
     projectiveIntersectionRatioUnit R n J i k hi hk *
       projectiveIntersectionRatioUnit R n J k l hk hl =
     projectiveIntersectionRatioUnit R n J i l hi hl := by
@@ -468,7 +468,7 @@ theorem projectiveIntersectionRatioUnit_cocycle (J : StandardIntersectionIndex n
   rw [← map_mul, standardIntersectionCoordinateUnit_cocycle]
 
 theorem projectiveIntersectionRatioUnit_restrict {I J : StandardIntersectionIndex n}
-    (h : I.val ⊆ J.val) (i k : Fin (n+1)) (hi : i ∈ I.val) (hk : k ∈ I.val) :
+    (h : I.val ⊆ J.val) (i k : Fin (n + 1)) (hi : i ∈ I.val) (hk : k ∈ I.val) :
     Units.map (lineRestrict (projectiveIntersection_antitone R n h)).toMonoidHom
       (projectiveIntersectionRatioUnit R n I i k hi hk) =
     projectiveIntersectionRatioUnit R n J i k (h hi) (h hk) := by
@@ -478,10 +478,10 @@ theorem projectiveIntersectionRatioUnit_restrict {I J : StandardIntersectionInde
     projectiveIntersectionRingMap R n J (intersectionRatio R n J.val i (h hi) k)
   rw [projectiveIntersectionRingMap_restrict, standardIntersectionMap_ratio]
 
-def projectivePairIndex (i k : Fin (n+1)) : StandardIntersectionIndex n :=
+def projectivePairIndex (i k : Fin (n + 1)) : StandardIntersectionIndex n :=
   ⟨{i,k}, by simp⟩
 
-@[simp] theorem projectivePairIntersection (i k : Fin (n+1)) :
+@[simp] theorem projectivePairIntersection (i k : Fin (n + 1)) :
     projectiveIntersection R n (projectivePairIndex n i k) =
       projectiveCover R n i ⊓ projectiveCover R n k := by
   apply le_antisymm
@@ -497,7 +497,7 @@ def projectivePairIndex (i k : Fin (n+1)) : StandardIntersectionIndex n :=
     · exact inf_le_right
 
 /-- The frame transition on every actual subopen of a pair of charts. -/
-def projectiveRatioUnit (V : (space R n).Opens) (i k : Fin (n+1))
+def projectiveRatioUnit (V : (space R n).Opens) (i k : Fin (n + 1))
     (hi : V ≤ projectiveCover R n i) (hk : V ≤ projectiveCover R n k) :
     ((space R n).presheaf.obj (op V))ˣ :=
   Units.map (lineRestrict (by rw [projectivePairIntersection]; exact le_inf hi hk)).toMonoidHom
@@ -507,7 +507,7 @@ def projectiveRatioUnit (V : (space R n).Opens) (i k : Fin (n+1))
 /-- Restriction from any finite intersection gives the same ratio unit. -/
 theorem projectiveRatioUnit_from_intersection (J : StandardIntersectionIndex n)
     (V : (space R n).Opens) (hV : V ≤ projectiveIntersection R n J)
-    (i k : Fin (n+1)) (hi : i ∈ J.val) (hk : k ∈ J.val) :
+    (i k : Fin (n + 1)) (hi : i ∈ J.val) (hk : k ∈ J.val) :
     projectiveRatioUnit R n V i k
       (hV.trans (projectiveIntersection_le_chart R n J i hi))
       (hV.trans (projectiveIntersection_le_chart R n J k hk)) =
@@ -584,32 +584,32 @@ instance projectiveO1_presentation :
   realize := Iso.refl _
 
 /-- The literal frame `X_i`, expressed in every chart using `X_i/X_c`. -/
-def projectiveO1Frame (V : (space R n).Opens) (i : Fin (n+1))
+def projectiveO1Frame (V : (space R n).Opens) (i : Fin (n + 1))
     (hi : V ≤ projectiveCover R n i) : (projectiveO1 R n).val.obj (op V) :=
   transitionLineFrame (projectiveO1Transitions R n) V i hi
 
-def projectiveO1FrameEquiv (V : (space R n).Opens) (i : Fin (n+1))
+def projectiveO1FrameEquiv (V : (space R n).Opens) (i : Fin (n + 1))
     (hi : V ≤ projectiveCover R n i) :
     (space R n).presheaf.obj (op V) ≃ₗ[(space R n).presheaf.obj (op V)]
       (projectiveO1 R n).val.obj (op V) :=
   transitionLineFrameEquiv (projectiveO1Transitions R n) V i hi
 
 /-- A sheaf isomorphism `O(1)|U_i ≅ O_{U_i}` supplied by the actual frame. -/
-def projectiveO1ChartIso (i : Fin (n+1)) :
+def projectiveO1ChartIso (i : Fin (n + 1)) :
     (projectiveO1 R n).restrict (projectiveCover R n i).ι ≅
       SheafOfModules.unit (projectiveCover R n i).toScheme.ringCatSheaf :=
   transitionLineChartIso (projectiveO1Transitions R n) i
 
-@[simp] theorem projectiveO1FrameEquiv_one (V : (space R n).Opens) (i : Fin (n+1))
+@[simp] theorem projectiveO1FrameEquiv_one (V : (space R n).Opens) (i : Fin (n + 1))
     (hi : V ≤ projectiveCover R n i) :
     projectiveO1FrameEquiv R n V i hi 1 = projectiveO1Frame R n V i hi := rfl
 
-theorem projectiveO1FrameEquiv_apply (V : (space R n).Opens) (i : Fin (n+1))
+theorem projectiveO1FrameEquiv_apply (V : (space R n).Opens) (i : Fin (n + 1))
     (hi : V ≤ projectiveCover R n i) (a : (space R n).presheaf.obj (op V)) :
     projectiveO1FrameEquiv R n V i hi a = a • projectiveO1Frame R n V i hi :=
   transitionLineFrameEquiv_apply (projectiveO1Transitions R n) V i hi a
 
-theorem projectiveO1Frame_transition (V : (space R n).Opens) (i k : Fin (n+1))
+theorem projectiveO1Frame_transition (V : (space R n).Opens) (i k : Fin (n + 1))
     (hi : V ≤ projectiveCover R n i) (hk : V ≤ projectiveCover R n k) :
     projectiveO1Frame R n V k hk =
       (projectiveRatioUnit R n V i k hi hk : (space R n).presheaf.obj (op V)) •
@@ -619,7 +619,7 @@ theorem projectiveO1Frame_transition (V : (space R n).Opens) (i k : Fin (n+1))
 /-- On an actual standard intersection the frame equation is normalized by the
 literal unit `standardIntersectionCoordinateUnit`, transported by the affine chart map. -/
 theorem projectiveO1Frame_intersection_transition (J : StandardIntersectionIndex n)
-    (i k : Fin (n+1)) (hi : i ∈ J.val) (hk : k ∈ J.val) :
+    (i k : Fin (n + 1)) (hi : i ∈ J.val) (hk : k ∈ J.val) :
     projectiveO1Frame R n (projectiveIntersection R n J) k
         (projectiveIntersection_le_chart R n J k hk) =
       (projectiveIntersectionRatioUnit R n J i k hi hk :
@@ -646,7 +646,7 @@ theorem projectiveO1Frame_intersection_transition (J : StandardIntersectionIndex
         (huv.trans (lineRestrict_refl _ _)))
 
 theorem projectiveO1Frame_restrict {V W : (space R n).Opens} (h : V ≤ W)
-    (i : Fin (n+1)) (hi : W ≤ projectiveCover R n i) :
+    (i : Fin (n + 1)) (hi : W ≤ projectiveCover R n i) :
     (projectiveO1 R n).val.map (homOfLE h).op (projectiveO1Frame R n W i hi) =
       projectiveO1Frame R n V i (h.trans hi) := by
   change (transitionLineSheaf (projectiveO1Transitions R n)).val.map (homOfLE h).op
@@ -804,8 +804,8 @@ def lineDlogCochain : doubleTerm U (deRham pX) 1 1 := fun J =>
     (D.unit (inter U J) (e 0).val (e 1).val
       (Finset.inf_le (e 0).property) (Finset.inf_le (e 1).property))
 
-private theorem lineCechFaceOrder (a : Nat) (J : FiniteOrderedCech.Index I (a+1))
-    (k : Fin (a+2)) :
+private theorem lineCechFaceOrder (a : Nat) (J : FiniteOrderedCech.Index I (a + 1))
+    (k : Fin (a + 2)) :
     ((J.face (J.val.val.orderIsoOfFin J.property k)).val.val.orderEmbOfFin
       (J.face (J.val.val.orderIsoOfFin J.property k)).property : Fin (a+1) → I) =
     fun l => J.val.val.orderEmbOfFin J.property (k.succAbove l) := by
@@ -818,7 +818,7 @@ private theorem lineCechFaceOrder (a : Nat) (J : FiniteOrderedCech.Index I (a+1)
   · exact (J.val.val.orderEmbOfFin J.property).strictMono.comp (Fin.strictMono_succAbove k)
 
 private theorem lineCechSignOrder (a : Nat) (J : FiniteOrderedCech.Index I a)
-    (k : Fin (a+1)) :
+    (k : Fin (a + 1)) :
     FiniteOrderedCech.sign R J.val.val (J.val.val.orderEmbOfFin J.property k) =
       (-1 : R)^k.val := by
   classical
@@ -1021,7 +1021,7 @@ theorem alternating_sub_repeated {A M N ι : Type*} [CommRing A]
         rw [← show w k = v k by simp [w, hk], Function.update_eq_self]
       have hz : F (Function.update w k (v p)) = 0 := by
         apply F.map_eq_zero_of_eq _ (i := k) (j := p)
-        · simp [w, hpS, hkp, hkp.symm]
+        · simp [w, hpS, hkp.symm]
         · exact hkp
       rw [hw, hz, sub_zero]
       exact ih hpS
@@ -1168,9 +1168,6 @@ theorem lineLogarithmicWedge_orderedPairing
   refine (congrArg₂
     (fun x y => sheafExteriorWedgeBilinear (cotangentSheaf pX) a b (op V) x y)
     hfront hback).trans ?_
-  change sheafExteriorWedgeBilinear (cotangentSheaf pX) a b (op V)
-    (sheafExteriorSection (cotangentSheaf pX) a (op V) left)
-    (sheafExteriorSection (cotangentSheaf pX) b (op V) (fun k => right k - left p)) = _
   rw [← sheafExteriorWedge_tmul, sheafExteriorWedge_section]
   have halt := alternating_append_sub a b
     ((sheafExteriorAlternatingEquiv (cotangentSheaf pX)
@@ -1251,7 +1248,7 @@ theorem hyperplaneTotalInject_tail (s t a q : Nat)
     (x : AmbientStandardCechForms R n a q) :
     hyperplaneTotalInject R n s (t + 1) a q h ha x =
       (0, hyperplaneTotalInject R n (s + 1) t a q (by omega) (by omega) x) := by
-  simp [hyperplaneTotalInject, show a ≠ s by omega] <;> rfl
+  simp [hyperplaneTotalInject, show a ≠ s by omega]; rfl
 
 /-- A form closed in both directions remains closed after its actual total insertion. -/
 theorem hyperplaneTotalInject_closed (s t a q : Nat)
@@ -1267,14 +1264,14 @@ theorem hyperplaneTotalInject_closed (s t a q : Nat)
       have h₂ : q = 0 := by omega
       subst a q
       rw [hyperplaneTotalInject_head, ambientStandardCechTotalDifferential_head, hδ, hd]
-      simp only [smul_zero, map_zero] <;> rfl
+      (simp only [smul_zero, map_zero]; rfl)
   | succ t ih =>
       by_cases hs : a = s
       · subst a
         have hq : q = t + 1 := by omega
         subst q
         rw [hyperplaneTotalInject_head, ambientStandardCechTotalDifferential_head, hδ, hd]
-        simp only [smul_zero, map_zero] <;> rfl
+        (simp only [smul_zero, map_zero]; rfl)
       · have hsa : s < a := by omega
         rw [hyperplaneTotalInject_tail R n s t a q h ha hsa,
           ambientStandardCechTotalDifferential_succ]
@@ -1768,7 +1765,7 @@ theorem rawHyperplaneClass_cup (a b : Nat) (ha : 0 < a) (hb : 0 < b) :
       (cechCup U A.toSectionPairing (2 * a) (2 * b)
         (cochainClass C (2 * a) x) (cochainClass C (2 * b) y))) = _
   rw [← cechComparison_degreeTransport U K (projectiveDeRham_acyclic R n) e,
-    hc, map_smul] <;> rfl
+    hc, map_smul]; rfl
 
 end RawCupClasses
 
@@ -1924,7 +1921,7 @@ def hyperplaneHomologyDesc
   change ((LinearMap.range S.moduleCatToCycles).liftQ f' hker)
     ((cochainHomologyQuotientIso C m).hom
       ((cochainHomologyQuotientIso C m).inv (Submodule.Quotient.mk z))) = f z.val
-  rw [ModuleCat.hom_inv_apply] <;> rfl
+  rw [ModuleCat.hom_inv_apply]; rfl
 
 /-- Project one row out of a finite horizontal diagonal. This is a morphism of
 short complexes, so the assertion about boundaries is part of the constructed
@@ -1977,7 +1974,7 @@ theorem hyperplaneDiagonalRowProjection_tail (s t a q : Nat)
       shortComplexProductSecond _ _ ≫
         hyperplaneDiagonalRowProjection R n (s + 1) t a q
           (by omega) (by omega) := by
-  simp [hyperplaneDiagonalRowProjection, show a ≠ s by omega] <;> rfl
+  simp [hyperplaneDiagonalRowProjection, show a ≠ s by omega]
 
 /-- Pointwise form of the tail equation on a diagonal with zero head. -/
 theorem hyperplaneDiagonalRowProjection_tail_apply (s t a q : Nat)
@@ -2004,13 +2001,13 @@ theorem hyperplaneDiagonalRowProjection_inject (s t a q : Nat)
       have h₁ : a = s := by omega
       have h₂ : q = 0 := by omega
       subst a q
-      rw [hyperplaneDiagonalRowProjection_zero, hyperplaneTotalInject_head] <;> rfl
+      (rw [hyperplaneDiagonalRowProjection_zero, hyperplaneTotalInject_head]; rfl)
   | succ t ih =>
       by_cases hs : a = s
       · subst a
         have hq : q = t + 1 := by omega
         subst q
-        rw [hyperplaneTotalInject_head, hyperplaneDiagonalRowProjection_head] <;> rfl
+        (rw [hyperplaneTotalInject_head, hyperplaneDiagonalRowProjection_head]; rfl)
       · have hsa : s < a := by omega
         rw [hyperplaneTotalInject_tail R (n + 1) s t a q h ha hsa]
         exact (hyperplaneDiagonalRowProjection_tail_apply R n s t a q h ha hsa _).trans
@@ -2071,7 +2068,7 @@ theorem hyperplaneTotalProjection_boundary (r : Nat)
 commutative ring. -/
 theorem hyperplaneDiagonalRow_f_zero (q : Nat) :
     (horizontalRowShortComplex R n (q + 1) (q + 1)).f = 0 := by
-  letI hs : Subsingleton (horizontalRowShortComplex R n (q + 1) (q + 1)).X₁ :=
+  let hs : Subsingleton (horizontalRowShortComplex R n (q + 1) (q + 1)).X₁ :=
     ⟨fun x y => (horizontal_below_diagonal R (n + 1) q x).trans
       (horizontal_below_diagonal R (n + 1) q y).symm⟩
   exact (ModuleCat.isZero_of_subsingleton _).eq_of_src _ _
@@ -2309,7 +2306,7 @@ def hyperplaneAmbientUnitRow : AmbientStandardCechForms R n 0 0 :=
   have hp (i j : Fin (n + 1)) (hij : i < j) :
       ambientStandardCechDelta R n 0 0 (hyperplaneAmbientUnitRow R n)
         (FiniteOrderedCech.Index.pair i j hij) = 0 := by
-    letI : ∀ J : StandardIntersectionIndex n,
+    let : ∀ J : StandardIntersectionIndex n,
         Module R (Forms R (StandardIntersectionRing R n J.val) 0) :=
       fun J => coefficientModule R (StandardIntersectionRing R n J.val) 0
     have hpair := FiniteOrderedCech.delta_zero_pair R
@@ -2352,7 +2349,7 @@ def hyperplaneUnitTotalCycle :
       (hyperplaneAmbientUnitRow R n) = 0
     rw [ambientStandardCechTotalDifferential_zero,
       hyperplaneAmbientUnitRow_delta, hyperplaneAmbientUnitRow_derivative]
-    simp only [smul_zero] <;> rfl⟩
+    simp only [smul_zero]; rfl⟩
 
 def hyperplaneUnitTotalClass :
     (ambientStandardCechTotalComplex R n 0).homology 0 :=
@@ -2375,7 +2372,7 @@ def hyperplaneUnitCochainCoefficient :
   change (standardIntersectionToLaurent R n
     (FiniteOrderedCech.Index.singleton (0 : Fin (n + 1))).val.val
       (exteriorPower.zeroEquiv _ _ (exteriorPower.ιMulti _ 0 _))).coeff 0 = 1
-  rw [exteriorPower.zeroEquiv_ιMulti, map_one] <;> simp
+  rw [exteriorPower.zeroEquiv_ιMulti, map_one]; simp
 
 /-- The degree-zero total coefficient descends because the degree-zero incoming
 map of a natural-number-indexed cochain complex is zero. -/
@@ -2384,7 +2381,7 @@ def hyperplaneUnitTotalCoefficient :
   hyperplaneHomologyDesc R (ambientStandardCechTotalComplex R n 0) 0
     (hyperplaneUnitCochainCoefficient R n) (by
       intro y
-      rw [(ambientStandardCechTotalComplex R n 0).shape 0 0 (by simp)] <;> simp)
+      rw [(ambientStandardCechTotalComplex R n 0).shape 0 0 (by simp)]; simp)
 
 @[simp] theorem hyperplaneUnitTotalCoefficient_unit :
     hyperplaneUnitTotalCoefficient R n (hyperplaneUnitTotalClass R n) = 1 := by

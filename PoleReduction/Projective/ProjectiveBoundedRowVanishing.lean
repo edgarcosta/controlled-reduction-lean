@@ -20,8 +20,6 @@ local instance (priority := 100) poleSectionModule {Y : Scheme}
     (M : Y.Modules) (V : Y.Opens) :
     Module (Y.presheaf.obj (op V)) (M.val.obj (op V)) := (M.val.obj (op V)).isModule
 
-set_option maxHeartbeats 800000 in
--- The frame is linear over the affine section ring before restriction of scalars.
 private def overFrameSections {Y : Scheme} {A : Type} [CommRing A]
     (pY : Y ⟶ Spec (.of A)) {M N : Y.Modules} (V : Y.Opens)
     (e : M.over V ≅ N.over V) : SecR pY M V ≃ₗ[A] SecR pY N V := by
@@ -69,8 +67,6 @@ private def poleChartSections (q m : Nat) (I : StandardIntersectionIndex (n + 1)
       SecR pX (P[q, m]) (U I).val :=
   (projectiveCartierForms R (n + 1) I q).trans (poleFrameSections R n f hf hf0 q m I)
 
-set_option maxHeartbeats 1600000 in
--- The two frame evaluations use different section rings on the overlapping opens.
 private theorem poleChartSections_restrict (q m : Nat)
     {I J : StandardIntersectionIndex (n + 1)} (h : I.val ⊆ J.val)
     (w : Forms R (StandardIntersectionRing R (n + 1) I.val) q) :
@@ -138,8 +134,6 @@ private theorem poleOrderedSections_restrict (q m : Nat)
     (congrArg (poleOrderedTransport R n f hf hf0 q m J).symm
       (poleChartSections_restrict R n f hf hf0 q m h w))
 
-set_option maxHeartbeats 1600000 in
--- The explicit cochains and the sheaf cochains use the same intersection indices.
 private def poleOrderedIso (q m : Nat) :
     twistedStandardCechRow R n (d * m) q ≅ OrderedSections.complex cover (C[q, m]) :=
   HomologicalComplex.Hom.isoOfComponents
@@ -175,8 +169,6 @@ private theorem poleIntersection_acyclic (q m : Nat) (I : StandardIntersectionIn
       (projectiveIntersection_ext_acyclic R (n + 1) I q a ha)
   exact (sheafHCongr ((moduleSheafToAbelian V.toScheme).mapIso e) a).injective.subsingleton
 
-set_option maxHeartbeats 1600000 in
--- Restriction to a cover intersection changes the space indexing sheaf cohomology.
 private theorem poleRowAcyclic (q m : Nat) : AcyclicOn cover (degreeZero (C[q, m])) := by
   intro k b J a ha
   by_cases hk : k = 0

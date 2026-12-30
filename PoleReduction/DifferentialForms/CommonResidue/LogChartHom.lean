@@ -387,7 +387,7 @@ theorem logCotangentPullback_d (ψ : A →ₐ[R] B)
     (hψ : ∀ i, IsBoundaryMultiple y' (ψ (y i))) (a : A) :
     logCotangentPullback y y' ψ hψ (LogCotangent.d R A y a) =
       LogCotangent.d R B y' (ψ a) := by
-  letI : Algebra A B := ψ.toRingHom.toAlgebra
+  let : Algebra A B := ψ.toRingHom.toAlgebra
   let : IsScalarTower R A B :=
     IsScalarTower.of_algebraMap_eq (fun r => (ψ.commutes r).symm)
   change boundaryChange y' (fun i => ψ (y i)) hψ
@@ -400,7 +400,7 @@ theorem logCotangentPullback_dlog (ψ : A →ₐ[R] B)
     (hψ : ∀ i, IsBoundaryMultiple y' (ψ (y i))) (i : I) :
     logCotangentPullback y y' ψ hψ (LogCotangent.dlog R A y i) =
       boundarySymbol (R := R) y' (ψ (y i)) := by
-  letI : Algebra A B := ψ.toRingHom.toAlgebra
+  let : Algebra A B := ψ.toRingHom.toAlgebra
   let : IsScalarTower R A B :=
     IsScalarTower.of_algebraMap_eq (fun r => (ψ.commutes r).symm)
   change boundaryChange y' (fun i => ψ (y i)) hψ
@@ -414,7 +414,7 @@ theorem logCotangentPullback_smul (ψ : A →ₐ[R] B)
     (a : A) (s : LogCotangent R A y) :
     logCotangentPullback y y' ψ hψ (a • s) =
       ψ a • logCotangentPullback y y' ψ hψ s := by
-  letI : Algebra A B := ψ.toRingHom.toAlgebra
+  let : Algebra A B := ψ.toRingHom.toAlgebra
   let : IsScalarTower R A B :=
     IsScalarTower.of_algebraMap_eq (fun r => (ψ.commutes r).symm)
   change boundaryChange y' (fun i => ψ (y i)) hψ
@@ -447,7 +447,7 @@ theorem logPullback_ιMulti (ψ : A →ₐ[R] B)
     (q : ℕ) (s : Fin q → LogCotangent R A y) :
     logPullback y y' ψ hψ q (exteriorPower.ιMulti A q s) =
       exteriorPower.ιMulti B q (fun j => logCotangentPullback y y' ψ hψ (s j)) := by
-  letI : Algebra A B := ψ.toRingHom.toAlgebra
+  let : Algebra A B := ψ.toRingHom.toAlgebra
   let : IsScalarTower R A B :=
     IsScalarTower.of_algebraMap_eq (fun r => (ψ.commutes r).symm)
   have hF (w : LogForms R A y q) :
@@ -496,9 +496,9 @@ theorem logPullback_comp (ψ : A →ₐ[R] B) (χ : B →ₐ[R] C) (θ : A →�
     apply congrArg (exteriorPower.ιMulti C q)
     funext j
     rcases hv : v j with b | i
-    · simp only [hv, Sum.elim_inl, logCotangentPullback_d]
+    · simp only [Sum.elim_inl, logCotangentPullback_d]
       exact congrArg (LogCotangent.d R C y'') (AlgHom.congr_fun hcomp b).symm
-    · simp only [hv, Sum.elim_inr]
+    · simp only [Sum.elim_inr]
       have heq : χ (ψ (y i)) = θ (y i) := (AlgHom.congr_fun hcomp (y i)).symm
       have hzi : IsBoundaryMultiple y'' (χ (ψ (y i))) := by
         rw [heq]
@@ -910,8 +910,6 @@ theorem dP_regMap (q : ℕ) (w : D.RegForms q) :
     D.f D'.f D.e D'.e D.hy D'.hy φ.toAlgHom φ.map_y
     D'.isSMulRegular_regular_boundary q w
 
-set_option maxHeartbeats 400000 in
--- Elaborating chart maps and their scalar actions exceeds the default budget.
 private theorem dDiv_divMap (q : ℕ) :
     (D'.dDiv q).comp (φ.divMap q) = (φ.divMap (q + 1)).comp (D.dDiv q) := by
   apply LinearMap.ext

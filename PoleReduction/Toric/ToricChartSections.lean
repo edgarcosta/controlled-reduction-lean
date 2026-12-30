@@ -24,7 +24,7 @@ def dualBasis (b : Module.Basis σ ℤ (σ → ℤ)) : Module.Basis σ ℤ (σ �
 
 @[simp] theorem dualBasis_apply (b : Module.Basis σ ℤ (σ → ℤ)) (i j : σ) :
     dualBasis b i j = b.repr (Pi.single j 1) i := by
-  simp [dualBasis, dotProductEquiv, Module.Basis.dualBasis_apply, LinearMap.single_apply]
+  simp [dualBasis, dotProductEquiv, LinearMap.single_apply]
 
 @[simp] theorem dotProduct_dualBasis (b : Module.Basis σ ℤ (σ → ℤ)) (i j : σ) :
     dotProduct (dualBasis b i) (b j) = if i = j then 1 else 0 := by
@@ -38,7 +38,7 @@ def dualBasis (b : Module.Basis σ ℤ (σ → ℤ)) : Module.Basis σ ℤ (σ �
     (dualBasis b).repr w i = dotProduct w (b i) := by
   conv_rhs => rw [← (dualBasis b).sum_repr w]
   simp only [sum_dotProduct, smul_dotProduct, dotProduct_dualBasis]
-  simp [smul_eq_mul]
+  simp
 
 def weight (b : Module.Basis σ ℤ (σ → ℤ)) : (σ →₀ ℕ) →+ (σ → ℤ) :=
   (dualBasis b).repr.symm.toAddMonoidHom.comp
@@ -79,7 +79,8 @@ theorem embedding_eq (b : Module.Basis σ ℤ (σ → ℤ)) :
     embedding (R := R) b = AddMonoidAlgebra.mapDomainAlgHom R R (weight b) := by
   apply MvPolynomial.algHom_ext
   intro i
-  change aeval _ (X i) = AddMonoidAlgebra.mapDomain (weight b) (AddMonoidAlgebra.single (Finsupp.single i 1) 1)
+  change aeval _ (X i) = AddMonoidAlgebra.mapDomain (weight b) (AddMonoidAlgebra.single
+    (Finsupp.single i 1) 1)
   simp [weight_single]
 
 theorem embedding_injective (b : Module.Basis σ ℤ (σ → ℤ)) :
@@ -111,13 +112,13 @@ lemma laurentMonomial_single (d : σ → σ → ℤ) (e : σ → ℤ) :
     · simp only [AddMonoidAlgebra.single_pow, one_pow]
       congr 1
       ext j
-      simp [Pi.smul_apply, smul_eq_mul, Int.toNat_of_nonneg h]
+      simp [Pi.smul_apply, Int.toNat_of_nonneg h]
     · simp only [character_inverse, AddMonoidAlgebra.single_pow, one_pow]
       congr 1
       ext j
       have hi : ((e i).natAbs : ℤ) = -e i := by
         rw [Int.natCast_natAbs, abs_of_nonpos (le_of_not_ge h)]
-      simp [Pi.smul_apply, smul_eq_mul, hi]
+      simp [Pi.smul_apply, hi]
   simp_rw [he]
   rw [AddMonoidAlgebra.prod_single]
   simp
@@ -153,11 +154,9 @@ namespace Projective.ToricChart.SmoothFan
 
 open FiniteOrderedCech ToricVanishing
 universe u
-variable {R : Type u} [CommRing R] [hR : IsDomain R]
+variable {R : Type u} [CommRing R]
   {σ : Type u} [Fintype σ] [DecidableEq σ]
   {f : AddMonoidAlgebra R (σ → ℤ)} (F : SmoothFan f)
-
-include hR
 
 /-- The character dual to a primitive ray of a cone. -/
 def dualCharacter (c : F.Cone) (i : σ) : σ → ℤ :=
@@ -203,7 +202,8 @@ lemma chartWeight_injective (c : F.Cone) : Function.Injective (F.chartWeight c) 
   LocalAlgebraHelpers.weight_injective _
 
 lemma chartWeight_eq (c : F.Cone) (w : σ → ℤ) (h : ∀ i, 0 ≤ dotProduct w (F.basis c i)) :
-    F.chartWeight c (Finsupp.equivFunOnFinite.symm (fun i => (dotProduct w (F.basis c i)).toNat)) = w :=
+    F.chartWeight c (Finsupp.equivFunOnFinite.symm (fun i => (dotProduct w
+      (F.basis c i)).toNat)) = w :=
   LocalAlgebraHelpers.weight_eq _ _ h
 
 def chartToLaurent (c : F.Cone) : MvPolynomial σ R →ₐ[R] AddMonoidAlgebra R (σ → ℤ) :=
@@ -265,7 +265,8 @@ def maximalInterToLaurent (V : NonemptySet F.Cone) (c : F.Cone) :
 @[simp] lemma maximalInterToLaurent_algebraMap (V : NonemptySet F.Cone) (c : F.Cone)
     (p : MvPolynomial σ R) :
     F.maximalInterToLaurent V c (algebraMap (MvPolynomial σ R) _ p) = F.chartToLaurent c p := by
-  exact IsLocalization.Away.lift_eq (F.maximalInterElement V c) (F.isUnit_chartToLaurent_inter V c) p
+  exact IsLocalization.Away.lift_eq (F.maximalInterElement V c)
+    (F.isUnit_chartToLaurent_inter V c) p
 
 theorem maximalInterToLaurent_injective (V : NonemptySet F.Cone) (c : F.Cone) :
     Function.Injective (F.maximalInterToLaurent V c) := by
@@ -278,14 +279,13 @@ theorem maximalInterToLaurent_injective (V : NonemptySet F.Cone) (c : F.Cone) :
   · intro h
     apply congrArg (algebraMap (MvPolynomial σ R) _)
     apply F.chartToLaurent_injective c
-    simpa only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, F.maximalInterToLaurent_algebraMap] using h
+    simpa only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
+      F.maximalInterToLaurent_algebraMap] using h
 
 def twistedInterMap (m : ℕ) (V : NonemptySet F.Cone) (c : F.Cone) :
     Localization.Away (F.maximalInterElement V c) →ₗ[R] AddMonoidAlgebra R (σ → ℤ) :=
   (LinearMap.mulLeft R (AddMonoidAlgebra.single (fun i => (m : ℤ) * F.vertex c i) 1)).comp
     (F.maximalInterToLaurent V c).toLinearMap
-
-omit hR
 
 private theorem clear_rational_coordinates (w : σ → ℚ) :
     ∃ n : ℕ, 0 < n ∧ ∃ z : σ → ℤ, (fun k => (z k : ℚ)) = (n : ℚ) • w := by
@@ -307,7 +307,9 @@ theorem dualFunctional_intCast (c : F.Cone) (w : σ → ℤ) (i : σ) :
       ((F.basis c).repr w i : ℚ) := by
   have hw : ∑ k, w k • Pi.single k (1 : ℤ) = w := by
     ext k
-    simp [Pi.single_apply, eq_comm]
+    simp only [zsmul_eq_mul, Finset.sum_apply, Pi.mul_apply, Pi.intCast_apply, Int.cast_eq,
+      Pi.single_apply, mul_ite, mul_one, mul_zero, eq_comm]
+    rw [Finset.sum_ite_eq, ite_eq_left (Finset.mem_univ _)]
   have hr : (F.basis c).repr w i =
       ∑ k, w k * (F.basis c).repr (Pi.single k 1) i := by
     conv_lhs => rw [← hw]
@@ -445,8 +447,6 @@ theorem mem_allowed_inter_iff (m : ℕ) (V : NonemptySet F.Cone)
         rintro ⟨j, hj⟩
         exact hia (F.mem_commonRays.mpr ⟨j, hj⟩)
       rw [F.inter_rational c a w (hw' c hc) (hw' a ha) i hnot, zero_mul]
-
-include hR
 
 lemma maximalInter_unit_coordinate (V : NonemptySet F.Cone) (c : F.Cone) (i : σ)
     (h : ∃ a ∈ V.val, i ∉ F.commonRays c a) :
@@ -669,7 +669,6 @@ theorem local_pole_generator (m : ℕ) (V : NonemptySet F.Cone) (c : F.Cone)
   exact LocalAlgebraHelpers.character_pole_identity _ (F.vertex c) f
     (F.maximalInterToLaurent V c b) m
 
-omit hR in
 private theorem allowed_mono_intersection {ι : Type*}
     (C : ι → Set (σ → ℚ)) (Q : Finset (σ → ℤ)) {s t : Finset ι}
     (hst : s ⊆ t) : allowed C Q s ⊆ allowed C Q t := by
@@ -678,7 +677,6 @@ private theorem allowed_mono_intersection {ι : Type*}
   simp only [Set.mem_iInter] at hw ⊢
   exact fun i hi => hw i (hst hi)
 
-omit hR in
 private theorem commonDelta_linearMap {ι : Type*} [LinearOrder ι]
     {A B : Type*} [AddCommGroup A] [Module R A] [AddCommGroup B] [Module R B]
     (e : A →ₗ[R] B) (a : ℕ) (x : CommonCochains (ι := ι) A a) :
@@ -706,7 +704,8 @@ theorem maximalNumeratorSections_exact (m a : ℕ)
     (hx : commonDelta R (AddMonoidAlgebra R (σ → ℤ)) (a + 1) x = 0)
     (hb : ∀ I, x I ∈ F.maximalNumeratorSections m I.val) :
     ∃ y : CommonCochains (ι := F.Cone) (AddMonoidAlgebra R (σ → ℤ)) a,
-      commonDelta R (AddMonoidAlgebra R (σ → ℤ)) a y = x ∧ ∀ I, y I ∈ F.maximalNumeratorSections m I.val := by
+      commonDelta R (AddMonoidAlgebra R (σ → ℤ)) a y = x ∧ ∀ I,
+        y I ∈ F.maximalNumeratorSections m I.val := by
   let E : AddMonoidAlgebra R (σ → ℤ) ≃ₗ[R] ((σ → ℤ) →₀ R) :=
     AddMonoidAlgebra.coeffLinearEquiv R
   have hx' : commonDelta R ((σ → ℤ) →₀ R) (a + 1) (fun I => (x I).coeff) = 0 := by

@@ -63,8 +63,6 @@ theorem complementOverlapRight_spec {d : ℕ} (f : Coordinates R n)
   ext a
   exact complementOverlapRight_map R n f hf i j a
 
-set_option maxHeartbeats 800000 in
--- The original scheme inclusions and explicit localization projections are elaborated together.
 /-- The actual complement overlap is the fiber product of the two original complement charts. -/
 theorem complementOverlap_isPullback {d : ℕ} (f : Coordinates R n)
     (hf : f.IsHomogeneous d) (hd : 0 < d) (i j : Fin (n + 1)) :

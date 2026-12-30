@@ -123,8 +123,6 @@ theorem tensorCoefficients_X_smul (q s : ℕ) (w : Coeff R C y q) :
     simp only [Fin.cons_zero, Fin.cons_succ, tensorCoefficients_mk] <;>
     rw [← pow_one (X : C[X]), PolynomialModuleCoordinates.X_pow_smul_coeff] <;> simp
 
-set_option maxHeartbeats 800000 in
--- Comparing the scalar actions through the quotient requires additional normalization.
 theorem finite_X_smul (q s : ℕ)
     (w : LogForms R C[X] (fun i => Polynomial.C (y i)) (q + 1)) :
     finite R C y q (s + 1) (Submodule.Quotient.mk ((X : C[X]) • w)) =

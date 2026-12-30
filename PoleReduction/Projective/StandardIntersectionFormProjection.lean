@@ -28,8 +28,6 @@ attribute [local instance 2000] Submodule.module
 attribute [local instance 2100] deRhamStandardIntersectionCoefficientSMul
   standardAnchorChartCoefficientSMul
 
-set_option maxHeartbeats 400000 in
--- Reconstruct the actual source form from finitely many extracted chart coefficients.
 /-- Each literal Laurent weight projection comes from an actual form on the same intersection. -/
 theorem standardIntersectionFormToLaurent_weightProjection_mem_range
     (I : StandardIntersectionIndex n) (q : Nat) (alpha : Fin (n + 1) → Int)

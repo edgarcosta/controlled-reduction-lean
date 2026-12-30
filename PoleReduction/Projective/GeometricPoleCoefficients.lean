@@ -59,6 +59,7 @@ attribute [local instance 2000] Submodule.module
 variable (f : Coordinates R (n + 1)) (hf : f.IsHomogeneous d)
 
 set_option maxHeartbeats 1600000 in
+-- The volume-form rewrites normalize products in the chart localization.
 /-- Geometric top-form regularity is exactly existence of an affine polynomial numerator. -/
 theorem mem_complementChartPoleForms_iff_polynomial (i : Fin (n + 2)) (m : ℕ)
     (w : Forms R (ComplementChartRing R (n + 1) f hf i) (n + 1)) :
@@ -123,7 +124,6 @@ theorem complementOverlap_orientedVolume_injective (i j : Fin (n + 2)) :
   simpa only [map_zsmul, complementOverlapLeft_volumeForm,
     ← Int.cast_smul_eq_zsmul O, smul_smul] using h
 
-set_option maxHeartbeats 1600000 in
 /-- Compatibility of actual top forms forces the scalar Jacobian transition. -/
 theorem complementCompatibleVolumeCoefficients_transition
     (w : complementCompatibleForms R f hf (n + 1))

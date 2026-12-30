@@ -99,8 +99,6 @@ def complementCompatibleSplittingOutput (f : Coordinates R (n + 1))
       nlinarith only [he])
 
 set_option backward.isDefEq.respectTransparency true in
-set_option maxHeartbeats 800000 in
--- The subtype equality is checked on the actual forms on each original chart.
 /-- The integral reduction difference is the derivative of one compatible primitive. -/
 theorem complementCompatibleSplittingPrimitive_derivative (f : Coordinates R (n + 1))
     (hd : 1 ≤ d) (hf : f.IsHomogeneous d)

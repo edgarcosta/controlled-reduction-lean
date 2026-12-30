@@ -19,8 +19,6 @@ variable (R : Type*) [CommRing R] {n d : ℕ}
 attribute [local instance] MvPolynomial.gradedAlgebra
 
 set_option backward.isDefEq.respectTransparency true in
-set_option maxHeartbeats 1600000 in
--- The two original homogeneous chart rings restrict to a third localization.
 /-- The explicit primitive has identical restrictions on every actual pairwise overlap. -/
 theorem complementOverlap_primitive {q : ℕ} (f : Coordinates R (n + 1))
     (hf : f.IsHomogeneous d) (a : Fin (n + 2) → Coordinates R (n + 1))
@@ -55,8 +53,6 @@ theorem complementOverlap_primitive {q : ℕ} (f : Coordinates R (n + 1))
   · exact complementOverlap_invSelf R (n + 1) f hf i j
 
 set_option backward.isDefEq.respectTransparency true in
-set_option maxHeartbeats 800000 in
--- Negative homogeneous pieces are zero, before any conversion to a natural degree.
 /-- Primitive compatibility includes integer coefficient degrees. -/
 theorem complementOverlap_primitive_int {q : ℤ} (f : Coordinates R (n + 1))
     (hf : f.IsHomogeneous d) (a : Fin (n + 2) → Coordinates R (n + 1))

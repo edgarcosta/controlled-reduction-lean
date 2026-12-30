@@ -66,8 +66,6 @@ local instance (priority := 2300) complementTensorGenericCoefficientTower (q : N
   intro r w
   rfl
 
-set_option maxHeartbeats 1600000 in
--- Resolve the two coefficient actions on the original generic homogeneous complement ring.
 /-- Scalar extension of global forms mapped to the original actual generic global ring. -/
 def complementTensorBaseChangeForm (q : Nat) :
     K ⊗[R] Forms R (ComplementRing R (n + 1) f) q →ₗ[K]
@@ -81,8 +79,6 @@ theorem complementTensorBaseChangeForm_tmul (q : Nat) (c : K)
       c • complementBaseChangeForm R K f q w :=
   LinearMap.liftBaseChange_tmul _ _ _ _
 
-set_option maxHeartbeats 1600000 in
--- Compare the original coefficient action on the actual generic global forms.
 /-- The actual generic global derivative agrees with the scalar-extended original derivative. -/
 theorem complementTensorBaseChangeForm_derivative (hf : f.IsHomogeneous d)
     (hd : 0 < d) (q : Nat) (w : K ⊗[R] Forms R (ComplementRing R (n + 1) f) q) :

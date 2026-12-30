@@ -152,7 +152,8 @@ theorem logarithmicWedge_laurent (q : Nat) (I : StandardCechIndex n (q + 1)) :
 
 open AmbientCechHodge
 
-def horizontalWedge (q : Nat) : submoduleCechRow R n (horizontalZeroWeightForms R n (q + 1)) (q + 1) :=
+def horizontalWedge (q : Nat) :
+    submoduleCechRow R n (horizontalZeroWeightForms R n (q + 1)) (q + 1) :=
   fun I => ⟨contraction R L (eulerFunctional R L (intersectionMonomial R n Finset.univ))
     (q + 1) (coordinateWedge R n (q + 1) I),
     standardLaurentZeroSupportedForms_contraction_horizontal R n I.val.val (q + 1)
@@ -160,7 +161,8 @@ def horizontalWedge (q : Nat) : submoduleCechRow R n (horizontalZeroWeightForms 
         (fun _ => Finset.orderEmbOfFin_mem _ _ _))⟩
 
 theorem horizontalWedge_closed (q : Nat) :
-    submoduleCechDelta R n (horizontalZeroWeightForms R n (q + 1)) (horizontalZeroWeightForms_mono R n (q + 1)) (q + 1)
+    submoduleCechDelta R n (horizontalZeroWeightForms R n (q + 1))
+      (horizontalZeroWeightForms_mono R n (q + 1)) (q + 1)
       (horizontalWedge R n q) = 0 := by
   apply submoduleCochainValue_injective R n _ (q + 2)
   rw [submoduleCochainValue_delta, map_zero]

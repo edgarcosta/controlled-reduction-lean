@@ -44,8 +44,6 @@ def complementGlobalJacobianPrimitive (k : ℕ)
   (complementGlobalFormsEquiv R f hf hd n).symm
     (complementCompatiblePrimitive R f hf a ha k (sub_add_cancel _ _))
 
-set_option maxHeartbeats 800000 in
--- Compare the descended forms through the scalar-compatible equalizer equivalence.
 /-- The generic displayed Jacobian primitive has the required derivative globally. -/
 theorem complementGlobalJacobianPrimitive_derivative (k : ℕ)
     (b : complementNumeratorSpace R n d (k + 1))
@@ -67,13 +65,15 @@ theorem complementGlobalJacobianPrimitive_derivative (k : ℕ)
   have h : g (complementCompatibleDerivative R f hf n
         (complementCompatiblePrimitive R f hf a ha k (sub_add_cancel _ _))) =
       k • g (complementCompatibleNumeratorLinear R f hf (k + 1) b) -
-        g (complementCompatibleNumeratorLinear R f hf k (complementNumeratorDivergence R k a ha)) := by
+        g (complementCompatibleNumeratorLinear R f hf k
+          (complementNumeratorDivergence R k a ha)) := by
     calc
       _ = g (k • complementCompatibleNumeratorLinear R f hf (k + 1) b -
           complementCompatibleNumeratorLinear R f hf k (complementNumeratorDivergence R k a ha)) :=
         congrArg g hc
       _ = g (k • complementCompatibleNumeratorLinear R f hf (k + 1) b) -
-          g (complementCompatibleNumeratorLinear R f hf k (complementNumeratorDivergence R k a ha)) :=
+          g (complementCompatibleNumeratorLinear R f hf k
+            (complementNumeratorDivergence R k a ha)) :=
         map_sub g _ _
       _ = _ := congrArg (fun z => z -
           g (complementCompatibleNumeratorLinear R f hf k (complementNumeratorDivergence R k a ha)))
@@ -95,7 +95,8 @@ theorem complementNumeratorClass_jacobian_reduction (k : ℕ)
     (hsum : ∑ i, a i * pderiv i f = b.val) :
     k • complementNumeratorClass R S f hf hd (k + 1) b =
       complementNumeratorClass R S f hf hd k (complementNumeratorDivergence R k a ha) := by
-  have hR : k • complementGlobalTopClass R f hf hd (complementGlobalNumeratorLinear R f hf hd (k + 1) b) =
+  have hR : k • complementGlobalTopClass R f hf hd (complementGlobalNumeratorLinear R f hf hd
+    (k + 1) b) =
       complementGlobalTopClass R f hf hd
         (complementGlobalNumeratorLinear R f hf hd k (complementNumeratorDivergence R k a ha)) := by
     rw [← map_nsmul]
@@ -105,7 +106,9 @@ theorem complementNumeratorClass_jacobian_reduction (k : ℕ)
   simpa only [complementNumeratorClass, LinearMap.comp_apply, map_nsmul] using
     congrArg (complementBaseChangeTopMap R S f hf hd) hR
 
-/-- If the pole factor is a unit over the integral base, the same reduction uses integral scalars. -/
+/--
+If the pole factor is a unit over the integral base, the same reduction uses integral scalars.
+-/
 theorem complementNumeratorClass_jacobian_reduction_unit (k : ℕ)
     (b : complementNumeratorSpace R n d (k + 1))
     (a : Fin (n + 2) → Coordinates R (n + 1))

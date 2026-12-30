@@ -49,7 +49,9 @@ theorem deriv_prod_eigen {ι : Type*} (δ : Derivation R A A) (s : Finset ι)
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- Every actual logarithmic coordinate derivation differentiates the evaluated monomial correctly. -/
+/--
+Every actual logarithmic coordinate derivation differentiates the evaluated monomial correctly.
+-/
 theorem deriv_monomial (δ : Derivation R A A) (x : ι → Aˣ) (i : ι)
     (hx : ∀ j, δ (x j : A) = if j = i then (x j : A) else 0) (v : ι → ℤ) :
     δ (monomial A x v) = (v i : A) * monomial A x v := by

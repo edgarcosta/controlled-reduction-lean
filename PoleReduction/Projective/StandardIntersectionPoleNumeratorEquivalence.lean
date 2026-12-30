@@ -101,8 +101,6 @@ theorem standardIntersectionPoleNumeratorEquiv_restriction [IsDomain R] (hf0 : f
     standardIntersectionEquationUnit, Units.inv_pow_eq_pow_inv, pow_mul,
     ambientStandardCechRestriction]
 
-set_option maxHeartbeats 1000000 in
--- Keep the original submodule coefficient actions through the two numerator equivalences.
 /-- Recovering the regular numerator commutes with the actual fixed-pole restriction. -/
 theorem standardIntersectionPoleNumeratorEquiv_symm_restriction [IsDomain R] (hf0 : f ≠ 0)
     (q m : Nat) {I J : StandardIntersectionIndex n} (hIJ : I.val ⊆ J.val)

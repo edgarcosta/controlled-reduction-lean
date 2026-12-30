@@ -69,8 +69,6 @@ theorem standardLaurentCoordinateExteriorBasis_eq_smul (q : Nat)
         CHK.LaurentRing (ι := Fin (n + 1)) R))
       (fun k => standardLaurentLogarithmicBasis R n (Set.powersetCard.ofFinEmbEquiv.symm s k)))
 
-set_option maxHeartbeats 1600000 in
--- The actual exterior coefficient bases retain both coefficient actions.
 /-- A logarithmic coefficient is its coordinate coefficient
 times the literal coordinate product. -/
 theorem standardLaurentExteriorBasis_coefficient (q : Nat)

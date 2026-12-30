@@ -33,7 +33,8 @@ def submoduleCochainValue (a : Nat) : submoduleCechRow R n P a →ₗ[R]
     FiniteOrderedCech.CommonCochains (ι := Fin (n + 1)) V a :=
   FiniteOrderedCech.map R _ _ (fun I => (P I).subtype) a
 
-theorem submoduleCochainValue_injective (a : Nat) : Function.Injective (submoduleCochainValue R n P a) := by
+theorem submoduleCochainValue_injective (a : Nat) :
+    Function.Injective (submoduleCochainValue R n P a) := by
   intro x y h
   funext I
   exact Subtype.ext (congrFun h I)
@@ -55,7 +56,8 @@ theorem submoduleCechDelta_sq (a : Nat) (x : submoduleCechRow R n P a) :
     (fun h => Submodule.inclusion (hP h)) (fun _ _ => rfl) a) x
 
 def submoduleCechComplex : CochainComplex (ModuleCat R) Nat :=
-  linearCochainComplex R (submoduleCechRow R n P) (submoduleCechDelta R n P hP) (submoduleCechDelta_sq R n P hP)
+  linearCochainComplex R (submoduleCechRow R n P) (submoduleCechDelta R n P hP)
+    (submoduleCechDelta_sq R n P hP)
 
 theorem submoduleCechComplex_d (a : Nat) :
     (submoduleCechComplex R n P hP).d a (a + 1) = ModuleCat.ofHom (submoduleCechDelta R n P hP a) :=
@@ -76,18 +78,24 @@ theorem supportedZeroWeightForms_mono (q : Nat) {I J : StandardIntersectionIndex
   standardLaurentZeroSupportedForms_mono R n h q
 
 theorem horizontalZeroWeightForms_mono (q : Nat) {I J : StandardIntersectionIndex n}
-    (h : I.val ⊆ J.val) : horizontalZeroWeightForms R n q I ≤ horizontalZeroWeightForms R n q J := by
+    (h : I.val ⊆ J.val) :
+    horizontalZeroWeightForms R n q I ≤ horizontalZeroWeightForms R n q J := by
   cases q with
   | zero => exact supportedZeroWeightForms_mono R n 0 h
   | succ q => exact fun _ hw => ⟨supportedZeroWeightForms_mono R n (q + 1) h hw.1, hw.2⟩
 
-abbrev supportedZeroWeightComplex (q : Nat) := submoduleCechComplex R n (supportedZeroWeightForms R n q) (supportedZeroWeightForms_mono R n q)
-abbrev horizontalZeroWeightComplex (q : Nat) := submoduleCechComplex R n (horizontalZeroWeightForms R n q) (horizontalZeroWeightForms_mono R n q)
+abbrev supportedZeroWeightComplex (q : Nat) :=
+    submoduleCechComplex R n (supportedZeroWeightForms R n q) (supportedZeroWeightForms_mono R n q)
+abbrev horizontalZeroWeightComplex (q : Nat) :=
+    submoduleCechComplex R n (horizontalZeroWeightForms R n q)
+    (horizontalZeroWeightForms_mono R n q)
 
-def horizontalInclusion (q : Nat) : horizontalZeroWeightComplex R n (q + 1) ⟶ supportedZeroWeightComplex R n (q + 1) :=
+def horizontalInclusion (q : Nat) :
+    horizontalZeroWeightComplex R n (q + 1) ⟶ supportedZeroWeightComplex R n (q + 1) :=
   CochainComplex.ofHom (fun a => ModuleCat.ofHom
     (FiniteOrderedCech.map R (fun I => horizontalZeroWeightForms R n (q + 1) I)
-      (fun I => supportedZeroWeightForms R n (q + 1) I) (fun _ => Submodule.inclusion inf_le_left) a))
+      (fun I => supportedZeroWeightForms R n (q + 1) I)
+        (fun _ => Submodule.inclusion inf_le_left) a))
     (fun a => by
       rw [submoduleCechComplex_d, submoduleCechComplex_d]
       apply ModuleCat.hom_ext
@@ -105,7 +113,8 @@ def contractionMap (q : Nat) (I : StandardIntersectionIndex n) :
       (supportedZeroWeightForms R n (q + 1) I).subtype).codRestrict _
       (fun w => standardLaurentZeroSupportedForms_contraction_horizontal R n I.val q w.property)
 
-def contractionHom (q : Nat) : supportedZeroWeightComplex R n (q + 1) ⟶ horizontalZeroWeightComplex R n q :=
+def contractionHom (q : Nat) :
+    supportedZeroWeightComplex R n (q + 1) ⟶ horizontalZeroWeightComplex R n q :=
   CochainComplex.ofHom (fun _ => ModuleCat.ofHom
     (FiniteOrderedCech.map R _ _ (contractionMap R n q) _))
     (fun a => by
@@ -158,14 +167,16 @@ theorem supportedZeroWeightComplex_exact (q : Nat) (hq : 1 ≤ q) (hqn : q ≤ n
       rw [HomologicalComplex.exactAt_iff' _ 0 0 1 (by simp) (by simp)]
       apply (ShortComplex.moduleCat_exact_iff _).mpr
       intro x hx
-      have hx' : submoduleCechDelta R n (supportedZeroWeightForms R n q) (supportedZeroWeightForms_mono R n q) 0 x = 0 := by
+      have hx' : submoduleCechDelta R n (supportedZeroWeightForms R n q)
+        (supportedZeroWeightForms_mono R n q) 0 x = 0 := by
         change (supportedZeroWeightComplex R n q).d 0 1 x = 0 at hx
         rw [submoduleCechComplex_d] at hx
         exact hx
       have hv : submoduleCochainValue R n (supportedZeroWeightForms R n q) 0 x = 0 :=
         standardLaurentSupportedCommon_zero_closed_eq_zero R n q hq hqn _
           (fun I => (x I).property)
-          (by rw [← submoduleCochainValue_delta R n _ (supportedZeroWeightForms_mono R n q), hx', map_zero])
+          (by rw [← submoduleCochainValue_delta R n _ (supportedZeroWeightForms_mono R n q), hx',
+            map_zero])
       have hx0 : x = 0 := submoduleCochainValue_injective R n _ 0 (hv.trans (map_zero _).symm)
       exact ⟨0, by rw [map_zero, hx0]⟩
   | succ a =>
@@ -181,7 +192,8 @@ theorem supportedZeroWeightComplex_exact (q : Nat) (hq : 1 ≤ q) (hqn : q ≤ n
       exact hy
 
 def horizontalHomologyShiftIso (q : Nat) (hq : q + 1 ≤ n) (a : Nat) :
-    (horizontalZeroWeightComplex R n q).homology a ≅ (horizontalZeroWeightComplex R n (q + 1)).homology (a + 1) :=
+    (horizontalZeroWeightComplex R n q).homology a ≅ (horizontalZeroWeightComplex R n
+      (q + 1)).homology (a + 1) :=
   (eulerSequence_shortExact R n q).δIso a (a + 1) (by simp)
     (supportedZeroWeightComplex_exact R n (q + 1) (by omega) hq a).isZero_homology
     (supportedZeroWeightComplex_exact R n (q + 1) (by omega) hq (a + 1)).isZero_homology
@@ -196,12 +208,14 @@ theorem horizontalZeroWeightComplex_exactAt_zero (q : Nat) (hq : 1 ≤ q) (hqn :
   change (horizontalZeroWeightComplex R n q).d 0 1 x = 0 at hx
   rw [submoduleCechComplex_d] at hx
   change submoduleCechRow R n (horizontalZeroWeightForms R n q) 0 at x
-  change submoduleCechDelta R n (horizontalZeroWeightForms R n q) (horizontalZeroWeightForms_mono R n q) 0 x = 0 at hx
+  change submoduleCechDelta R n (horizontalZeroWeightForms R n q)
+    (horizontalZeroWeightForms_mono R n q) 0 x = 0 at hx
   have hv : submoduleCochainValue R n (horizontalZeroWeightForms R n q) 0 x = 0 :=
     standardLaurentSupportedCommon_zero_closed_eq_zero R n q hq hqn _
       (fun I => ⟨standardLaurentZeroHorizontalForms_weight R n I.val.val q (x I).property,
         standardLaurentZeroHorizontalForms_supported R n I.val.val q (x I).property⟩)
-      (by rw [← submoduleCochainValue_delta R n _ (horizontalZeroWeightForms_mono R n q), hx, map_zero])
+      (by rw [← submoduleCochainValue_delta R n _ (horizontalZeroWeightForms_mono R n q), hx,
+        map_zero])
   have hx0 : x = 0 := submoduleCochainValue_injective R n _ 0 (hv.trans (map_zero _).symm)
   exact ⟨0, by rw [map_zero, hx0]⟩
 
@@ -248,12 +262,14 @@ def constantRow : R →ₗ[R] submoduleCechRow R n (horizontalZeroWeightForms R 
 set_option maxHeartbeats 800000 in
 -- Comparing scalar actions on dependent cochains exceeds the default elaboration budget.
 theorem constantRow_closed (c : R) :
-    submoduleCechDelta R n (horizontalZeroWeightForms R n 0) (horizontalZeroWeightForms_mono R n 0) 0 (constantRow R n c) = 0 := by
+    submoduleCechDelta R n (horizontalZeroWeightForms R n 0)
+      (horizontalZeroWeightForms_mono R n 0) 0 (constantRow R n c) = 0 := by
   classical
   funext I
   obtain ⟨i, j, hij, hI⟩ := Finset.card_eq_two.mp I.property
   have pair_value (i j : Fin (n + 1)) (hij : i < j) :
-      submoduleCechDelta R n (horizontalZeroWeightForms R n 0) (horizontalZeroWeightForms_mono R n 0) 0
+      submoduleCechDelta R n (horizontalZeroWeightForms R n 0)
+        (horizontalZeroWeightForms_mono R n 0) 0
         (constantRow R n c) (FiniteOrderedCech.Index.pair i j hij) = 0 := by
     rw [submoduleCechDelta, FiniteOrderedCech.delta_zero_pair]
     apply Subtype.ext
@@ -269,7 +285,8 @@ theorem constantRow_closed (c : R) :
     exact he ▸ pair_value j i h
 
 def constantCycles : R →ₗ[R]
-    LinearMap.ker (submoduleCechDelta R n (horizontalZeroWeightForms R n 0) (horizontalZeroWeightForms_mono R n 0) 0) :=
+    LinearMap.ker (submoduleCechDelta R n (horizontalZeroWeightForms R n 0)
+      (horizontalZeroWeightForms_mono R n 0) 0) :=
   (constantRow R n).codRestrict _ (constantRow_closed R n)
 
 set_option maxHeartbeats 800000 in
@@ -300,12 +317,12 @@ def zeroHomologyIso (C : CochainComplex (ModuleCat R) Nat) :
       exact C.shape _ _ (by simp))).symm ≪≫
     (C.sc' 0 0 1).moduleCatCyclesIso
 
-set_option maxHeartbeats 800000 in
--- Transport through categorical homology exceeds the default elaboration budget.
-def horizontalZeroWeightHomology_zero_zero_equiv : R ≃ₗ[R] (horizontalZeroWeightComplex R n 0).homology 0 := by
+def horizontalZeroWeightHomology_zero_zero_equiv :
+    R ≃ₗ[R] (horizontalZeroWeightComplex R n 0).homology 0 := by
   let e := LinearEquiv.ofBijective (constantCycles R n) (constantCycles_bijective R n)
   have hd : (horizontalZeroWeightComplex R n 0).d 0 1 = ModuleCat.ofHom
-      (submoduleCechDelta R n (horizontalZeroWeightForms R n 0) (horizontalZeroWeightForms_mono R n 0) 0) := submoduleCechComplex_d _ _ _ _ 0
+      (submoduleCechDelta R n (horizontalZeroWeightForms R n 0)
+        (horizontalZeroWeightForms_mono R n 0) 0) := submoduleCechComplex_d _ _ _ _ 0
   have e' := zeroHomologyIso R (horizontalZeroWeightComplex R n 0)
   rw [hd] at e'
   exact e.trans e'.toLinearEquiv.symm

@@ -25,7 +25,6 @@ theorem poleToE_dPole (U : G.X.Opens) (q s : Nat) (x : PS G U q s) :
     poleToE G U (q + 1) (s + 1) (dPole G U q s x) = dE G U q (poleToE G U q s x) :=
   LinearMap.codRestrictOfInjective_comp_apply _ _ _ _ x
 
-set_option maxHeartbeats 1000000 in
 /-- In the reciprocal chart frame, differentiation acts on the numerator. -/
 theorem chart_dPole (U : G.X.affineOpens) (C : AdaptedChartOn G U) (q s : Nat)
     (w : LocalM (localChart G U C) q) :

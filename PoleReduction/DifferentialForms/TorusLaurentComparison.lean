@@ -102,7 +102,9 @@ theorem torusToLaurent_comp_laurentToTorus :
       (localizedLaurentCoordinateUnit R f i : LaurentComplementRing R f)
   rw [laurentToTorus_coordinate, torusToLaurent_coordinate]
 
-/-- The two standard presentations of the actual affine torus hypersurface complement agree over R. -/
+/--
+The two standard presentations of the actual affine torus hypersurface complement agree over R.
+-/
 def torusLaurentEquiv : TorusRing R f ≃ₐ[R] LaurentComplementRing R f where
   __ := torusToLaurent R f
   invFun := laurentToTorus R f

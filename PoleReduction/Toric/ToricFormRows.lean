@@ -22,7 +22,8 @@ variable {R : Type u} [CommRing R] [IsDomain R]
   {f : AddMonoidAlgebra R (σ → ℤ)} (F : SmoothFan f)
 
 abbrev effectiveData (V : NonemptySet F.EffectivePiece) := F.chartData (F.effectiveInter V)
-abbrev effectiveInt (q : ℕ) (V : NonemptySet F.EffectivePiece) : Type u := (F.effectiveData V).IntForms q
+abbrev effectiveInt (q : ℕ) (V : NonemptySet F.EffectivePiece) :
+    Type u := (F.effectiveData V).IntForms q
 
 def effectiveRes {V W : NonemptySet F.EffectivePiece} (h : V.val ⊆ W.val) (q : ℕ) :
     F.effectiveInt q V →ₗ[R] F.effectiveInt q W :=
@@ -291,8 +292,6 @@ private theorem effectiveFraction_restriction {V W : NonemptySet F.EffectivePiec
   exact F.comparison_chartToFraction_transition (F.rep U).cone (F.rep T).cone
     (F.interElement T) (F.effectiveInterElement_ne_zero W) hx p
 
-set_option maxHeartbeats 400000 in
--- Reserve a larger budget for scalar-tower comparisons in localized logarithmic forms.
 omit [IsDomain R] in
 private theorem logDivide_pullback (D D' : LogChartData R) (φ : LogChartHom D D')
     (c : D'.P) (hc : IsUnit c) (ht : φ.toAlgHom D.t = c * D'.t)
@@ -445,8 +444,6 @@ private theorem effectivePole_delta_val (m a q : ℕ)
   simp only [delta_apply, Submodule.coe_sum, Submodule.coe_smul]
   rfl
 
-set_option maxHeartbeats 400000 in
--- Reserve a larger budget for comparing maps on dependent cochains.
 private theorem effectiveCoefficient_delta (m a q : ℕ)
     (x : Cochains (fun V => F.effectivePole m q V) a) (s : Set.powersetCard σ q) :
     commonDelta R (RationalFunctions (R := R) (σ := σ)) a
@@ -471,8 +468,6 @@ private theorem effectivePole_closed (m a q : ℕ)
 
 variable [LinearOrder F.Cone] [Nonempty F.Cone] [Nonempty F.EffectivePiece]
 
-set_option maxHeartbeats 400000 in
--- Reserve a larger budget for reassembling the exterior coordinates of a cochain.
 private theorem effectivePole_rows_exact (hf : FaceNondegenerate f) (m a q : ℕ)
     (xp : Cochains (fun V => F.effectivePole m q V) (a + 1))
     (hxp : delta R (fun V => F.effectivePole m q V)
@@ -538,7 +533,8 @@ theorem effective_form_global_sections (hf : FaceNondegenerate f) (m q : ℕ)
     (hclosed : CechTotal.delta R F.effectiveInt F.effectiveRes 0 q x = 0) :
     ∃! z : Set.powersetCard σ q →₀ AddMonoidAlgebra R (σ → ℤ),
       (∀ s, Toric.SupportedIn (Toric.newtonPolytope f) m (z s)) ∧
-      ∀ (I : Index F.EffectivePiece 0) (s : Set.powersetCard σ q), ((F.effectivePoleEquiv m q I.val ⟨x I, hx I⟩) s).val =
+      ∀ (I : Index F.EffectivePiece 0) (s : Set.powersetCard σ q),
+        ((F.effectivePoleEquiv m q I.val ⟨x I, hx I⟩) s).val =
         algebraMap (AddMonoidAlgebra R (σ → ℤ)) (RationalFunctions (R := R) (σ := σ)) (z s) := by
   classical
   let xp : Cochains (fun V => F.effectivePole m q V) 0 := fun I => ⟨x I, hx I⟩

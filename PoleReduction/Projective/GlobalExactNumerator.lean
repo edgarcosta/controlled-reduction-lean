@@ -29,8 +29,6 @@ variable (f : Coordinates K (n + 1)) (hf : f.IsHomogeneous d) (hd : 0 < d)
 
 include hf0 hpowers
 
-set_option maxHeartbeats 1600000 in
--- Elaboration crosses the actual global localization and descent maps.
 /-- Any actual exact global top form has numerator in the actual Jacobian ideal. -/
 theorem numerator_mem_jacobian_of_global_exact (m : ℕ)
     (b : complementNumeratorSpace K n d m)
@@ -45,8 +43,6 @@ theorem numerator_mem_jacobian_of_global_exact (m : ℕ)
   rw [he]
   exact hw.symm
 
-set_option maxHeartbeats 1600000 in
--- Elaboration crosses the actual global localization and descent maps.
 /-- Vanishing in the homology of the actual global de Rham complex forces the
 homogeneous numerator into the actual Jacobian ideal. -/
 theorem numerator_mem_jacobian_of_globalClass_eq_zero (m : ℕ)
@@ -62,8 +58,6 @@ theorem numerator_mem_jacobian_of_globalClass_eq_zero (m : ℕ)
   simpa only [sub_zero] using
     (complementGlobalTopClass_eq_iff K f hf hd _ 0).mp he
 
-set_option maxHeartbeats 1600000 in
--- Elaboration crosses the actual global localization and descent maps.
 /-- Equal actual de Rham classes at one pole have equal Jacobian residue classes. -/
 theorem numerator_sub_mem_jacobian_of_globalClass_eq (m : ℕ)
     (b c : complementNumeratorSpace K n d m)
@@ -77,8 +71,6 @@ theorem numerator_sub_mem_jacobian_of_globalClass_eq (m : ℕ)
     rw [map_sub, map_sub, heq, sub_self]
   exact numerator_mem_jacobian_of_globalClass_eq_zero K f hf hd hf0 hpowers m (b - c) hz
 
-set_option maxHeartbeats 1600000 in
--- Elaboration crosses the actual global localization and descent maps.
 /-- A top form cohomologous to a numerator at the preceding pole has zero
 Jacobian residue at its original pole. -/
 theorem numerator_mem_jacobian_of_globalClass_eq_previous_pole (m : ℕ)

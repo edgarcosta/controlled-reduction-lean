@@ -1,5 +1,5 @@
 import PoleReduction.Projective.StandardIntersectionZeroWeightImage
-import PoleReduction.Projective.FiniteOrderedCechWeightContraction
+import PoleReduction.DifferentialForms.FiniteOrderedCech.WeightContraction
 
 /-!
 # Cech acyclicity of supported constant logarithmic exterior coefficients

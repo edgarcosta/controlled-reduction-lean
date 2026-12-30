@@ -145,8 +145,6 @@ theorem finitePrincipalPartCoordinates_inclusion_le (q : ℕ) {m n : ℕ} (h : m
     rw [extend_extendLE, extend_extendLE]
     rfl
 
-set_option maxHeartbeats 1000000 in
--- The degree-zero quotient uses the same original scalar-action comparison at every stage.
 /-- The one-array function coordinates satisfy the same arbitrary-stage inclusion rule. -/
 theorem finiteZeroPrincipalPartCoordinates_inclusion_le {m n : ℕ} (h : m ≤ n)
     (hinj : Function.Injective (formMapAlgebraLinear R P A 0))

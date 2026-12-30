@@ -319,7 +319,7 @@ private theorem rayOf_injective (c : F.Cone) : Function.Injective (F.rayOf c) :=
 private theorem chartLogValue_present (c : F.Cone) (i : s) :
     chartLogValue F c (F.rayOf c i) = LogCotangent.dlog R _ (fun i : s => X i) i := by
   have h : ∃ j, F.rayOf c j = F.rayOf c i := ⟨i, rfl⟩
-  rw [chartLogValue, dif_pos h, rayOf_injective F c h.choose_spec]
+  rw [chartLogValue, dite_eq_left h, rayOf_injective F c h.choose_spec]
 
 private theorem chartLogValue_relation (c : F.Cone) (r : F.Ray) :
     F.rayEquation c r • chartLogValue F c r =
@@ -331,7 +331,7 @@ private theorem chartLogValue_relation (c : F.Cone) (r : F.Ray) :
   · have hr : ∀ i, F.basis c i ≠ r.val := by
       intro i hi
       exact h ⟨i, Subtype.ext hi⟩
-    rw [F.rayEquation_absent c r hr, chartLogValue, dif_neg h]
+    rw [F.rayEquation_absent c r hr, chartLogValue, dite_eq_right h]
     simp
 
 private def chartLogToCoordinates (c : F.Cone) :
@@ -375,7 +375,7 @@ private def chartLogCoordinatesEquiv (c : F.Cone) :
       by_cases h : ∃ i, F.rayOf c i = r
       · obtain ⟨i, rfl⟩ := h
         simp [chartLogToCoordinates, chartLogFromCoordinates, chartLogValue_present]
-      · simp [chartLogToCoordinates, chartLogFromCoordinates, chartLogValue, h,
+      · simp [chartLogToCoordinates, chartLogFromCoordinates,
           chartLog_dlog_absent F c r h]
 
 private def chartLogBasis (c : F.Cone) :
@@ -930,7 +930,7 @@ private theorem retainedLabelValue_present (e : J ↪ I) (j : J) :
     retainedLabelValue R A y e (e j) = dlog R A (fun j => y (e j)) j := by
   classical
   have h : ∃ k, e k = e j := ⟨j, rfl⟩
-  rw [retainedLabelValue, dif_pos h, e.injective h.choose_spec]
+  rw [retainedLabelValue, dite_eq_left h, e.injective h.choose_spec]
 
 private theorem retainedLabelValue_relation (e : J ↪ I)
     (hu : ∀ i, i ∉ Set.range e → IsUnit (y i)) (i : I) :
@@ -941,7 +941,7 @@ private theorem retainedLabelValue_relation (e : J ↪ I)
   · obtain ⟨j, rfl⟩ := h
     rw [retainedLabelValue_present]
     exact relation R A (fun j => y (e j)) j
-  · rw [retainedLabelValue, dif_neg h, smul_smul,
+  · rw [retainedLabelValue, dite_eq_right h, smul_smul,
       Ring.mul_inverse_cancel _ (hu i h), one_smul]
 
 private def removeUnitLabelsMap (e : J ↪ I)
@@ -979,7 +979,7 @@ def removeUnitLabelsEquiv (e : J ↪ I)
           removeUnitLabelsMap, includeLabelsMap, lift_dlog, retainedLabelValue_present]
       · simp only [LinearMap.comp_apply, LinearMap.id_apply,
           removeUnitLabelsMap, includeLabelsMap, lift_dlog,
-          retainedLabelValue, dif_neg h, map_smul, lift_d]
+          retainedLabelValue, dite_eq_right h, map_smul, lift_d]
         exact (dlog_eq_inverse_smul R A y i (hu i h)).symm
 
 theorem removeUnitLabelsEquiv_d (e : J ↪ I)
@@ -1004,7 +1004,8 @@ theorem removeUnitLabelsEquiv_dlog_omitted (e : J ↪ I)
       Ring.inverse (y i) • d R A (fun j => y (e j)) (y i) := by
   classical
   change removeUnitLabelsMap R A y e hu (dlog R A y i) = _
-  rw [removeUnitLabelsMap, lift_dlog, retainedLabelValue, dif_neg (show ¬ ∃ j, e j = i from hi)]
+  rw [removeUnitLabelsMap, lift_dlog, retainedLabelValue,
+    dite_eq_right (show ¬ ∃ j, e j = i from hi)]
 
 def removeUnitLabelsFormsEquiv (e : J ↪ I)
     (hu : ∀ i, i ∉ Set.range e → IsUnit (y i)) (q : ℕ) :
@@ -1041,7 +1042,7 @@ private theorem unit_signed_power {A : Type*} [CommRing A]
       ((v ^ m : Aˣ) : A) := by
   cases m with
   | ofNat n => simp
-  | negSucc n => simp [inverse_coe_unit]
+  | negSucc n => simp
 
 theorem laurentMonomial_units {A ι : Type*} [CommRing A] [Fintype ι]
     (v : ι → Aˣ) (e : ι → ℤ) :
@@ -1272,7 +1273,7 @@ private theorem characterTildeAlgebraPullbackIso_unit_top
         (ModuleCat.of B (B ⊗[A] M))).hom ((1 : B) ⊗ₜ[A] m) := by
   let phi := CommRingCat.ofHom (algebraMap A B)
   let OB := (ModuleCat.restrictScalars (algebraMap A B)).obj (ModuleCat.of B B)
-  letI : IsScalarTower A B OB :=
+  let : IsScalarTower A B OB :=
     IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
   let e : OB ≃ₗ[B] B := LinearEquiv.refl B B
   let f : (ModuleCat.extendScalars phi.hom).obj M ⟶
@@ -1382,7 +1383,7 @@ theorem characterExteriorSourceAffineChartIso_generator
       (Scheme.Modules.restrictFunctorIsoPullback j).hom.app
         ((Scheme.Modules.pullback F.schemeBase).obj P) ≫ n := by
     simp only [characterExteriorSourceAffineChartIso,
-      characterExteriorSourceRestrictIso, Iso.trans_hom, Category.assoc] <;> rfl
+      characterExteriorSourceRestrictIso, Iso.trans_hom, Category.assoc]; rfl
   change ((Scheme.Modules.restrictAdjunction j).homEquiv
     ((Scheme.Modules.pullback F.schemeBase).obj P) Q
     (characterExteriorSourceAffineChartIso F A j hp q).hom).val.app (op ⊤)
@@ -1485,7 +1486,7 @@ theorem characterSourceCoordinates_basis
   by_cases h : S = T
   · subst T
     simp
-  · simp [Finsupp.single_apply, h, Ne.symm h]
+  · simp [Ne.symm h]
 
 variable {R A}
 
@@ -1980,8 +1981,8 @@ private theorem logCotangent_semilinear_ext_d
     (hd : ∀ a, L (LogCotangent.d R A y a) = K (LogCotangent.d R A y a))
     (hl : ∀ a, L (LogCotangent.dlog R A y a) = K (LogCotangent.dlog R A y a)) :
     L = K := by
-  letI : Module A (LogCotangent R V z) := Module.compHom _ ψ.toRingHom
-  letI : IsScalarTower R A (LogCotangent R V z) :=
+  let : Module A (LogCotangent R V z) := Module.compHom _ ψ.toRingHom
+  let : IsScalarTower R A (LogCotangent R V z) :=
     IsScalarTower.of_algebraMap_smul (fun r m => by
       change ψ (algebraMap R A r) • m = r • m
       rw [ψ.commutes, algebraMap_smul])
@@ -2160,7 +2161,7 @@ theorem intrinsicAffineFormsTransport_eq_logPullback
     (q : Nat) (m : LogForms R A y q) :
     intrinsicAffineFormsTransport R A V B C ψ k hC y z hy hr hz hs q m =
       logPullback y z ψ hb q m := by
-  letI : Module A (LogForms R V z q) := Module.compHom _ ψ.toRingHom
+  let : Module A (LogForms R V z q) := Module.compHom _ ψ.toRingHom
   let L : LogForms R A y q →ₗ[A] LogForms R V z q :=
     { toFun := intrinsicAffineFormsTransport R A V B C ψ k hC y z hy hr hz hs q
       map_add' := (intrinsicAffineFormsTransport R A V B C ψ k hC y z hy hr hz hs q).map_add
@@ -2239,7 +2240,7 @@ private theorem characterAppLE_image_top
     j.appLE (j ''ᵁ (⊤ : Y.Opens)) ⊤ h = (j.appIso ⊤).hom := by
   apply (cancel_mono (j.appIso ⊤).inv).1
   rw [Iso.hom_inv_id]
-  simpa using j.appLE_appIso_inv h
+  simp
 
 private theorem characterAppLE_comp_frame
     {X Y Z : Scheme} (i : Y ⟶ X) [IsOpenImmersion i] (k : Z ⟶ Y)
@@ -2939,7 +2940,7 @@ theorem characterToricLogAffineIso_hom (c : F.Cone) (q : Nat) :
         (chartRayEquations_ideal F c) (chartRayEquations_regular F c) q).hom ≫
           tilde.map (R := CommRingCat.of (MvPolynomial s R))
             (exteriorEquiv (MvPolynomial s R) (chartLogEquiv F c) q).toModuleIso.hom := by
-  letI : @IsOpenImmersion (Spec (CommRingCat.of (MvPolynomial s R)))
+  let : @IsOpenImmersion (Spec (CommRingCat.of (MvPolynomial s R)))
       F.schemeGlueData.glued (F.schemeGlueData.ι c) := by infer_instance
   set_option backward.isDefEq.respectTransparency true in
     have hEE := Projective.ToricLogIsoProjections.hom_of_eq_trans_mapIso
@@ -2952,8 +2953,6 @@ theorem characterToricLogAffineIso_hom (c : F.Cone) (q : Nat) :
       (tilde.map (R := CommRingCat.of (MvPolynomial s R))
         (exteriorEquiv (MvPolynomial s R) (chartLogEquiv F c) q).toModuleIso.hom)
       (tilde.functor_map _ _)
-
-
   apply eq_of_heq
   refine HEq.trans ?_ (HEq.trans (heq_of_eq hEE) ?_)
   · set_option backward.isDefEq.respectTransparency true in
@@ -3143,8 +3142,8 @@ theorem logCotangentAffineSections_symm_unitChange
   -- Unchecked: these are the scalar actions used by the accepted affine section functor.
   let M := (moduleSpecΓFunctor (R := CommRingCat.of A)).obj
     (logCotangentSheaf (Spec.map (CommRingCat.ofHom (algebraMap R A))) B)
-  letI : Module R M := Module.compHom _ (algebraMap R A)
-  letI : IsScalarTower R A M := IsScalarTower.of_compHom R A M
+  let : Module R M := Module.compHom _ (algebraMap R A)
+  let : IsScalarTower R A M := IsScalarTower.of_compHom R A M
   apply LogCotangent.linearMap_ext_d
   · intro a
     simp only [LinearMap.comp_apply, LinearEquiv.coe_coe,
@@ -3409,7 +3408,7 @@ theorem characterOverlapEquations_ideal (c d : F.Cone) (j : Fin (Nat.card F.Ray)
         (Localization.Away (F.overlapElement c d)))))).ideal _ = _
   rw [Projective.IdealGlue.comap_specIdeal, Ideal.map_span, Set.image_singleton]
   simp [Projective.IdealGlue.specIdeal, Ideal.map_span, Set.image_singleton,
-    characterOverlapEquations, chartRayEquations] <;> rfl
+    characterOverlapEquations, chartRayEquations]
 
 theorem characterOverlapEquations_regular (c d : F.Cone) (j : Fin (Nat.card F.Ray)) :
     Function.Injective (fun a => F.characterOverlapEquations c d j * a) := by
@@ -4027,10 +4026,10 @@ theorem logCotangentOpen_eq_of_pullback
   let phi := logCotangentPushforwardTo pX B j pY hp C e hC
   let a : (Scheme.Modules.pullback j).obj M ⟶ N :=
     ((Scheme.Modules.pullbackPushforwardAdjunction j).homEquiv _ _).symm phi
-  haveI : IsIso a := logCotangentPullbackTo_isIso pX B j pY hp C e hC
+  have : IsIso a := logCotangentPullbackTo_isIso pX B j pY hp C e hC
   let b : M.restrict j ⟶ N :=
     (Scheme.Modules.restrictFunctorIsoPullback j).hom.app M ≫ a
-  haveI : IsIso b := by dsimp [b]; infer_instance
+  have : IsIso b := by dsimp [b]; infer_instance
   have hb : (Scheme.Modules.restrictAdjunction j).homEquiv _ _ b = phi := by
     change (Scheme.Modules.restrictAdjunction j).homEquiv _ _
       ((Scheme.Modules.restrictFunctorIsoPullback j).hom.app M ≫ a) = phi
@@ -4081,7 +4080,7 @@ theorem characterChartSection_overlap (c d : F.Cone) (u : s → ℤ) :
         (F.characterChartSection d u) := by
   classical
   let o : LinearOrder s := linearOrderOfSTO WellOrderingRel
-  letI : LinearOrder s :=
+  let : LinearOrder s :=
     { o with
       toDecidableEq := ds
       compare := fun a b => compareOfLessAndEq a b
@@ -4152,7 +4151,7 @@ private theorem characterExteriorSemilinear_ext
     (L K : (⋀[A]^q M) →ₛₗ[ψ] N)
     (h : ∀ v : Fin q → M,
       L (exteriorPower.ιMulti A q v) = K (exteriorPower.ιMulti A q v)) : L = K := by
-  letI : Module A N := Module.compHom N ψ
+  let : Module A N := Module.compHom N ψ
   let L' : (⋀[A]^q M) →ₗ[A] N :=
     { toFun := L, map_add' := L.map_add, map_smul' := L.map_smulₛₗ }
   let K' : (⋀[A]^q M) →ₗ[A] N :=
@@ -4877,7 +4876,7 @@ theorem characterOtherChartWedge_overlap_coordinates (c d : F.Cone) (q : Nat)
 algebraic basis vector, has the prescribed local exterior expression. -/
 theorem characterGlobalWedge_overlap_coordinates (c d : F.Cone) (q : Nat)
     (u : Fin q → s → ℤ) :
-    F.characterOverlapFormsCoordinates c d q ⊤ (by intro x hx; trivial)
+    F.characterOverlapFormsCoordinates c d q ⊤ (by intro x _; trivial)
       (F.characterGlobalWedge q u) =
       exteriorPower.ιMulti (Localization.Away (F.overlapElement c d)) q
         (fun i => Projective.ToricChart.characterLog
@@ -4896,7 +4895,7 @@ theorem characterGlobalWedge_overlap_basis_vector (c d : F.Cone) (q : Nat)
     Projective.ToricChart.characterFormsEquiv
       (F.commonRays c d) (F.overlapElement c d)
       (F.isUnit_overlapPoint c d) (F.basis c) q
-      (F.characterOverlapFormsCoordinates c d q ⊤ (by intro x hx; trivial)
+      (F.characterOverlapFormsCoordinates c d q ⊤ (by intro x _; trivial)
         (F.characterGlobalWedge q
           (fun i => Pi.single (Set.powersetCard.ofFinEmbEquiv.symm S i) 1))) =
       Finsupp.single S 1 := by
@@ -4928,14 +4927,14 @@ theorem characterGlobalWedge_overlap_basis_vectors (c d : F.Cone) (q : Nat)
     (Projective.ToricChart.characterFormsEquiv
       (F.commonRays c d) (F.overlapElement c d)
       (F.isUnit_overlapPoint c d) (F.basis c) q
-      (F.characterOverlapFormsCoordinates c d q ⊤ (by intro x hx; trivial)
+      (F.characterOverlapFormsCoordinates c d q ⊤ (by intro x _; trivial)
         (F.characterGlobalWedge q
           (fun i => Pi.single (Set.powersetCard.ofFinEmbEquiv.symm S i) 1))) =
       Finsupp.single S 1) ∧
     (Projective.ToricChart.characterFormsEquiv
       (F.commonRays d c) (F.overlapElement d c)
       (F.isUnit_overlapPoint d c) (F.basis d) q
-      (F.characterOverlapFormsCoordinates d c q ⊤ (by intro x hx; trivial)
+      (F.characterOverlapFormsCoordinates d c q ⊤ (by intro x _; trivial)
         (F.characterGlobalWedge q
           (fun i => Pi.single (Set.powersetCard.ofFinEmbEquiv.symm S i) 1))) =
       Finsupp.single S 1) :=
@@ -4947,10 +4946,10 @@ presentation. This uses the proved intrinsic logPullback comparison first. -/
 theorem characterGlobalWedge_overlap_basis_transport (c d : F.Cone) (q : Nat)
     (S : Set.powersetCard s q) :
     F.characterOverlapFormsTransport c d q
-      (F.characterOverlapFormsCoordinates d c q ⊤ (by intro x hx; trivial)
+      (F.characterOverlapFormsCoordinates d c q ⊤ (by intro x _; trivial)
         (F.characterGlobalWedge q
           (fun i => Pi.single (Set.powersetCard.ofFinEmbEquiv.symm S i) 1))) =
-      F.characterOverlapFormsCoordinates c d q ⊤ (by intro x hx; trivial)
+      F.characterOverlapFormsCoordinates c d q ⊤ (by intro x _; trivial)
         (F.characterGlobalWedge q
           (fun i => Pi.single (Set.powersetCard.ofFinEmbEquiv.symm S i) 1)) := by
   apply (Projective.ToricChart.characterFormsEquiv
@@ -5806,7 +5805,8 @@ theorem characterLogMap_chart_square (c : F.Cone) (q : Nat) :
             HEq.rfl _ _ ?_
           · exact HEq.rfl
           · apply HEq.symm
-            exact Projective.ToricLogSourceInverseTransport.tilde_isoTop_character_generator_hom_apply_heq
+            open Projective.ToricLogSourceInverseTransport in
+            exact tilde_isoTop_character_generator_hom_apply_heq
               R (MvPolynomial s R) q _ rfl _ u HEq.rfl)
   exact hSquare
 
@@ -5816,7 +5816,7 @@ theorem characterLogMap_onChart_isIso (c : F.Cone) (q : Nat) :
       (F.characterLogMap q)) := by
   -- Unchecked: `tilde.map` is exposed as the hom of a functorial image isomorphism.
   let a := (characterPolynomialCoefficientEquiv (R := R) (F.basis c) q).toModuleIso
-  haveI : IsIso (tilde.map (R := CommRingCat.of (MvPolynomial s R)) a.hom) := by
+  have : IsIso (tilde.map (R := CommRingCat.of (MvPolynomial s R)) a.hom) := by
     change IsIso (((tilde.functor (CommRingCat.of (MvPolynomial s R))).mapIso a).hom)
     infer_instance
   have h : IsIso
@@ -5832,7 +5832,7 @@ theorem characterLogMap_isIso (q : Nat) : IsIso (F.characterLogMap q) := by
   classical
   -- Unchecked: the comparison law is rebuilt with the retained decidable equality.
   let o : LinearOrder s := linearOrderOfSTO WellOrderingRel
-  letI : LinearOrder s :=
+  let : LinearOrder s :=
     { o with
       toDecidableEq := ds
       compare := fun a b => compareOfLessAndEq a b
@@ -6002,7 +6002,7 @@ theorem characterExteriorSourceExterior_generator
   change (1 : R) •
     exteriorPower.alternatingMapLinearEquiv
       (F.characterSourceExteriorAlternating q) (exteriorPower.ιMulti ℤ q u) = _
-  simp only [one_smul, exteriorPower.alternatingMapLinearEquiv_apply_ιMulti] <;> rfl
+  simp only [one_smul, exteriorPower.alternatingMapLinearEquiv_apply_ιMulti]; rfl
 
 theorem characterExteriorSourceExterior_one :
     F.characterExteriorSourceExterior 1 ≫
@@ -6066,18 +6066,18 @@ theorem characterLogMap_exterior (q : Nat) :
 
 theorem characterExteriorSourceExterior_isIso (q : Nat) :
     IsIso (F.characterExteriorSourceExterior q) := by
-  haveI := F.characterLogMap_isIso 1
+  have := F.characterLogMap_isIso 1
   let e := asIso (F.characterLogMap 1)
-  haveI : IsIso (sheafExteriorMap (F.characterLogMap 1) q) := by
+  have : IsIso (sheafExteriorMap (F.characterLogMap 1) q) := by
     refine ⟨⟨sheafExteriorMap e.inv q, ?_, ?_⟩⟩
     · change sheafExteriorMap e.hom q ≫ sheafExteriorMap e.inv q = 𝟙 _
       rw [← sheafExteriorMap_comp, e.hom_inv_id, sheafExteriorMap_id]
     · change sheafExteriorMap e.inv q ≫ sheafExteriorMap e.hom q = 𝟙 _
       rw [← sheafExteriorMap_comp, e.inv_hom_id, sheafExteriorMap_id]
-  haveI : IsIso (F.characterExteriorSourceExterior q ≫
+  have : IsIso (F.characterExteriorSourceExterior q ≫
       sheafExteriorMap (F.characterLogMap 1) q) := by
     rw [← F.characterLogMap_exterior]
-    haveI := F.characterLogMap_isIso q
+    have := F.characterLogMap_isIso q
     infer_instance
   exact IsIso.of_isIso_comp_right _ (sheafExteriorMap (F.characterLogMap 1) q)
 
@@ -6342,7 +6342,7 @@ theorem characterLogMapOnOpen_decomposable (q : Nat) (U : Y.Opens)
     (fun k => F.characterSection (op (j ''ᵁ U)) (u k))
 
 theorem characterLogMapOnOpen_isIso (q : Nat) : IsIso (F.characterLogMapOnOpen j q) := by
-  haveI := F.characterLogMap_isIso q
+  have := F.characterLogMap_isIso q
   change IsIso ((F.characterExteriorSourceRestrictIso j q).inv ≫
     (Scheme.Modules.restrictFunctor j).map (F.characterLogMap q) ≫
       (omegaLogRestrictIso F.schemeBase F.toricLogBoundary j q).hom)
@@ -6383,7 +6383,6 @@ theorem characterSection_on_subchart (c : F.Cone) (u : s → ℤ)
     unfold characterSection
     rw [← PresheafOfModules.map_comp_apply]
     congr 1
-
   exact h.trans (F.characterChartSection_restrict c u hV)
 
 /-- The signed correction for the constructed global character section,
@@ -6611,8 +6610,8 @@ theorem characterLogBaseChangeMap_square (q : Nat) :
 
 theorem characterLogBaseChangeMap_isIso (q : Nat) :
     IsIso (F.characterLogBaseChangeMap S q) := by
-  haveI := F.characterLogMap_isIso q
-  haveI := omegaLogBaseChangeHom_isIso F.schemeBase F.toricLogBoundary S q
+  have := F.characterLogMap_isIso q
+  have := omegaLogBaseChangeHom_isIso F.schemeBase F.toricLogBoundary S q
   dsimp [characterLogBaseChangeMap]
   infer_instance
 
@@ -6720,7 +6719,7 @@ theorem characterLogFractionFieldMap_square (q : Nat) :
 
 theorem characterLogFractionFieldMap_isIso (q : Nat) :
     IsIso (F.characterLogFractionFieldMap K q) := by
-  letI : Module.Flat R K := IsLocalization.flat K (nonZeroDivisors R)
+  let : Module.Flat R K := IsLocalization.flat K (nonZeroDivisors R)
   exact F.characterLogBaseChangeMap_isIso K q
 
 /-- The actual generator formula on the generic fibre is the accepted flat
@@ -6741,7 +6740,7 @@ theorem characterLogFractionFieldMap_decomposable (q : Nat)
       prK.app U.unop b •
         sheafExteriorSection (logCotangentSheaf psK BK) q (op (prK ⁻¹ᵁ U.unop))
           (fun k => F.characterBaseChangeSection K U (u k)) := by
-  letI : Module.Flat R K := IsLocalization.flat K (nonZeroDivisors R)
+  let : Module.Flat R K := IsLocalization.flat K (nonZeroDivisors R)
   exact F.characterLogBaseChangeMap_decomposable K q U b u
 
 end FractionField
@@ -7498,7 +7497,7 @@ theorem characterTorusSection_restrict
 
 theorem characterTorusSection_top
     (m : (logCotangentSheaf F.schemeBase F.toricLogBoundary).val.obj (op ⊤)) :
-    F.characterTorusSection ⊤ (by intro x hx; trivial) m =
+    F.characterTorusSection ⊤ (by intro x _; trivial) m =
       F.characterTorusIntrinsicPushforward.val.app (op ⊤) m := by
   change (logCotangentSheaf F.torusBase F.characterTorusBoundary).val.map
     (𝟙 (op ⊤)) _ = _
@@ -7771,7 +7770,7 @@ theorem characterLogMapOnTorus_square (q : Nat) :
     Iso.hom_inv_id, Category.id_comp]
 
 theorem characterLogMapOnTorus_isIso (q : Nat) : IsIso (F.characterLogMapOnTorus q) := by
-  haveI := F.characterLogMap_isIso q
+  have := F.characterLogMap_isIso q
   change IsIso ((F.characterExteriorSourceRestrictIso F.torusImmersion q).inv ≫
     (Scheme.Modules.restrictFunctor F.torusImmersion).map (F.characterLogMap q) ≫
       (F.characterTorusRestrictionIso q).hom)
@@ -8089,7 +8088,7 @@ theorem characterExteriorSourceOnOverlapIso_inv_generator
 
 theorem characterOverlapFormsSection_top (c d : F.Cone) (q : Nat)
     (m : (omegaLog F.schemeBase F.toricLogBoundary q).val.obj (op ⊤)) :
-    F.characterOverlapFormsSection c d q ⊤ (by intro x hx; trivial) m =
+    F.characterOverlapFormsSection c d q ⊤ (by intro x _; trivial) m =
       (omegaLogPushforwardTo F.schemeBase F.toricLogBoundary
         (F.characterOverlapInclusion c d)
         (Spec.map (CommRingCat.ofHom
@@ -8118,7 +8117,7 @@ private theorem characterOverlapAffineIso_hom (c d : F.Cone) (q : Nat) :
 
 private theorem characterOverlapFormsCoordinates_top (c d : F.Cone) (q : Nat)
     (m : (omegaLog F.schemeBase F.toricLogBoundary q).val.obj (op ⊤)) :
-    F.characterOverlapFormsCoordinates c d q ⊤ (by intro x hx; trivial) m =
+    F.characterOverlapFormsCoordinates c d q ⊤ (by intro x _; trivial) m =
       (exteriorEquiv (Localization.Away (F.overlapElement c d))
         (F.characterOverlapLogEquiv c d) q).toModuleIso.hom
         (omegaLogAffineSections R (Localization.Away (F.overlapElement c d))
@@ -8154,7 +8153,7 @@ theorem characterOverlapAffineIso_global (c d : F.Cone) (q : Nat)
           (LogForms R (Localization.Away (F.overlapElement c d))
             (Projective.ToricChart.chartBoundary
               (F.commonRays c d) (F.overlapElement c d)) q))).hom
-        (F.characterOverlapFormsCoordinates c d q ⊤ (by intro x hx; trivial) m) := by
+        (F.characterOverlapFormsCoordinates c d q ⊤ (by intro x _; trivial) m) := by
   let P := (omegaLog F.schemeBase F.toricLogBoundary q).restrict
     (F.characterOverlapInclusion c d)
   let M := (fun (K : Type) [CommRing K] [Algebra R K]
@@ -8369,7 +8368,8 @@ theorem characterLogMap_overlap_square (c d : F.Cone) (q : Nat) :
             _ _ rfl HEq.rfl HEq.rfl ?_ _ _ HEq.rfl _ _ ?_
           · exact HEq.rfl
           · apply HEq.symm
-            exact Projective.ToricLogSourceInverseTransport.tilde_isoTop_character_generator_hom_apply_heq
+            open Projective.ToricLogSourceInverseTransport in
+            exact tilde_isoTop_character_generator_hom_apply_heq
               R (Localization.Away (F.overlapElement c d)) q _ rfl _ u HEq.rfl)
   exact hSquare
 

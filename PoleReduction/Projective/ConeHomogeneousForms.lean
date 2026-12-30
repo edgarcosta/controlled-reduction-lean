@@ -103,7 +103,8 @@ theorem complementCone_exactWedge_homogeneous (q : ℕ)
       have h := coneHomogeneousForms_generator R f 0 0 1 h1 (fun i => Fin.elim0 i)
       have ht : localizedCoordinateBasis R (Localization.Away f) f ∘
           (fun i : Fin 0 => Fin.elim0 i) =
-          (fun i => D R (Localization.Away f) (complementConeInclusion R f (t i))) := Subsingleton.elim _ _
+          (fun i => D R (Localization.Away f) (complementConeInclusion R f (t i))) :=
+            Subsingleton.elim _ _
       simpa only [Nat.cast_zero, neg_zero, one_smul, ht] using h
   | succ q ih =>
       have hv : ∀ i,
@@ -149,8 +150,6 @@ theorem complementConeForm_homogeneous (q : ℕ)
 
 include hf in
 set_option backward.isDefEq.respectTransparency true in
-set_option maxHeartbeats 250000 in
--- Homogeneous cone coefficients use nested scalar towers on actual exterior powers.
 /-- The explicit Euler lift retains the required homogeneous coefficient weights. -/
 theorem complementConeEulerLift_homogeneous (c : R) (q : ℕ)
     (w : Forms R (ComplementRing R n f) q) :

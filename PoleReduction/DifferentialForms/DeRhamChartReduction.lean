@@ -35,8 +35,6 @@ theorem dehomogenized_splitting_deRham_reduction
 
 variable {p : ℕ} [Fact p.Prime] {K : Type*} [Field K] [CharP K p] [PerfectRing K p]
 
-set_option maxHeartbeats 1600000 in
--- Concrete chart localizations introduce several nested coefficient-ring scalar towers.
 /-- Smoothness supplies one integral operator whose reduction identity holds
 in top de Rham cohomology on every chart and for every numerator. -/
 theorem witt_splitting_reduces_all_charts_in_deRham

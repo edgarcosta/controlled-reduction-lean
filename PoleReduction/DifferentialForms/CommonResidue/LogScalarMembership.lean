@@ -11,7 +11,6 @@ open scoped TensorProduct
 set_option maxRecDepth 2048
 set_option maxSynthPendingDepth 8
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 2000000
 
 namespace Projective.CommonResidue
 namespace LogScalarExtension
@@ -60,6 +59,8 @@ local notation "HK" => H R K P y t
 local notation "coordinates" => coord R P y hyS t ht A f e hy
 local notation "coordinatesK" => coordK R K P A y t hyS ht f e hy
 
+set_option maxHeartbeats 2700000 in
+-- The kernel comparison rewrites the comap and range after scalar extension.
 /-- In a finite stage, logarithmic membership is the weight-zero condition. -/
 theorem ppK_log_membership (q m : ℕ) (x : PPK R K P A y t (q + 1) (m + 1)) :
     ppKMap R K P A y t (q + 1) (m + 1) x ∈
@@ -102,6 +103,8 @@ theorem ppK_log_membership (q m : ℕ) (x : PPK R K P A y t (q + 1) (m + 1)) :
     exact (FinitePolarScalarExtension.positiveEquiv R K G q (m + 1)).injective
       (hz.trans (map_zero _).symm)
 
+set_option maxHeartbeats 1650000 in
+-- Rewriting membership unfolds the range and the scalar-extended pole map.
 /-- The actual extended form is logarithmic exactly when its finite coordinates are. -/
 theorem mem_LK_iff_coordK (q m : ℕ) (w : EK R K P A y (q + 1))
     (x : PPK R K P A y t (q + 1) (m + 1))

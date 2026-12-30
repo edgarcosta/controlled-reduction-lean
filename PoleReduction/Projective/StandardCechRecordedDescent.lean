@@ -102,8 +102,6 @@ variable [IsDomain R] [Module.Flat R K] [CharZero K] (hf0 : f ≠ 0)
 
 attribute [local instance] standardIntersectionTensorDivisor_formallySmooth
 
-set_option maxHeartbeats 1000000 in
--- The intrinsic residue equation elaborates the actual tensor and quotient form modules.
 /-- The literal residue equation, named to retain its exact module instances
 when used as a dependent structure field. -/
 abbrev StandardCechResidueFormula (c : R) (m a q : Nat)
@@ -127,8 +125,6 @@ abbrev StandardCechResidueFormula (c : R) (m a q : Nat)
             (formMap R (StandardIntersectionRing R n I.val.val)
               (StandardDivisorIntersectionRing R n f hf I.val) q (ambient I j))
 
-set_option maxHeartbeats 1000000 in
--- The transparent formula avoids reconstructing its coefficient actions in every projection.
 /-- The actual integral residue numerators and incoming histories retained at one degree. -/
 structure StandardCechResidueWitness (c : R) (m a q : Nat)
     (rho : StandardCechForms R K n f hf a (q + 1)) where
@@ -155,8 +151,6 @@ omit [CharZero K] in
 private theorem sign_mul_self (a : Nat) : (-1 : K) ^ a * (-1 : K) ^ a = 1 := by
   rw [← pow_add, (Even.add_self a).neg_one_pow]
 
-set_option maxHeartbeats 2000000 in
--- The recursive choices retain dependent integral witnesses on the actual intersection rings.
 /-- Actual descending local integrations construct a logarithmic diagonal and
 an explicit total primitive. Every residue uses incoming histories whose
 length equals the actual Cech degree, and the terminal function is regular. -/

@@ -197,7 +197,8 @@ theorem standardDivisorIntersectionMap_refl (I : StandardIntersectionIndex n) :
       AlgHom.id R (StandardDivisorIntersectionRing R n f hf I) := by
   apply Ideal.Quotient.algHom_ext
   ext a
-  change Ideal.Quotient.mk _ (standardIntersectionMap R n (show I.val ⊆ I.val from fun _ h => h) a) =
+  change Ideal.Quotient.mk _ (standardIntersectionMap R n
+    (show I.val ⊆ I.val from fun _ h => h) a) =
     Ideal.Quotient.mk _ a
   rw [standardIntersectionMap_refl, AlgHom.id_apply]
 

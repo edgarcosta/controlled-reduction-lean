@@ -80,11 +80,11 @@ theorem divisorSections_subsingleton_of_missesDivisor
       intro x hx
       exact False.elim (hD x hx)
     next => exact bot_le
-  letI : Subsingleton (G.transverse.subscheme.presheaf.obj (op W)) :=
+  let : Subsingleton (G.transverse.subscheme.presheaf.obj (op W)) :=
     CommRingCat.subsingleton_of_isTerminal
       (G.transverse.subscheme.sheaf.isTerminalOfEqEmpty hW)
   change Subsingleton ((divisorLogSheaf G q).val.obj (op W))
-  letI : Module (G.transverse.subscheme.presheaf.obj (op W))
+  let : Module (G.transverse.subscheme.presheaf.obj (op W))
       ((divisorLogSheaf G q).val.obj (op W)) :=
     ((divisorLogSheaf G q).val.obj (op W)).isModule
   have hone : (1 : G.transverse.subscheme.presheaf.obj (op W)) = 0 :=
@@ -138,7 +138,7 @@ theorem residueK_eq_zero_of_missesDivisor
       Not (Membership.mem U.val ((closedInclusion G.transverse).base x)))
     (q : Nat) (x : LSK G K U (q + 1)) :
     resK G U K q x = 0 := by
-  letI := divisorGenericSections_subsingleton_of_missesDivisor G U K hD q
+  let := divisorGenericSections_subsingleton_of_missesDivisor G U K hD q
   exact Subsingleton.elim _ _
 
 end EmptyDivisor
@@ -227,21 +227,21 @@ def geometricSheafCover (G : RelativeStrictSNCPair R n)
     (A : FiniteAffineCover G) (K : Type) [Field K] [Algebra R K]
     [IsDomain R] [IsFractionRing R K] : AdaptedCover R K (Fin A.card) where
   Int sigma q := ES G (inter G A sigma).val q
-  intAddCommGroup sigma q := inferInstance
-  intModule sigma q := inferInstance
+  intAddCommGroup _ _ := inferInstance
+  intModule _ _ := inferInstance
   pole sigma q s := LinearMap.range (poleToE G (inter G A sigma).val q s)
   Gen sigma q := ESK G K (inter G A sigma) q
-  genAddCommGroup sigma q := inferInstance
-  genModule sigma q := inferInstance
+  genAddCommGroup _ _ := inferInstance
+  genModule _ _ := inferInstance
   toGen sigma q := geometricPullbackESemilinear G (inter G A sigma) K q
   d sigma q := dEK G (inter G A sigma) K q
   log sigma q := LinearMap.range (logToEK G (inter G A sigma) K q)
   Div sigma q := NS G (inter G A sigma).val q
-  divAddCommGroup sigma q := inferInstance
-  divModule sigma q := inferInstance
+  divAddCommGroup _ _ := inferInstance
+  divModule _ _ := inferInstance
   DivK sigma q := NSK G K (inter G A sigma) q
-  divKAddCommGroup sigma q := inferInstance
-  divKModule sigma q := inferInstance
+  divKAddCommGroup _ _ := inferInstance
+  divKModule _ _ := inferInstance
   divToK sigma q := geometricPullbackNSemilinear G (inter G A sigma) K q
   dDiv sigma q := dN G (inter G A sigma).val q
   dDivK sigma q := dNK G (inter G A sigma) K q

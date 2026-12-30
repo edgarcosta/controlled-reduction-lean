@@ -73,7 +73,8 @@ theorem mem_LK_iff_coordK (q m : ℕ) (w : EK R K P A y (q + 1))
       FinitePolarLogReduction.logarithmicPart K HK m q (coordinatesK q (m + 1) x) := by
   exact (mem_LK_iff R K P A y t q w).trans
     ((congrArg (fun z => z ∈
-      ((LinearMap.range (logGenerator R P A y t q)).restrictScalars R).baseChange K) hx).to_iff.trans
+      ((LinearMap.range (logGenerator R P A y t q)).restrictScalars R).baseChange K)
+        hx).to_iff.trans
       (ppK_log_membership R K P A y t hyS ht q m x))
 
 end Projective.CommonResidue.Intrinsic

@@ -68,7 +68,8 @@ theorem finiteProjectiveCarried_truncate {cutoff : Nat} (M denom : Nat)
       (fun i => mapHomogeneous (WittVector.truncate M) _ (b i)) i =
         let out := exactProjectiveReduction C f T hT hd hcard (pole i) (b i)
         (⟨out.1, mapHomogeneous (WittVector.truncate M) _
-          ((((denom / (pole i - 1).factorial) * (out.1 - 1).factorial : Nat) : W) • out.2)⟩ : (r : Nat) × complementNumeratorSpace (A C M) n d r) := by
+          ((((denom / (pole i - 1).factorial) * (out.1 - 1).factorial : Nat) : W) • out.2)⟩ :
+            (r : Nat) × complementNumeratorSpace (A C M) n d r) := by
   dsimp only [finiteProjectiveCarried]
   rw [exactProjectiveReduction_truncate C f T hT hd hcard]
   congr 1
@@ -77,9 +78,12 @@ theorem finiteProjectiveCarried_truncate {cutoff : Nat} (M denom : Nat)
 
 variable (S : Type u) [CommRing S] [Algebra (WittVector C.p C.k) S] (hf : f.IsHomogeneous d)
 
-local notation "cl" => complementNumeratorClass W S f hf (Nat.lt_of_lt_of_le (Nat.zero_lt_succ 1) hd)
-local notation "L" => wittGriffithsNumeratorLattice S f hf (Nat.lt_of_lt_of_le (Nat.zero_lt_succ 1) hd)
-local notation "P" => complementNumeratorPoleSubmodule W S f hf (Nat.lt_of_lt_of_le (Nat.zero_lt_succ 1) hd)
+local notation "cl" =>
+    complementNumeratorClass W S f hf (Nat.lt_of_lt_of_le (Nat.zero_lt_succ 1) hd)
+local notation "L" =>
+    wittGriffithsNumeratorLattice S f hf (Nat.lt_of_lt_of_le (Nat.zero_lt_succ 1) hd)
+local notation "P" =>
+    complementNumeratorPoleSubmodule W S f hf (Nat.lt_of_lt_of_le (Nat.zero_lt_succ 1) hd)
 local notation "H" => HomologicalComplex.homology (C := ModuleCat S)
   (complementGlobalDeRhamComplex S (map (algebraMap W S) f)
     (hf.map _) (Nat.lt_of_lt_of_le (Nat.zero_lt_succ 1) hd)) (n + 1)

@@ -1,6 +1,7 @@
 import PoleReduction.Toric.ToricLogRepresentative
 import PoleReduction.Toric.ToricSmallPole
 import PoleReduction.Toric.TorusControlledReduction
+import PoleReduction.DifferentialForms.CommonResidue.UnitLogForms
 
 /-!
 # Toric pole bounds and integral coordinates
@@ -19,197 +20,8 @@ under the stated unit hypothesis and n + 1 <= p.
 
 
 noncomputable section
-open scoped BigOperators TensorProduct
-open KaehlerDifferential
-open Projective Projective.CommonResidue Projective.DifferentialForms
-set_option maxSynthPendingDepth 8
-set_option maxHeartbeats 400000
 
-section
-variable (R S A U : Type*) [CommRing R] [CommRing S] [CommRing A] [CommRing U]
-  [Algebra R S] [Algebra R A] [Algebra R U] [Algebra S U] [Algebra A U]
-  [IsScalarTower R S U] [IsScalarTower R A U]
-  {I : Type*} (y : I → A) (z : I → Uˣ)
-  (hz : ∀ i, algebraMap A U (y i) = (z i : U))
-
-attribute [local instance 2000] Projective.DifferentialForms.formsScalarModule
-  Projective.DifferentialForms.formsScalarTower Projective.DifferentialForms.formsTower
-
-def unitLogMap : LogCotangent R A y →ₗ[A] Ω[U⁄S] :=
-  LogCotangent.liftLinear (KaehlerDifferential.map R S A U)
-    (fun i => (↑((z i)⁻¹) : U) • D S U (z i : U)) (by
-      intro i
-      rw [KaehlerDifferential.map_D, hz i, ← algebraMap_smul U, hz i, smul_smul,
-        Units.mul_inv, one_smul])
-
-def unitLogFormsMap (q : ℕ) : LogForms R A y q →ₗ[R] Forms S U q := by
-  let W : Ω[U⁄S] [⋀^Fin q]→ₗ[A] Forms S U q :=
-    { toMultilinearMap := (exteriorPower.ιMulti U q).toMultilinearMap.restrictScalars A
-      map_eq_zero_of_eq' := (exteriorPower.ιMulti U q).map_eq_zero_of_eq }
-  exact (exteriorPower.alternatingMapLinearEquiv
-    (W.compLinearMap (unitLogMap R S A U y z hz))).restrictScalars R
-
-@[simp] theorem unitLogMap_d (a : A) :
-    unitLogMap R S A U y z hz (LogCotangent.d R A y a) =
-      D S U (algebraMap A U a) := by
-  simp [unitLogMap]
-
-@[simp] theorem unitLogMap_dlog (i : I) :
-    unitLogMap R S A U y z hz (LogCotangent.dlog R A y i) =
-      (↑((z i)⁻¹) : U) • D S U (z i : U) := by
-  simp [unitLogMap]
-
-@[simp] theorem unitLogFormsMap_iota (q : ℕ) (v : Fin q → LogCotangent R A y) :
-    unitLogFormsMap R S A U y z hz q (exteriorPower.ιMulti A q v) =
-      exteriorPower.ιMulti U q (fun i => unitLogMap R S A U y z hz (v i)) := by
-  simp only [unitLogFormsMap, LinearMap.restrictScalars_apply,
-    exteriorPower.alternatingMapLinearEquiv_apply_ιMulti]
-  rfl
-
-theorem unitLogFormsMap_smul (q : ℕ) (a : A) (w : LogForms R A y q) :
-    unitLogFormsMap R S A U y z hz q (a • w) =
-      algebraMap A U a • unitLogFormsMap R S A U y z hz q w := by
-  change exteriorPower.alternatingMapLinearEquiv _ (a • w) = _
-  rw [map_smul]
-  rfl
-end
-
-section Closed
-variable (S U : Type*) [CommRing S] [CommRing U] [Algebra S U]
-  {τ : Type*} [Fintype τ] [LinearOrder τ]
-  [Algebra (MvPolynomial τ S) U] [IsScalarTower S (MvPolynomial τ S) U]
-  (f : MvPolynomial τ S) [IsLocalization.Away f U]
-
- def ClosedOneForm (v : Ω[U⁄S]) : Prop :=
-  ∀ q (w : Forms S U q),
-    exteriorDerivative S U f (q + 1) (wedgeLeft S U q v w) =
-      -(wedgeLeft S U (q + 1) v (exteriorDerivative S U f q w))
-
- theorem D_unit_inv (v : Uˣ) :
-    D S U (↑v⁻¹ : U) = -(((↑v⁻¹ : U) * (↑v⁻¹ : U)) • D S U (v : U)) := by
-  have hp : (v : U) • D S U (↑v⁻¹ : U) +
-      (↑v⁻¹ : U) • D S U (v : U) = 0 := by
-    rw [← Derivation.leibniz, Units.mul_inv, Derivation.map_one_eq_zero]
-  have hd := eq_neg_of_add_eq_zero_left hp
-  have hi := congrArg (fun x : Ω[U⁄S] => (↑v⁻¹ : U) • x) hd
-  simpa only [smul_neg, smul_smul, Units.inv_mul, one_smul] using hi
-
- theorem closedOneForm_D (a : U) : ClosedOneForm S U f (D S U a) :=
-  fun q w => exteriorDerivative_wedge_D S U f q a w
-
- theorem closedOneForm_unit (v : Uˣ) :
-    ClosedOneForm S U f ((↑v⁻¹ : U) • D S U (v : U)) := by
-  intro q w
-  have hd := exteriorDerivative_wedge_D S U f q (v : U) w
-  have hw (r : ℕ) (a : U) (v : Ω[U⁄S]) (w : Forms S U r) :
-      wedgeLeft S U r (a • v) w = a • wedgeLeft S U r v w := by
-    exact congrArg (fun T => T w) ((wedgeLeft S U r).map_smul a v)
-  rw [hw, hw, exteriorDerivative_smul, D_unit_inv, hd]
-  simp only [map_neg, map_smul, LinearMap.neg_apply, LinearMap.smul_apply,
-    wedgeLeft_self, smul_zero, neg_zero, zero_add, smul_neg]
-
- theorem exteriorDerivative_iotaMulti_closed (q : ℕ) (v : Fin q → Ω[U⁄S])
-    (hv : ∀ i, ClosedOneForm S U f (v i)) :
-    exteriorDerivative S U f q (exteriorPower.ιMulti U q v) = 0 := by
-  induction q with
-  | zero =>
-      rw [show v = (fun i : Fin 0 => D S U (Fin.elim0 i)) from Subsingleton.elim _ _]
-      exact exteriorDerivative_exact_wedge S U f 0 Fin.elim0
-  | succ q ih =>
-      rw [← Fin.cons_self_tail v, ← wedgeLeft_ιMulti, hv 0,
-        ih (Fin.tail v) (fun i => hv i.succ), map_zero, neg_zero]
-
- theorem exteriorDerivative_smul_iotaMulti_closed (q : ℕ) (a : U)
-    (v : Fin q → Ω[U⁄S]) (hv : ∀ i, ClosedOneForm S U f (v i)) :
-    exteriorDerivative S U f q (a • exteriorPower.ιMulti U q v) =
-      exteriorPower.ιMulti U (q + 1) (Fin.cons (D S U a) v) := by
-  rw [exteriorDerivative_smul, exteriorDerivative_iotaMulti_closed S U f q v hv,
-    smul_zero, add_zero, wedgeLeft_ιMulti]
-end Closed
-
-section Differential
-variable (R S A U : Type*) [CommRing R] [CommRing S] [CommRing A] [CommRing U]
-  [Algebra R S] [Algebra R A] [Algebra R U] [Algebra S U] [Algebra A U]
-  [IsScalarTower R S U] [IsScalarTower R A U]
-  {I : Type*} [Finite I] (y : I → A) (z : I → Uˣ)
-  (hz : ∀ i, algebraMap A U (y i) = (z i : U))
-  {σ τ : Type*} [Fintype σ] [LinearOrder σ] [Fintype τ] [LinearOrder τ]
-  [Algebra (MvPolynomial σ R) A] [IsScalarTower R (MvPolynomial σ R) A]
-  [Algebra (MvPolynomial τ S) U] [IsScalarTower S (MvPolynomial τ S) U]
-  (f : MvPolynomial σ R) [IsLocalization.Away f A]
-  (g : MvPolynomial τ S) [IsLocalization.Away g U]
-  (e : I ↪ σ)
-  (hy : ∀ i, y i = algebraMap (MvPolynomial σ R) A (MvPolynomial.X (e i)))
-
-attribute [local instance 2000] Projective.DifferentialForms.formsScalarModule
-  Projective.DifferentialForms.formsScalarTower Projective.DifferentialForms.formsTower
-
- theorem unitLogFormsMap_weighted (q : ℕ) (a : A) (v : Fin q → Sum A I) :
-    unitLogFormsMap R S A U y z hz q (weightedLogWedge R A y q a v) =
-      algebraMap A U a • exteriorPower.ιMulti U q
-        (fun i => unitLogMap R S A U y z hz (logDifferentialGenerator R A y (v i))) := by
-  rw [weightedLogWedge, unitLogFormsMap_smul, unitLogFormsMap_iota]
-  rfl
-
- theorem unitLogFormsMap_differential (q : ℕ) (w : LogForms R A y q) :
-    unitLogFormsMap R S A U y z hz (q + 1) (logExteriorDerivative R A y f e hy q w) =
-      exteriorDerivative S U g q (unitLogFormsMap R S A U y z hz q w) := by
-  induction w using logForms_induction R A y q with
-  | hz => simp only [map_zero]
-  | ha w v hw hv => simp only [map_add, hw, hv]
-  | hv a v =>
-      let t : Fin q → Ω[U⁄S] := fun j =>
-        unitLogMap R S A U y z hz (logDifferentialGenerator R A y (v j))
-      have ht : ∀ j, ClosedOneForm S U g (t j) := by
-        intro j
-        dsimp only [t]
-        cases hv : v j with
-        | inl b =>
-            simp only [logDifferentialGenerator, unitLogMap_d]
-            exact closedOneForm_D S U g (algebraMap A U b)
-        | inr i =>
-            simp only [logDifferentialGenerator, unitLogMap_dlog]
-            exact closedOneForm_unit S U g (z i)
-      rw [logExteriorDerivative_generator, unitLogFormsMap_weighted,
-        unitLogFormsMap_weighted, map_one, one_smul]
-      rw [exteriorDerivative_smul_iotaMulti_closed S U g q (algebraMap A U a) t ht]
-      congr 1
-      funext j
-      refine Fin.cases ?_ (fun j => ?_) j
-      · simp only [Fin.cons_zero, logDifferentialGenerator, unitLogMap_d]
-      · rfl
-local instance unitFormsTower (q : ℕ) : IsScalarTower R S (Forms S U q) := by
-  apply IsScalarTower.of_algebraMap_smul
-  intro r w
-  change (algebraMap S U (algebraMap R S r)) • w = (algebraMap R U r) • w
-  rw [← IsScalarTower.algebraMap_apply R S U]
-
-def unitLogGenericMap (q : ℕ) : S ⊗[R] LogForms R A y q →ₗ[S] Forms S U q :=
-  by
-    letI : IsScalarTower R S (Forms S U q) := unitFormsTower R S U q
-    let l : LogForms R A y q →ₗ[R] Forms S U q := unitLogFormsMap R S A U y z hz q
-    exact LinearMap.liftBaseChange (R := R) (N := Forms S U q) S l
-
- theorem unitLogGenericMap_differential (q : ℕ) (w : S ⊗[R] LogForms R A y q) :
-    unitLogGenericMap R S A U y z hz (q + 1)
-      ((logExteriorDerivative R A y f e hy q).baseChange S w) =
-      exteriorDerivative S U g q (unitLogGenericMap R S A U y z hz q w) := by
-  induction w using TensorProduct.induction_on with
-  | zero => simp only [map_zero]
-  | add w v hw hv => simp only [map_add, hw, hv]
-  | tmul a w =>
-      simp only [unitLogGenericMap, LinearMap.baseChange_tmul, LinearMap.liftBaseChange_tmul,
-        unitLogFormsMap_differential R S A U y z hz f g e hy]
-      exact ((exteriorDerivative S U g q).map_smul a _).symm
-end Differential
-end
-
-
-
-noncomputable section
-set_option maxHeartbeats 400000
-
- theorem localization_relation_transfer
+theorem localization_relation_transfer
     {C L H U : Type*} [CommRing C] [CommRing L] [CommRing H] [CommRing U]
     (g : C) (e : C →+* L) (j : L →+* H) (hj : Function.Injective j)
     (v : L →+* U)
@@ -242,7 +54,6 @@ end
 noncomputable section
 set_option maxSynthPendingDepth 8
 set_option maxRecDepth 2048
-set_option maxHeartbeats 400000
 open scoped BigOperators
 open MvPolynomial
 namespace Projective.ToricChart.SmoothFan
@@ -256,14 +67,14 @@ def chartEvaluation (c : F.Cone) :
     MvPolynomial (Fin (n + 1)) R →ₐ[R] LaurentComplementPresentation R K f :=
   (integralLaurentEvaluation R K f).comp (F.chartToLaurent c)
 
- theorem chartEvaluation_X_isUnit (c : F.Cone) (i : Fin (n + 1)) :
+theorem chartEvaluation_X_isUnit (c : F.Cone) (i : Fin (n + 1)) :
     IsUnit (F.chartEvaluation (K := K) c (X i)) := by
   change IsUnit (integralLaurentEvaluation R K f (F.chartToLaurent c (X i)))
   rw [F.chartToLaurent_X]
   exact (CHK.latticeUnit R (F.dualCharacter c i)).isUnit.map
     (integralLaurentEvaluation R K f).toMonoidHom
 
- theorem chartEvaluation_equation_isUnit (c : F.Cone) :
+theorem chartEvaluation_equation_isUnit (c : F.Cone) :
     IsUnit (F.chartEvaluation (K := K) c (F.equation c)) := by
   change IsUnit (integralLaurentEvaluation R K f (F.chartToLaurent c (F.equation c)))
   rw [F.chartToLaurent_equation, map_mul]
@@ -272,12 +83,12 @@ def chartEvaluation (c : F.Cone) :
       (integralLaurentEvaluation R K f).toMonoidHom
   · exact IsUnit.of_mul_eq_one_right _ (laurentEquationInverse_spec R K f)
 
- theorem rep_effectiveFixedPiece (c : F.Cone) :
+theorem rep_effectiveFixedPiece (c : F.Cone) :
     F.rep (F.effectiveInter (Index.singleton (F.effectiveFixedPiece c)).val) =
       F.fixedPiece c := by
   simp [rep, effectiveInter, Index.singleton, effectiveFixedPiece]
 
- theorem chartEvaluation_fixedInter_isUnit (c : F.Cone) :
+theorem chartEvaluation_fixedInter_isUnit (c : F.Cone) :
     IsUnit (F.chartEvaluation (K := K) c
       (F.interElement (F.effectiveInter (Index.singleton (F.effectiveFixedPiece c)).val))) := by
   let x : Fin (n + 1) → LaurentComplementPresentation R K f :=
@@ -296,7 +107,8 @@ def chartEvaluation (c : F.Cone) :
     change IsUnit (aeval (F.transitionPoint c c x) (F.fixedPiece c).element)
     rw [F.transitionPoint_self, F.fixedPiece_element]
     exact he
-  simpa [interElement, effectiveInter, Index.singleton, rep, effectiveFixedPiece, fixedPiece, heval] using hp
+  simpa [interElement, effectiveInter, Index.singleton, rep, effectiveFixedPiece, fixedPiece,
+    heval] using hp
 
 abbrev fixedInterPolynomial (c : F.Cone) :=
   F.interElement (F.effectiveInter (Index.singleton (F.effectiveFixedPiece c)).val)
@@ -306,7 +118,7 @@ def fixedRegularEvaluation (c : F.Cone) :
   IsLocalization.Away.liftAlgHom (F.fixedInterPolynomial c)
     (F.chartEvaluation_fixedInter_isUnit (K := K) c)
 
- theorem fixedRegularEvaluation_algebraMap (c : F.Cone)
+theorem fixedRegularEvaluation_algebraMap (c : F.Cone)
     (a : MvPolynomial (Fin (n + 1)) R) :
     F.fixedRegularEvaluation (K := K) c
       (algebraMap (MvPolynomial (Fin (n + 1)) R) (Localization.Away (F.fixedInterPolynomial c)) a) =
@@ -314,7 +126,7 @@ def fixedRegularEvaluation (c : F.Cone) :
   exact IsLocalization.Away.lift_eq (F.fixedInterPolynomial c)
     (F.chartEvaluation_fixedInter_isUnit (K := K) c) a
 
- theorem fixedRegularEvaluation_t_isUnit (c : F.Cone) :
+theorem fixedRegularEvaluation_t_isUnit (c : F.Cone) :
     IsUnit (F.fixedRegularEvaluation (K := K) c
       (F.effectiveData (Index.singleton (F.effectiveFixedPiece c)).val).t) := by
   change IsUnit (F.fixedRegularEvaluation (K := K) c
@@ -341,7 +153,7 @@ theorem fixedComplementEvaluation_algebraMap (c : F.Cone)
         (F.effectiveData (Index.singleton (F.effectiveFixedPiece c)).val).A a) =
       F.fixedRegularEvaluation (K := K) c a := by
   let D := F.effectiveData (Index.singleton (F.effectiveFixedPiece c)).val
-  letI : IsScalarTower R D.P D.A := D.towerPA
+  let : IsScalarTower R D.P D.A := D.towerPA
   let φ : D.P →ₐ[R] LaurentComplementPresentation R K f :=
     F.fixedRegularEvaluation (K := K) c
   exact IsLocalization.Away.lift_eq D.t
@@ -364,7 +176,8 @@ theorem fixedRegularEvaluation_y (c : F.Cone)
     F.fixedRegularEvaluation (K := K) c
       ((F.effectiveData (Index.singleton (F.effectiveFixedPiece c)).val).y i) =
       (F.fixedCharacterUnit (K := K) c
-        (show Fin (n + 1) from (F.effectiveData (Index.singleton (F.effectiveFixedPiece c)).val).e i) :
+        (show Fin (n + 1) from (F.effectiveData (Index.singleton
+          (F.effectiveFixedPiece c)).val).e i) :
           LaurentComplementPresentation R K f) := by
   let D := F.effectiveData (Index.singleton (F.effectiveFixedPiece c)).val
   change F.fixedRegularEvaluation (K := K) c (D.y i) = _
@@ -382,7 +195,8 @@ theorem fixedComplementEvaluation_y (c : F.Cone)
         (F.effectiveData (Index.singleton (F.effectiveFixedPiece c)).val).A
           ((F.effectiveData (Index.singleton (F.effectiveFixedPiece c)).val).y i)) =
       (F.fixedCharacterUnit (K := K) c
-        (show Fin (n + 1) from (F.effectiveData (Index.singleton (F.effectiveFixedPiece c)).val).e i) :
+        (show Fin (n + 1) from (F.effectiveData (Index.singleton
+          (F.effectiveFixedPiece c)).val).e i) :
           LaurentComplementPresentation R K f) := by
   rw [F.fixedComplementEvaluation_algebraMap, F.fixedRegularEvaluation_y]
 
@@ -394,7 +208,6 @@ end
 noncomputable section
 set_option maxSynthPendingDepth 8
 set_option maxRecDepth 2048
-set_option maxHeartbeats 400000
 set_option backward.isDefEq.respectTransparency false
 open scoped BigOperators
 
@@ -405,7 +218,7 @@ variable {R : Type u} [CommRing R] [IsDomain R]
   {σ : Type u} [Fintype σ] [LinearOrder σ]
   {f : AddMonoidAlgebra R (σ → ℤ)} (F : SmoothFan f)
 
- theorem effectiveLogarithmic_bounded (a q : ℕ) (x : F.EffectiveTotal a q)
+theorem effectiveLogarithmic_bounded (a q : ℕ) (x : F.EffectiveTotal a q)
     (hx : F.effectiveLogarithmic a q x) :
     F.effectiveBounded id a q x := by
   induction q generalizing a with
@@ -448,7 +261,6 @@ end
 noncomputable section
 set_option maxSynthPendingDepth 8
 set_option maxRecDepth 2048
-set_option maxHeartbeats 400000
 open scoped BigOperators
 
 namespace Projective.Toric
@@ -567,7 +379,8 @@ theorem integralLaurentEvaluation_logarithmicDerivative
       logarithmicPartial K (LaurentComplementPresentation R K f)
         (CHK.torusDenominator K (presentationEquation R K f)) i
           (integralLaurentEvaluation R K f g) := by
-  simpa only [integralLaurentEvaluation, logarithmicDerivative, CHK.eval_eq_evalAlgHom, AddMonoidAlgebra.ofCoeff_coeff,
+  simpa only [integralLaurentEvaluation, logarithmicDerivative, CHK.eval_eq_evalAlgHom,
+    AddMonoidAlgebra.ofCoeff_coeff,
     Derivation.restrictScalars_apply, Pi.zero_apply, Int.cast_zero, zero_mul, add_zero] using
     CHK.eval_weighted
       ((logarithmicPartial K (LaurentComplementPresentation R K f)
@@ -690,7 +503,6 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 set_option maxRecDepth 2048
 open scoped BigOperators
@@ -748,7 +560,6 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 set_option maxRecDepth 2048
 open scoped BigOperators
@@ -818,7 +629,7 @@ theorem integralCoordinates_supported
       · subst k
         simp only [zero_add, ite_true, laurentPoleClass_zero]
         exact integralCoordinates_zero K f B
-      · rw [if_neg (by omega)]
+      · rw [ite_eq_right (by omega)]
         have hderiv : SupportedIn (newtonPolytope f) k
             (∑ i, logarithmicDerivative i (gi i)) := by
           apply supportedIn_sum Finset.univ
@@ -850,7 +661,6 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 set_option maxRecDepth 2048
 open scoped BigOperators TensorProduct
@@ -893,8 +703,8 @@ theorem fixedGenericRestriction_differential (c : F.Cone) (q : ℕ)
   let D := F.effectiveData (Index.singleton (F.effectiveFixedPiece c)).val
   let φ : D.A →ₐ[R] LaurentComplementPresentation R K f :=
     F.fixedComplementEvaluation (K := K) c
-  letI : Algebra D.A (LaurentComplementPresentation R K f) := φ.toRingHom.toAlgebra
-  letI : IsScalarTower R D.A (LaurentComplementPresentation R K f) :=
+  let : Algebra D.A (LaurentComplementPresentation R K f) := φ.toRingHom.toAlgebra
+  let : IsScalarTower R D.A (LaurentComplementPresentation R K f) :=
     IsScalarTower.of_algebraMap_eq (fun r => (φ.commutes r).symm)
   let z : D.I → (LaurentComplementPresentation R K f)ˣ := fun i =>
     F.fixedCharacterUnit (K := K) c (show Fin (n + 1) from D.e i)
@@ -914,13 +724,12 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 open scoped BigOperators
 open KaehlerDifferential MvPolynomial
 open Projective Projective.CommonResidue Projective.DifferentialForms Projective.ToricChart
 
- theorem laurentMonomial_units
+theorem laurentMonomial_units
     {σ U : Type*} [Fintype σ] [CommRing U] (x : σ → Uˣ) (u : σ → ℤ) :
     laurentMonomial (fun i => (x i : U)) u = CHK.monomial U x u := by
   rw [laurentMonomial, CHK.monomial_eq_prod]
@@ -929,11 +738,11 @@ open Projective Projective.CommonResidue Projective.DifferentialForms Projective
   cases hu : u i with
   | ofNat k => simp
   | negSucc k =>
-      rw [if_neg (by omega), Ring.inverse_unit]
+      rw [ite_eq_right (by omega), Ring.inverse_unit]
       change (↑(x i)⁻¹ : U) ^ (k + 1) = ↑(x i ^ (-((k + 1 : ℕ) : ℤ)))
       rw [zpow_neg, zpow_natCast, ← inv_pow, Units.val_pow_eq_pow_val]
 
- theorem D_monomial
+theorem D_monomial
     {σ K U : Type*} [Fintype σ] [CommRing K] [CommRing U] [Algebra K U]
     (x : σ → Uˣ) (u : σ → ℤ) :
     D K U (CHK.monomial U x u) =
@@ -950,7 +759,7 @@ variable {R K P U I : Type*} [CommRing R] [CommRing K] [CommRing P] [CommRing U]
   [Algebra P U] [IsScalarTower R P U]
   (y : I → P)
 
- theorem map_log_relation
+theorem map_log_relation
     (L : LogCotangent R P y →ₛₗ[algebraMap P U] Ω[U⁄K])
     (hL : ∀ a, L (LogCotangent.d R P y a) = D K U (algebraMap P U a))
     (a : P) (w : LogCotangent R P y) (hw : a • w = LogCotangent.d R P y a)
@@ -988,69 +797,17 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
-set_option maxSynthPendingDepth 8
-open scoped TensorProduct
-open KaehlerDifferential
-open Projective Projective.CommonResidue Projective.DifferentialForms
-
-section
-variable (R K P A U : Type*) [CommRing R] [CommRing K] [CommRing P] [CommRing A] [CommRing U]
-  [Algebra R K] [Algebra R P] [Algebra R A] [Algebra R U] [Algebra K U]
-  [Algebra P A] [Algebra P U] [Algebra A U]
-  [IsScalarTower R P A] [IsScalarTower R P U] [IsScalarTower R A U]
-  [IsScalarTower P A U] [IsScalarTower R K U]
-  {I : Type*} [Finite I] (y : I → P) (z : I → Uˣ)
-  (hz : ∀ i, algebraMap P U (y i) = (z i : U))
-attribute [local instance 2000] formsScalarModule formsScalarTower formsTower
-
-theorem unitLogFormsMap_logFormMap (q : ℕ) (w : LogForms R P y q) :
-    unitLogFormsMap R K A U (fun i => algebraMap P A (y i)) z
-        (fun i => (IsScalarTower.algebraMap_apply P A U (y i)).symm.trans (hz i)) q
-        (logFormMap R P y A q w) = unitLogFormsMap R K P U y z hz q w := by
-  induction w using logForms_induction R P y q with
-  | hz => simp only [map_zero]
-  | ha w v hw hv => simp only [map_add, hw, hv]
-  | hv a v =>
-      rw [logFormMap_weightedLogWedge, unitLogFormsMap_weighted, unitLogFormsMap_weighted,
-        ← IsScalarTower.algebraMap_apply P A U]
-      congr 1
-      congr 1
-      funext j
-      cases hv : v j with
-      | inl b =>
-          simp only [Sum.map_inl, logDifferentialGenerator, unitLogMap_d,
-            ← IsScalarTower.algebraMap_apply P A U]
-      | inr i =>
-          simp only [Sum.map_inr, logDifferentialGenerator, unitLogMap_dlog, id_eq]
-end
-end
-
-
-
-noncomputable section
-set_option maxHeartbeats 400000
 open scoped BigOperators
 open KaehlerDifferential
 open Projective Projective.CommonResidue Projective.DifferentialForms Projective.ToricChart
 
-def topExteriorIndex (N : ℕ) : Set.powersetCard (Fin N) N :=
-  Set.powersetCard.ofFinEmbEquiv ((OrderIso.refl (Fin N)).toOrderEmbedding)
-
 theorem topExteriorIndex_eq (N : ℕ) (s : Set.powersetCard (Fin N) N) :
     s = topExteriorIndex N := by
   apply Subtype.ext
-  have hs : s.val = Finset.univ := s.val.eq_univ_of_card (by simpa using s.property)
+  have hs : s.val = Finset.univ := s.val.eq_univ_of_card (by simp)
   have ht : (topExteriorIndex N).val = Finset.univ :=
-    (topExteriorIndex N).val.eq_univ_of_card (by simpa using (topExteriorIndex N).property)
+    (topExteriorIndex N).val.eq_univ_of_card (by simp)
   exact hs.trans ht.symm
-
-theorem topExterior_basis {A M : Type*} [CommRing A] [AddCommGroup M] [Module A M]
-    {N : ℕ} (b : Module.Basis (Fin N) A M) :
-    b.exteriorPower N (topExteriorIndex N) = exteriorPower.ιMulti A N b := by
-  rw [exteriorPower.basis_apply, exteriorPower.ιMulti_family]
-  simp only [topExteriorIndex, Equiv.symm_apply_apply]
-  rfl
 
 theorem topExterior_sum_repr {A M : Type*} [CommRing A] [AddCommGroup M] [Module A M]
     {N : ℕ} (b : Module.Basis (Set.powersetCard (Fin N) N) A M) (w : M) :
@@ -1066,35 +823,6 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
-set_option maxSynthPendingDepth 8
-open KaehlerDifferential
-open Projective Projective.CommonResidue Projective.DifferentialForms
-
-section
-variable (R K P U : Type*) [CommRing R] [CommRing K] [CommRing P] [CommRing U]
-  [Algebra R K] [Algebra R P] [Algebra R U] [Algebra K U] [Algebra P U]
-  [IsScalarTower R K U] [IsScalarTower R P U]
-  {I : Type*} (y : I → P) (z : I → Uˣ)
-  (hz : ∀ i, algebraMap P U (y i) = (z i : U))
-
-def unitLogSemilinear : LogCotangent R P y →ₛₗ[algebraMap P U] Ω[U⁄K] where
-  toFun := unitLogMap R K P U y z hz
-  map_add' := (unitLogMap R K P U y z hz).map_add
-  map_smul' a w := by
-    simpa only [algebraMap_smul] using (unitLogMap R K P U y z hz).map_smul a w
-
-@[simp] theorem unitLogSemilinear_d (a : P) :
-    unitLogSemilinear R K P U y z hz (LogCotangent.d R P y a) =
-      D K U (algebraMap P U a) := by
-  exact unitLogMap_d R K P U y z hz a
-end
-end
-
-
-
-noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 set_option backward.isDefEq.respectTransparency false
 open scoped BigOperators
@@ -1137,14 +865,15 @@ theorem fixed_characterBasis_map (c : F.Cone)
   let v : Fin (n + 1) → Ω[U⁄K] := fun j => (↑(x j)⁻¹ : U) • KaehlerDifferential.D K U (x j : U)
   let t := F.fixedCharacterUnit (K := K) c
   let φ : D.P →ₐ[R] U := F.fixedRegularEvaluation (K := K) c
-  letI : Algebra D.P U := φ.toRingHom.toAlgebra
-  letI : IsScalarTower R D.P U := IsScalarTower.of_algebraMap_eq (fun r => (φ.commutes r).symm)
+  let : Algebra D.P U := φ.toRingHom.toAlgebra
+  let : IsScalarTower R D.P U := IsScalarTower.of_algebraMap_eq (fun r => (φ.commutes r).symm)
   have hcone : (F.rep (F.effectiveInter V)).cone = c :=
     congrArg Piece.cone (F.rep_effectiveFixedPiece c)
   have ht (j : Fin (n + 1)) :
       φ (algebraMap (MvPolynomial (Fin (n + 1)) R) (Localization.Away G) (X j)) = (t j : U) := by
     change F.fixedRegularEvaluation (K := K) c
-      (algebraMap (MvPolynomial (Fin (n + 1)) R) (Localization.Away (F.fixedInterPolynomial c)) (X j)) = _
+      (algebraMap (MvPolynomial (Fin (n + 1)) R) (Localization.Away
+        (F.fixedInterPolynomial c)) (X j)) = _
     rw [F.fixedRegularEvaluation_algebraMap, F.chartEvaluation_X]
     rfl
   have hc (j : Fin (n + 1)) : L (coordinateLog J G j) = ∑ l, (F.dualCharacter c j l : U) • v l := by
@@ -1171,7 +900,6 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 open scoped BigOperators
 open KaehlerDifferential
@@ -1189,31 +917,11 @@ theorem logarithmicVolumeForm_eq_iota
   congr 1
   funext i
   rw [hx]
-
-section
-variable (R K P U : Type*) [CommRing R] [CommRing K] [CommRing P] [CommRing U]
-  [Algebra R K] [Algebra R P] [Algebra R U] [Algebra K U] [Algebra P U]
-  [IsScalarTower R K U] [IsScalarTower R P U]
-  {I : Type*} (y : I → P) (z : I → Uˣ)
-  (hz : ∀ i, algebraMap P U (y i) = (z i : U))
-attribute [local instance 2000] formsScalarModule formsScalarTower formsTower
-
-theorem unitLogFormsMap_top_basis {N : ℕ}
-    (b : Module.Basis (Fin N) P (LogCotangent R P y)) (v : Fin N → Ω[U⁄K])
-    (hb : ∀ i, unitLogMap R K P U y z hz (b i) = v i) :
-    unitLogFormsMap R K P U y z hz N (b.exteriorPower N (topExteriorIndex N)) =
-      exteriorPower.ιMulti U N v := by
-  rw [topExterior_basis, unitLogFormsMap_iota]
-  congr 1
-  funext i
-  exact hb i
-end
 end
 
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 open scoped BigOperators
 
@@ -1235,6 +943,8 @@ variable {R : Type} [CommRing R] [IsDomain R]
   (f : AddMonoidAlgebra R (Fin (n + 1) → ℤ))
 attribute [local instance 100] formsScalarModule formsScalarTower formsTower
 
+set_option maxHeartbeats 250000 in
+-- Elaborating the rewrite for the Cech differential exceeds the default heartbeat limit.
 theorem effective_global_primitive_of_restriction
     (F : SmoothFan f) [LinearOrder F.Cone] [Nonempty F.Cone] [Nonempty F.EffectivePiece]
     (I : Index F.EffectivePiece 0)
@@ -1276,7 +986,6 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 set_option maxRecDepth 2048
 open scoped BigOperators
@@ -1313,8 +1022,8 @@ theorem fixedRegularRestriction_top_frame (c : F.Cone) :
   let D := F.effectiveData V
   let U := LaurentComplementPresentation R K f
   let φ : D.P →ₐ[R] U := F.fixedRegularEvaluation (K := K) c
-  letI : Algebra D.P U := φ.toRingHom.toAlgebra
-  letI : IsScalarTower R D.P U := IsScalarTower.of_algebraMap_eq (fun r => (φ.commutes r).symm)
+  let : Algebra D.P U := φ.toRingHom.toAlgebra
+  let : IsScalarTower R D.P U := IsScalarTower.of_algebraMap_eq (fun r => (φ.commutes r).symm)
   let z : D.I → Uˣ := fun i => F.fixedCharacterUnit (K := K) c (show Fin (n + 1) from D.e i)
   have hz : ∀ i, algebraMap D.P U (D.y i) = (z i : U) :=
     fun i => F.fixedRegularEvaluation_y (K := K) c i
@@ -1340,7 +1049,6 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 set_option backward.isDefEq.respectTransparency false
 open scoped BigOperators
@@ -1379,7 +1087,8 @@ theorem fixed_pole_coefficient_transfer (c : F.Cone) (m : ℕ)
   let φ := (F.fixedRegularEvaluation (K := K) c).toRingHom
   have hψ (a : MvPolynomial (Fin (n + 1)) R) :
       ψ (algebraMap (MvPolynomial (Fin (n + 1)) R) (Localization.Away G) a) = j (e a) := by
-    exact IsLocalization.Away.lift_eq G (F.isUnit_chartToFraction c G (F.effectiveInterElement_ne_zero V)) a
+    exact IsLocalization.Away.lift_eq G (F.isUnit_chartToFraction c G
+      (F.effectiveInterElement_ne_zero V)) a
   have hφ (a : MvPolynomial (Fin (n + 1)) R) :
       φ (algebraMap (MvPolynomial (Fin (n + 1)) R) (Localization.Away G) a) = v (e a) :=
     F.fixedRegularEvaluation_algebraMap c a
@@ -1396,28 +1105,6 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
-open scoped TensorProduct
-open Projective Projective.CommonResidue Projective.DifferentialForms
-
-section
-variable (R K A U : Type*) [CommRing R] [CommRing K] [CommRing A] [CommRing U]
-  [Algebra R K] [Algebra R A] [Algebra R U] [Algebra K U] [Algebra A U]
-  [IsScalarTower R K U] [IsScalarTower R A U]
-  {I : Type*} (y : I → A) (z : I → Uˣ)
-  (hz : ∀ i, algebraMap A U (y i) = (z i : U))
-attribute [local instance 2000] formsScalarModule formsScalarTower formsTower
-
-theorem unitLogGenericMap_one (q : ℕ) (w : LogForms R A y q) :
-    unitLogGenericMap R K A U y z hz q (1 ⊗ₜ[R] w) = unitLogFormsMap R K A U y z hz q w := by
-  simp only [unitLogGenericMap, LinearMap.liftBaseChange_one_tmul]
-end
-end
-
-
-
-noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 set_option maxRecDepth 2048
 open scoped BigOperators TensorProduct
@@ -1450,7 +1137,6 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 open Projective Projective.CommonResidue Projective.DifferentialForms
 
@@ -1481,7 +1167,6 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 set_option maxRecDepth 2048
 open scoped BigOperators TensorProduct
@@ -1503,8 +1188,8 @@ theorem fixedGenericRestriction_toGen (c : F.Cone) (q : ℕ)
   let D := F.effectiveData (Index.singleton (F.effectiveFixedPiece c)).val
   let U := LaurentComplementPresentation R K f
   let φ : D.A →ₐ[R] U := F.fixedComplementEvaluation (K := K) c
-  letI : Algebra D.A U := φ.toRingHom.toAlgebra
-  letI : IsScalarTower R D.A U := IsScalarTower.of_algebraMap_eq (fun r => (φ.commutes r).symm)
+  let : Algebra D.A U := φ.toRingHom.toAlgebra
+  let : IsScalarTower R D.A U := IsScalarTower.of_algebraMap_eq (fun r => (φ.commutes r).symm)
   let z : D.I → Uˣ := fun i => F.fixedCharacterUnit (K := K) c (show Fin (n + 1) from D.e i)
   have hz : ∀ i, algebraMap D.A U (algebraMap D.P D.A (D.y i)) = (z i : U) :=
     fun i => F.fixedComplementEvaluation_y (K := K) c i
@@ -1520,8 +1205,8 @@ theorem fixedIntegralRestriction_smul (c : F.Cone) (q : ℕ)
   let D := F.effectiveData (Index.singleton (F.effectiveFixedPiece c)).val
   let U := LaurentComplementPresentation R K f
   let φ : D.A →ₐ[R] U := F.fixedComplementEvaluation (K := K) c
-  letI : Algebra D.A U := φ.toRingHom.toAlgebra
-  letI : IsScalarTower R D.A U := IsScalarTower.of_algebraMap_eq (fun r => (φ.commutes r).symm)
+  let : Algebra D.A U := φ.toRingHom.toAlgebra
+  let : IsScalarTower R D.A U := IsScalarTower.of_algebraMap_eq (fun r => (φ.commutes r).symm)
   let z : D.I → Uˣ := fun i => F.fixedCharacterUnit (K := K) c (show Fin (n + 1) from D.e i)
   have hz : ∀ i, algebraMap D.A U (algebraMap D.P D.A (D.y i)) = (z i : U) :=
     fun i => F.fixedComplementEvaluation_y (K := K) c i
@@ -1537,8 +1222,8 @@ theorem fixedRegularRestriction_smul (c : F.Cone) (q : ℕ)
   let D := F.effectiveData (Index.singleton (F.effectiveFixedPiece c)).val
   let U := LaurentComplementPresentation R K f
   let φ : D.P →ₐ[R] U := F.fixedRegularEvaluation (K := K) c
-  letI : Algebra D.P U := φ.toRingHom.toAlgebra
-  letI : IsScalarTower R D.P U := IsScalarTower.of_algebraMap_eq (fun r => (φ.commutes r).symm)
+  let : Algebra D.P U := φ.toRingHom.toAlgebra
+  let : IsScalarTower R D.P U := IsScalarTower.of_algebraMap_eq (fun r => (φ.commutes r).symm)
   let z : D.I → Uˣ := fun i => F.fixedCharacterUnit (K := K) c (show Fin (n + 1) from D.e i)
   have hz : ∀ i, algebraMap D.P U (D.y i) = (z i : U) :=
     fun i => F.fixedRegularEvaluation_y (K := K) c i
@@ -1556,15 +1241,15 @@ theorem fixedIntegralRestriction_reg (c : F.Cone) (q : ℕ)
   let D := F.effectiveData (Index.singleton (F.effectiveFixedPiece c)).val
   let U := LaurentComplementPresentation R K f
   let φ : D.P →ₐ[R] U := F.fixedRegularEvaluation (K := K) c
-  letI : Algebra D.P U := φ.toRingHom.toAlgebra
-  letI : IsScalarTower R D.P U := IsScalarTower.of_algebraMap_eq (fun r => (φ.commutes r).symm)
+  let : Algebra D.P U := φ.toRingHom.toAlgebra
+  let : IsScalarTower R D.P U := IsScalarTower.of_algebraMap_eq (fun r => (φ.commutes r).symm)
   let z : D.I → Uˣ := fun i => F.fixedCharacterUnit (K := K) c (show Fin (n + 1) from D.e i)
   have hz : ∀ i, algebraMap D.P U (D.y i) = (z i : U) :=
     fun i => F.fixedRegularEvaluation_y (K := K) c i
   let ψ : D.A →ₐ[R] U := F.fixedComplementEvaluation (K := K) c
-  letI : Algebra D.A U := ψ.toRingHom.toAlgebra
-  letI : IsScalarTower R D.A U := IsScalarTower.of_algebraMap_eq (fun r => (ψ.commutes r).symm)
-  letI : IsScalarTower D.P D.A U := IsScalarTower.of_algebraMap_eq
+  let : Algebra D.A U := ψ.toRingHom.toAlgebra
+  let : IsScalarTower R D.A U := IsScalarTower.of_algebraMap_eq (fun r => (ψ.commutes r).symm)
+  let : IsScalarTower D.P D.A U := IsScalarTower.of_algebraMap_eq
     (fun a => (F.fixedComplementEvaluation_algebraMap (K := K) c a).symm)
   have hzA : ∀ i, algebraMap D.A U (algebraMap D.P D.A (D.y i)) = (z i : U) :=
     fun i => F.fixedComplementEvaluation_y (K := K) c i
@@ -1627,7 +1312,6 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 open scoped BigOperators
 open Projective Projective.Toric
 
@@ -1637,7 +1321,7 @@ theorem poleCharacter_cancel {R σ : Type*} [CommRing R]
       AddMonoidAlgebra.single (fun i => (m : ℤ) * v i) 1 = 1 := by
   have he : m • (-v) + (fun i => (m : ℤ) * v i) = 0 := by
     ext i
-    simp [Pi.smul_apply, smul_eq_mul]
+    simp
   calc
     _ = AddMonoidAlgebra.single (m • (-v) + (fun i => (m : ℤ) * v i)) (1 : R) := by
       simp only [AddMonoidAlgebra.single_pow, one_pow, AddMonoidAlgebra.single_mul_single, one_mul]
@@ -1656,7 +1340,6 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 open scoped BigOperators
 open MvPolynomial
@@ -1689,7 +1372,6 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 
 namespace Projective.ToricChart.SmoothFan
@@ -1711,25 +1393,9 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 set_option maxRecDepth 2048
 open scoped BigOperators
-
-namespace Projective.FiniteOrderedCech.Index
-variable {ι : Type*} [LinearOrder ι]
-theorem exists_pair (I : Index ι 1) : ∃ i j, ∃ hij : i < j, I = pair i j hij := by
-  obtain ⟨i, j, hij, hI⟩ := Finset.card_eq_two.mp I.property
-  rcases lt_or_gt_of_ne hij with hlt | hgt
-  · refine ⟨i, j, hlt, ?_⟩
-    apply Subtype.ext
-    apply Subtype.ext
-    exact hI
-  · refine ⟨j, i, hgt, ?_⟩
-    apply Subtype.ext
-    apply Subtype.ext
-    simpa only [pair, Finset.pair_comm] using hI
-end Projective.FiniteOrderedCech.Index
 
 namespace Projective.ToricChart.SmoothFan
 open CommonResidue FiniteOrderedCech Toric
@@ -1783,6 +1449,8 @@ theorem effectiveSupportedPoleSection_restrictions_eq (hf : FaceNondegenerate f)
     (fun s => (F.effectiveSupportedPoleSection_coeff hf m g hg I s).trans
       (F.effectiveSupportedPoleSection_coeff hf m g hg J s).symm)
 
+set_option maxHeartbeats 350000 in
+-- Checking the Cech coboundary identity exceeds the default heartbeat limit.
 theorem effectiveSupportedPoleSection_delta (hf : FaceNondegenerate f) (m : ℕ)
     (g : AddMonoidAlgebra R (Fin (n + 1) → ℤ)) (hg : SupportedIn (newtonPolytope f) m g) :
     CechTotal.delta R F.effectiveInt F.effectiveRes 0 (n + 1)
@@ -1803,7 +1471,6 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 set_option maxRecDepth 2048
 open scoped BigOperators
@@ -1823,7 +1490,8 @@ theorem fixedRegularEvaluation_equation (c : F.Cone) :
         integralLaurentEvaluation R K f f := by
   change F.fixedRegularEvaluation (K := K) c
     (algebraMap (MvPolynomial (Fin (n + 1)) R) (Localization.Away (F.fixedInterPolynomial c))
-      (F.equation (F.rep (F.effectiveInter (Index.singleton (F.effectiveFixedPiece c)).val)).cone)) = _
+      (F.equation (F.rep (F.effectiveInter (Index.singleton
+        (F.effectiveFixedPiece c)).val)).cone)) = _
   rw [F.fixedRegularEvaluation_algebraMap, F.rep_effectiveFixedPiece]
   change integralLaurentEvaluation R K f (F.chartToLaurent c (F.equation c)) = _
   rw [F.chartToLaurent_equation, map_mul]
@@ -1922,7 +1590,6 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 set_option maxRecDepth 2048
 open scoped BigOperators
@@ -1982,7 +1649,6 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 set_option maxRecDepth 2048
 open scoped BigOperators
@@ -2075,7 +1741,6 @@ end
 
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option maxSynthPendingDepth 8
 set_option maxRecDepth 2048
 open scoped BigOperators

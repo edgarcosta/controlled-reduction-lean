@@ -109,6 +109,6 @@ theorem affinePullbackRestrictionIso_unit (F : X.Modules) :
       exact he.trans (Category.assoc _ _ _).symm
     _ = _ := by
       rw [Adjunction.homEquiv_naturality_right, adjointCongr h.symm, hm]
-      simp only [E, Category.assoc] <;> rfl
+      simp only [E, Category.assoc]
 
 end Projective.CommonResidue.GeometricSNC

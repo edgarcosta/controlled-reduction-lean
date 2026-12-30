@@ -37,8 +37,6 @@ def divisorChartMap {d : ℕ} (f : Coordinates R n) (hf : f.IsHomogeneous d)
     Scheme.IdealSheafData.inclusion (iInf_le (fun j => (chartZeroMap R n f hf j).ker) i)
 
 set_option backward.isDefEq.respectTransparency false in
-set_option maxHeartbeats 800000 in
--- Factoring through the scheme-theoretic image requires expensive ideal-sheaf elaboration.
 @[reassoc (attr := simp)]
 theorem divisorChartMap_divisorι {d : ℕ} (f : Coordinates R n) (hf : f.IsHomogeneous d)
     (i : Fin (n + 1)) :

@@ -144,8 +144,6 @@ theorem standardLaurentFormWeightProjection_derivative_single (q : Nat)
   · exact hd
   · exact map_zero _
 
-set_option maxHeartbeats 400000 in
--- Expand the actual exterior coordinates and their finite Laurent supports.
 /-- Coefficient extraction commutes with the actual exterior differential in every degree. -/
 theorem standardLaurentFormWeightProjection_derivative (q : Nat)
     (alpha : Fin (n + 1) → Int) (w : Forms R L q) :

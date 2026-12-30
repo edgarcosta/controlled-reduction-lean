@@ -60,8 +60,6 @@ theorem complementPrimitiveNumerator_mem_jacobian (s : ℕ)
 variable (hf0 : f ≠ 0)
 include hf0
 
-set_option maxHeartbeats 2400000 in
--- Elaboration crosses the actual global localization and descent maps.
 /-- A fixed-pole numerator whose actual form lies one stage lower is a multiple of f,
 and hence belongs to the Jacobian ideal. -/
 theorem complementNumerator_mem_jacobian_of_previous_stage (m : ℕ)
@@ -77,8 +75,6 @@ theorem complementNumerator_mem_jacobian_of_previous_stage (m : ℕ)
   rw [he]
   exact Ideal.mul_mem_right c.val _ (homogeneous_equation_mem_jacobian K f hf hd)
 
-set_option maxHeartbeats 2400000 in
--- Elaboration crosses the actual global localization and descent maps.
 /-- If the derivative has no pole of order s+1, the gradient pairing is divisible
 by f with an actual homogeneous quotient. -/
 theorem complementPrimitive_pairing_divisible_of_bound (s : ℕ) (hs : 0 < s)

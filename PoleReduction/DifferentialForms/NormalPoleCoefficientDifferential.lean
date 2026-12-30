@@ -114,8 +114,6 @@ theorem polynomialNormalDerivative_euler_coefficient (q n : ℕ)
   | zero => simp
   | succ n => simp [normalDerivative_coeff]
 
-set_option maxHeartbeats 1000000 in
--- Coefficient extraction passes through tensor and polynomial-module scalar equivalences.
 /-- The corrected normal operator has the exact integer weights, and its new
 terminal coefficient vanishes before any quotient or division by an integer. -/
 theorem coefficientFiniteEquiv_correctedNormal (q m : ℕ) (a : CoefficientForms R B q) :
@@ -151,8 +149,6 @@ theorem coefficientFiniteEquiv_correctedNormal (q m : ℕ) (a : CoefficientForms
 
 end Euler
 
-set_option maxHeartbeats 1000000 in
--- The representative formula compares quotient modules with two coefficient scalar towers.
 /-- The actual corrected differential of a tangential representative has its
 coefficient differential and the corrected polynomial Euler term. -/
 theorem differential_tangential_representative (q m : ℕ) (a : CoefficientForms R B q) :
@@ -246,8 +242,6 @@ theorem differential_split_representative (q m : ℕ) (w : PolynomialForms R B (
   simp only [Prod.mk_add_mk, add_zero, sub_eq_add_neg,
     Submodule.Quotient.mk_add, Submodule.Quotient.mk_neg, a, b]
 
-set_option maxHeartbeats 1000000 in
--- The canonical degree-zero equivalence uses the same tensor coefficient scalar projections.
 /-- The actual degree-zero polynomial representative has no source normal summand. -/
 theorem differential_zero_split_representative (m : ℕ) (w : PolynomialForms R B 0) :
     jetEquiv R B 0 (m + 1) (D 0 m (Submodule.Quotient.mk w)) =
@@ -269,8 +263,6 @@ theorem differential_zero_split_representative (m : ℕ) (w : PolynomialForms R 
     (differential_tangential_representative R A f t ht 0 m a)
   exact (congrArg J h).trans (jetEquiv_mk_split R B 0 (m + 1) _ _)
 
-set_option maxHeartbeats 1000000 in
--- Finite extraction passes through both the polynomial exterior and coefficient jet equivalences.
 /-- Increasing-power finite coefficients of the actual positive-degree pole differential. -/
 theorem differential_coefficients (q m : ℕ) (w : FormJet R B (q + 1) m) :
     PolynomialFormSequences.finiteEquiv R B (q + 1) (m + 1) (D (q + 1) m w) =

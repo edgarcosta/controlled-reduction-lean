@@ -114,8 +114,7 @@ theorem val_sliceToChart_dehomogenize (i : Fin (n + 1)) {k : ℕ} (g : Coordinat
     · intro l
       by_cases h : l = i
       · subst l
-        simpa [u] using (Localization.mk_self (⟨X i, 1, pow_one _⟩ :
-          Submonoid.powers (X i : Coordinates R n))).symm
+        simp [u]
       · simp only [RingHom.comp_apply, dehomogenize_other R n i ⟨l, h⟩, sliceToChart,
           coe_eval₂Hom, eval₂_X, chartCoordinate, HomogeneousLocalization.algebraMap_apply,
           Away.val_mk, u]
@@ -154,7 +153,7 @@ theorem dehomChart_sliceToChart (i : Fin (n + 1)) (y : SliceRing R n i) :
   apply MvPolynomial.ringHom_ext
   · intro r
     have : fromZeroRingHom (grading R n) _ (constants R n r) =
-        Away.mk _ (isHomogeneous_X R i) 0 (C r) (by simpa using isHomogeneous_C _ r) := by
+        Away.mk _ (isHomogeneous_X R i) 0 (C r) (by simp) := by
       apply HomogeneousLocalization.val_injective
       rfl
     simp only [RingHom.comp_apply, sliceToChart, coe_eval₂Hom, eval₂_C, RingHom.id_apply, this]

@@ -53,8 +53,7 @@ variable (R K N N' : Type*) [CommRing R] [Field K] [Algebra R K]
 theorem coefficientMap_single (m : ℕ) (i : Fin m) (b : N) :
     PolarCoefficientComplex.coefficientMap R rho m (Pi.single i b) = Pi.single i (rho b) := by
   funext j
-  by_cases h : i = j <;> simp [h, PolarCoefficientComplex.coefficientMap_apply,
-    Pi.single_apply]
+  by_cases h : i = j <;> simp [h, PolarCoefficientComplex.coefficientMap_apply]
 
 /-- An integral single weight mapped coefficientwise, still in its own pole stage. -/
 def singleWeightImage (m : ℕ) (i : Fin m) (b : Fin (m + 1) → N) :

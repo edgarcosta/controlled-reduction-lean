@@ -25,7 +25,8 @@ attribute [local instance 2100] deRhamStandardIntersectionCoefficientSMul
 
 local notation "L" => CHK.LaurentRing (ι := Fin (n + 1)) R
 
-theorem horizontal_below_diagonal (q : Nat) (x : submoduleCechRow R n (horizontalZeroWeightForms R n (q + 1)) q) :
+theorem horizontal_below_diagonal (q : Nat) (x : submoduleCechRow R n
+    (horizontalZeroWeightForms R n (q + 1)) q) :
     x = 0 := by
   funext I
   apply Subtype.ext
@@ -42,7 +43,8 @@ theorem horizontal_below_diagonal (q : Nat) (x : submoduleCechRow R n (horizonta
     exact hs (he.symm ▸ (StandardIntersectionIndex.anchor_mem I.val))
 
 abbrev DiagonalCycles (q : Nat) :=
-  LinearMap.ker (submoduleCechDelta R n (horizontalZeroWeightForms R n (q + 1)) (horizontalZeroWeightForms_mono R n (q + 1)) (q + 1))
+  LinearMap.ker (submoduleCechDelta R n (horizontalZeroWeightForms R n (q + 1))
+    (horizontalZeroWeightForms_mono R n (q + 1)) (q + 1))
 
 def diagonalCycleEquiv (q : Nat) :
     (horizontalZeroWeightComplex R n (q + 1)).homology (q + 1) ≃ₗ[R] DiagonalCycles R n q := by
@@ -58,9 +60,11 @@ def diagonalCycleEquiv (q : Nat) :
     ((C.sc' q (q + 1) (q + 2)).asIsoHomologyπ hf).symm ≪≫
       (C.sc' q (q + 1) (q + 2)).moduleCatCyclesIso
   change (horizontalZeroWeightComplex R n (q + 1)).homology (q + 1) ≃ₗ[R]
-    LinearMap.ker (submoduleCechDelta R n (horizontalZeroWeightForms R n (q + 1)) (horizontalZeroWeightForms_mono R n (q + 1)) (q + 1))
+    LinearMap.ker (submoduleCechDelta R n (horizontalZeroWeightForms R n (q + 1))
+      (horizontalZeroWeightForms_mono R n (q + 1)) (q + 1))
   have e' : (horizontalZeroWeightComplex R n (q + 1)).homology (q + 1) ≃ₗ[R]
-      LinearMap.ker ((horizontalZeroWeightComplex R n (q + 1)).d (q + 1) (q + 2)).hom := e.toLinearEquiv
+      LinearMap.ker ((horizontalZeroWeightComplex R n (q + 1)).d (q + 1) (q + 2)).hom :=
+        e.toLinearEquiv
   rw [submoduleCechComplex_d] at e'
   exact e'
 
@@ -174,7 +178,8 @@ theorem logarithmicWedge_generates (q : Nat) (hq : q + 1 ≤ n + 1)
   have hp : ambientStandardCechFormWeightProjection R n (q + 1) (q + 1) 0 x =
       c • logarithmicWedge R (n + 1) q := by
     rw [← ambientInclusion_projection]
-    have hz' : ambientZeroWeightProjection R n (q + 1) (q + 1) x = c • horizontalWedge R (n + 1) q :=
+    have hz' : ambientZeroWeightProjection R n (q + 1) (q + 1) x =
+      c • horizontalWedge R (n + 1) q :=
       congrArg Subtype.val hz
     rw [hz', map_smul, horizontalWedge_lift]
   obtain ⟨b, hb⟩ := ambientStandardCechCocycle_sub_zeroWeight_exact R n q (q + 1) x hx
@@ -188,8 +193,10 @@ theorem logarithmicWedge_primitive (q : Nat) (hq : q + 1 ≤ n + 1)
     c = 0 := by
   obtain ⟨I⟩ := diagonal_index_exists (n + 1) q hq
   have hp := congrArg (ambientZeroWeightProjection R n (q + 1) (q + 1)) hb
-  rw [map_smul, ← horizontalWedge_lift, ambientProjection_inclusion, ← ambientZeroWeightProjection_delta,
-    horizontal_below_diagonal R (n + 1) q (ambientZeroWeightProjection R n q (q + 1) b), map_zero] at hp
+  rw [map_smul, ← horizontalWedge_lift, ambientProjection_inclusion,
+    ← ambientZeroWeightProjection_delta,
+    horizontal_below_diagonal R (n + 1) q (ambientZeroWeightProjection R n q (q + 1) b),
+      map_zero] at hp
   have hc : c • wedgeCycle R (n + 1) q = 0 := Subtype.ext hp
   have he := congrArg (diagonalCoefficient R (n + 1) q I) hc
   simpa only [map_smul, diagonalCoefficient_wedgeCycle, map_zero, smul_eq_mul, mul_one] using he

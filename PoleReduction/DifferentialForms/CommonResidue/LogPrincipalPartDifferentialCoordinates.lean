@@ -37,8 +37,6 @@ local notation "G" => fun q : ℕ => (LogForms R C yC q : Type _)
 local notation "dB" => dC R P y f e hy t hyS ht
 local notation "D" => normalNumeratorD R P y f e hy t hyS ht
 
-set_option maxHeartbeats 1000000 in
--- Finite extraction crosses the two scalar quotient presentations.
 /-- Increasing-degree coefficients of the actual corrected normal differential. -/
 theorem normalNumeratorD_coefficients (q s : ℕ)
     (x : QuotSMulTop ((Polynomial.X : Polynomial C) ^ s)

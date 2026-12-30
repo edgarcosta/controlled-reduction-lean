@@ -36,8 +36,6 @@ attribute [local instance 100] formsScalarModule formsScalarTower formsTower
 variable (f : Coordinates (WittVector p k) (n + 1)) (hf : f.IsHomogeneous d)
   (hf0 : f ≠ 0) [Smooth (divisorToBase (WittVector p k) (n + 1) f hf)]
 
-set_option maxHeartbeats 1000000 in
--- Specialize the independently checked total-diagonal witnesses to the actual global form.
 /-- The scaled recorded representative of an actual integral global top form has
 an integral logarithmic cochain lift. Its obstruction is an actual integral
 ambient cocycle with an explicit actual generic ambient primitive. -/

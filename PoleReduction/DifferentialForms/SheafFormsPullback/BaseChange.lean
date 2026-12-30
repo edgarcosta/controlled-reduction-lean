@@ -1842,12 +1842,19 @@ private theorem chartWedge_openOver_wedge (pX : X ⟶ Spec (CommRingCat.of R))
   subst pY
   exact chartWedge_open_wedge pX j q r x y
 variable {A : Type} [CommRing A] [Algebra R A]
-set_option backward.isDefEq.respectTransparency true in
-private def chartWedge_composed_wedge (pX : X ⟶ Spec (CommRingCat.of R))
+private theorem chartWedge_composed_wedge (pX : X ⟶ Spec (CommRingCat.of R))
     (j : Spec (CommRingCat.of A) ⟶ X) [IsOpenImmersion j]
     (h : j ≫ pX = Spec.map (CommRingCat.ofHom (algebraMap R A)))
     (q r : Nat) (x : SecR pX (omega pX q) j.opensRange)
-    (y : SecR pX (omega pX r) j.opensRange) := by
+    (y : SecR pX (omega pX r) j.opensRange) :
+    omega_affine_sections R A (q + r)
+      (omegaOpenSectionsOver pX j (Spec.map (CommRingCat.ofHom (algebraMap R A))) h (q + r)
+        (sheafExteriorWedgeBilinear (cotangentSheaf pX) q r (op j.opensRange) x y)) =
+    GradedMonoid.GMul.mul (A := fun n => Forms R A n)
+      (omega_affine_sections R A q
+        (omegaOpenSectionsOver pX j (Spec.map (CommRingCat.ofHom (algebraMap R A))) h q x))
+      (omega_affine_sections R A r
+        (omegaOpenSectionsOver pX j (Spec.map (CommRingCat.ofHom (algebraMap R A))) h r y)) := by
   have result :=
     (congrArg (omega_affine_sections R A (q+r))
       (chartWedge_openOver_wedge pX j
@@ -1866,9 +1873,12 @@ private theorem chartWedge_chart_def (pX : X ⟶ Spec (CommRingCat.of R))
         pX j (Spec.map (CommRingCat.ofHom (algebraMap R A))) h q).trans
           (omega_affine_sections R A q) := rfl
 set_option backward.isDefEq.respectTransparency true in
-private def chartWedge_chart_function (pX : X ⟶ Spec (CommRingCat.of R))
+private theorem chartWedge_chart_function (pX : X ⟶ Spec (CommRingCat.of R))
     (j : Spec (CommRingCat.of A) ⟶ X) [IsOpenImmersion j]
-    (h : j ≫ pX = Spec.map (CommRingCat.ofHom (algebraMap R A))) (q : Nat) :=
+    (h : j ≫ pX = Spec.map (CommRingCat.ofHom (algebraMap R A))) (q : Nat) :
+    ⇑(omegaChartSections pX j h q) =
+      ⇑(omegaOpenSectionsOver pX j (Spec.map (CommRingCat.ofHom (algebraMap R A))) h q ≪≫ₗ
+        omega_affine_sections R A q) :=
   congrArg DFunLike.coe (chartWedge_chart_def pX j h q)
 
 private theorem chartWedge_trans_apply {V W Z : Type}
@@ -1878,37 +1888,57 @@ private theorem chartWedge_trans_apply {V W Z : Type}
     (e.trans f) x = f (e x) := rfl
 
 set_option backward.isDefEq.respectTransparency true in
-private def chartWedge_chart_apply (pX : X ⟶ Spec (CommRingCat.of R))
+private theorem chartWedge_chart_apply (pX : X ⟶ Spec (CommRingCat.of R))
     (j : Spec (CommRingCat.of A) ⟶ X) [IsOpenImmersion j]
     (h : j ≫ pX = Spec.map (CommRingCat.ofHom (algebraMap R A)))
-    (q : Nat) (x : SecR pX (omega pX q) j.opensRange) :=
+    (q : Nat) (x : SecR pX (omega pX q) j.opensRange) :
+    (omegaChartSections pX j h q) x =
+      (omega_affine_sections R A q) ((omegaOpenSectionsOver pX j (Spec.map (CommRingCat.ofHom
+        (algebraMap R A))) h q) x) :=
   (congrFun (chartWedge_chart_function pX j h q) x).trans
     (chartWedge_trans_apply
       (omegaOpenSectionsOver pX j (Spec.map (CommRingCat.ofHom (algebraMap R A))) h q)
       (omega_affine_sections R A q) x)
 set_option backward.isDefEq.respectTransparency false in
-private def chartWedge_first_step (pX : X ⟶ Spec (CommRingCat.of R))
+private theorem chartWedge_first_step (pX : X ⟶ Spec (CommRingCat.of R))
     (j : Spec (CommRingCat.of A) ⟶ X) [IsOpenImmersion j]
     (h : j ≫ pX = Spec.map (CommRingCat.ofHom (algebraMap R A)))
     (q r : Nat) (x : SecR pX (omega pX q) j.opensRange)
-    (y : SecR pX (omega pX r) j.opensRange) :=
+    (y : SecR pX (omega pX r) j.opensRange) :
+    omegaChartSections pX j h (q + r)
+      (sheafExteriorWedgeBilinear (cotangentSheaf pX) q r (op j.opensRange) x y) =
+    omega_affine_sections R A (q + r)
+      (omegaOpenSectionsOver pX j (Spec.map (CommRingCat.ofHom (algebraMap R A))) h (q + r)
+        (sheafExteriorWedgeBilinear (cotangentSheaf pX) q r (op j.opensRange) x y)) :=
   chartWedge_chart_apply pX j h (q+r)
     (sheafExteriorWedgeBilinear (cotangentSheaf pX) q r (op j.opensRange) x y)
 
 set_option backward.isDefEq.respectTransparency true in
-private def chartWedge_last_step (pX : X ⟶ Spec (CommRingCat.of R))
+private theorem chartWedge_last_step (pX : X ⟶ Spec (CommRingCat.of R))
     (j : Spec (CommRingCat.of A) ⟶ X) [IsOpenImmersion j]
     (h : j ≫ pX = Spec.map (CommRingCat.ofHom (algebraMap R A)))
     (q r : Nat) (x : SecR pX (omega pX q) j.opensRange)
-    (y : SecR pX (omega pX r) j.opensRange) :=
-  congrArg₂ (GradedMonoid.GMul.mul (A := fun n => Forms R A n) (i := q) (j := r))
-    (chartWedge_chart_apply pX j h q x).symm (chartWedge_chart_apply pX j h r y).symm
-set_option backward.isDefEq.respectTransparency true in
-private def chartWedge_chart_wedge_proof (pX : X ⟶ Spec (CommRingCat.of R))
+    (y : SecR pX (omega pX r) j.opensRange) :
+    GradedMonoid.GMul.mul (A := fun n => Forms R A n)
+        (omega_affine_sections R A q
+          (omegaOpenSectionsOver pX j (Spec.map (CommRingCat.ofHom (algebraMap R A))) h q x))
+        (omega_affine_sections R A r
+          (omegaOpenSectionsOver pX j (Spec.map (CommRingCat.ofHom (algebraMap R A))) h r y)) =
+      GradedMonoid.GMul.mul (A := fun n => Forms R A n)
+        (omegaChartSections pX j h q x) (omegaChartSections pX j h r y) := by
+  have result :=
+    congrArg₂ (GradedMonoid.GMul.mul (A := fun n => Forms R A n) (i := q) (j := r))
+      (chartWedge_chart_apply pX j h q x).symm (chartWedge_chart_apply pX j h r y).symm
+  exact result
+private theorem chartWedge_chart_wedge_proof (pX : X ⟶ Spec (CommRingCat.of R))
     (j : Spec (CommRingCat.of A) ⟶ X) [IsOpenImmersion j]
     (h : j ≫ pX = Spec.map (CommRingCat.ofHom (algebraMap R A)))
     (q r : Nat) (x : SecR pX (omega pX q) j.opensRange)
-    (y : SecR pX (omega pX r) j.opensRange) :=
+    (y : SecR pX (omega pX r) j.opensRange) :
+    omegaChartSections pX j h (q + r)
+      (sheafExteriorWedgeBilinear (cotangentSheaf pX) q r (op j.opensRange) x y) =
+    GradedMonoid.GMul.mul (A := fun n => Forms R A n)
+      (omegaChartSections pX j h q x) (omegaChartSections pX j h r y) :=
   (chartWedge_first_step pX j h q r x y).trans
     ((chartWedge_composed_wedge pX j h q r x y).trans (chartWedge_last_step pX j h q r x y))
 private theorem chartWedge_apply_symm {V W : Type} [AddCommMonoid V] [AddCommMonoid W]
@@ -1919,11 +1949,14 @@ private theorem chartWedge_cancel {V W : Type} [AddCommMonoid V] [AddCommMonoid 
     [Module R V] [Module R W] (e : V ≃ₗ[R] W) {x y : V} (h : e x = e y) : x = y :=
   e.injective h
 
-set_option backward.isDefEq.respectTransparency true in
-private def chartWedge_chart_symm_wedge_proof (pX : X ⟶ Spec (CommRingCat.of R))
+private theorem chartWedge_chart_symm_wedge_proof (pX : X ⟶ Spec (CommRingCat.of R))
     (j : Spec (CommRingCat.of A) ⟶ X) [IsOpenImmersion j]
     (h : j ≫ pX = Spec.map (CommRingCat.ofHom (algebraMap R A)))
-    (q r : Nat) (u : Forms R A q) (v : Forms R A r) :=
+    (q r : Nat) (u : Forms R A q) (v : Forms R A r) :
+    (omegaChartSections pX j h (q + r)).symm
+      (GradedMonoid.GMul.mul (A := fun n => Forms R A n) u v) =
+    sheafExteriorWedgeBilinear (cotangentSheaf pX) q r (op j.opensRange)
+      ((omegaChartSections pX j h q).symm u) ((omegaChartSections pX j h r).symm v) :=
   chartWedge_cancel (omegaChartSections pX j h (q+r))
     ((chartWedge_apply_symm (omegaChartSections pX j h (q+r))
       (GradedMonoid.GMul.mul (A := fun n => Forms R A n) u v)).trans
@@ -2227,7 +2260,7 @@ theorem omegaAffineBaseChangeIso_comp (q : Nat) :
         rw [← Spec.map_comp, ← CommRingCat.ofHom_comp,
           ← IsScalarTower.algebraMap_eq] : k ≫ g = j)).hom.app (omega pA q) ≫
         (omegaAffineBaseChangeIso R T A C q).hom := by
-  letI : Algebra.IsPushout R T A C := formsCompositePushout R S T A B C
+  let : Algebra.IsPushout R T A C := formsCompositePushout R S T A B C
   rw [omegaAffineBaseChangeIso_comp_expand R S T A B C q]
   rw [omegaAffineBaseChangeIso_comp_transport (R := R) (T := T) (A := A) (B := B) (C := C) q]
 
@@ -2240,15 +2273,14 @@ theorem omegaAffineBaseChangeIso_inv_comp (q : Nat) :
         rw [← Spec.map_comp, ← CommRingCat.ofHom_comp,
           ← IsScalarTower.algebraMap_eq] : k ≫ g = j)).inv.app (omega pA q) ≫
         (Scheme.Modules.pullbackComp k g).inv.app (omega pA q) := by
-  letI : Algebra.IsPushout R T A C := formsCompositePushout R S T A B C
+  let : Algebra.IsPushout R T A C := formsCompositePushout R S T A B C
   apply (cancel_mono ((Scheme.Modules.pullback k).map
     (omegaAffineBaseChangeIso R S A B q).hom ≫
       (omegaAffineBaseChangeIso S T B C q).hom)).mp
   simp only [Category.assoc, ← Functor.map_comp_assoc, Iso.inv_hom_id,
-    CategoryTheory.Functor.map_id, Category.id_comp, Category.comp_id]
+    CategoryTheory.Functor.map_id, Category.id_comp]
   rw [omegaAffineBaseChangeIso_comp R S T A B C q]
-  simp only [← Category.assoc, Iso.inv_hom_id_app, Category.id_comp,
-    Category.comp_id, Iso.inv_hom_id]
+  simp only [← Category.assoc, Iso.inv_hom_id_app, Category.id_comp, Iso.inv_hom_id]
 
 end Projective.GeometricCohomology
 
@@ -2278,7 +2310,7 @@ theorem omegaAffineBaseChangeSpecIso_comp :
       pullback.lift (pullback.fst pB fST ≫ eAB.hom) (pullback.snd pB fST)
         (by rw [Category.assoc, omegaAffineBaseChangeSpecIso_snd, pullback.condition])
     eBC.hom ≫ u ≫ (omegaBaseChangeCompSpecIso S T pA).hom = eAC.hom := by
-  letI : Algebra.IsPushout R T A C := formsCompositePushout R S T A B C
+  let : Algebra.IsPushout R T A C := formsCompositePushout R S T A B C
   dsimp only
   apply pullback.hom_ext
   · simp only [Category.assoc, omegaBaseChangeCompSpecIso_fst,
@@ -2754,7 +2786,7 @@ theorem omegaBaseChangeScalar_open
       (s := ?_) (pullback.lift_fst _ _ _)
     rw [pullback.lift_snd]
     exact (IsPullback.of_hasPullback (j ≫ pX) f).flip
-  haveI : IsOpenImmersion jS := MorphismProperty.of_isPullback sq.flip inferInstance
+  have : IsOpenImmersion jS := MorphismProperty.of_isPullback sq.flip inferInstance
   have hs : jS ≫ psX = psY := pullback.lift_snd _ _ _
   have hr := (omegaPullback_adjoint pX (j ≫ pX) j rfl q).symm.trans
     (congrArg ((Scheme.Modules.pullbackPushforwardAdjunction j).homEquiv _ _)
@@ -2969,7 +3001,7 @@ theorem omegaFlatBaseChange_open (q : Nat) :
       (s := ?_) (pullback.lift_fst _ _ _)
     rw [pullback.lift_snd]
     simpa only [h] using (IsPullback.of_hasPullback pX f).flip
-  letI : IsOpenImmersion jS := MorphismProperty.of_isPullback sq.flip inferInstance
+  let : IsOpenImmersion jS := MorphismProperty.of_isPullback sq.flip inferInstance
   have hn := omegaBaseChangeHom_natural pY pX j h S q
   dsimp only at hn
   rw [omegaPullback_open_transport pY pX j h q,
@@ -3012,7 +3044,7 @@ theorem omegaFlatBaseChange_inv_open (q : Nat) :
       (s := ?_) (pullback.lift_fst _ _ _)
     rw [pullback.lift_snd]
     simpa only [h] using (IsPullback.of_hasPullback pX f).flip
-  letI : IsOpenImmersion jS := MorphismProperty.of_isPullback sq.flip inferInstance
+  let : IsOpenImmersion jS := MorphismProperty.of_isPullback sq.flip inferInstance
   have hn := omegaFlatBaseChange_inv_natural pY pX j h S q
   dsimp only at hn
   rw [omegaPullback_open_transport pY pX j h q,
@@ -3469,9 +3501,9 @@ private theorem exteriorRestrictTilde_conjugate (M : ModuleCat A) [IsOpenImmersi
     tilde.map (R := CommRingCat.of B)
       (ExteriorBaseChange.equiv A B M q).symm.toModuleIso.hom := by
   let P := tilde (R := CommRingCat.of B) ((ModuleCat.of B (B ⊗[A] M)).exteriorPower q)
-  letI : Module A (moduleSpecΓFunctor.obj P) :=
+  let : Module A (moduleSpecΓFunctor.obj P) :=
     Module.compHom (moduleSpecΓFunctor.obj P) (algebraMap A B)
-  letI : IsScalarTower A B (moduleSpecΓFunctor.obj P) :=
+  let : IsScalarTower A B (moduleSpecΓFunctor.obj P) :=
     IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
   let l := ((tilde.adjunction (R := CommRingCat.of B)).homEquiv _ P
     (exteriorRestrictTildeLeft A B M q)).hom
@@ -3828,10 +3860,7 @@ theorem sheafTildeRestrictIso_comp (M : ModuleCat A) [IsOpenImmersion
     tilde.map (R := CommRingCat.of C)
       (TensorProduct.AlgebraTensorModule.cancelBaseChange A B C C M).toModuleIso.hom =
     (sheafTildeRestrictIso A C M).hom := by
-
-
-
-  letI := tildeRestrict_comp_open A B C
+  let := tildeRestrict_comp_open A B C
   let F := tilde (R := CommRingCat.of A) M
   let FB := tilde (R := CommRingCat.of B) (ModuleCat.of B (B ⊗[A] M))
   let FC := tilde (R := CommRingCat.of C) (ModuleCat.of C (C ⊗[B] (B ⊗[A] M)))
@@ -3940,7 +3969,7 @@ theorem sheafTildeRestrictIso_inv_comp (M : ModuleCat A)
       (Spec.map (CommRingCat.ofHom (algebraMap A B)))).inv.app (tilde (R := CommRingCat.of A) M) ≫
     ((Scheme.Modules.restrictFunctorCongr (tildeRestrict_comp_map A B C).symm).app
       (tilde (R := CommRingCat.of A) M)).inv := by
-  letI := tildeRestrict_comp_open A B C
+  let := tildeRestrict_comp_open A B C
   let e := (Scheme.Modules.restrictFunctorCongr (tildeRestrict_comp_map A B C).symm).app
       (tilde (R := CommRingCat.of A) M) ≪≫
     (Scheme.Modules.restrictFunctorComp (Spec.map (CommRingCat.ofHom (algebraMap B C)))
@@ -4119,7 +4148,7 @@ theorem sheafTensorTildeIso_common_chart {X : Scheme} (u v : Spec (CommRingCat.o
   subst v
   apply Iso.ext
   simp only [sheafTensorAffineChartIso, Iso.trans_hom, Iso.symm_hom, sheafTensorMapIso,
-    Iso.app_hom, restrictFunctorCongr_refl_hom, Category.comp_id, Category.id_comp,
+    Iso.app_hom, restrictFunctorCongr_refl_hom, Category.id_comp,
     Category.assoc, Iso.hom_inv_id_assoc]
   rw [← Category.assoc (sheafTensorMap aF.hom aG.hom), ← sheafTensorMap_comp]
   simp only [Iso.hom_inv_id_assoc]
@@ -4137,7 +4166,7 @@ theorem sheafExteriorTildeIso_common_chart {X : Scheme} (u v : Spec (CommRingCat
   subst v
   apply Iso.ext
   simp only [sheafExteriorAffineChartIso, Iso.trans_hom, Iso.symm_hom, sheafExteriorMapIso,
-    Iso.app_hom, restrictFunctorCongr_refl_hom, Category.comp_id, Category.id_comp,
+    Iso.app_hom, restrictFunctorCongr_refl_hom, Category.id_comp,
     Category.assoc, Iso.hom_inv_id_assoc]
   rw [← Category.assoc (sheafExteriorMap aF.hom q), ← sheafExteriorMap_comp]
   simp only [Iso.hom_inv_id_assoc]
@@ -4262,15 +4291,15 @@ theorem exists_affine_common_refinement {X Y Z : Scheme} (i : Y ⟶ X) (j : Z �
       IsOpenImmersion w ∧ IsOpenImmersion k ∧ IsOpenImmersion l ∧
       x ∈ Set.range w ∧ k ≫ i = w ∧ l ≫ j = w := by
   obtain ⟨C, w, hw, hxw, hsub⟩ := Scheme.exists_affine_mem_range_and_range_subset hx
-  letI := hw
+  let := hw
   have hi : Set.range w ⊆ Set.range i := fun _ hz => (hsub hz).1
   have hj : Set.range w ⊆ Set.range j := fun _ hz => (hsub hz).2
   let k := IsOpenImmersion.lift i w hi
   let l := IsOpenImmersion.lift j w hj
   have hk : k ≫ i = w := IsOpenImmersion.lift_fac i w hi
   have hl : l ≫ j = w := IsOpenImmersion.lift_fac j w hj
-  haveI : IsOpenImmersion (k ≫ i) := hk.symm ▸ hw
-  haveI : IsOpenImmersion (l ≫ j) := hl.symm ▸ hw
+  have : IsOpenImmersion (k ≫ i) := hk.symm ▸ hw
+  have : IsOpenImmersion (l ≫ j) := hl.symm ▸ hw
   exact ⟨C, w, k, l, hw, IsOpenImmersion.of_comp k i,
     IsOpenImmersion.of_comp l j, hxw, hk, hl⟩
 end Projective.GeometricCohomology
@@ -4431,7 +4460,7 @@ theorem sheafExteriorTildeIso_open_zero (M : ModuleCat A)
   have hn := sheafTildeRestrictIso_natural A B
     (M := M.exteriorPower 0) (N := ModuleCat.of A A)
     (exteriorPower.zeroEquiv A M).toModuleIso.hom
-  simp only [Category.assoc]
+  simp only
   rw [← Category.assoc (sheafTildeRestrictIso A B (M.exteriorPower 0)).hom, ← hn]
   simp only [Category.assoc]
   rw [sheafTildeRestrictIso_unit A B]

@@ -12,7 +12,6 @@ open scoped TensorProduct BigOperators
 set_option maxRecDepth 2048
 set_option maxSynthPendingDepth 8
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 2000000
 
 namespace Projective.CommonResidue
 
@@ -104,7 +103,8 @@ theorem mixedSourceClass_class (q : ℕ) (m : J → ℕ) (M : ℕ)
     (heta : ∀ j, eta j ∈ pole R P A y t (q + 1) (m j + 1)) :
     classK R K P A y (q + 1) (mixedInput R K P A y (q + 1) c eta) =
       ppKMap R K P A y t (q + 1) (M + 1)
-        (mixedSourceClass R K P A y t q m M h c (fun j => poleClass R P A y t _ _ (eta j) (heta j))) := by
+        (mixedSourceClass R K P A y t q m M h c
+          (fun j => poleClass R P A y t _ _ (eta j) (heta j))) := by
   classical
   simp only [mixedInput, mixedSourceClass, map_sum, map_smul, ppKMap_incKLE]
   rfl
@@ -116,6 +116,8 @@ def mixedPrimitiveClass (q : ℕ) (m : J → ℕ) (M : ℕ) (h : ∀ j, m j ≤ 
     incKLE R K P A y t q ((Nat.succ_le_of_lt k.isLt).trans (h j))
       (1 ⊗ₜ[R] primitiveClass R P A y t hyS ht f e hy q (m j) (b j) k)
 
+set_option maxHeartbeats 1100000 in
+-- Rewriting the nested sums unfolds the maps on both pole quotients.
 /-- The actual primitive and its assembled finite class have the same principal part. -/
 theorem mixedPrimitiveClass_class (q : ℕ) (s : J → ℕ) (M : ℕ)
     (h : ∀ j, s j - 1 ≤ M) (c : J → R) (b : (j : J) → Fin (s j - 1 + 1) → G q) :
@@ -134,6 +136,8 @@ theorem mixedPrimitiveClass_class (q : ℕ) (s : J → ℕ) (M : ℕ)
   exact congrArg (fun z => (algebraMap R K (c j) * ((k.val + 1 : ℕ) : K))⁻¹ •
     (1 ⊗ₜ[R] z)) (primitiveLift_class R P A y t hyS ht f e hy q (s j - 1) (b j) k)
 
+set_option maxHeartbeats 700000 in
+-- The coordinate rewrite unfolds the inclusion on function pole quotients.
 /-- The function primitive has exactly the existing mixed correction array. -/
 theorem coordZeroK_mixedPrimitiveClass (m : J → ℕ) (M : ℕ) (h : ∀ j, m j ≤ M)
     (c : J → R) (b : (j : J) → Fin (m j + 1) → G 0) :
@@ -155,6 +159,8 @@ theorem coordZeroK_mixedPrimitiveClass (m : J → ℕ) (M : ℕ) (h : ∀ j, m j
   rw [LinearEquiv.apply_symm_apply]
   rfl
 
+set_option maxHeartbeats 750000 in
+-- The summand calculation expands the tensor and positive pole-stage maps.
 /-- A higher primitive has the same mixed tangential array and zero normal array. -/
 theorem coordK_mixedPrimitiveClass (q : ℕ) (m : J → ℕ) (M : ℕ) (h : ∀ j, m j ≤ M)
     (c : J → R) (b : (j : J) → Fin (m j + 1) → G (q + 1)) :

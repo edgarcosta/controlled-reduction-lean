@@ -136,8 +136,6 @@ theorem overlapIntrinsicResidue_generator (q : ℕ) (w : Forms R O q) :
   exact residueEquiv_generator R O C tL (overlapEquation_mul_injective R n f hf hf0 i j)
     (overlapRegularFormMap_injective R n f hf hf0 i j) q w
 
-set_option maxHeartbeats 1000000 in
--- The actual restriction square retains the original chart and overlap scalar actions.
 /-- Left original overlap restriction commutes with intrinsic residue and divisor pullback. -/
 theorem overlapIntrinsicResidue_left (q : ℕ)
     (x : chartLogarithmicPrincipalParts R n f hf i (q + 1)) :
@@ -156,8 +154,6 @@ theorem overlapIntrinsicResidue_left (q : ℕ)
     (chartRegularFormMap_injective R n f hf hf0 i)
     (overlapRegularFormMap_injective R n f hf hf0 i j) q x
 
-set_option maxHeartbeats 1000000 in
--- The composite retains the original chart, overlap, and divisor scalar actions.
 /-- Right original logarithmic generators have the same intrinsic overlap residue. -/
 theorem overlapIntrinsicResidue_right_generator (q : ℕ) (w : Forms R Pj q) :
     overlapIntrinsicResidue R n f hf i j hf0 q

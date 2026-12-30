@@ -130,7 +130,8 @@ theorem homogeneousGeneratorMap_surjects_ideal {R : Type*} [CommRing R] {N : ℕ
       (coefficientsHomogeneous_eq_zero_of_neg 0 q
         (lt_of_not_ge hq) h.val h.property)).symm
 
-variable {p : ℕ} [Fact p.Prime] {k : Type*} [Field k] [hchar : CharP k p] [hperfect : PerfectRing k p]
+variable {p : ℕ} [Fact p.Prime] {k : Type*} [Field k] [hchar : CharP k p]
+    [hperfect : PerfectRing k p]
 local notation "W" => WittVector p k
 include hchar hperfect
 

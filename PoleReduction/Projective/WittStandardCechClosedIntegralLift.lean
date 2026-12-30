@@ -85,7 +85,8 @@ theorem wittStandardCechGlobalClosedIntegralLift (hd : 0 < d) (m : Nat) (hm : 1 
         tensorAmbientStandardCechTotalToComplement_differential, hphi]
       exact ha.symm
     exact ambientStandardCechResidueObstruction_integral W n F x phi he
-  obtain ⟨lambda', hclosed', hgeneric'⟩ := Projective.CommonResidue.exists_closed_lift_of_ambient_descent
+  obtain ⟨lambda', hclosed', hgeneric'⟩ :=
+    Projective.CommonResidue.exists_closed_lift_of_ambient_descent
     (i.codRestrict log hi) i' dm (dl.domRestrict log)
     (b.comp log.subtype) b' dg ambient
     (fun w => (ambientStandardCechTotalToComplement_differential W (n + 1) f hf 0 (n + 1) w).symm)

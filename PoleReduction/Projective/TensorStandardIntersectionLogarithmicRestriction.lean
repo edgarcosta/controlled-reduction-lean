@@ -91,8 +91,6 @@ private theorem tensorPrincipalPartRestriction_comp_of_formMaps
   obtain ⟨w, rfl⟩ := (regularLocalizedForms K P A q).mkQ_surjective x
   exact congrArg (regularLocalizedForms K S C q).mkQ (LinearMap.congr_fun hc w)
 
-set_option maxHeartbeats 1000000 in
--- Specialize the abstract quotient argument to the actual tensor form restrictions.
 /-- Actual principal-part restrictions compose after coefficient extension. -/
 theorem tensorStandardIntersectionPrincipalPartRestriction_comp
     (hIJ : I.val ⊆ J.val) (hJL : J.val ⊆ L.val) (q : Nat) :
@@ -113,8 +111,6 @@ theorem tensorStandardIntersectionPrincipalPartRestriction_comp
     (tensorStandardComplementIntersectionMap_regular R K n f hf (hIJ.trans hJL)) q
     (tensorStandardComplementIntersectionForm_comp R K n f hf hIJ hJL q)
 
-set_option maxHeartbeats 1000000 in
--- Retain the actual tensor coefficient actions through the unit-equation comparison.
 /-- Logarithmic generators restrict after the actual tensor unit change of equation. -/
 theorem tensorStandardIntersectionPrincipalPartRestriction_generator (hIJ : I.val ⊆ J.val)
     (q : Nat) (w : Forms K PiK q) :
@@ -158,8 +154,6 @@ theorem tensorStandardIntersectionLogarithmicRestriction_generator (hIJ : I.val 
         (formMapOfHom K PiK PjK (tensorStandardIntersectionMap R K n hIJ) q w) :=
   Subtype.ext (tensorStandardIntersectionPrincipalPartRestriction_generator R K n f hf hIJ q w)
 
-set_option maxHeartbeats 1000000 in
--- The composite compares inherited module structures on three actual logarithmic subtypes.
 /-- Tensor logarithmic restrictions retain the actual coface composition identities. -/
 theorem tensorStandardIntersectionLogarithmicRestriction_comp
     (hIJ : I.val ⊆ J.val) (hJL : J.val ⊆ L.val) (q : Nat) :
@@ -172,8 +166,6 @@ theorem tensorStandardIntersectionLogarithmicRestriction_comp
   exact LinearMap.congr_fun
     (tensorStandardIntersectionPrincipalPartRestriction_comp R K n f hf hIJ hJL (q + 1)) x
 
-set_option maxHeartbeats 1000000 in
--- Four actual quotient modules retain their coefficient actions through the coface diamond.
 /-- Either coface route gives the same restriction of actual tensor logarithmic principal parts. -/
 theorem tensorStandardIntersectionLogarithmicRestriction_coface
     {J' : StandardIntersectionIndex n} (hIJ : I.val ⊆ J.val) (hJL : J.val ⊆ L.val)

@@ -76,7 +76,7 @@ def complementNumeratorRaise (k : ℕ) :
     change (f * b.val).IsWeightedHomogeneous (1 : Fin (n + 2) → ℤ)
       (((k + 1 : ℕ) : ℤ) * (d : ℤ) - (n + 2 : ℕ))
     have h := (Koszul.homogeneous_int_of_nat hf).mul b.property
-    convert h using 1 <;> push_cast <;> ring⟩
+    convert h using 1; push_cast; ring⟩
   map_add' b c := Subtype.ext (mul_add f b.val c.val)
   map_smul' r b := Subtype.ext (mul_smul_comm r f b.val)
 
@@ -163,7 +163,8 @@ theorem complementNumeratorClass_mem_poleSubmodule {k m : ℕ} (hkm : k ≤ m)
   exact Submodule.mem_iSup_of_mem k (Submodule.mem_iSup_of_mem hkm ⟨b, rfl⟩)
 
 /-- The bounded numerator images form an increasing filtration of `R`-submodules. -/
-theorem complementNumeratorPoleSubmodule_mono : Monotone (complementNumeratorPoleSubmodule R S f hf hd) := by
+theorem complementNumeratorPoleSubmodule_mono :
+    Monotone (complementNumeratorPoleSubmodule R S f hf hd) := by
   intro m l hml
   exact iSup_le fun k => iSup_le fun hkm =>
     le_iSup_of_le k (le_iSup_of_le (hkm.trans hml) le_rfl)

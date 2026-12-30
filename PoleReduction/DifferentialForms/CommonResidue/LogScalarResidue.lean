@@ -11,7 +11,6 @@ open scoped TensorProduct
 set_option maxRecDepth 2048
 set_option maxSynthPendingDepth 8
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 2000000
 
 namespace Projective.CommonResidue
 
@@ -40,6 +39,8 @@ local notation "G" => fun q => (LogForms R (P ⧸ Ideal.span (Singleton.singleto
 local notation "coordinates" => coord R P y hyS t ht A f e hy
 local notation "coordinatesK" => coordK R K P A y t hyS ht f e hy
 
+set_option maxHeartbeats 1100000 in
+-- Transporting the chosen generator unfolds the range and pole-stage coercions.
 omit [Module.Flat R K] in
 /-- Coordinates of a geometric logarithmic class are its residue section. -/
 theorem coord_logToStage (q m : ℕ) (x : LinearMap.range (logGenerator R P A y t q)) :
@@ -54,6 +55,8 @@ theorem coord_logToStage (q m : ℕ) (x : LinearMap.range (logGenerator R P A y 
   exact (congrArg (coordinates q (m + 1)) he).trans
     (coord_logStage R P A y t hyS ht f e hy q m w)
 
+set_option maxHeartbeats 1000000 in
+-- The pure tensor case reduces the lifted residue to its weight-zero coordinate.
 omit [Module.Flat R K] in
 /-- The extended residue remains the normal weight-zero coefficient. -/
 theorem residue_coordK_logToStage (q m : ℕ)
@@ -69,6 +72,8 @@ theorem residue_coordK_logToStage (q m : ℕ)
     rfl
   | add x z hx hz => simp only [map_add, hx, hz]
 
+set_option maxHeartbeats 1800000 in
+-- The tensor induction unfolds the scalar-extended quotient class and residue maps.
 /-- Actual residue and finite coefficient residue agree after scalar extension. -/
 theorem resK_eq_coefficient (q m : ℕ) (w : LK R K P A y t (q + 1))
     (x : PPK R K P A y t (q + 1) (m + 1))
@@ -82,7 +87,8 @@ theorem resK_eq_coefficient (q m : ℕ) (w : LK R K P A y t (q + 1))
   have hu : (((L R P A y t (q + 1)).subtype.restrictScalars R).baseChange K) u = w.val :=
     congrArg Subtype.val ((Submodule.toBaseChange.toLinearEquiv K
       ((L R P A y t (q + 1)).restrictScalars R)).apply_symm_apply w)
-  have hv : ((LinearMap.range (logGenerator R P A y t q)).subtype.restrictScalars R).baseChange K v =
+  have hv :
+      ((LinearMap.range (logGenerator R P A y t q)).subtype.restrictScalars R).baseChange K v =
       classK R K P A y (q + 1) w.val := by
     dsimp only [v]
     rw [← hu]
@@ -92,7 +98,8 @@ theorem resK_eq_coefficient (q m : ℕ) (w : LK R K P A y t (q + 1))
   have he : ((logToStage R P A y t q m).restrictScalars R).baseChange K v = x := by
     apply ppKMap_injective R K P A y t (q + 1) (m + 1)
     calc
-      _ = ((LinearMap.range (logGenerator R P A y t q)).subtype.restrictScalars R).baseChange K v := by
+      _ = ((LinearMap.range (logGenerator R P A y t q)).subtype.restrictScalars R).baseChange K
+        v := by
         induction v using TensorProduct.inductionOn with
         | tmul a v => rfl
         | add v z hv hz => simp only [map_add, hv, hz]

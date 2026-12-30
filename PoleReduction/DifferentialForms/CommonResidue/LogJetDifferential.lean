@@ -120,8 +120,6 @@ theorem normalJetD_coordinate (q m : ℕ)
     LinearEquiv.symm_apply_apply]
 
 
-set_option maxHeartbeats 800000 in
--- The finite normal-coordinate equivalences require additional normalization.
 /-- The transported differential has the mixed-generator formula, including dlog factors. -/
 theorem normalJetD_generator (q m : ℕ) (a : Polynomial C)
     (v : Fin q → Sum (Polynomial C) I) :

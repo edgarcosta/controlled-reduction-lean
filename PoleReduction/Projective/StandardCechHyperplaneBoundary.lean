@@ -209,8 +209,6 @@ def standardCechHyperplaneForms : StandardCechForms R K n f hf 1 1 :=
   -((d : K)⁻¹) • standardCechDelta R K n f hf 0 1
     (standardCechEquationLogarithmicForms R K n f hf)
 
-set_option maxHeartbeats 1000000 in
--- Normalize the same actual module action through the field coefficient.
 /-- On every increasing pair the constructed form is exactly `dlog(x_j/x_i)`. -/
 theorem standardCechHyperplaneForms_pair [CharZero K] (hd : 0 < d)
     (i j : Fin (n + 1)) (hij : i < j) :

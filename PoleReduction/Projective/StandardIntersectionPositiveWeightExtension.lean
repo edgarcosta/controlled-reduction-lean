@@ -30,8 +30,6 @@ attribute [local instance 2100] deRhamStandardIntersectionCoefficientSMul
 abbrev adjoinStandardChart (I : StandardIntersectionIndex n) (j : Fin (n + 1)) :
     StandardIntersectionIndex n := ⟨Insert.insert j I.val, Finset.insert_nonempty _ _⟩
 
-set_option maxHeartbeats 1600000 in
--- Recover all actual coordinate coefficients and reconstruct their exterior basis expansion.
 /-- Positive logarithmic coefficient exponents permit removal of that inverted chart. -/
 theorem standardIntersectionFormToLaurent_extend_across_coordinate
     (I : StandardIntersectionIndex n) (j : Fin (n + 1)) (hj : j ∉ I.val)

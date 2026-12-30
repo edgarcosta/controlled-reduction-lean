@@ -89,6 +89,7 @@ theorem complementChartBaseChangeForm_volume (i : Fin (n + 2)) :
   exact complementChartBaseChange_coordinate R S (n + 1) f hf i (i.succAbove j)
 
 set_option maxHeartbeats 800000 in
+-- The coefficient and denominator rewrites unfold the chart base-change map.
 /-- The displayed rational numerator form follows coefficient extension on each chart. -/
 theorem complementChartBaseChangeForm_poleForm (i : Fin (n + 2))
     (b : Coordinates R (n + 1)) (m : ℕ) :
@@ -109,7 +110,6 @@ theorem complementChartBaseChangeForm_poleForm (i : Fin (n + 2))
 
 variable (hd : 0 < d)
 
-set_option maxHeartbeats 800000 in
 /-- The actual global form of a numerator commutes with coefficient extension. -/
 theorem complementBaseChangeForm_numerator (m : ℕ)
     (b : complementNumeratorSpace R n d m) :

@@ -134,8 +134,6 @@ theorem degree_pos_of_not_dvd {p d : ℕ} (hd : ¬p ∣ d) : 1 ≤ d := by
 variable {p : ℕ} [Fact p.Prime] {K : Type*} [Field K] [CharP K p] [PerfectRing K p]
 
 set_option backward.isDefEq.respectTransparency true in
-set_option maxHeartbeats 1600000 in
--- Smoothness supplies one splitting before the numerator and pole index are quantified.
 /-- The geometric Witt smoothness hypothesis supplies exact reduction in compatible cohomology. -/
 theorem witt_compatible_reduction_of_smooth
     (f : Coordinates (WittVector p K) (n + 1)) (hf : f.IsHomogeneous d) (h0 : f ≠ 0)

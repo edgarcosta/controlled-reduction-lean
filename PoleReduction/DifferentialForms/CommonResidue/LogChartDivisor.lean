@@ -41,13 +41,11 @@ theorem map_mem (p : Submodule R M) (s : Submodule R N) (f : M →ₗ[R] N)
 
 /-- Induction on a base-changed submodule, using its pure tensors. -/
 theorem induction (p : Submodule R M) {P : p.baseChange K → Prop}
-    (hzero : P 0)
     (htmul : ∀ (a : K) (m : p),
       P ⟨a ⊗ₜ[R] (m : M), Submodule.tmul_mem_baseChange_of_mem a m.property⟩)
     (hadd : ∀ x y, P x → P y → P (x + y)) (x : p.baseChange K) : P x := by
   obtain ⟨z, rfl⟩ := Submodule.toBaseChange_surjective K p x
-  induction z using TensorProduct.induction_on with
-  | zero => simpa only [map_zero] using hzero
+  induction z using TensorProduct.inductionOn with
   | tmul a m => exact htmul a m
   | add z w hz hw => simpa only [map_add] using hadd _ _ hz hw
 
@@ -60,10 +58,9 @@ theorem ext (p : Submodule R M) {V : Type*} [AddCommGroup V] [Module K V]
     f = g := by
   apply LinearMap.ext
   intro x
-  refine induction K p (P := fun x => f x = g x) ?_ h ?_ x
-  · rw [map_zero, map_zero]
-  · intro x y hx hy
-    rw [map_add, map_add, hx, hy]
+  refine induction K p (P := fun x => f x = g x) h ?_ x
+  intro x y hx hy
+  rw [map_add, map_add, hx, hy]
 
 end ChartBaseChange
 

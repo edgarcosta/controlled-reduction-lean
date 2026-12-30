@@ -27,7 +27,8 @@ def diagonalMiddleInclusion (a q : Nat) : (horizontalDiagonalShortComplex R n a 
     AmbientStandardCechTotalForms R (n + 1) a q :=
   match q with
   | 0 => (horizontalToAmbientComplex R n 0).f a |>.hom
-  | q + 1 => ((horizontalToAmbientComplex R n (q + 1)).f a).hom.prodMap (diagonalMiddleInclusion (a + 1) q)
+  | q + 1 =>
+    ((horizontalToAmbientComplex R n (q + 1)).f a).hom.prodMap (diagonalMiddleInclusion (a + 1) q)
 
 def totalDiagonalProjection (a q : Nat) : AmbientStandardCechTotalForms R (n + 1) a q →ₗ[R]
     (horizontalDiagonalShortComplex R n a q).X₂ :=
@@ -35,22 +36,27 @@ def totalDiagonalProjection (a q : Nat) : AmbientStandardCechTotalForms R (n + 1
   | 0 => ambientZeroWeightProjection R n a 0
   | q + 1 => (ambientZeroWeightProjection R n a (q + 1)).prodMap (totalDiagonalProjection (a + 1) q)
 
-theorem diagonalMiddleInclusion_projection (a q : Nat) (x : AmbientStandardCechTotalForms R (n + 1) a q) :
-    diagonalMiddleInclusion R n a q (totalDiagonalProjection R n a q x) = ambientStandardCechTotalZeroProjection R n a q x := by
+theorem diagonalMiddleInclusion_projection (a q : Nat) (x : AmbientStandardCechTotalForms R
+    (n + 1) a q) :
+    diagonalMiddleInclusion R n a q (totalDiagonalProjection R n a q x) =
+      ambientStandardCechTotalZeroProjection R n a q x := by
   induction q generalizing a with
   | zero => exact ambientInclusion_projection R n a 0 x
   | succ q ih => exact Prod.ext (ambientInclusion_projection R n a (q + 1) x.1) (ih (a + 1) x.2)
 
-theorem totalDiagonalProjection_inclusion (a q : Nat) (x : (horizontalDiagonalShortComplex R n a q).X₂) :
+theorem totalDiagonalProjection_inclusion (a q : Nat) (x :
+    (horizontalDiagonalShortComplex R n a q).X₂) :
     totalDiagonalProjection R n a q (diagonalMiddleInclusion R n a q x) = x := by
   induction q generalizing a with
   | zero => exact ambientProjection_inclusion R n a 0 x
   | succ q ih => exact Prod.ext (ambientProjection_inclusion R n a (q + 1) x.1) (ih (a + 1) x.2)
 
-theorem diagonalMiddleInclusion_injective (a q : Nat) : Function.Injective (diagonalMiddleInclusion R n a q) :=
+theorem diagonalMiddleInclusion_injective (a q : Nat) :
+    Function.Injective (diagonalMiddleInclusion R n a q) :=
   Function.LeftInverse.injective (totalDiagonalProjection_inclusion R n a q)
 
-theorem diagonalMiddleInclusion_weight (a q : Nat) (x : (horizontalDiagonalShortComplex R n a q).X₂) :
+theorem diagonalMiddleInclusion_weight (a q : Nat) (x :
+    (horizontalDiagonalShortComplex R n a q).X₂) :
     AmbientStandardCechTotalWeightZero R n a q (diagonalMiddleInclusion R n a q x) := by
   have h := ambientStandardCechTotalZeroProjection_mem R n a q (diagonalMiddleInclusion R n a q x)
   rw [← diagonalMiddleInclusion_projection, totalDiagonalProjection_inclusion] at h
@@ -60,9 +66,12 @@ def diagonalNextInclusion (a q : Nat) : (horizontalDiagonalShortComplex R n a q)
     AmbientStandardCechTotalForms R (n + 1) (a + 1) q :=
   match q with
   | 0 => ((horizontalToAmbientComplex R n 0).f (a + 1)).hom
-  | q + 1 => ((horizontalToAmbientComplex R n (q + 1)).f (a + 1)).hom.prodMap (diagonalNextInclusion (a + 1) q)
+  | q + 1 =>
+    ((horizontalToAmbientComplex R n (q + 1)).f (a + 1)).hom.prodMap
+      (diagonalNextInclusion (a + 1) q)
 
-theorem diagonalNextInclusion_injective (a q : Nat) : Function.Injective (diagonalNextInclusion R n a q) := by
+theorem diagonalNextInclusion_injective (a q : Nat) :
+    Function.Injective (diagonalNextInclusion R n a q) := by
   induction q generalizing a with
   | zero => exact Function.LeftInverse.injective (ambientProjection_inclusion R n (a + 1) 0)
   | succ q ih =>
@@ -90,29 +99,35 @@ def diagonalPreviousInclusion (a q : Nat) : (horizontalDiagonalShortComplex R n 
     AmbientStandardCechTotalForms R (n + 1) a q :=
   match q with
   | 0 => ((horizontalToAmbientComplex R n 0).f a).hom
-  | q + 1 => ((horizontalToAmbientComplex R n (q + 1)).f a).hom.prodMap (diagonalPreviousInclusion (a + 1) q)
+  | q + 1 =>
+    ((horizontalToAmbientComplex R n (q + 1)).f a).hom.prodMap (diagonalPreviousInclusion (a + 1) q)
 
 def totalPreviousDiagonalProjection (a q : Nat) : AmbientStandardCechTotalForms R (n + 1) a q →ₗ[R]
     (horizontalDiagonalShortComplex R n (a + 1) q).X₁ :=
   match q with
   | 0 => ambientZeroWeightProjection R n a 0
-  | q + 1 => (ambientZeroWeightProjection R n a (q + 1)).prodMap (totalPreviousDiagonalProjection (a + 1) q)
+  | q + 1 =>
+    (ambientZeroWeightProjection R n a (q + 1)).prodMap (totalPreviousDiagonalProjection (a + 1) q)
 
-theorem diagonalPreviousInclusion_projection (a q : Nat) (x : AmbientStandardCechTotalForms R (n + 1) a q) :
+theorem diagonalPreviousInclusion_projection (a q : Nat)
+    (x : AmbientStandardCechTotalForms R (n + 1) a q) :
     diagonalPreviousInclusion R n a q (totalPreviousDiagonalProjection R n a q x) =
       ambientStandardCechTotalZeroProjection R n a q x := by
   induction q generalizing a with
   | zero => exact ambientInclusion_projection R n a 0 x
   | succ q ih => exact Prod.ext (ambientInclusion_projection R n a (q + 1) x.1) (ih (a + 1) x.2)
 
-theorem diagonalPreviousInclusion_weight (a q : Nat) (x : (horizontalDiagonalShortComplex R n (a + 1) q).X₁) :
+theorem diagonalPreviousInclusion_weight (a q : Nat) (x :
+    (horizontalDiagonalShortComplex R n (a + 1) q).X₁) :
     AmbientStandardCechTotalWeightZero R n a q (diagonalPreviousInclusion R n a q x) := by
   induction q generalizing a with
   | zero => exact diagonalMiddleInclusion_weight R n a 0 x
-  | succ q ih => exact ⟨(fun I => ((zeroWeightHorizontalEquiv R n (q + 1) I.val).symm (x.1 I)).property),
+  | succ q ih =>
+    exact ⟨(fun I => ((zeroWeightHorizontalEquiv R n (q + 1) I.val).symm (x.1 I)).property),
       ih (a + 1) x.2⟩
 
-theorem diagonalMiddleInclusion_f (a q : Nat) (x : (horizontalDiagonalShortComplex R n (a + 1) q).X₁) :
+theorem diagonalMiddleInclusion_f (a q : Nat) (x : (horizontalDiagonalShortComplex R n
+    (a + 1) q).X₁) :
     diagonalMiddleInclusion R n (a + 1) q ((horizontalDiagonalShortComplex R n (a + 1) q).f x) =
       ambientStandardCechTotalHorizontalDelta R n a q (diagonalPreviousInclusion R n a q x) := by
   induction q generalizing a with
@@ -130,21 +145,26 @@ theorem diagonalMiddleInclusion_f (a q : Nat) (x : (horizontalDiagonalShortCompl
 def totalRow (r : Nat) : ShortComplex (ModuleCat.{u} R) :=
   (ambientStandardCechTotalComplex R (n + 1) 0).sc' (r - 1) r (r + 1)
 
-def totalComparisonLeft (r : Nat) : (horizontalDiagonalShortComplex R n 0 r).X₁ →ₗ[R] (totalRow R n r).X₁ :=
+def totalComparisonLeft (r : Nat) :
+    (horizontalDiagonalShortComplex R n 0 r).X₁ →ₗ[R] (totalRow R n r).X₁ :=
   match r with
   | 0 => 0
   | q + 1 => (diagonalPreviousInclusion R n 0 q).comp (LinearMap.snd R _ _)
 
-def totalComparisonRight (r : Nat) : (horizontalDiagonalShortComplex R n 0 r).X₃ →ₗ[R] (totalRow R n r).X₃ :=
-  (0 : (horizontalDiagonalShortComplex R n 0 r).X₃ →ₗ[R] AmbientStandardCechForms R (n + 1) 0 (r + 1)).prod
+def totalComparisonRight (r : Nat) :
+    (horizontalDiagonalShortComplex R n 0 r).X₃ →ₗ[R] (totalRow R n r).X₃ :=
+  (0 : (horizontalDiagonalShortComplex R n 0 r).X₃ →ₗ[R]
+    AmbientStandardCechForms R (n + 1) 0 (r + 1)).prod
     (diagonalNextInclusion R n 0 r)
 
-theorem totalComparisonRight_injective (r : Nat) : Function.Injective (totalComparisonRight R n r) := by
+theorem totalComparisonRight_injective (r : Nat) :
+    Function.Injective (totalComparisonRight R n r) := by
   intro x y h
   exact diagonalNextInclusion_injective R n 0 r (congrArg Prod.snd h)
 
 theorem totalComparisonLeft_comm (r : Nat) (x : (horizontalDiagonalShortComplex R n 0 r).X₁) :
-    (totalRow R n r).f (totalComparisonLeft R n r x) = diagonalMiddleInclusion R n 0 r ((horizontalDiagonalShortComplex R n 0 r).f x) := by
+    (totalRow R n r).f (totalComparisonLeft R n r x) =
+      diagonalMiddleInclusion R n 0 r ((horizontalDiagonalShortComplex R n 0 r).f x) := by
   cases r with
   | zero =>
       change (ambientStandardCechTotalComplex R (n + 1) 0).d 0 0 0 =
@@ -154,18 +174,21 @@ theorem totalComparisonLeft_comm (r : Nat) (x : (horizontalDiagonalShortComplex 
   | succ q =>
       change (ambientStandardCechTotalComplex R (n + 1) 0).d q (q + 1)
           (diagonalPreviousInclusion R n 0 q x.2) =
-        ((horizontalToAmbientComplex R n (q + 1)).f 0 ((horizontalZeroWeightComplex R (n + 1) (q + 1)).d 0 0 x.1),
+        ((horizontalToAmbientComplex R n (q + 1)).f 0 ((horizontalZeroWeightComplex R (n + 1)
+          (q + 1)).d 0 0 x.1),
           diagonalMiddleInclusion R n 1 q ((horizontalDiagonalShortComplex R n 1 q).f x.2))
       rw [ambientStandardCechTotalComplex_d]
       change ambientStandardCechTotalDifferential R (n + 1) 0 q
           (diagonalPreviousInclusion R n 0 q x.2) = _
       rw [ambientStandardCechTotalDifferential_of_weight_zero R n 0 q _
-        (diagonalPreviousInclusion_weight R n 0 q x.2), (horizontalZeroWeightComplex R (n + 1) (q + 1)).shape 0 0 (by simp),
+        (diagonalPreviousInclusion_weight R n 0 q x.2),
+          (horizontalZeroWeightComplex R (n + 1) (q + 1)).shape 0 0 (by simp),
         diagonalMiddleInclusion_f]
       exact Prod.ext (map_zero _).symm rfl
 
 theorem totalComparisonRight_comm (r : Nat) (x : (horizontalDiagonalShortComplex R n 0 r).X₂) :
-    (totalRow R n r).g (diagonalMiddleInclusion R n 0 r x) = totalComparisonRight R n r ((horizontalDiagonalShortComplex R n 0 r).g x) := by
+    (totalRow R n r).g (diagonalMiddleInclusion R n 0 r x) =
+      totalComparisonRight R n r ((horizontalDiagonalShortComplex R n 0 r).g x) := by
   change (ambientStandardCechTotalComplex R (n + 1) 0).d r (r + 1)
     (diagonalMiddleInclusion R n 0 r x) = _
   rw [ambientStandardCechTotalComplex_d]
@@ -174,7 +197,8 @@ theorem totalComparisonRight_comm (r : Nat) (x : (horizontalDiagonalShortComplex
     (diagonalMiddleInclusion_weight R n 0 r x)]
   exact Prod.ext rfl (diagonalNextInclusion_g R n 0 r x).symm
 
-def diagonalTotalComparison (r : Nat) : horizontalDiagonalShortComplex R n 0 r ⟶ totalRow R n r where
+def diagonalTotalComparison (r : Nat) :
+    horizontalDiagonalShortComplex R n 0 r ⟶ totalRow R n r where
   τ₁ := ModuleCat.ofHom (totalComparisonLeft R n r)
   τ₂ := ModuleCat.ofHom (diagonalMiddleInclusion R n 0 r)
   τ₃ := ModuleCat.ofHom (totalComparisonRight R n r)
@@ -202,7 +226,8 @@ set_option backward.isDefEq.respectTransparency false in
 def totalHomologyEquiv (r : Nat) :
     (horizontalDiagonalShortComplex R n 0 r).homology ≃ₗ[R]
       (ambientStandardCechTotalComplex R (n + 1) 0).homology r := by
-  refine (shortComplexHomologyEquiv_of_cycle_representatives (diagonalTotalComparison R n r) ?_ ?_).trans
+  refine (shortComplexHomologyEquiv_of_cycle_representatives
+    (diagonalTotalComparison R n r) ?_ ?_).trans
     ((ambientStandardCechTotalComplex R (n + 1) 0).homologyIsoSc'
       (r - 1) r (r + 1) (by cases r <;> simp) (by simp)).toLinearEquiv.symm
   · intro x _hx hy

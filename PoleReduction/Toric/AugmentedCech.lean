@@ -1,5 +1,5 @@
 import Mathlib.Tactic.Abel
-import PoleReduction.Projective.FiniteOrderedCechStarContraction
+import PoleReduction.DifferentialForms.FiniteOrderedCech.StarContraction
 import Mathlib.Order.UpperLower.Basic
 
 /-!
