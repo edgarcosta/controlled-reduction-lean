@@ -52,19 +52,22 @@ theorem liftedResidueMonomial_reduces (φ : R →+* K) (g : ι → MvPolynomial 
   simp only [liftedResidueMonomial, homogeneousMonomial_val, map_monomial, map_one]
 
 /-- Residue monomial bases lift to integral generators in every integer degree. -/
-theorem liftedResidueClass_span [Finite σ] [Finite ι]
+theorem quotientMonomial_span_of_residue_basis [Finite σ] [Finite ι]
     (φ : R →+* K) (hφ : Function.Surjective φ) (π : R)
     (hker : ∀ r : R, φ r = 0 ↔ π ∣ r) (hπ : π ∈ Ideal.jacobson (⊥ : Ideal R))
-    (g : ι → MvPolynomial σ R) (d : ℕ) (hg : ∀ i, (g i).IsHomogeneous d) (q : ℤ) :
-    Submodule.span R (Set.range (liftedResidueClass φ g q)) = ⊤ := by
+    (g : ι → MvPolynomial σ R) (d : ℕ) (hg : ∀ i, (g i).IsHomogeneous d) (q : ℤ)
+    {β : Type*} (v : β → degreeMonomials σ q)
+    (B : Basis β K (quotientPiece (Ideal.span (Set.range fun i => map φ (g i))) q))
+    (hv : ∀ i, B i = quotientMonomial K σ _ q (v i)) :
+    Submodule.span R (Set.range fun i => quotientMonomial R σ (Ideal.span (Set.range g)) q (v i)) =
+      ⊤ := by
   classical
   let I := Ideal.span (Set.range g)
   let J := Ideal.span (Set.range fun i => map φ (g i))
   let M := quotientPiece I q
-  let N : Submodule R M := Submodule.span R (Set.range (liftedResidueClass φ g q))
-  let β := residueMonomialIndex φ g q
+  let N : Submodule R M := Submodule.span R (Set.range fun i => quotientMonomial R σ I q (v i))
+  let : Finite β := Module.Finite.finite_basis B
   let : Fintype β := Fintype.ofFinite β
-  let B := quotientMonomialBasis K σ J q
   have hmap_smul (a : R) (P : MvPolynomial σ R) :
       map φ (a • P) = φ a • map φ P := by
     rw [← C_mul', map_mul, map_C, C_mul']
@@ -76,20 +79,20 @@ theorem liftedResidueClass_span [Finite σ] [Finite ι]
   let zbar : quotientPiece J q := ⟨J.mkQ (map φ p.val),
     ⟨⟨map φ p.val, homogeneous_map_of_weighted φ p.property⟩, rfl⟩⟩
   choose a ha using fun u : β => hφ (B.repr zbar u)
-  let c : MvPolynomial σ R := ∑ u : β, a u • monomial u.val.val 1
+  let c : MvPolynomial σ R := ∑ u : β, a u • monomial (v u).val 1
   have hc : c.IsWeightedHomogeneous (1 : σ → ℤ) q := by
     apply Submodule.sum_mem (coefficientSpace R σ q)
     intro u _
-    exact Submodule.smul_mem _ _ (isWeightedHomogeneous_monomial _ _ _ u.val.property)
-  let y : M := ∑ u : β, a u • liftedResidueClass φ g q u
+    exact Submodule.smul_mem _ _ (isWeightedHomogeneous_monomial _ _ _ (v u).property)
+  let y : M := ∑ u : β, a u • quotientMonomial R σ I q (v u)
   have hy : y ∈ N := by
     apply Submodule.sum_mem
     intro u _
     exact Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_range_self u))
   have hyval : y.val = I.mkQ c := by
     simp only [y, Submodule.coe_sum, Submodule.coe_smul]
-    change (∑ u : β, a u • I.mkQ (monomial u.val.val 1)) =
-      (I.mkQ.restrictScalars R) (∑ u : β, a u • monomial u.val.val 1)
+    change (∑ u : β, a u • I.mkQ (monomial (v u).val 1)) =
+      (I.mkQ.restrictScalars R) (∑ u : β, a u • monomial (v u).val 1)
     rw [map_sum]
     exact Finset.sum_congr rfl (fun u _ =>
       ((I.mkQ.restrictScalars R).map_smul (a u) _).symm)
@@ -105,11 +108,11 @@ theorem liftedResidueClass_span [Finite σ] [Finite ι]
       _ = J.mkQ (map φ c) := by
         simp only [c, map_sum, hmap_smul, map_monomial, map_one]
         change (∑ u : β, (B.repr zbar u) • (B u).val) =
-          ∑ u : β, (J.mkQ.restrictScalars K) (φ (a u) • monomial u.val.val 1)
+          ∑ u : β, (J.mkQ.restrictScalars K) (φ (a u) • monomial (v u).val 1)
         apply Finset.sum_congr rfl
         intro u _
         rw [map_smul, ha]
-        rw [quotientMonomialBasis_val]
+        rw [hv]
         rfl
   obtain ⟨b, t, hb, hpt⟩ := lift_ideal_membership_mod_scalar φ hφ π hker g (p.val - c) hres
   let proj : MvPolynomial σ R →ₗ[R] MvPolynomial σ R :=
@@ -131,6 +134,15 @@ theorem liftedResidueClass_span [Finite σ] [Finite ι]
     exact sub_eq_iff_eq_add.mp h |>.trans (add_comm _ _)
   refine Submodule.mem_sup.mpr ⟨y, hy, π • w, ?_, hz.symm⟩
   exact Submodule.smul_mem_smul (Ideal.subset_span (Set.mem_singleton π)) Submodule.mem_top
+
+/-- The selected residue monomials lift to integral generators in every integer degree. -/
+theorem liftedResidueClass_span [Finite σ] [Finite ι]
+    (φ : R →+* K) (hφ : Function.Surjective φ) (π : R)
+    (hker : ∀ r : R, φ r = 0 ↔ π ∣ r) (hπ : π ∈ Ideal.jacobson (⊥ : Ideal R))
+    (g : ι → MvPolynomial σ R) (d : ℕ) (hg : ∀ i, (g i).IsHomogeneous d) (q : ℤ) :
+    Submodule.span R (Set.range (liftedResidueClass φ g q)) = ⊤ :=
+  quotientMonomial_span_of_residue_basis φ hφ π hker hπ g d hg q Subtype.val
+    (quotientMonomialBasis K σ _ q) (quotientMonomialBasis_apply K σ _ q)
 
 section Witt
 

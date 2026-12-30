@@ -24,6 +24,7 @@ import PoleReduction.Algorithm.FiniteDeterminant
 import PoleReduction.Algorithm.FiniteFrobeniusProduct
 import PoleReduction.Algorithm.FiniteCutoffs
 import PoleReduction.Algorithm.AllCoefficientBudget
+import PoleReduction.Arithmetic.NormalizedRecoveryBudget
 import PoleReduction.Algorithm.ToricOpenPresentation
 import PoleReduction.Algorithm.ToricOutputContract
 import PoleReduction.Algorithm.ComputedToricComplements
@@ -66,6 +67,37 @@ import Lean.Util.CollectAxioms
 /-! # Trust check for the public precision theorems -/
 
 open Lean Elab Command
+
+section
+
+open Projective Projective.DifferentialForms MvPolynomial AlgebraicGeometry
+attribute [local instance] baseChangeModuleCatModule baseChangeModuleCatTower
+
+universe u
+variable {p n d : ℕ} [Fact p.Prime] {k : Type u} [Field k] [CharP k p] [PerfectRing k p]
+variable (F : Type u) [Field F] [Algebra (WittVector p k) F] [IsFractionRing (WittVector p k) F]
+variable (f : MvPolynomial (Fin (n + 2)) (WittVector p k)) (hf : f.IsHomogeneous d) (hd : 0 < d)
+  (h0 : f ≠ 0) [Smooth (Hypersurface.divisorToBase (WittVector p k) (n + 1) f hf)] (hpd : ¬p ∣ d)
+local notation "W" => WittVector p k
+variable (B : GriffithsLiftingFamily d f)
+
+example (i : B.Index) :
+    B.cohomologyBasis F hf hd h0 hpd i =
+      complementNumeratorClass W F f hf hd i.1.succ.val
+        (Koszul.homogeneousMonomial W _ _ i.2.val) :=
+  B.cohomologyBasis_apply F hf hd h0 hpd i
+
+example (m : ℕ) (b : complementNumeratorSpace W n d m) (i : B.Index) :
+    (B.cohomologyBasis F hf hd h0 hpd).repr
+        (((p : W) ^ B.phi F hf hd h0 hpd m) • complementNumeratorClass W F f hf hd m b) i ∈
+      Set.range (algebraMap W F) :=
+  (B.phi_le_iff_exact_pole F hf hd h0 hpd m _).mp le_rfl b i
+
+example (hp : n + 1 ≤ p) (m : ℕ) :
+    B.phi F hf hd h0 hpd m ≤ poleExponent p (n + 1) m :=
+  B.phi_le_poleExponent F hf hd h0 hpd hp m
+
+end
 
 run_cmd do
   let info ← getConstInfo ``Projective.VerifiedAlgorithm.ToricZetaFan.mk
@@ -606,6 +638,7 @@ run_cmd do
     ``Projective.VerifiedAlgorithm.decodeIntegerResidue_default,
     ``Projective.VerifiedAlgorithm.decodeIntegerResidue_zero_precision,
     ``Projective.VerifiedAlgorithm.decodeIntegerResidue_coeff,
+    ``Section9.Sign.determinant_norm_and_sign,
 
     ``Projective.VerifiedAlgorithm.finiteCharpolyRev,
     ``Projective.VerifiedAlgorithm.finiteCharpolyRev_map,
@@ -1549,6 +1582,8 @@ run_cmd do
     ``Projective.DifferentialForms.witt_frobenius_column_precision,
     ``Projective.FrobeniusPrecision.frobeniusProduct_column_precision,
     ``Projective.FrobeniusPrecision.charpolyRev_coeff_congr_weighted,
+    ``Section9.Budget.normalized_budget_comparison,
+    ``Section9.Budget.normalized_product_precision,
     ``Projective.FrobeniusSummary.end_to_end_precision,
     ``Projective.ThesisPrecisionTables.table11,
     ``Projective.ThesisPrecisionTables.table12_p3,

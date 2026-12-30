@@ -1,13 +1,14 @@
+import PoleReduction.Arithmetic.DivisibilityDescent
+import PoleReduction.Arithmetic.FrobeniusNewtonPrecision
+import PoleReduction.Arithmetic.FrobeniusProductPrecision
+import PoleReduction.Arithmetic.FrobeniusWorkingPrecision
+import PoleReduction.Arithmetic.NormalizedRecoveryBudget
 import PoleReduction.Arithmetic.PoleDenominators
 import PoleReduction.Arithmetic.PoleExponentAttained
 import PoleReduction.Arithmetic.PoleExponentDigits
 import PoleReduction.Arithmetic.PoleExponentFactorial
 import PoleReduction.Arithmetic.PoleExponentFrobenius
-import PoleReduction.Arithmetic.FrobeniusProductPrecision
-import PoleReduction.Arithmetic.FrobeniusWorkingPrecision
 import PoleReduction.Arithmetic.ThesisPrecisionTables
-import PoleReduction.Arithmetic.DivisibilityDescent
-import PoleReduction.Arithmetic.FrobeniusNewtonPrecision
 import PoleReduction.Arithmetic.ThesisRecoveryTables
 
 /-!

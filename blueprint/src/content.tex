@@ -18,7 +18,8 @@ The toric pole bound, Theorem~\ref{thm:toric}, is formalized for every pole
 order without a supplied fan. Its coordinate corollary retains the assumed
 rational basis and integral splittings.
 Lean proves the Dwork expansion, exact regrouping, factorial clearing,
-restricted controlled reduction, and recursive nondegenerate reduction.
+controlled reduction on the polynomial domain, and recursive nondegenerate
+reduction.
 The final column and polynomial endpoints prove correctness conditional on
 supplied computation data and the cited inputs listed below.
 
@@ -854,17 +855,16 @@ special fiber.
 
 \begin{corollary}[Projective coordinates]
 \label{cor:projective-coordinates}
-\lean{Projective.DifferentialForms.wittGriffithsCohomologyBasis,
-  Projective.DifferentialForms.mem_wittGriffithsNumeratorLattice_iff_coordinates,
-  Projective.DifferentialForms.complementNumerator_leastClearingExponent_le_all_poleExponent,
-  Projective.DifferentialForms.complementGeometric_leastClearingExponent_le_all_poleExponent}
+\lean{Projective.DifferentialForms.GriffithsLiftingFamily.cohomologyBasis,
+  Projective.DifferentialForms.GriffithsLiftingFamily.cohomologyBasis_apply,
+  Projective.DifferentialForms.GriffithsLiftingFamily.geometric_coordinates}
 \leanok
 \uses{def:pole-exponent}
 Assume $p>n$ and $p\nmid d$. The classes $g\Omega/f^k$, $g\in B_k$,
 $1\leq k\leq n$, are a $K$-basis of $H^n_\dR(U/K)$, and the coordinates of
 $p^{e_n(m)}[\omega_K]$ in this basis lie in $R$.
-\leanstatus{The basis statement in Lean assumes only $p\nmid d$. The
-geometric version of the coordinate statement also assumes $d\geq2$.}
+\leanstatus{For every such choice of monomials, the basis statement holds at every prime $p\nmid d$.
+The coordinate bound holds for $p\geq n$ and $p\nmid d$.}
 \end{corollary}
 
 \begin{proof}
@@ -1030,7 +1030,10 @@ integral and homogeneous of degree $td-n-1$.
 
 \begin{definition}[The precision function]
 \label{def:griffiths-phi}
-\lean{Projective.DifferentialForms.griffithsPhi,
+\lean{Projective.DifferentialForms.GriffithsLiftingFamily.phi,
+  Projective.DifferentialForms.GriffithsLiftingFamily.phi_le_iff_exact_pole,
+  Projective.DifferentialForms.GriffithsLiftingFamily.phi_monotone,
+  Projective.DifferentialForms.griffithsPhi,
   Projective.DifferentialForms.griffithsPhi_eq_leastClearingExponent}
 \leanok
 \uses{cor:projective-coordinates}
@@ -1039,18 +1042,19 @@ $p^e\mathcal P_t\subseteq L$, that is, such that $p^e$ times every class in
 $\mathcal P_t$ has all its coordinates in $B$ in $R$. This is
 \cite[Definition~1.6]{CostaThesis}, with ``positive'' read as
 ``nonnegative''.
-\leanstatus{Lean defines $\varphi$ by integrality of the coordinates. It
-proves that such an $e$ exists for every $t$ at every prime $p\nmid d$, and
-identifies $\varphi$ with the least clearing exponent of the numerator
-filtration.}
+\leanstatus{Lean takes the least exponent clearing the numerator filtration into the span of the chosen monomials.
+It proves that $\varphi(t)\leq e$ exactly when $p^e$ makes the coordinates of every class with displayed denominator $f^t$ integral.
+The thesis lemmas below, the factorial bound and the Dwork cutoff, are proved for \texttt{griffithsPhi}, the same least exponent for the monomials the library selects.
+For $p\geq n$ every lifting family spans the same lattice as the selected monomials.}
 \end{definition}
 
 \begin{proposition}[The precision function]
 \label{prop:phi}
-\lean{Projective.DifferentialForms.griffithsPhi_le_poleExponent,
-  Projective.DifferentialForms.griffithsPhi_eq_zero_of_le,
-  Projective.DifferentialForms.griffithsPhi_le_log,
-  Projective.DifferentialForms.griffithsPhi_le_log_sum}
+\lean{Projective.DifferentialForms.GriffithsLiftingFamily.clears_exists,
+  Projective.DifferentialForms.GriffithsLiftingFamily.phi_le_poleExponent,
+  Projective.DifferentialForms.GriffithsLiftingFamily.phi_eq_zero_of_le,
+  Projective.DifferentialForms.GriffithsLiftingFamily.phi_le_log,
+  Projective.DifferentialForms.GriffithsLiftingFamily.phi_le_log_sum}
 \leanok
 \uses{def:griffiths-phi, def:pole-exponent}
 The exponent $\varphi(t)$ exists for every $t\geq1$. If $p\geq n$, then
@@ -1263,7 +1267,10 @@ $2c_i<p^{\nu_i}$, so it vanishes for $i\leq h$; the relations determine the
 remaining coefficients since $k\leq2h+1$ (paper, Theorem~9.4).
 \end{proof}
 
-\paragraph{Remark (The functional-equation sign).}
+\begin{auxtheorem}[The functional-equation sign]
+\label{thm:frobenius-sign}
+\lean{Section9.Sign.determinant_norm_and_sign}
+\leanok
 The computed columns also determine the sign.
 Put $b=\deg Q$, $h_j=n-m_j$, and write
 $F=U\operatorname{diag}(p^{h_j})$ with $U$ integral.
@@ -1279,7 +1286,10 @@ Thus columns known modulo $p^{h_j+1}$ determine $U$ modulo $p$
 and hence $\varepsilon$ for odd $p$, since $1$ and $-1$ are distinct
 modulo $p$. At $p=2$, assuming the same integral column divisibility,
 columns modulo $p^{h_j+2}$ suffice, by distinguishing the signs modulo
-$4$. This determinant identity is not formalized.
+$4$.
+\leanstatus{Lean proves the determinant identity and sign recovery under these hypotheses.}
+\end{auxtheorem}
+
 For even weight $n-1$, the normalized determinant $(-1)^b\varepsilon$
 is the value at Frobenius of the quadratic character defined by the
 signed divided discriminant \cite[Theorem~3.5]{Saito}.
@@ -1293,12 +1303,20 @@ without using the sign.
 For normalized column arithmetic, the same maximum precision suffices
 as for the first half in the quartic curve, quartic surface, and quintic
 threefold cases of \cite[\S1.6]{CostaThesis}.
+
+\begin{auxtheorem}[Normalized recovery budgets]
+\label{thm:normalized-recovery-budgets}
+\lean{Section9.Budget.normalized_product_precision, Section9.Budget.normalized_budget_comparison}
+\leanok
 Indeed, let $H_i$ be the sum of the $i$ smallest $h_j$, and let $N_i$
 be the least integer with $p^{N_i}>2\binom biq^{(n-1)i/2}$.
 The minor divisibilities give a sufficient normalized precision
 $\max_{1\leq i\leq b}(N_i-aH_i)$.
 Hodge symmetry gives $N_{b-i}-aH_{b-i}=N_i-aH_i$ for $1\leq i<b$;
 the determinant needs one normalized digit for odd $p$ and two for $p=2$.
+\leanstatus{Lean proves the coefficient precision estimate for integral columns with a common normalized precision, and the budget comparison for sorted Hodge-symmetric weights in rank at least two.}
+\end{auxtheorem}
+
 The largest absolute column precision can still increase; this comparison
 does not include the precision lost in constructing the columns.
 
@@ -1403,11 +1421,12 @@ reduced coefficients. Dwork's comparison identifying the series with
 Frobenius remains a cited hypothesis.}
 \end{auxlemma}
 
-\begin{auxtheorem}[Controlled reduction: restricted thesis Proposition 1.15]
+\begin{auxtheorem}[Controlled reduction on the polynomial domain (thesis Proposition 1.15)]
 \label{thm:thesis-controlled}
 \lean{Projective.DifferentialForms.witt_controlled_reduction,
   Projective.DifferentialForms.witt_controlled_reduction_of_pos,
-  Projective.DifferentialForms.controlledMatrix_affine}
+  Projective.DifferentialForms.controlledMatrix_affine,
+  Projective.DifferentialForms.Remark116.witt_controlled_polynomial_reduction}
 \leanok
 For a homogeneous equation with $T$-smooth reduction, $d\geq1$, and
 reducing monomial $x^v$ of degree $d$ with $v_i\geq1$ on $T$, the cited
@@ -1415,9 +1434,10 @@ Macaulay cutoff gives an integral controlled-reduction operator on the
 homogeneous piece of degree $n(d-1)$. Under the projective degree
 constraint it lowers a pole-$(m+1)$ numerator to pole $m$ after multiplying
 its class by $m$. The operator is affine in the exponent parameters $u_i$.
-\leanstatus{The mixed-degree endpoint includes degree one and takes
-Macaulay's theorem as \texttt{MacaulayCutoff}. The thesis also allows $v_i=0$ on $T$ when $u_i=0$;
-that case is not covered.}
+\leanstatus{With the same smoothness, degree, and Macaulay hypotheses, $v_i$ may vanish on $T$.
+On the polynomial domain, $g$ is divisible by $\prod_{i\in T,\,v_i=0}x_i$.
+The theorem requires $u_i=0$ at each such index and a polynomial numerator
+$b$ satisfying $b\prod_{i\in T}x_i=x^{u+v}g$.}
 \end{auxtheorem}
 
 \begin{auxtheorem}[Recursive reduction and its Hilbert count]
@@ -1599,8 +1619,9 @@ equation, and Macaulay's theorem for mixed-degree controlled reduction.
 Mazur's inequality is not proved. The explicit precision-budget hypothesis
 of Theorem~\ref{thm:thesis-endpoints} is not that inequality, and the
 recovery of Theorem~\ref{thm:thesis-recovery} does not use it.
-Proposition~1.15 still lacks the case of a zero reducing exponent on the
-selected subset when the corresponding exponent parameter is zero.
+For thesis Proposition~1.15, Theorem~\ref{thm:thesis-controlled} allows zero
+reducing exponents on the polynomial domain when the corresponding $u_i$
+vanish and the supplied numerator satisfies the coordinate-product identity.
 Lemma~1.10 has exact regrouping, precision with the thesis cutoff, and
 monomial-count proofs for separate pole-order numerators. The expression
 with reduced coefficients is not constructed in Lean.
